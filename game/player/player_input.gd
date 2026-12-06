@@ -60,7 +60,20 @@ func _physics_process(delta: float) -> void:
 		yaw -= turn * key_turn_speed * delta
 		_apply_rotation()
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	character.move_direction = Basis(Vector3.UP, yaw) * Vector3(input.x, 0, input.y)
+	var view := Basis(Vector3.UP, yaw)
+	character.move_direction = view * Vector3(input.x, 0, input.y)
+	character.gaze = view * Vector3.FORWARD
+	var carrier := character.get_node_or_null("Carrier") as Carrier
+	if carrier:
+		if Input.is_action_just_pressed("mutate"):
+			carrier.toggle_form()
+		if Input.is_action_just_pressed("attack"):
+			carrier.attack()
+
+
+func set_yaw(value: float) -> void:
+	yaw = value
+	_apply_rotation()
 
 
 func dump_extra() -> Dictionary:

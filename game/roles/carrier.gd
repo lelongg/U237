@@ -1,0 +1,150 @@
+class_name Carrier
+extends Node
+
+signal witnessed(witness: Character)
+signal killed(victim: Character)
+signal form_changed(form: Character.Form)
+
+enum State { HUMAN, MUTATING, MONSTER, REVERTING }
+
+const STATE_NAMES := {
+	State.HUMAN: "human",
+	State.MUTATING: "mutating",
+	State.MONSTER: "monster",
+	State.REVERTING: "reverting",
+}
+
+@export var mutation_seconds := 4.0
+@export var witness_range := 12.0
+@export var attack_range := 2.0
+@export var attack_cooldown := 20.0
+
+var night := false
+var state := State.HUMAN
+var witnesses: Array[Character] = []
+var kills := 0
+var exposed_at_dawn := false
+
+var _progress := 0.0
+var _cooldown := 0.0
+
+@onready var character: Character = get_parent()
+
+
+func _physics_process(delta: float) -> void:
+	_cooldown = maxf(0.0, _cooldown - delta)
+	if state != State.MUTATING and state != State.REVERTING:
+		return
+	for witness in observers():
+		if not witnesses.has(witness):
+			witnesses.append(witness)
+			witnessed.emit(witness)
+	_progress += delta
+	character.visual.scale = Vector3.ONE * (1.0 + 0.12 * sin(_progress * 25.0))
+	if _progress >= mutation_seconds:
+		_finish_transition()
+
+
+func can_mutate() -> bool:
+	return night and character.alive and state == State.HUMAN
+
+
+func start_mutation() -> void:
+	if not can_mutate():
+		return
+	_begin(State.MUTATING)
+
+
+func start_revert() -> void:
+	if state == State.MONSTER and character.alive:
+		_begin(State.REVERTING)
+
+
+func toggle_form() -> void:
+	if state == State.HUMAN:
+		start_mutation()
+	elif state == State.MONSTER:
+		start_revert()
+
+
+func end_night() -> void:
+	night = false
+	if state != State.HUMAN and character.alive:
+		exposed_at_dawn = true
+		character.frozen = false
+		character.visual.scale = Vector3.ONE
+		state = State.HUMAN
+		character.set_form(Character.Form.HUMAN)
+		form_changed.emit(character.form)
+
+
+func is_unmasked() -> bool:
+	return not witnesses.is_empty()
+
+
+func observers() -> Array[Character]:
+	var seen_by: Array[Character] = []
+	for other in character.get_tree().get_nodes_in_group(Character.GROUP):
+		var c := other as Character
+		if c != character and c.alive and c.can_see(character, witness_range):
+			seen_by.append(c)
+	return seen_by
+
+
+func attack_target() -> Character:
+	if state != State.MONSTER or _cooldown > 0.0:
+		return null
+	var best: Character = null
+	var best_distance := attack_range
+	for other in character.get_tree().get_nodes_in_group(Character.GROUP):
+		var c := other as Character
+		if c == character or not c.alive:
+			continue
+		var d := c.global_position.distance_to(character.global_position)
+		if d <= best_distance:
+			best = c
+			best_distance = d
+	return best
+
+
+func attack() -> bool:
+	var victim := attack_target()
+	if victim == null:
+		return false
+	victim.die()
+	kills += 1
+	_cooldown = attack_cooldown
+	killed.emit(victim)
+	return true
+
+
+func dump_extra() -> Dictionary:
+	return {
+		"carrier":
+		{
+			"state": STATE_NAMES[state],
+			"unmasked": is_unmasked(),
+			"witnesses": witnesses.map(func(c: Character) -> String: return String(c.name)),
+			"kills": kills,
+			"exposed_at_dawn": exposed_at_dawn,
+			"cooldown": snappedf(_cooldown, 0.1),
+		}
+	}
+
+
+func _begin(new_state: State) -> void:
+	state = new_state
+	_progress = 0.0
+	character.frozen = true
+
+
+func _finish_transition() -> void:
+	character.frozen = false
+	character.visual.scale = Vector3.ONE
+	if state == State.MUTATING:
+		state = State.MONSTER
+		character.set_form(Character.Form.MONSTER)
+	else:
+		state = State.HUMAN
+		character.set_form(Character.Form.HUMAN)
+	form_changed.emit(character.form)
