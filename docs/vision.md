@@ -3,9 +3,9 @@
 Ce document appartient à Gérald. Le studio peut proposer des modifications par PR,
 mais ne les merge qu'avec son accord.
 
-> **Statut : brouillon v0 proposé par le studio.** Les passages marqués _(hypothèse)_ sont des
-> propositions du studio, pas des décisions. Les choix qui reviennent au producteur sont listés
-> en fin de document, chacun avec une recommandation.
+> **Statut : v1, validée par le producteur le 2026-12-06 pour lancer le prototype.** Les passages marqués
+> _(hypothèse)_ sont des propositions du studio à confirmer en playtest. Les choix encore ouverts sont
+> en fin de document ; tant que le producteur ne tranche pas, le studio applique sa recommandation.
 
 ## Pitch
 Dans une cité minière murée, empoisonnée par la pierre qui luit, une poignée de survivants doit tenir jusqu'à l'aube
@@ -119,10 +119,6 @@ Idées du studio _(hypothèses, à trier par le producteur)_ :
 - **Le Garde** (le Salvateur) : porte une lanterne bénite. La nuit, un joueur qui reste dans son halo
   ne peut pas être attaqué. Le Garde peut se tromper de protégé (s'il escorte un porteur, celui-ci a un alibi).
 - **Le Fossoyeur** (le Chaman) : peut entendre un mort une fois ; le mort peut lui dire un seul mot.
-- **Le Vieux Soldat** (l'Ancien) : survit à la première attaque et blesse le Rongeur. La blessure reste
-  sur la forme humaine du porteur le lendemain (il boite). Pour que ce soit un indice et pas une preuve,
-  d'autres joueurs doivent pouvoir boiter aussi : la ville en ruine blesse (plancher pourri qui cède,
-  éboulis, morsure de rats), et une blessure se soigne chez l'Apothicaire _(hypothèse)_.
 
 Côté monstre :
 - **Le Porteur de la Mue** : humain le jour, Rongeur la nuit. Transformé, il est **impossible à identifier** :
@@ -171,27 +167,21 @@ _(hypothèse, à compléter avec des références visuelles choisies par le prod
 - **Ce qu'on ne fait pas** : pas de gore réaliste (morts suggérées, ellipses), pas de réalisme photo,
   pas d'éléments reconnaissables d'une licence existante (voir note PI), pas d'interface chargée.
 
-## Décisions du producteur à prendre
-Pour chaque question, la recommandation du studio est en premier.
+## Décisions du producteur
+Prises :
+- Univers original (Vaudrecôte, la Lueur, la Mue), pas de licence Games Workshop.
+- Enquête plutôt que tâches, avec rôles à pouvoirs.
+- Nombre de joueurs variable.
+- Le Rongeur est anonyme ; le porteur doit se cacher pour muer ; le Chasseur ne tire que sur un monstre transformé.
 
-1. **Univers** : garder le monde original proposé (Vaudrecôte, la Lueur, la Mue) ? Ou en proposer un autre ?
-   Ou chercher une licence Games Workshop (démarche d'éditeur, coûteuse, réservée en pratique aux studios établis) ?
-2. **Vue** :
-   - **Troisième personne** (recommandé) : on lit les silhouettes et les gestes des autres, le monstre est
-     plus visible, c'est plus jouable au doigt sur téléphone, et la caméra SpringArm existe déjà.
-   - Première personne : plus de paranoïa et d'immersion, mais plus dur sur téléphone et moins lisible.
-3. **Taille de partie** : variable, décidé par le producteur. Reste à fixer les bornes :
-   - **4 à 10 joueurs** (recommandé) : 4 permet de playtester à peu, 10 est le haut de gamme du genre
-     (au-delà, les conseils deviennent trop longs).
-   - 6 à 12 joueurs : plus riche en déduction, mais difficile à réunir pour tester.
-4. **Rôles** : enquête et rôles à pouvoirs, décidé par le producteur. Reste à trier la liste de rôles :
-   le studio recommande de prototyper avec 4 rôles (Voyante, Chasseur, Petite Fille, Médecin à bec),
-   puis d'en ajouter un par playtest.
-5. **Communication** :
-   - **Voix de proximité + chat au conseil** (recommandé, à confirmer techniquement sur navigateur).
-   - Texte et émotes seulement : plus simple, moins de tension.
-6. **Prototype** : boucle en greybox à 4 joueurs en ligne (un jour, une nuit, un conseil), pour juger le fun
-   le plus tôt possible _(hypothèse)_.
+Ouvertes (recommandation du studio appliquée par défaut, réversible) :
+1. **Vue** : troisième personne (lisibilité des silhouettes, jouable au doigt, caméra SpringArm déjà en place).
+   Alternative : première personne, plus immersive mais moins lisible sur téléphone.
+2. **Bornes** : 4 à 10 joueurs. Alternative : 6 à 12.
+3. **Rôles du prototype** : Voyante, Chasseur, Petite Fille, Médecin à bec ; un rôle de plus par playtest.
+4. **Communication** : voix de proximité + chat au conseil (à confirmer techniquement sur navigateur).
+   Alternative : texte et émotes.
 
 ## Jalon en cours
-Prototype : _boucle de jeu à valider par le producteur (voir ci-dessus)._
+Prototype (white box) : un quartier en greybox, un jour, une nuit, un conseil, 4 joueurs,
+1 porteur de la Mue et les rôles du prototype. Question du jalon : la traque et le débat sont-ils fun ?
