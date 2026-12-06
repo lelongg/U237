@@ -64,6 +64,11 @@ func set_color(color: Color) -> void:
 	body_mesh.material_override = mat
 
 
+func face(point: Vector3) -> void:
+	var to := point - global_position
+	visual.rotation.y = atan2(-to.x, -to.z)
+
+
 func set_form(new_form: Form) -> void:
 	form = new_form
 	human_visual.visible = form == Form.HUMAN
