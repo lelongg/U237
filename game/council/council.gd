@@ -146,9 +146,8 @@ func _seat_characters() -> void:
 		if seated.size() % 2 == 0:
 			angle -= step / 2
 		var body := characters.get_node(NodePath(seated[i])) as Character
-		body.global_position = seat_center + Vector3(sin(angle), 0, cos(angle)) * seat_radius
-		body.global_position.y = 1.0
-		body.velocity = Vector3.ZERO
+		var seat := seat_center + Vector3(sin(angle), 0, cos(angle)) * seat_radius
+		body.teleport(seat.x, 1.0, seat.z)
 		body.face(seat_center)
 		body.frozen = true
 
@@ -164,7 +163,7 @@ func _release_characters() -> void:
 func _raise_pyre(id: StringName) -> void:
 	var body := characters.get_node(NodePath(id)) as Character
 	var spot := seat_center + pyre_offset
-	body.global_position = spot + Vector3.UP * 1.4
+	body.teleport(spot.x, spot.y + 1.4, spot.z)
 	body.face(seat_center)
 	_pyre = PYRE_SCENE.instantiate()
 	_pyre.position = spot
