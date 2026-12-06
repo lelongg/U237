@@ -106,21 +106,26 @@ Proposés par le producteur, en version temps réel 3D :
   Si un monstre la trouve, elle meurt. Elle voit des choses, mais ne peut rien prouver.
 - **La Voyante** : une fois par nuit, regarde un joueur et apprend s'il porte la Mue.
 - **Le Chasseur** : voit les traces fraîches du monstre (lisibles par lui seul) et possède une arme
-  à un coup. S'il tue un innocent, il meurt de honte ou perd son arme _(hypothèse, pour éviter le tir au hasard)_.
+  à un coup, qui ne peut viser qu'un monstre transformé. Il ne peut donc jamais tuer un innocent ;
+  le défi est de trouver le Rongeur la nuit et de toucher.
 
 Idées du studio _(hypothèses, à trier par le producteur)_ :
 - **L'Apothicaire** (la Sorcière du Loup-garou) : une potion qui sauve une victime, un poison qui tue. Une fois chacun.
-- **Le Médecin à bec** : autopsie un corps : heure exacte de la mort et un détail sur le tueur
-  (sa taille, une couleur de vêtement aperçue).
+- **Le Médecin à bec** : autopsie un corps : heure exacte de la mort et cause (griffes du Rongeur,
+  poison, balle du Chasseur). Croisée avec les alibis, l'heure dit qui ne pouvait pas être là.
 - **Le Sonneur** : depuis le beffroi, voit les torches allumées dans le quartier la nuit, donc qui est dehors.
 - **Le Mineur** : sait mesurer la Lueur ; il peut dire qui en porte des traces, sans savoir si c'est
   par la Mue ou parce qu'il a fouillé près d'un filon.
-- **Le Garde** (le Salvateur) : protège une porte ou un joueur pour la nuit.
+- **Le Garde** (le Salvateur) : porte une lanterne bénite. La nuit, un joueur qui reste dans son halo
+  ne peut pas être attaqué. Le Garde peut se tromper de protégé (s'il escorte un porteur, celui-ci a un alibi).
 - **Le Fossoyeur** (le Chaman) : peut entendre un mort une fois ; le mort peut lui dire un seul mot.
-- **Le Vieux Soldat** (l'Ancien) : survit à la première attaque, ce qui révèle le monstre qui l'a attaqué.
+- **Le Vieux Soldat** (l'Ancien) : survit à la première attaque et blesse le Rongeur. La blessure reste
+  sur la forme humaine du porteur le lendemain (il boite) : un indice, pas une preuve.
 
 Côté monstre :
-- **Le Porteur de la Mue** : humain le jour, Rongeur la nuit.
+- **Le Porteur de la Mue** : humain le jour, Rongeur la nuit. Transformé, il est **impossible à identifier** :
+  tous les Rongeurs se ressemblent, rien ne trahit qui est dessous (règle du producteur).
+  Les indices viennent de ce qu'il fait et de quand il disparaît, pas de son apparence.
 - **Le Contaminé** _(idée)_ : humain qui sert le monstre sans se transformer ; il peut effacer des indices
   ou en poser de faux. Il apparaît humain à la Voyante.
 
