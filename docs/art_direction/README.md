@@ -1,4 +1,6 @@
-# Pistes de direction artistique (exploration, à trancher par le producteur)
+# Pistes de direction artistique
+
+**Décision du producteur (2026-12-06) : piste A, clair-obscur.** Voir l'art bible dans `docs/vision.md`.
 
 Trois pistes rendues dans Godot avec le renderer **Compatibility**, celui de la version web et téléphone.
 Mêmes modèles, même caméra : seuls la palette, l'éclairage, le shading et la résolution changent.
@@ -27,7 +29,7 @@ Rendu en 240x135 agrandi sans lissage, éclairage par sommet, noirs profonds. Pl
 - Pour : le moins cher en GPU ; identité forte de jeu d'horreur indé ; masque la simplicité des modèles.
 - Contre : les indices du jeu (traces, portes, visages) se lisent mal ; le style divise.
 
-## Recommandation du studio
+## Recommandation du studio (non retenue)
 **B noirci** : garder le shading toon et les contours de B pour la lisibilité sur téléphone, mais reprendre la palette
 désaturée et la nuit noire de A, avec la Lueur comme seule couleur froide et saturée. C'est le meilleur compromis
 entre ton, lisibilité des indices (pilier 1) et coût de production.

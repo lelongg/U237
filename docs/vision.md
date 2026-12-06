@@ -151,7 +151,8 @@ Exemple à 8 joueurs, 2 porteurs de la Mue, 3 cycles :
   (réseau, salons, synchronisation). Le studio propose de le dérisquer dès le prototype _(hypothèse)_.
 
 ## Art bible
-_(hypothèse, à compléter avec des références visuelles choisies par le producteur)_
+Direction choisie par le producteur le 2026-12-06 : **A, clair-obscur** (planche `docs/art_direction/gravure.jpg`,
+style `game/art_direction/styles/gravure.tres`). Les autres pistes restent dans `docs/art_direction/` pour mémoire.
 
 - **Palette** : désaturée, gris-vert et brun boue le jour ; bleu nuit et noir la nuit. Une seule couleur chaude
   forte : la lumière orangée des feux et des torches, qui signifie « sécurité ». Le rouge est réservé au sang
@@ -160,8 +161,13 @@ _(hypothèse, à compléter avec des références visuelles choisies par le prod
   verticalité forte. Personnages trapus, exagérés, lisibles de loin : chaque survivant reconnaissable
   à sa silhouette et à une couleur d'accessoire (capuche, écharpe) même dans le noir.
   Le Rongeur : silhouette voûtée et allongée, clairement non humaine, jamais vue en pleine lumière.
-- **Niveau de détail** : low poly stylisé, couleurs unies plutôt que textures (cohérent avec la génération
-  Blender par script et le budget téléphone). Le détail vient de l'éclairage et du brouillard.
+- **Niveau de détail** : clair-obscur réaliste mais pas photo : formes low poly générées par script, matériaux PBR
+  mats et désaturés, crasse et usure par textures procédurales (bruit triplanaire) plutôt que textures peintes.
+  Le détail vient de l'éclairage, du brouillard et de la crasse. Les modèles devront gagner en finesse
+  (chanfreins, irrégularités, props) pour ne pas faire « placeholder ».
+- **Lisibilité la nuit** (risque du style sur téléphone) : chaque survivant garde une silhouette et un accessoire
+  clair reconnaissables ; contre-jours et brume éclairée pour détacher les silhouettes ; l'exposition se règle
+  en playtest sur téléphone.
 - **Éclairage et ambiance** : brouillard volumétrique bon marché (fog de distance), sources de lumière
   rares et ponctuelles, ombres longues. Les flaques et l'eau du fleuve reflètent les feux.
 - **Ce qu'on ne fait pas** : pas de gore réaliste (morts suggérées, ellipses), pas de réalisme photo,
@@ -172,6 +178,7 @@ Prises :
 - Univers original (Vaudrecôte, la Lueur, la Mue), pas de licence Games Workshop.
 - Enquête plutôt que tâches, avec rôles à pouvoirs.
 - Nombre de joueurs variable.
+- Direction artistique : A, clair-obscur (2026-12-06).
 - Le Rongeur est anonyme ; le porteur doit se cacher pour muer ; le Chasseur ne tire que sur un monstre transformé.
 
 Ouvertes (recommandation du studio appliquée par défaut, réversible) :
