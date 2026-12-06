@@ -18,7 +18,7 @@ jobs:
       - name: Wake the server and check the WebSocket handshake
         run: |
           for i in $(seq 36); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 \
+            code=$(curl -s --http1.1 -o /dev/null -w "%{http_code}" --max-time 10 \
               -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" \
               -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" "https://$SERVER/" || true)
             echo "attempt $i: HTTP $code"
