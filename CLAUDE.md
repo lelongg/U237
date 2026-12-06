@@ -68,6 +68,8 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   (`net_mover.json` + `net_watcher.json`). `run_scenario.sh --join URL` connecte un seul client
   (`net_fallback.json` se lance avec `--join` vers un port fermé).
 - `node tools/web_net_check.js <url_page> <ws_url> <dossier>` : deux onglets Chromium du build web sur un serveur, captures avant/après.
+- Serveur en ligne : `server/Dockerfile` (Godot headless, port lu dans `$PORT`) déployé sur Render (offre gratuite, `render.yaml`,
+  région Francfort, wss fourni par Render, s'endort après 15 min sans joueur). `.github/workflows/server.yml` construit l'image et la teste à chaque PR.
 - Les nœuds d'un personnage portent le même nom sur tous les pairs : `Player` pour le pair 1, `Player<id>` sinon, `Bot<n>`.
 - La logique de jeu (porteur, mue, attaque, morts, rôles) ne tourne que sur le serveur et n'est pas encore répliquée aux clients.
 
