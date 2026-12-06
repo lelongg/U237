@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <client_scenario.json>... [--renderer forward_plus|gl_compatibility] [--video]" >&2; exit 2; }
+usage() { echo "usage: $0 <client_scenario.json>... [--renderer forward_plus|gl_compatibility] [--video] [--fps N] [--latency ONE_WAY_MS[:JITTER_MS]]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PORT="${NET_PORT:-8910}"
 SCENARIOS=()
 OPTS=()
+LATENCY=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --video) OPTS+=(--video) ;;
     --renderer) OPTS+=(--renderer "$2"); shift ;;
+    --latency) LATENCY="$2"; shift ;;
+    --fps) OPTS+=(--fps "$2"); shift ;;
     *.json) SCENARIOS+=("$1") ;;
     *) usage ;;
   esac
@@ -35,13 +38,24 @@ if ! grep -q "listening on port" "$SERVER_LOG"; then
   exit 1
 fi
 
+CLIENT_PORT="$PORT"
+if [ -n "$LATENCY" ]; then
+  CLIENT_PORT=$((PORT + 1))
+  JITTER=0
+  [[ "$LATENCY" == *:* ]] && JITTER="${LATENCY#*:}"
+  python3 "$ROOT/tools/latency_proxy.py" "$CLIENT_PORT" "$PORT" "${LATENCY%%:*}" "$JITTER" >"$ROOT/out/net_proxy.log" 2>&1 &
+  PROXY=$!
+  trap 'kill $SERVER $PROXY 2>/dev/null' EXIT
+  sleep 0.5
+fi
+
 PIDS=()
 for s in "${SCENARIOS[@]}"; do
   HOW="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("net_client", "join"))' "$s")"
   if [ "$HOW" = menu ]; then
-    "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --online-menu "ws://127.0.0.1:$PORT" &
+    "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --online-menu "ws://127.0.0.1:$CLIENT_PORT" &
   else
-    "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --join "ws://127.0.0.1:$PORT" &
+    "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --join "ws://127.0.0.1:$CLIENT_PORT" &
   fi
   PIDS+=($!)
 done

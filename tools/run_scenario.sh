@@ -27,6 +27,7 @@ NAME="$(basename "$SCENARIO" .json)"
 SCENE=()
 SCENE_PATH="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("scene", ""))' "$SCENARIO")"
 [ -n "$SCENE_PATH" ] && SCENE=("$SCENE_PATH")
+REALTIME="$(python3 -c 'import json, sys; print(int(json.load(open(sys.argv[1])).get("realtime", False)))' "$SCENARIO")"
 OUT="$ROOT/out/$NAME"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
@@ -47,10 +48,16 @@ if [ "$VIDEO" = 1 ]; then
 fi
 
 START=$(date +%s.%N)
-xvfb-run -a -s "-screen 0 1280x720x24" \
-  godot --path "$ROOT/game" --audio-driver Dummy --rendering-method "$RENDERER" "${DRIVER[@]}" \
-  --fixed-fps "$FPS" --resolution 960x540 "${MOVIE[@]}" "${SCENE[@]}" \
-  -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1
+if [ "$REALTIME" = 1 ]; then
+  RENDERER=headless
+  godot --headless --path "$ROOT/game" --audio-driver Dummy --max-fps "$FPS" "${SCENE[@]}" \
+    -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1
+else
+  xvfb-run -a -s "-screen 0 1280x720x24" \
+    godot --path "$ROOT/game" --audio-driver Dummy --rendering-method "$RENDERER" "${DRIVER[@]}" \
+    --fixed-fps "$FPS" --resolution 960x540 "${MOVIE[@]}" "${SCENE[@]}" \
+    -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1
+fi
 CODE=$?
 END=$(date +%s.%N)
 

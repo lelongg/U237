@@ -173,6 +173,7 @@ func dump_state() -> Dictionary:
 		"carrier_has_role": carrier != null and carrier.character.has_node("Role"),
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
 		"traces_visible": Carrier.traces_visible,
+		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
 	}
 
 

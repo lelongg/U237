@@ -7,14 +7,6 @@
 [sub_resource type="SphereShape3D" id="camera_probe"]
 radius = 0.15
 
-[sub_resource type="SceneReplicationConfig" id="input_sync"]
-properties/0/path = NodePath(".:direction")
-properties/0/spawn = false
-properties/0/replication_mode = 1
-properties/1/path = NodePath(".:gaze")
-properties/1/spawn = false
-properties/1/replication_mode = 1
-
 [node name="PlayerInput" type="Node3D"]
 script = ExtResource("1")
 
@@ -40,5 +32,3 @@ fov = 70.0
 [node name="PhantomCameraHost" type="Node" parent="Camera3D"]
 script = ExtResource("3")
 
-[node name="InputSync" type="MultiplayerSynchronizer" parent="."]
-replication_config = SubResource("input_sync")
