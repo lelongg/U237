@@ -1,0 +1,50 @@
+name: Render ops
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: status, configure (Dockerfile path + deploy) or deploy
+        required: true
+        default: status
+
+env:
+  SERVICE: u237-server
+  API: https://api.render.com/v1
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          [ -n "$RENDER_API_KEY" ] || { echo "secret RENDER_API_KEY missing"; exit 1; }
+          api() { curl -sS -H "Authorization: Bearer $RENDER_API_KEY" -H "Accept: application/json" -H "Content-Type: application/json" "$@"; }
+          svc=$(api "$API/services?name=$SERVICE&limit=1")
+          id=$(echo "$svc" | jq -r '.[0].service.id')
+          owner=$(echo "$svc" | jq -r '.[0].service.ownerId')
+          [ "$id" != null ] || { echo "service $SERVICE not found: $svc"; exit 1; }
+          echo "== service $id"
+          echo "$svc" | jq '.[0].service | {name, type, suspended, repo, branch, autoDeploy, serviceDetails}'
+          case "$ACTION" in
+            configure)
+              api -X PATCH "$API/services/$id" \
+                -d '{"serviceDetails":{"envSpecificDetails":{"dockerfilePath":"./server/Dockerfile","dockerContext":"."}}}' \
+                | jq '{serviceDetails}'
+              api -X POST "$API/services/$id/deploys" -d '{"clearCache":"clear"}' | jq '{id, status}'
+              ;;
+            deploy)
+              api -X POST "$API/services/$id/deploys" -d '{"clearCache":"do_not_clear"}' | jq '{id, status}'
+              ;;
+          esac
+          echo "== deploys"
+          api "$API/services/$id/deploys?limit=5" | jq -r '.[].deploy | "\(.createdAt) \(.status) \(.commit.id // "-" | .[0:7]) \(.commit.message // "" | split("\n")[0])"'
+          for t in build app; do
+            echo "== $t logs"
+            api "$API/logs?ownerId=$owner&resource=$id&type=$t&limit=80&direction=backward" \
+              | jq -r '.logs | reverse | .[] | "\(.timestamp) \(.message)"' || true
+          done
