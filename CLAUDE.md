@@ -2,6 +2,7 @@
 
 ## Layout
 - `game/` : projet Godot 4.7 (GDScript). `scripts/harness.gd` est un autoload qui rejoue un scénario.
+- `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré).
 - `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
 - `tools/blender/*.py` : assets générés par script Blender (bpy), exportés en `.glb` dans `game/assets/`.
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.

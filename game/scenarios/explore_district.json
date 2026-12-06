@@ -1,0 +1,24 @@
+{
+  "name": "explore_district",
+  "description": "Le joueur traverse la place, tourne la caméra au clavier vers l'est et marche jusqu'à la rue circulaire : déplacement relatif à la caméra, personnage visible, caméra hors des murs.",
+  "steps": [
+    {"at": 10, "do": "screenshot", "name": "00_square"},
+    {"at": 11, "do": "press", "action": "move_forward"},
+    {"at": 56, "do": "release", "action": "move_forward"},
+    {"at": 57, "do": "press", "action": "camera_right"},
+    {"at": 95, "do": "release", "action": "camera_right"},
+    {"at": 96, "do": "screenshot", "name": "01_turned_east"},
+    {"at": 96, "do": "assert", "key": "Player.camera.yaw", "lt": -1.4},
+    {"at": 96, "do": "assert", "key": "Player.camera.yaw", "gt": -1.75},
+    {"at": 97, "do": "press", "action": "move_forward"},
+    {"at": 250, "do": "release", "action": "move_forward"},
+    {"at": 255, "do": "screenshot", "name": "02_ring_street"},
+    {"at": 255, "do": "dump", "name": "02_ring_street"},
+    {"at": 255, "do": "assert", "key": "Player.position.0", "gt": 9.0},
+    {"at": 255, "do": "assert", "key": "Player.position.2", "gt": 2.5},
+    {"at": 255, "do": "assert", "key": "Player.position.2", "lt": 3.5},
+    {"at": 255, "do": "assert", "key": "Player.camera.inside_geometry", "equals": false},
+    {"at": 255, "do": "assert", "key": "Player.camera.body_visible", "equals": 1.0},
+    {"at": 260, "do": "quit"}
+  ]
+}
