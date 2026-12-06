@@ -35,7 +35,7 @@ _(hypothèse, à valider ou remplacer par le producteur)_
   murer la ville. Les quartiers sont à moitié effondrés, inondés par endroits,
   envahis de rats et de brouillard. Les cloches du beffroi sonnent encore, personne ne sait qui les tire.
 - **La Lueur** : c'est notre équivalent de la malepierre, en version « réelle » : une richesse qui ronge.
-  Tout le monde en veut (elle achète une place dans le convoi de sortie, elle alimente certaines tâches),
+  Tout le monde en veut (elle achète une place dans le convoi de sortie, elle trahit qui l'a touchée),
   mais s'en approcher expose. Le monstre est plus fort près des filons. Elle éclaire faiblement la nuit,
   ce qui en fait aussi un repère et un piège. _(hypothèse : son rôle exact dans la boucle est à prototyper)_
 - **Les joueurs** : des survivants retranchés dans un quartier (pilleurs, prêtre défroqué, soldat déserteur,
@@ -65,35 +65,79 @@ d'un design existant.
 ## Boucle de jeu
 _(hypothèse : recommandation du studio, fondée sur les jeux qui ont fait leurs preuves)_
 
+Choix du producteur : **enquête plutôt que tâches**, avec des **rôles à pouvoirs** hérités du Loup-garou.
+
 Patterns éprouvés repris :
-- **Loup-garou / Mafia** : alternance jour (débat, vote) / nuit (le traître agit), élimination par vote.
-- **Among Us** : tâches courtes qui occupent les innocents, les dispersent et créent des alibis ;
-  réunion d'urgence et signalement de cadavre ; délai entre deux meurtres ; sabotages qui forcent à se regrouper.
-- **Project Winter / Dread Hunger** : objectif de survie commun dont le traître peut saboter les ressources ;
-  2 traîtres pour 8 joueurs ; victoire des innocents par objectif ou par élimination.
+- **Loup-garou / Mafia** : alternance jour (débat, vote) / nuit (le traître agit), élimination par vote,
+  rôles secrets à pouvoirs distribués au hasard.
+- **Among Us** : réunion d'urgence et signalement de cadavre ; délai entre deux meurtres.
+- **Jeux d'enquête à indices physiques (Murder Mystery de Roblox, Deceit, Trouble in Terrorist Town)** :
+  les preuves sont des objets du monde qu'on examine ; le pouvoir d'un rôle donne une information
+  que les autres doivent croire ou non.
 - **Jeux à voix de proximité (Lockdown Protocol...)** : on n'entend que ceux qui sont près de soi,
   ce qui rend les rencontres en 3D décisives.
 
 **Nombre de joueurs variable** (demande du producteur) : une partie se lance de 4 à 10 joueurs.
-Comme dans Among Us, l'hôte règle le salon et le jeu propose des valeurs par défaut selon le nombre :
+Comme dans Among Us, l'hôte règle le salon (rôles actifs compris) et le jeu propose des valeurs par défaut :
 
-| Joueurs | Porteurs de la Mue | Durée visée |
-|---|---|---|
-| 4 à 6 | 1 | ~10 min |
-| 7 à 10 | 2 | ~15 min |
+| Joueurs | Porteurs de la Mue | Rôles spéciaux villageois | Durée visée |
+|---|---|---|---|
+| 4 à 6 | 1 | 2 | ~10 min |
+| 7 à 10 | 2 | 3 à 4 | ~15 min |
 
-Ce qui doit s'adapter au nombre _(hypothèse, à régler en playtest)_ : nombre de tâches et de feux à tenir,
-délai entre deux attaques, durée du jour et du conseil, taille du quartier ouvert (on ferme des rues à petit effectif).
+Ce qui doit s'adapter au nombre _(hypothèse, à régler en playtest)_ : nombre d'indices posés, délai entre
+deux attaques, durée du jour et du conseil, taille du quartier ouvert (on ferme des rues à petit effectif).
 
-Déroulé proposé d'une partie (exemple à 8 joueurs, 2 porteurs de la Mue, 3 cycles) :
-1. **Jour (3 min)** : chacun reçoit des tâches dans le quartier (porter du bois au feu de garde, filtrer l'eau,
-   barricader une porte). Les porteurs de la Mue font semblant et peuvent saboter discrètement.
+### L'enquête
+_(hypothèse)_ Le jour, il n'y a pas de tâches à faire : on fouille le quartier. Chaque attaque nocturne et chaque
+déplacement du monstre laisse des **indices physiques** que n'importe qui peut trouver et examiner :
+- le corps (heure de la mort, blessures) et ce qu'il tenait ;
+- des traces (boue, sang, griffures) qui mènent vers un lieu ;
+- les portes forcées, les objets déplacés, les lampes éteintes ;
+- la poussière de Lueur : le porteur de la Mue en garde sur lui après sa transformation.
+
+Un indice dit **où** et **quand**, rarement **qui** : le « qui » vient des alibis, des pouvoirs et du débat.
+Les indices dispersent les joueurs comme le font les tâches d'Among Us, et la dispersion donne au monstre
+ses occasions.
+
+### Rôles
+Proposés par le producteur, en version temps réel 3D :
+- **La Petite Fille** : peut se cacher (tonneaux, recoins, sous les étals) et espionner la nuit sans être vue.
+  Si un monstre la trouve, elle meurt. Elle voit des choses, mais ne peut rien prouver.
+- **La Voyante** : une fois par nuit, regarde un joueur et apprend s'il porte la Mue.
+- **Le Chasseur** : voit les traces fraîches du monstre (lisibles par lui seul) et possède une arme
+  à un coup. S'il tue un innocent, il meurt de honte ou perd son arme _(hypothèse, pour éviter le tir au hasard)_.
+
+Idées du studio _(hypothèses, à trier par le producteur)_ :
+- **L'Apothicaire** (la Sorcière du Loup-garou) : une potion qui sauve une victime, un poison qui tue. Une fois chacun.
+- **Le Médecin à bec** : autopsie un corps : heure exacte de la mort et un détail sur le tueur
+  (sa taille, une couleur de vêtement aperçue).
+- **Le Sonneur** : depuis le beffroi, voit les torches allumées dans le quartier la nuit, donc qui est dehors.
+- **Le Mineur** : sait mesurer la Lueur ; il peut dire qui en porte des traces, sans savoir si c'est
+  par la Mue ou parce qu'il a fouillé près d'un filon.
+- **Le Garde** (le Salvateur) : protège une porte ou un joueur pour la nuit.
+- **Le Fossoyeur** (le Chaman) : peut entendre un mort une fois ; le mort peut lui dire un seul mot.
+- **Le Vieux Soldat** (l'Ancien) : survit à la première attaque, ce qui révèle le monstre qui l'a attaqué.
+
+Côté monstre :
+- **Le Porteur de la Mue** : humain le jour, Rongeur la nuit.
+- **Le Contaminé** _(idée)_ : humain qui sert le monstre sans se transformer ; il peut effacer des indices
+  ou en poser de faux. Il apparaît humain à la Voyante.
+
+Rôle neutre :
+- **Le Pilleur** _(idée)_ : gagne seul s'il quitte la ville avec assez de Lueur, quel que soit le camp vainqueur.
+
+### Déroulé d'une partie
+Exemple à 8 joueurs, 2 porteurs de la Mue, 3 cycles :
+1. **Jour (3 min)** : on fouille le quartier, on examine les indices de la nuit, on se croise et on parle
+   (voix de proximité). Les porteurs de la Mue jouent les enquêteurs et peuvent brouiller les pistes.
 2. **Nuit (2 min)** : brouillard, lumière réduite aux torches. Les porteurs peuvent se transformer et tuer,
-   avec un délai entre deux attaques. Les autres doivent rester près des feux et des groupes.
+   avec un délai entre deux attaques. Les rôles de nuit agissent (Voyante, Petite Fille, Garde...).
+   Les autres restent près des feux et des groupes.
 3. **Conseil au beffroi (2 min)** : à l'aube, ou à tout moment quand on découvre un corps et sonne la cloche.
-   Débat, puis vote pour envoyer quelqu'un au bûcher (ou personne).
-4. **Fin** : les survivants gagnent s'ils tiennent jusqu'à l'aube du 3e jour ou brûlent tous les porteurs ;
-   les porteurs gagnent s'ils sont aussi nombreux que les humains ou si tous les feux s'éteignent.
+   Débat, puis vote pour envoyer quelqu'un au bûcher (ou personne). Le rôle du brûlé est révélé _(hypothèse)_.
+4. **Fin** : les villageois gagnent s'ils brûlent tous les porteurs ou tiennent jusqu'à l'aube du 3e jour ;
+   les porteurs gagnent s'ils sont aussi nombreux que les humains.
 
 ## Plateformes
 - Téléphone (navigateur) pour les playtests ; plateformes de sortie à décider.
@@ -130,9 +174,9 @@ Pour chaque question, la recommandation du studio est en premier.
    - **4 à 10 joueurs** (recommandé) : 4 permet de playtester à peu, 10 est le haut de gamme du genre
      (au-delà, les conseils deviennent trop longs).
    - 6 à 12 joueurs : plus riche en déduction, mais difficile à réunir pour tester.
-4. **Ce qui occupe les innocents** :
-   - **Tâches de survie qui créent des alibis** (recommandé) : éprouvé par Among Us et Project Winter.
-   - Enquête pure (indices à collecter, analyser des traces) : plus original, plus long à concevoir et à équilibrer.
+4. **Rôles** : enquête et rôles à pouvoirs, décidé par le producteur. Reste à trier la liste de rôles :
+   le studio recommande de prototyper avec 4 rôles (Voyante, Chasseur, Petite Fille, Médecin à bec),
+   puis d'en ajouter un par playtest.
 5. **Communication** :
    - **Voix de proximité + chat au conseil** (recommandé, à confirmer techniquement sur navigateur).
    - Texte et émotes seulement : plus simple, moins de tension.
