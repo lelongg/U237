@@ -36,7 +36,14 @@ func _box(box_name: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	add_child(body)
 
 
-func _prop(scene: PackedScene, base: String, pos: Vector3, half: Vector3, center_y: float, cylinder := false) -> void:
+func _prop(
+	scene: PackedScene,
+	base: String,
+	pos: Vector3,
+	half: Vector3,
+	center_y: float,
+	cylinder := false
+) -> void:
 	var body := StaticBody3D.new()
 	body.name = base
 	body.position = pos

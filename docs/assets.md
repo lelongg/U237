@@ -1,0 +1,35 @@
+# Assets
+
+## Pipeline
+- Les modèles sont générés par script : `tools/blender/*.py` (bpy) → `game/assets/*.glb`.
+  Le script est la source de vérité, le `.glb` est un artefact régénéré par `make_assets.py`.
+- Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
+  avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.
+
+## Conventions
+- **Échelle** : 1 unité = 1 mètre. Un personnage adulte fait ~1,8 m.
+- **Orientation** : Blender est Z-up, Godot Y-up ; l'export glTF convertit. Dans Godot l'asset est debout,
+  face à -Z (l'avant d'un nœud Godot).
+- **Origine** : au sol, centrée (les pieds pour un personnage, la base pour un prop).
+- **Nommage** : `snake_case`, préfixe de catégorie : `char_`, `prop_`, `env_`, `fx_`, `ui_`
+  (ex. `prop_crate.glb`). Les assets existants seront renommés quand ils seront retouchés.
+- **Matériaux** : PBR, couleur de base plutôt que textures tant que l'art bible ne demande pas autre chose.
+
+## Budgets (cible téléphone, à confirmer à la vertical slice)
+
+| Catégorie | Triangles | Textures |
+|---|---|---|
+| Personnage principal | ≤ 15 k | ≤ 1024² |
+| Prop | ≤ 2 k | ≤ 512² |
+| Élément de décor | ≤ 5 k | ≤ 1024² |
+| Scène entière visible | ≤ 150 k | |
+
+`make_assets.py` affiche le nombre de triangles de chaque asset généré pour vérifier le budget.
+
+## Review d'un asset
+Avant merge, la PR contient une capture in-game de l'asset (scénario dédié si besoin) et on vérifie :
+- debout, à la bonne échelle à côté du joueur, origine au sol, rien qui flotte ou s'enfonce ;
+- collision cohérente avec le visuel (le joueur ne traverse pas, ne bute pas sur du vide) ;
+- dans le budget ;
+- conforme à l'art bible (`docs/vision.md`). Un nouvel élément de style (palette, silhouette, ambiance)
+  passe par le producteur : label `needs:producer` et capture dans la PR.

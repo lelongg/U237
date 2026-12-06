@@ -1,8 +1,8 @@
 extends CharacterBody3D
 
-@export var speed := 4.0
-
 const BODY_SAMPLES := [-0.9, 0.0, 0.8]
+
+@export var speed := 4.0
 
 @onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
@@ -27,7 +27,9 @@ func body_visibility(from: Vector3) -> float:
 	var space := get_world_3d().direct_space_state
 	var seen := 0
 	for h in BODY_SAMPLES:
-		var ray := PhysicsRayQueryParameters3D.create(from, global_position + Vector3(0, h, 0), 0xFFFFFFFF, [get_rid()])
+		var ray := PhysicsRayQueryParameters3D.create(
+			from, global_position + Vector3(0, h, 0), 0xFFFFFFFF, [get_rid()]
+		)
 		if space.intersect_ray(ray).is_empty():
 			seen += 1
 	return seen / float(BODY_SAMPLES.size())
@@ -36,7 +38,9 @@ func body_visibility(from: Vector3) -> float:
 func dump_state() -> Dictionary:
 	var space := get_world_3d().direct_space_state
 	var head := global_position + Vector3(0, 1.5, 0)
-	var ray := PhysicsRayQueryParameters3D.create(head, camera.global_position, 0xFFFFFFFF, [get_rid()])
+	var ray := PhysicsRayQueryParameters3D.create(
+		head, camera.global_position, 0xFFFFFFFF, [get_rid()]
+	)
 	var hit := space.intersect_ray(ray)
 	var point := PhysicsPointQueryParameters3D.new()
 	point.position = camera.global_position
@@ -45,7 +49,8 @@ func dump_state() -> Dictionary:
 		"position": _v(global_position),
 		"velocity": _v(velocity),
 		"on_floor": is_on_floor(),
-		"camera": {
+		"camera":
+		{
 			"position": _v(camera.global_position),
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
