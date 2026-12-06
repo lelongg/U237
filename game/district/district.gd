@@ -46,6 +46,34 @@ const BRAZIERS := [
 ]
 const TORCH_COLOR := Color(1, 0.6, 0.25)
 const TORCH_RANGE := 8.0
+const WAYPOINTS := [
+	Vector3(-5, 0, 0),
+	Vector3(5, 0, 0),
+	Vector3(0, 0, 6),
+	Vector3(0, 0, -6),
+	Vector3(-10, 0, 0),
+	Vector3(10, 0, 0),
+	Vector3(0, 0, -10),
+	Vector3(0, 0, 10),
+	Vector3(-10, 0, -10),
+	Vector3(10, 0, -10),
+	Vector3(-10, 0, 10),
+	Vector3(10, 0, 10),
+	Vector3(17, 0, 2.93),
+	Vector3(-17, 0, 2.93),
+	Vector3(2.93, 0, 17),
+	Vector3(-2.93, 0, -17),
+	Vector3(17, 0, 17),
+	Vector3(-17, 0, 17),
+	Vector3(17, 0, -17),
+	Vector3(-17, 0, -17),
+	Vector3(23, 0, 10),
+	Vector3(-23, 0, -10),
+	Vector3(10, 0, 23),
+	Vector3(-10, 0, -23),
+	Vector3(23, 0, 23),
+	Vector3(-23, 0, -23),
+]
 const RUBBLE := [
 	[Vector3(23, 0, 0), Vector3(2, 1.6, 2.5)],
 	[Vector3(-6, 0, -23), Vector3(2.5, 1.8, 2)],
