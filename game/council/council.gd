@@ -153,8 +153,9 @@ func _seat_characters() -> void:
 
 
 func _release_characters() -> void:
-	for body: Character in characters.get_children():
-		body.frozen = false
+	for child in characters.get_children():
+		if child is Character:
+			child.frozen = false
 	if _pyre:
 		_pyre.queue_free()
 		_pyre = null
