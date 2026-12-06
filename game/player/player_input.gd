@@ -20,6 +20,8 @@ var _screen_history: Array[Vector2] = []
 var _screen_jitter := 0.0
 var _distance_jump := 0.0
 var _big_jumps := 0
+var _yaw_jump := 0.0
+var _last_yaw := 0.0
 var _last_distance := -1.0
 
 @onready var character: Character = get_parent()
@@ -47,12 +49,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var half := get_viewport().get_visible_rect().size.x * 0.5
 		if event.pressed and event.position.x > half:
-			_camera_touches[event.index] = true
+			_camera_touches[event.index] = event.position
 		elif not event.pressed:
 			_camera_touches.erase(event.index)
 	elif event is InputEventScreenDrag:
 		if _camera_touches.has(event.index):
-			_orbit(event.relative * touch_sensitivity)
+			_orbit((event.position - _camera_touches[event.index]) * touch_sensitivity)
+			_camera_touches[event.index] = event.position
 	elif event is InputEventMouseMotion:
 		if (
 			event.device != InputEvent.DEVICE_ID_EMULATION
@@ -74,6 +77,8 @@ func reset_smoothness() -> void:
 	_screen_jitter = 0.0
 	_distance_jump = 0.0
 	_big_jumps = 0
+	_yaw_jump = 0.0
+	_last_yaw = yaw
 	_last_distance = -1.0
 
 
@@ -105,6 +110,7 @@ func dump_extra() -> Dictionary:
 			"screen_jitter_px": snappedf(_screen_jitter, 0.01),
 			"distance_jump": snappedf(_distance_jump, 0.01),
 			"big_jumps": _big_jumps,
+			"yaw_jump": snappedf(_yaw_jump, 0.001),
 		},
 	}
 
@@ -115,6 +121,8 @@ func _orbit(delta: Vector2) -> void:
 
 
 func _measure_smoothness() -> void:
+	_yaw_jump = maxf(_yaw_jump, absf(yaw - _last_yaw))
+	_last_yaw = yaw
 	var head := character.get_global_transform_interpolated().origin + HEAD_OFFSET
 	_screen_history.append(camera.unproject_position(head))
 	if _screen_history.size() > 3:
