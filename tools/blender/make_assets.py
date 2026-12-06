@@ -19,6 +19,18 @@ def material(name, rgb, roughness=0.6, metallic=0.0):
     return mat
 
 
+def report_triangles(name):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    tris = 0
+    for obj in bpy.context.scene.objects:
+        if obj.type == "MESH":
+            mesh = obj.evaluated_get(depsgraph).to_mesh()
+            mesh.calc_loop_triangles()
+            tris += len(mesh.loop_triangles)
+            obj.evaluated_get(depsgraph).to_mesh_clear()
+    print(f"{name}: {tris} triangles")
+
+
 wood = material("Wood", (0.45, 0.27, 0.12), 0.8)
 iron = material("Iron", (0.25, 0.25, 0.27), 0.35, 1.0)
 
@@ -42,6 +54,7 @@ bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
 body.name = "Crate"
 
+report_triangles("crate.glb")
 bpy.ops.export_scene.gltf(filepath=str(out_dir / "crate.glb"), export_format="GLB", export_apply=True, use_selection=False)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -51,6 +64,7 @@ pillar = bpy.context.active_object
 pillar.name = "Pillar"
 pillar.data.materials.append(stone)
 bpy.ops.object.shade_flat()
+report_triangles("pillar.glb")
 bpy.ops.export_scene.gltf(filepath=str(out_dir / "pillar.glb"), export_format="GLB", export_apply=True)
 
 print(f"exported: {sorted(p.name for p in out_dir.glob('*.glb'))}")

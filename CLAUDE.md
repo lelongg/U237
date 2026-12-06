@@ -7,6 +7,15 @@
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
 
+## Studio
+Gérald est producteur/éditeur : vision, fun, direction artistique, scope, go/no-go aux jalons.
+Les sessions Claude sont le studio et décident du reste. Lire avant de travailler :
+- `docs/studio.md` : rôles, jalons, flux d'une tâche, Definition of Done, bugs.
+- `docs/code.md` : standards GDScript et structure. `tools/lint.sh` doit passer.
+- `docs/assets.md` : échelle, orientation, nommage, budgets, review d'asset.
+- `docs/review.md` : checklist de review avant merge.
+- `docs/vision.md` : vision et art bible, tenues par le producteur.
+
 ## Solutions éprouvées d'abord
 Avant de coder une solution à un problème technique (caméra, physique, navigation, UI, shaders, réseau...),
 chercher la solution existante : nœud ou fonction intégrée de Godot, docs officielles, démos `godot-demo-projects`,
@@ -22,8 +31,9 @@ Avant de rendre la main après tout changement de gameplay, caméra, scène, ass
 4. **Ouvrir et regarder** les PNG de `out/<nom>/` et `contact_sheet.png`. Décrire en une phrase ce qu'on voit.
    Une assertion verte ne suffit pas : vérifier cadrage, personnage visible, rien qui traverse un mur,
    pas d'écran noir, assets à la bonne échelle et orientés vers le haut.
-5. Si le changement n'est couvert par aucun scénario, en ajouter un (avec au moins une assertion et une capture).
-6. Dans le message de fin, joindre ou citer la capture regardée et dire ce qui n'a PAS été vérifié.
+5. `tools/lint.sh` passe.
+6. Si le changement n'est couvert par aucun scénario, en ajouter un (avec au moins une assertion et une capture).
+7. Dans le message de fin, joindre ou citer la capture regardée et dire ce qui n'a PAS été vérifié.
 
 Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build.
 

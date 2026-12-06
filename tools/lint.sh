@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if ! command -v gdlint >/dev/null; then
+  pip install --break-system-packages -q "gdtoolkit==4.*"
+fi
+
+mapfile -t files < <(git ls-files '*.gd')
+if [[ "${1:-}" == "--fix" ]]; then
+  gdformat "${files[@]}"
+else
+  gdformat --check "${files[@]}"
+fi
+gdlint "${files[@]}"
