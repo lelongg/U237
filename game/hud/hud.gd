@@ -16,6 +16,7 @@ var _notice_tween: Tween
 @onready var notice_label: Label = %NoticeLabel
 @onready var mutate_button: Button = %MutateButton
 @onready var attack_button: Button = %AttackButton
+@onready var power_button: Button = %PowerButton
 
 
 func _ready() -> void:
@@ -23,6 +24,8 @@ func _ready() -> void:
 	notice_label.modulate.a = 0.0
 	mutate_button.pressed.connect(_press_action.bind(&"mutate"))
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
+	power_button.pressed.connect(_press_action.bind(&"power"))
+	show_power("")
 	show_actions("", false)
 
 
@@ -51,11 +54,17 @@ func show_actions(mutate_text: String, can_attack: bool) -> void:
 	attack_button.visible = can_attack
 
 
+func show_power(text: String) -> void:
+	power_button.visible = not text.is_empty()
+	power_button.text = text
+
+
 func dump_state() -> Dictionary:
 	return {
 		"notice": notice_label.text if notice_label.modulate.a > 0.0 else "",
 		"mutate_button": mutate_button.visible,
 		"attack_button": attack_button.visible,
+		"power_button": power_button.text if power_button.visible else "",
 	}
 
 
