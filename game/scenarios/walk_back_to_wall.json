@@ -1,0 +1,18 @@
+{
+  "name": "walk_back_to_wall",
+  "description": "Le joueur recule jusqu'au mur sud. La caméra ne doit jamais traverser la géométrie.",
+  "steps": [
+    {"at": 10, "do": "screenshot", "name": "00_start"},
+    {"at": 10, "do": "dump", "name": "00_start"},
+    {"at": 11, "do": "press", "action": "move_back"},
+    {"at": 60, "do": "screenshot", "name": "01_mid"},
+    {"at": 60, "do": "assert", "key": "Player.camera.inside_geometry", "equals": false},
+    {"at": 140, "do": "release", "action": "move_back"},
+    {"at": 145, "do": "screenshot", "name": "02_against_wall"},
+    {"at": 145, "do": "dump", "name": "02_against_wall"},
+    {"at": 145, "do": "assert", "key": "Player.camera.inside_geometry", "equals": false},
+    {"at": 145, "do": "assert", "key": "Player.camera.view_blocked", "equals": false},
+    {"at": 145, "do": "assert", "key": "Player.camera.body_visible", "equals": 1.0},
+    {"at": 150, "do": "quit"}
+  ]
+}

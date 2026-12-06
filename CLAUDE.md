@@ -1,0 +1,47 @@
+# U237 (Godot 4 + Blender)
+
+## Layout
+- `game/` : projet Godot 4.7 (GDScript). `scripts/harness.gd` est un autoload qui rejoue un scénario.
+- `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
+- `tools/blender/*.py` : assets générés par script Blender (bpy), exportés en `.glb` dans `game/assets/`.
+- `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
+- `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
+
+## Solutions éprouvées d'abord
+Avant de coder une solution à un problème technique (caméra, physique, navigation, UI, shaders, réseau...),
+chercher la solution existante : nœud ou fonction intégrée de Godot, docs officielles, démos `godot-demo-projects`,
+addon reconnu, pattern standard de l'industrie. Il est rare d'avoir à innover. Ne coder une solution maison que si
+rien d'existant ne convient, et dire pourquoi dans la PR. Exemple : collision caméra → `SpringArm3D`, pas un raycast maison.
+
+## Règle de livraison (obligatoire)
+Avant de rendre la main après tout changement de gameplay, caméra, scène, asset ou shader :
+1. Si un asset Blender a changé : `python3 tools/blender/make_assets.py -- game/assets`.
+2. Lancer au moins un scénario qui touche la zone modifiée :
+   `tools/run_scenario.sh game/scenarios/<nom>.json --video`
+3. Lire `out/<nom>/report.json` : `passed` doit être `true`, et `run_meta.json` doit avoir `engine_errors: 0`.
+4. **Ouvrir et regarder** les PNG de `out/<nom>/` et `contact_sheet.png`. Décrire en une phrase ce qu'on voit.
+   Une assertion verte ne suffit pas : vérifier cadrage, personnage visible, rien qui traverse un mur,
+   pas d'écran noir, assets à la bonne échelle et orientés vers le haut.
+5. Si le changement n'est couvert par aucun scénario, en ajouter un (avec au moins une assertion et une capture).
+6. Dans le message de fin, joindre ou citer la capture regardée et dire ce qui n'a PAS été vérifié.
+
+Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build.
+
+## Scénarios
+```json
+{"at": 10, "do": "press", "action": "move_back"}
+{"at": 60, "do": "release", "action": "move_back"}
+{"at": 60, "do": "screenshot", "name": "01_x"}
+{"at": 60, "do": "dump", "name": "01_x"}
+{"at": 60, "do": "assert", "key": "Player.camera.body_visible", "equals": 1.0}
+{"at": 60, "do": "call", "node": "Player", "method": "foo", "args": []}
+{"at": 90, "do": "quit"}
+```
+`at` est un numéro de frame (60 fps fixes, simulation déterministe via `--fixed-fps`).
+Un nœud apparaît dans les dumps s'il est dans le groupe `dumpable` et expose `dump_state() -> Dictionary`.
+Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé`.
+
+## Limites connues
+- Pas de GPU : rendu Vulkan logiciel (lavapipe) ou OpenGL (llvmpipe). ~10-30 fps réels, `--write-movie` ~6 % du temps réel.
+- `--headless` ne rend rien : toujours passer par `run_scenario.sh` (Xvfb) pour les captures.
+- Pas d'audio (driver Dummy).

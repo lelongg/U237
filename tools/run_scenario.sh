@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility]" >&2; exit 2; }
+[ $# -ge 1 ] || usage
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCENARIO="$(realpath "$1")"; shift
+VIDEO=0
+RENDERER="${GODOT_RENDERER:-forward_plus}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --video) VIDEO=1 ;;
+    --renderer) RENDERER="$2"; shift ;;
+    *) usage ;;
+  esac
+  shift
+done
+
+NAME="$(basename "$SCENARIO" .json)"
+OUT="$ROOT/out/$NAME"
+rm -rf "$OUT"; mkdir -p "$OUT"
+
+case "$RENDERER" in
+  gl_compatibility) DRIVER=(--rendering-driver opengl3) ;;
+  *) DRIVER=(--rendering-driver vulkan) ;;
+esac
+
+if [ ! -d "$ROOT/game/.godot/imported" ] || [ -n "$(find "$ROOT/game/assets" -newer "$ROOT/game/.godot" -print -quit 2>/dev/null)" ]; then
+  godot --headless --path "$ROOT/game" --import >"$OUT/import.log" 2>&1
+  touch "$ROOT/game/.godot"
+fi
+
+MOVIE=()
+if [ "$VIDEO" = 1 ]; then
+  mkdir -p "$OUT/frames"
+  MOVIE=(--write-movie "$OUT/frames/f.png")
+fi
+
+START=$(date +%s.%N)
+xvfb-run -a -s "-screen 0 1280x720x24" \
+  godot --path "$ROOT/game" --audio-driver Dummy --rendering-method "$RENDERER" "${DRIVER[@]}" \
+  --fixed-fps 60 --resolution 960x540 "${MOVIE[@]}" \
+  -- --scenario="$SCENARIO" --out="$OUT" >"$OUT/godot.log" 2>&1
+CODE=$?
+END=$(date +%s.%N)
+
+if [ "$VIDEO" = 1 ] && ls "$OUT"/frames/*.png >/dev/null 2>&1; then
+  ffmpeg -loglevel error -y -framerate 60 -pattern_type glob -i "$OUT/frames/*.png" -c:v libx264 -pix_fmt yuv420p "$OUT/run.mp4"
+  ffmpeg -loglevel error -y -pattern_type glob -i "$OUT/frames/*.png" \
+    -vf "select='not(mod(n\,15))',scale=320:-1,tile=4x3" -frames:v 1 "$OUT/contact_sheet.png"
+  rm -rf "$OUT/frames"
+fi
+
+ERRORS=$(grep -cE "SCRIPT ERROR|^ERROR|Parse Error" "$OUT/godot.log" || true)
+printf '{"exit_code": %d, "wall_time_s": %.1f, "engine_errors": %d, "renderer": "%s"}\n' \
+  "$CODE" "$(echo "$END - $START" | bc)" "$ERRORS" "$RENDERER" > "$OUT/run_meta.json"
+
+echo "== $NAME: exit=$CODE engine_errors=$ERRORS out=$OUT"
+grep -E "SCRIPT ERROR|^ERROR|ASSERT FAILED" "$OUT/godot.log" | head -20
+ls "$OUT"
+[ "$CODE" = 0 ] && [ "$ERRORS" = 0 ]

@@ -1,0 +1,108 @@
+{
+  "events": [
+    {
+      "frame": 10,
+      "screenshot": "/home/claude/u237/out/walk_back_to_wall/00_start.png"
+    },
+    {
+      "dump": "/home/claude/u237/out/walk_back_to_wall/00_start.json",
+      "frame": 10
+    },
+    {
+      "frame": 60,
+      "screenshot": "/home/claude/u237/out/walk_back_to_wall/01_mid.png"
+    },
+    {
+      "assert": "Player.camera.inside_geometry",
+      "frame": 60,
+      "ok": true,
+      "step": {
+        "at": 60.0,
+        "do": "assert",
+        "equals": false,
+        "key": "Player.camera.inside_geometry"
+      },
+      "value": false
+    },
+    {
+      "frame": 145,
+      "screenshot": "/home/claude/u237/out/walk_back_to_wall/02_against_wall.png"
+    },
+    {
+      "dump": "/home/claude/u237/out/walk_back_to_wall/02_against_wall.json",
+      "frame": 145
+    },
+    {
+      "assert": "Player.camera.inside_geometry",
+      "frame": 145,
+      "ok": true,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "equals": false,
+        "key": "Player.camera.inside_geometry"
+      },
+      "value": false
+    },
+    {
+      "assert": "Player.camera.view_blocked",
+      "frame": 145,
+      "ok": true,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "equals": false,
+        "key": "Player.camera.view_blocked"
+      },
+      "value": false
+    },
+    {
+      "assert": "Player.camera.body_visible",
+      "frame": 145,
+      "ok": true,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "equals": 1.0,
+        "key": "Player.camera.body_visible"
+      },
+      "value": 1.0
+    }
+  ],
+  "failures": [],
+  "final_state": {
+    "fps": 13.0,
+    "frame": 150,
+    "nodes": {
+      "Player": {
+        "camera": {
+          "blocked_by": "",
+          "body_visible": 1.0,
+          "distance_to_head": 0.21,
+          "inside_geometry": false,
+          "position": [
+            0.0,
+            2.6,
+            9.44
+          ],
+          "view_blocked": false
+        },
+        "on_floor": true,
+        "position": [
+          0.0,
+          1.0,
+          9.25
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "time_s": 2.5
+  },
+  "frames": 150,
+  "passed": true,
+  "scenario": "walk_back_to_wall"
+}

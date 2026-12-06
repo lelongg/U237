@@ -1,0 +1,145 @@
+{
+  "events": [
+    {
+      "frame": 10,
+      "screenshot": "/home/claude/godot-agentic/out/walk_back_to_wall/00_start.png"
+    },
+    {
+      "dump": "/home/claude/godot-agentic/out/walk_back_to_wall/00_start.json",
+      "frame": 10
+    },
+    {
+      "frame": 60,
+      "screenshot": "/home/claude/godot-agentic/out/walk_back_to_wall/01_mid.png"
+    },
+    {
+      "assert": "Player.camera.inside_geometry",
+      "frame": 60,
+      "ok": true,
+      "step": {
+        "at": 60.0,
+        "do": "assert",
+        "equals": false,
+        "key": "Player.camera.inside_geometry"
+      },
+      "value": false
+    },
+    {
+      "frame": 145,
+      "screenshot": "/home/claude/godot-agentic/out/walk_back_to_wall/02_against_wall.png"
+    },
+    {
+      "dump": "/home/claude/godot-agentic/out/walk_back_to_wall/02_against_wall.json",
+      "frame": 145
+    },
+    {
+      "assert": "Player.camera.inside_geometry",
+      "frame": 145,
+      "ok": true,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "equals": false,
+        "key": "Player.camera.inside_geometry"
+      },
+      "value": false
+    },
+    {
+      "assert": "Player.camera.view_blocked",
+      "frame": 145,
+      "ok": false,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "equals": false,
+        "key": "Player.camera.view_blocked"
+      },
+      "value": true
+    },
+    {
+      "assert": "Player.camera.distance_to_head",
+      "frame": 145,
+      "ok": true,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "gt": 2.0,
+        "key": "Player.camera.distance_to_head"
+      },
+      "value": 5.1
+    },
+    {
+      "assert": "Player.camera.body_visible",
+      "frame": 145,
+      "ok": false,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "equals": 1.0,
+        "key": "Player.camera.body_visible"
+      },
+      "value": 0.0
+    }
+  ],
+  "failures": [
+    {
+      "assert": "Player.camera.view_blocked",
+      "frame": 145,
+      "ok": false,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "equals": false,
+        "key": "Player.camera.view_blocked"
+      },
+      "value": true
+    },
+    {
+      "assert": "Player.camera.body_visible",
+      "frame": 145,
+      "ok": false,
+      "step": {
+        "at": 145.0,
+        "do": "assert",
+        "equals": 1.0,
+        "key": "Player.camera.body_visible"
+      },
+      "value": 0.0
+    }
+  ],
+  "final_state": {
+    "fps": 9.0,
+    "frame": 150,
+    "nodes": {
+      "Player": {
+        "camera": {
+          "blocked_by": "WallSouth",
+          "body_visible": 0.0,
+          "distance_to_head": 5.1,
+          "inside_geometry": false,
+          "position": [
+            0.0,
+            3.5,
+            14.25
+          ],
+          "view_blocked": true
+        },
+        "on_floor": true,
+        "position": [
+          0.0,
+          1.0,
+          9.25
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "time_s": 2.5
+  },
+  "frames": 150,
+  "passed": false,
+  "scenario": "walk_back_to_wall"
+}
