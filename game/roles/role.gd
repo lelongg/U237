@@ -4,12 +4,14 @@ extends Node
 signal revealed(text: String)
 
 var night := false
+var role_id := "villager"
+var title := "Villageois"
 
 @onready var character: Character = get_parent()
 
 
 func role_name() -> String:
-	return "Villageois"
+	return title
 
 
 func power_label() -> String:
@@ -22,6 +24,10 @@ func can_use_power() -> bool:
 
 func use_power() -> bool:
 	return false
+
+
+func set_night(value: bool) -> void:
+	night = value
 
 
 func think_as_bot() -> void:

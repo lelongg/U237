@@ -22,6 +22,14 @@ func set_team(id: StringName, team: Team) -> void:
 	_players[id]["team"] = team
 
 
+func set_role(id: StringName, role_title: String) -> void:
+	_players[id]["role"] = role_title
+
+
+func role_of(id: StringName) -> String:
+	return _players[id].get("role", "")
+
+
 func eliminate(id: StringName, cause: StringName) -> void:
 	if not is_alive(id):
 		return
@@ -70,5 +78,5 @@ func dump_state() -> Dictionary:
 	}
 	for id in _players:
 		var p: Dictionary = _players[id]
-		state[id] = {"team": TEAM_NAMES[p["team"]], "alive": p["alive"]}
+		state[id] = {"team": TEAM_NAMES[p["team"]], "alive": p["alive"], "role": p.get("role", "")}
 	return state
