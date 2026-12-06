@@ -3,19 +3,120 @@
 Ce document appartient à Gérald. Le studio peut proposer des modifications par PR,
 mais ne les merge qu'avec son accord.
 
+> **Statut : brouillon v0 proposé par le studio.** Les passages marqués _(hypothèse)_ sont des
+> propositions du studio, pas des décisions. Les choix qui reviennent au producteur sont listés
+> en fin de document, chacun avec une recommandation.
+
 ## Pitch
-_À écrire : une phrase. Le joueur est..., il doit..., ce qui le rend unique est..._
+Dans une cité murée rongée par la peste, une poignée de survivants doit tenir jusqu'à l'aube
+du dernier jour. L'un d'eux porte la Mue : le jour il ment, la nuit il chasse. Un jeu de
+déduction sociale en 3D où l'on enquête avec ses yeux autant qu'avec sa langue.
+
+Nom de travail du monde : **Vaudrecôte** _(hypothèse, nom inventé)_. Le titre du jeu reste U237 tant
+que le producteur n'en a pas choisi un.
 
 ## Piliers
-_3 piliers au plus. Chaque fonctionnalité doit servir au moins l'un d'eux, sinon elle sort du scope._
-1. _..._
+Chaque fonctionnalité doit servir au moins l'un d'eux, sinon elle sort du scope.
+
+1. **Personne n'est sûr.** La méfiance naît de ce qu'on a vu (ou pas vu) dans le monde 3D :
+   une silhouette dans une ruelle, une porte ouverte, une trace de griffes, un alibi qui ne colle pas.
+2. **La nuit appartient au monstre.** Le cycle jour/nuit (hérité du Loup-garou) structure la partie :
+   le jour on coopère et on se surveille, la nuit on survit. La peur doit être physique, pas seulement verbale.
+3. **Parties courtes, tables bavardes.** 10 à 15 min par partie, entre amis, jouable sur téléphone.
+   Le jeu fournit les preuves et les prétextes, les joueurs fournissent le drame.
+
+## Univers (original)
+_(hypothèse, à valider ou remplacer par le producteur)_
+
+- **Le lieu** : Vaudrecôte, ancienne cité marchande bâtie sur un fleuve. Une peste (la « Grise ») a fait
+  murer la ville par ordre du roi. Les quartiers sont à moitié effondrés, inondés par endroits,
+  envahis de rats et de brouillard. Les cloches du beffroi sonnent encore, personne ne sait qui les tire.
+- **Les joueurs** : des survivants retranchés dans un quartier (pilleurs, prêtre défroqué, soldat déserteur,
+  apothicaire...). Ils doivent rallumer les feux de garde, trouver vivres et remèdes, et tenir trois nuits
+  jusqu'à l'ouverture des portes.
+- **Le traître** : un ou deux d'entre eux portent la **Mue**, une malédiction née de la peste.
+  Humain le jour, il se transforme la nuit en **Rongeur** _(nom provisoire)_ : une bête grande et voûtée,
+  à la peau grise et pelée, aux yeux laiteux, qui se déplace à quatre pattes sur les toits et dans les égouts.
+  Transformé, il est plus fort et plus rapide, mais il laisse des traces (sang, boue, griffures)
+  et doit reprendre forme humaine avant l'aube.
+- **Ton** : sombre, sale, fataliste, avec une pointe d'humour noir dans les rôles et les morts.
+  On s'inspire de références historiques et folkloriques (pestes médiévales, loups-garous,
+  médecins à bec, cités murées) qui sont du domaine public.
+
+### Note sur la propriété intellectuelle
+Warhammer, Mordheim, les Skavens et le rat-ogre sont des marques et créations de Games Workshop.
+Un jeu qui reprend leurs noms, factions, lieux ou designs reconnaissables nécessite une licence
+de Games Workshop, qui accorde ses licences jeu vidéo à des studios sous contrat et encadre de
+près les créations de fans depuis la mise à jour de sa politique IP en 2021.
+Le studio propose donc de garder le **ton** (cité en ruine maudite, guerre de bandes, monstre parmi
+les joueurs), qui n'appartient à personne, et d'inventer tout le reste : pas de comète, de pierre
+magique verte, d'hommes-rats organisés en clans, ni de brute-rat cousue de métal. Le monstre
+s'inspire du loup-garou et de la peste plutôt que d'un design existant.
+
+## Boucle de jeu
+_(hypothèse : recommandation du studio, fondée sur les jeux qui ont fait leurs preuves)_
+
+Patterns éprouvés repris :
+- **Loup-garou / Mafia** : alternance jour (débat, vote) / nuit (le traître agit), élimination par vote.
+- **Among Us** : tâches courtes qui occupent les innocents, les dispersent et créent des alibis ;
+  réunion d'urgence et signalement de cadavre ; délai entre deux meurtres ; sabotages qui forcent à se regrouper.
+- **Project Winter / Dread Hunger** : objectif de survie commun dont le traître peut saboter les ressources ;
+  2 traîtres pour 8 joueurs ; victoire des innocents par objectif ou par élimination.
+- **Jeux à voix de proximité (Lockdown Protocol...)** : on n'entend que ceux qui sont près de soi,
+  ce qui rend les rencontres en 3D décisives.
+
+Déroulé proposé d'une partie (8 joueurs, 2 porteurs de la Mue, 3 cycles) :
+1. **Jour (3 min)** : chacun reçoit des tâches dans le quartier (porter du bois au feu de garde, filtrer l'eau,
+   barricader une porte). Les porteurs de la Mue font semblant et peuvent saboter discrètement.
+2. **Nuit (2 min)** : brouillard, lumière réduite aux torches. Les porteurs peuvent se transformer et tuer,
+   avec un délai entre deux attaques. Les autres doivent rester près des feux et des groupes.
+3. **Conseil au beffroi (2 min)** : à l'aube, ou à tout moment quand on découvre un corps et sonne la cloche.
+   Débat, puis vote pour envoyer quelqu'un au bûcher (ou personne).
+4. **Fin** : les survivants gagnent s'ils tiennent jusqu'à l'aube du 3e jour ou brûlent tous les porteurs ;
+   les porteurs gagnent s'ils sont aussi nombreux que les humains ou si tous les feux s'éteignent.
 
 ## Plateformes
 - Téléphone (navigateur) pour les playtests ; plateformes de sortie à décider.
+- Multijoueur en ligne obligatoire pour ce genre : c'est le plus gros risque technique du projet
+  (réseau, salons, synchronisation). Le studio propose de le dérisquer dès le prototype _(hypothèse)_.
 
 ## Art bible
-_À écrire avec le studio à partir de références visuelles : palette, formes et silhouettes,
-niveau de détail, éclairage, ambiance, ce qu'on ne fait pas._
+_(hypothèse, à compléter avec des références visuelles choisies par le producteur)_
+
+- **Palette** : désaturée, gris-vert et brun boue le jour ; bleu nuit et noir la nuit. Une seule couleur chaude
+  forte : la lumière orangée des feux et des torches, qui signifie « sécurité ». Le rouge est réservé au sang
+  et aux traces du monstre.
+- **Formes et silhouettes** : architecture médiévale tordue (colombages penchés, toits effondrés, ponts de bois),
+  verticalité forte. Personnages trapus, exagérés, lisibles de loin : chaque survivant reconnaissable
+  à sa silhouette et à une couleur d'accessoire (capuche, écharpe) même dans le noir.
+  Le Rongeur : silhouette voûtée et allongée, clairement non humaine, jamais vue en pleine lumière.
+- **Niveau de détail** : low poly stylisé, couleurs unies plutôt que textures (cohérent avec la génération
+  Blender par script et le budget téléphone). Le détail vient de l'éclairage et du brouillard.
+- **Éclairage et ambiance** : brouillard volumétrique bon marché (fog de distance), sources de lumière
+  rares et ponctuelles, ombres longues. Les flaques et l'eau du fleuve reflètent les feux.
+- **Ce qu'on ne fait pas** : pas de gore réaliste (morts suggérées, ellipses), pas de réalisme photo,
+  pas d'éléments reconnaissables d'une licence existante (voir note PI), pas d'interface chargée.
+
+## Décisions du producteur à prendre
+Pour chaque question, la recommandation du studio est en premier.
+
+1. **Univers** : garder le monde original proposé (Vaudrecôte, la Mue) ? Ou en proposer un autre ?
+   Ou chercher une licence Games Workshop (démarche d'éditeur, coûteuse, réservée en pratique aux studios établis) ?
+2. **Vue** :
+   - **Troisième personne** (recommandé) : on lit les silhouettes et les gestes des autres, le monstre est
+     plus visible, c'est plus jouable au doigt sur téléphone, et la caméra SpringArm existe déjà.
+   - Première personne : plus de paranoïa et d'immersion, mais plus dur sur téléphone et moins lisible.
+3. **Taille de partie** :
+   - **6 à 10 joueurs, 8 visés, 1 à 2 traîtres** (recommandé) : la norme du genre.
+   - 4 à 6 joueurs : plus facile à réunir pour les playtests, mais la déduction est plus pauvre.
+4. **Ce qui occupe les innocents** :
+   - **Tâches de survie qui créent des alibis** (recommandé) : éprouvé par Among Us et Project Winter.
+   - Enquête pure (indices à collecter, analyser des traces) : plus original, plus long à concevoir et à équilibrer.
+5. **Communication** :
+   - **Voix de proximité + chat au conseil** (recommandé, à confirmer techniquement sur navigateur).
+   - Texte et émotes seulement : plus simple, moins de tension.
+6. **Prototype** : boucle en greybox à 4 joueurs en ligne (un jour, une nuit, un conseil), pour juger le fun
+   le plus tôt possible _(hypothèse)_.
 
 ## Jalon en cours
-Prototype : _boucle de jeu à définir._
+Prototype : _boucle de jeu à valider par le producteur (voir ci-dessus)._
