@@ -7,6 +7,12 @@
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
 
+## Solutions éprouvées d'abord
+Avant de coder une solution à un problème technique (caméra, physique, navigation, UI, shaders, réseau...),
+chercher la solution existante : nœud ou fonction intégrée de Godot, docs officielles, démos `godot-demo-projects`,
+addon reconnu, pattern standard de l'industrie. Il est rare d'avoir à innover. Ne coder une solution maison que si
+rien d'existant ne convient, et dire pourquoi dans la PR. Exemple : collision caméra → `SpringArm3D`, pas un raycast maison.
+
 ## Règle de livraison (obligatoire)
 Avant de rendre la main après tout changement de gameplay, caméra, scène, asset ou shader :
 1. Si un asset Blender a changé : `python3 tools/blender/make_assets.py -- game/assets`.
