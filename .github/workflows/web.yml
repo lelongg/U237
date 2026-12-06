@@ -12,7 +12,7 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.7.1-stable
-  ITCH_TARGET: ""
+  ITCH_TARGET: sisyphe14/u237
 
 jobs:
   web:
