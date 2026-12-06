@@ -1,0 +1,94 @@
+extends Node3D
+
+const STYLE: LookdevStyle = preload("res://art_direction/styles/gravure.tres")
+const REFERENCE := preload("res://assets/char_survivor_hooded.glb")
+const PROPS := [
+	["prop_barrel", Vector3(-6.4, 0, 0.6)],
+	["prop_crate", Vector3(-5.0, 0, 0.8)],
+	["prop_lueur_ore", Vector3(-3.6, 0, 1.2)],
+	["prop_brazier", Vector3(-2.4, 0, 0.8)],
+	["prop_stall", Vector3(0.0, 0, -0.6)],
+	["prop_lantern_post", Vector3(2.3, 0, 0.2)],
+	["prop_cart", Vector3(4.2, 0, 0.4)],
+	["prop_pyre", Vector3(7.6, 0, -1.2)],
+]
+const LIGHTS := {
+	"prop_brazier": [Vector3(0, 1.3, 0), "torch"],
+	"prop_lantern_post": [Vector3(0, 2.1, 0.55), "torch"],
+	"prop_lueur_ore": [Vector3(0, 0.7, 0), "lueur"],
+}
+const SHOTS := {
+	"wide": [Vector3(0.6, 3.2, 10.5), Vector3(0.6, 0.9, -0.5), 60.0],
+	"left": [Vector3(-4.2, 1.7, 4.4), Vector3(-4.2, 0.6, 0.6), 55.0],
+	"centre": [Vector3(1.0, 2.0, 4.6), Vector3(1.0, 1.1, 0.0), 55.0],
+	"right": [Vector3(6.2, 2.4, 5.6), Vector3(6.2, 1.0, -0.6), 55.0],
+}
+
+var _view := ""
+var _instanced := 0
+
+@onready var _environment: Environment = $WorldEnvironment.environment
+@onready var _sun: DirectionalLight3D = $Sun
+@onready var _camera: Camera3D = $Camera
+
+
+func _ready() -> void:
+	add_to_group("dumpable")
+	var reference: Node3D = REFERENCE.instantiate()
+	reference.name = "Reference"
+	reference.position = Vector3(-1.2, 0, 1.6)
+	add_child(reference)
+	for entry: Array in PROPS:
+		var id: String = entry[0]
+		var prop: Node3D = load("res://assets/%s.gltf" % id).instantiate()
+		prop.name = id.to_pascal_case()
+		prop.position = entry[1]
+		add_child(prop)
+		_instanced += 1
+		if LIGHTS.has(id):
+			var light := OmniLight3D.new()
+			light.position = LIGHTS[id][0]
+			light.add_to_group(LIGHTS[id][1])
+			prop.add_child(light)
+	show_view("night", "wide")
+
+
+func show_view(lighting: String, shot: String) -> void:
+	_view = "%s_%s" % [lighting, shot]
+	var night := lighting == "night"
+	var sky := STYLE.night_sky if night else STYLE.day_sky
+	_environment.background_mode = Environment.BG_COLOR
+	_environment.background_color = sky
+	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_environment.ambient_light_color = STYLE.night_ambient if night else STYLE.day_ambient
+	_environment.ambient_light_energy = (
+		STYLE.night_ambient_energy if night else STYLE.day_ambient_energy
+	)
+	_environment.fog_enabled = true
+	_environment.fog_light_color = sky
+	_environment.fog_density = (STYLE.night_fog_density if night else STYLE.day_fog_density) * 0.5
+	_environment.glow_enabled = STYLE.glow
+	_environment.glow_intensity = STYLE.glow_intensity
+	_environment.tonemap_mode = STYLE.tonemap
+	_environment.tonemap_exposure = STYLE.exposure
+	_environment.adjustment_enabled = true
+	_environment.adjustment_saturation = STYLE.saturation
+	_sun.light_color = STYLE.night_moon if night else STYLE.day_sun
+	_sun.light_energy = STYLE.night_moon_energy if night else STYLE.day_sun_energy
+	for light: OmniLight3D in get_tree().get_nodes_in_group("torch"):
+		light.visible = night
+		light.light_color = STYLE.torch_color
+		light.light_energy = STYLE.torch_energy
+		light.omni_range = STYLE.torch_range
+	for light: OmniLight3D in get_tree().get_nodes_in_group("lueur"):
+		light.light_color = STYLE.lueur_color
+		light.light_energy = STYLE.lueur_energy if night else STYLE.lueur_energy * 0.3
+		light.omni_range = STYLE.lueur_range
+	var framing: Array = SHOTS[shot]
+	_camera.fov = framing[2]
+	_camera.position = framing[0]
+	_camera.look_at(framing[1])
+
+
+func dump_state() -> Dictionary:
+	return {"view": _view, "props": _instanced}

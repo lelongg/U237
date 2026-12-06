@@ -1,0 +1,11 @@
+Textures from Poly Haven (https://polyhaven.com), CC0 1.0 Universal (public domain).
+https://polyhaven.com/license
+
+Downscaled to 512x512 from the 1k JPG files of:
+- weathered_planks  https://polyhaven.com/a/weathered_planks
+- dark_planks       https://polyhaven.com/a/dark_planks
+- rough_wood        https://polyhaven.com/a/rough_wood
+- bark_brown_01     https://polyhaven.com/a/bark_brown_01
+- rusty_metal_02    https://polyhaven.com/a/rusty_metal_02
+- hessian_230       https://polyhaven.com/a/hessian_230
+- dark_rock         https://polyhaven.com/a/dark_rock
