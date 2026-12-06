@@ -10,7 +10,7 @@ const BODY_SAMPLES := [-0.7, 0.0, 0.7]
 const GRAVITY := 9.8
 const EYE_HEIGHT := 0.6
 const CORPSE_COLOR := Color(0.25, 0.22, 0.2)
-const WORLD_MASK := 1
+const SIGHT_MASK := 5
 
 @export var speed := 4.0
 @export var monster_speed := 6.5
@@ -127,7 +127,7 @@ func visibility_from(from: Vector3) -> float:
 	var seen := 0
 	for h in BODY_SAMPLES:
 		var ray := PhysicsRayQueryParameters3D.create(
-			from, global_position + Vector3(0, h, 0), WORLD_MASK, [get_rid()]
+			from, global_position + Vector3(0, h, 0), SIGHT_MASK, [get_rid()]
 		)
 		if space.intersect_ray(ray).is_empty():
 			seen += 1

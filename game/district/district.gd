@@ -7,12 +7,13 @@ const WALL_THICKNESS := 1.0
 const SQUARE_HALF := 8.0
 const RING_STREET := 4.0
 const WALL_LANE := 2.0
-const ALLEY := 1.6
+const ALLEY := 3.0
 const HOUSE_MIN_HEIGHT := 4.0
 const HOUSE_MAX_HEIGHT := 8.0
 const ROOF_HEIGHT := 1.8
 const BELFRY_SIZE := Vector3(4, 14, 4)
 const LAYOUT_SEED := 237
+const PROP_LAYER := 4
 
 const GROUND_COLOR := Color(0.32, 0.3, 0.27)
 const HOUSE_COLOR := Color(0.62, 0.6, 0.56)
@@ -22,17 +23,17 @@ const PROP_COLOR := Color(0.45, 0.38, 0.3)
 
 const STALLS := [Vector3(-5, 0, -5), Vector3(5, 0, -5), Vector3(-5.5, 0, 4.5)]
 const BARRELS := [
-	Vector3(12.6, 0, 2.93),
-	Vector3(13.5, 0, 2.93),
+	Vector3(12.6, 0, 3.17),
+	Vector3(13.5, 0, 3.17),
 	Vector3(-12.6, 0, -9.4),
-	Vector3(2.93, 0, 12.6),
+	Vector3(3.17, 0, 12.6),
 	Vector3(-23, 0, 20.5),
 	Vector3(7, 0, 7),
 ]
 const CRATES := [
-	Vector3(-12.7, 0, 2.93),
+	Vector3(-12.7, 0, 3.17),
 	Vector3(20.6, 0, -17),
-	Vector3(-2.93, 0, -12.7),
+	Vector3(-3.17, 0, -12.7),
 	Vector3(6.5, 0, 6.2),
 	Vector3(-16.8, 0, 22.9),
 ]
@@ -59,10 +60,10 @@ const WAYPOINTS := [
 	Vector3(10, 0, -10),
 	Vector3(-10, 0, 10),
 	Vector3(10, 0, 10),
-	Vector3(17, 0, 2.93),
-	Vector3(-17, 0, 2.93),
-	Vector3(2.93, 0, 17),
-	Vector3(-2.93, 0, -17),
+	Vector3(17, 0, 3.17),
+	Vector3(-17, 0, 3.17),
+	Vector3(3.17, 0, 17),
+	Vector3(-3.17, 0, -17),
 	Vector3(17, 0, 17),
 	Vector3(-17, 0, 17),
 	Vector3(17, 0, -17),
@@ -96,11 +97,11 @@ func _ready() -> void:
 	for p in BARRELS:
 		_barrel(p)
 	for p in CRATES:
-		_solid("Crate", p + Vector3(0, 0.45, 0), Vector3(0.9, 0.9, 0.9), PROP_COLOR)
+		_solid("Crate", p + Vector3(0, 0.45, 0), Vector3(0.9, 0.9, 0.9), PROP_COLOR, PROP_LAYER)
 	for p in BRAZIERS:
 		_brazier(p)
 	for r in RUBBLE:
-		_solid("Rubble", r[0] + Vector3(0, r[1].y / 2, 0), r[1], WALL_COLOR)
+		_solid("Rubble", r[0] + Vector3(0, r[1].y / 2, 0), r[1], WALL_COLOR, PROP_LAYER)
 
 
 func _build_city_wall() -> void:
@@ -153,16 +154,19 @@ func _house_row(xs: Vector2, zs: Vector2, axis: int, count: int) -> void:
 
 
 func _stall(pos: Vector3) -> void:
-	_solid("Stall", pos + Vector3(0, 0.5, 0), Vector3(2.2, 1.0, 0.9), PROP_COLOR)
-	_solid("StallCanopy", pos + Vector3(0, 2.2, -0.2), Vector3(2.6, 0.1, 1.6), ROOF_COLOR)
+	_solid("Stall", pos + Vector3(0, 0.5, 0), Vector3(2.2, 1.0, 0.9), PROP_COLOR, PROP_LAYER)
+	var canopy := Vector3(2.6, 0.1, 1.6)
+	_solid("StallCanopy", pos + Vector3(0, 2.2, -0.2), canopy, ROOF_COLOR, PROP_LAYER)
 	for x in [-1.2, 1.2]:
-		_solid("StallPost", pos + Vector3(x, 1.1, -0.9), Vector3(0.1, 2.2, 0.1), PROP_COLOR)
+		var post := Vector3(0.1, 2.2, 0.1)
+		_solid("StallPost", pos + Vector3(x, 1.1, -0.9), post, PROP_COLOR, PROP_LAYER)
 
 
 func _barrel(pos: Vector3, node_name := "Barrel", radius := 0.4, height := 1.1) -> void:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.position = pos + Vector3(0, height / 2, 0)
+	body.collision_layer = PROP_LAYER
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
@@ -196,9 +200,10 @@ func _brazier(pos: Vector3) -> void:
 	add_child(light, true)
 
 
-func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color) -> void:
+func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color, layer := 1) -> void:
 	var body := StaticBody3D.new()
 	body.name = node_name
+	body.collision_layer = layer
 	body.position = pos
 	var mesh := BoxMesh.new()
 	mesh.size = size

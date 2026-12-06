@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 Harness="*res://scripts/harness.gd"
+PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 Network="*res://net/network.gd"
 
 [display]
@@ -18,6 +19,10 @@ window/size/viewport_height=540
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/phantom_camera/plugin.cfg")
 
 [input]
 
