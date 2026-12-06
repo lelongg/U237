@@ -1,0 +1,20 @@
+{
+  "name": "net_online_menu",
+  "description": "Build web avec serveur configuré : on démarre en solo avec un bouton « Jouer en ligne » ; le toucher connecte au serveur dédié (lancé par tools/run_net_scenario.sh) et recharge la partie en ligne.",
+  "net_client": "menu",
+  "steps": [
+    {"at": 30, "do": "screenshot", "name": "00_solo_with_button"},
+    {"at": 30, "do": "assert", "key": "OnlineMenu.button_visible", "equals": true},
+    {"at": 30, "do": "assert", "key": "Network.mode", "equals": "solo"},
+    {"at": 30, "do": "assert", "key": "Match.characters", "equals": 6},
+    {"at": 40, "do": "call", "node": "/root/Network/OnlineMenu", "method": "go_online"},
+    {"at": 300, "do": "screenshot", "name": "01_online"},
+    {"at": 300, "do": "dump", "name": "01_online"},
+    {"at": 300, "do": "assert", "key": "Network.connected", "equals": true},
+    {"at": 300, "do": "assert", "key": "OnlineMenu.button_visible", "equals": false},
+    {"at": 300, "do": "assert", "key": "OnlineMenu.status", "equals": "En ligne"},
+    {"at": 300, "do": "assert", "key": "Match.humans", "equals": 1},
+    {"at": 300, "do": "assert", "key": "Match.characters", "equals": 6},
+    {"at": 310, "do": "quit"}
+  ]
+}
