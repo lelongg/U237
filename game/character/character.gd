@@ -1,13 +1,28 @@
 class_name Character
 extends CharacterBody3D
 
+signal died
+
+enum Form { HUMAN, MONSTER }
+
+const GROUP := &"characters"
 const BODY_SAMPLES := [-0.7, 0.0, 0.7]
 const GRAVITY := 9.8
+const EYE_HEIGHT := 0.6
+const CORPSE_COLOR := Color(0.25, 0.22, 0.2)
+const WORLD_MASK := 1
 
 @export var speed := 4.0
+@export var monster_speed := 6.5
 @export var turn_speed := 12.0
+@export_range(10.0, 360.0) var view_angle_degrees := 140.0
+@export var awareness_radius := 3.0
 
 var move_direction := Vector3.ZERO
+var gaze := Vector3.ZERO
+var frozen := false
+var alive := true
+var form := Form.HUMAN
 var display_name := "":
 	set(value):
 		display_name = value
@@ -15,19 +30,26 @@ var display_name := "":
 			name_label.text = value
 
 @onready var visual: Node3D = $Visual
-@onready var body_mesh: MeshInstance3D = $Visual/Body
+@onready var human_visual: Node3D = $Visual/Human
+@onready var monster_visual: Node3D = $Visual/Monster
+@onready var body_mesh: MeshInstance3D = $Visual/Human/Body
 @onready var name_label: Label3D = $NameLabel
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
+	add_to_group(GROUP)
 	name_label.text = display_name if display_name else String(name)
+	monster_visual.visible = false
 
 
 func _physics_process(delta: float) -> void:
-	var dir := Vector3(move_direction.x, 0, move_direction.z).limit_length(1.0)
-	velocity.x = dir.x * speed
-	velocity.z = dir.z * speed
+	var dir := Vector3.ZERO
+	if alive and not frozen:
+		dir = Vector3(move_direction.x, 0, move_direction.z).limit_length(1.0)
+	var current_speed := monster_speed if form == Form.MONSTER else speed
+	velocity.x = dir.x * current_speed
+	velocity.z = dir.z * current_speed
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
@@ -42,12 +64,60 @@ func set_color(color: Color) -> void:
 	body_mesh.material_override = mat
 
 
+func set_form(new_form: Form) -> void:
+	form = new_form
+	human_visual.visible = form == Form.HUMAN
+	monster_visual.visible = form == Form.MONSTER
+	name_label.visible = form == Form.HUMAN
+
+
+func die() -> void:
+	if not alive:
+		return
+	alive = false
+	set_form(Form.HUMAN)
+	set_color(CORPSE_COLOR)
+	visual.rotation.x = -PI / 2
+	visual.position.y = -0.5
+	collision_layer = 0
+	died.emit()
+
+
+func teleport(x: float, y: float, z: float) -> void:
+	global_position = Vector3(x, y, z)
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+
+
+func eye_position() -> Vector3:
+	return global_position + Vector3(0, EYE_HEIGHT, 0)
+
+
+func look_direction() -> Vector3:
+	var look := gaze if gaze.length_squared() > 0.01 else -visual.global_basis.z
+	return Vector3(look.x, 0, look.z).normalized()
+
+
+func can_see(target: Character, max_range: float) -> bool:
+	if not alive or target == self:
+		return false
+	var to_target := target.global_position - global_position
+	var distance := to_target.length()
+	if distance > max_range:
+		return false
+	var flat := Vector3(to_target.x, 0, to_target.z).normalized()
+	var in_view := rad_to_deg(look_direction().angle_to(flat)) <= view_angle_degrees / 2
+	if not in_view and distance > awareness_radius:
+		return false
+	return target.visibility_from(eye_position()) > 0.0
+
+
 func visibility_from(from: Vector3) -> float:
 	var space := get_world_3d().direct_space_state
 	var seen := 0
 	for h in BODY_SAMPLES:
 		var ray := PhysicsRayQueryParameters3D.create(
-			from, global_position + Vector3(0, h, 0), 0xFFFFFFFF, [get_rid()]
+			from, global_position + Vector3(0, h, 0), WORLD_MASK, [get_rid()]
 		)
 		if space.intersect_ray(ray).is_empty():
 			seen += 1
@@ -60,6 +130,8 @@ func dump_state() -> Dictionary:
 		"velocity": vec_to_array(velocity),
 		"on_floor": is_on_floor(),
 		"facing": snappedf(visual.rotation.y, 0.01),
+		"alive": alive,
+		"form": "monster" if form == Form.MONSTER else "human",
 	}
 	for child in get_children():
 		if child.has_method("dump_extra"):

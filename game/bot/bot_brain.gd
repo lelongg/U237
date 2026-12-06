@@ -4,13 +4,17 @@ extends Node
 @export var min_pause := 0.5
 @export var max_pause := 3.0
 @export var arrive_distance := 0.6
+@export var night_gather_radius := 2.0
 
 var waypoints: Array = []
+var night_waypoints: Array = []
+var night := false
 var rng := RandomNumberGenerator.new()
-
 var travelled := 0.0
+var carrier: Carrier
 
 var _pause := 0.0
+var _fed := false
 
 @onready var character: Character = get_parent()
 @onready var agent: NavigationAgent3D = character.get_node("NavigationAgent3D")
@@ -22,19 +26,27 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not character.alive:
+		character.move_direction = Vector3.ZERO
+		return
 	if NavigationServer3D.map_get_iteration_id(agent.get_navigation_map()) == 0:
+		return
+	if carrier and _think_as_carrier():
+		_follow_path(delta)
 		return
 	if agent.is_navigation_finished():
 		character.move_direction = Vector3.ZERO
 		_pause -= delta
-		if _pause <= 0.0 and not waypoints.is_empty():
-			agent.target_position = waypoints[rng.randi() % waypoints.size()]
-			_pause = rng.randf_range(min_pause, max_pause)
+		if _pause <= 0.0:
+			_pick_destination()
 		return
-	travelled += Vector2(character.velocity.x, character.velocity.z).length() * delta
-	var to_next := agent.get_next_path_position() - character.global_position
-	to_next.y = 0
-	character.move_direction = to_next.normalized()
+	_follow_path(delta)
+
+
+func set_night(value: bool) -> void:
+	night = value
+	_fed = false
+	_pick_destination()
 
 
 func dump_extra() -> Dictionary:
@@ -42,3 +54,63 @@ func dump_extra() -> Dictionary:
 		"target": Character.vec_to_array(agent.target_position),
 		"travelled": snappedf(travelled, 0.1),
 	}
+
+
+func _think_as_carrier() -> bool:
+	match carrier.state:
+		Carrier.State.HUMAN:
+			if carrier.can_mutate() and not _fed and carrier.observers().is_empty():
+				carrier.start_mutation()
+		Carrier.State.MONSTER:
+			if _fed:
+				if carrier.observers().is_empty():
+					carrier.start_revert()
+				return false
+			if carrier.attack():
+				_fed = true
+				_pick_destination()
+				return false
+			var prey := _nearest_prey()
+			if prey:
+				agent.target_position = prey.global_position
+				return true
+	return false
+
+
+func _nearest_prey() -> Character:
+	var best: Character = null
+	var best_distance := INF
+	for other in get_tree().get_nodes_in_group(Character.GROUP):
+		var c := other as Character
+		if c == character or not c.alive:
+			continue
+		var d := c.global_position.distance_to(character.global_position)
+		if d < best_distance:
+			best = c
+			best_distance = d
+	return best
+
+
+func _pick_destination() -> void:
+	var is_villager_at_night := night and carrier == null
+	var pool := (
+		night_waypoints if is_villager_at_night and not night_waypoints.is_empty() else waypoints
+	)
+	if pool.is_empty():
+		return
+	var target: Vector3 = pool[rng.randi() % pool.size()]
+	if is_villager_at_night:
+		var angle := rng.randf() * TAU
+		target += Vector3(cos(angle), 0, sin(angle)) * night_gather_radius
+	agent.target_position = target
+	_pause = rng.randf_range(min_pause, max_pause)
+
+
+func _follow_path(delta: float) -> void:
+	if agent.is_navigation_finished():
+		character.move_direction = Vector3.ZERO
+		return
+	travelled += Vector2(character.velocity.x, character.velocity.z).length() * delta
+	var to_next := agent.get_next_path_position() - character.global_position
+	to_next.y = 0
+	character.move_direction = to_next.normalized()

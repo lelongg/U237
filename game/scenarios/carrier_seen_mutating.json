@@ -1,0 +1,91 @@
+{
+  "name": "carrier_seen_mutating",
+  "description": "Le joueur porte la Mue et mue au milieu de la place la nuit, devant les villageois rassemblés aux braseros : il est démasqué. Resté en Rongeur, l'aube du conseil l'expose aussi.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 400,
+      "do": "screenshot",
+      "name": "00_gathered"
+    },
+    {
+      "at": 400,
+      "do": "call",
+      "node": "Characters/Player/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 460,
+      "do": "screenshot",
+      "name": "01_mutating_in_public"
+    },
+    {
+      "at": 660,
+      "do": "screenshot",
+      "name": "02_monster"
+    },
+    {
+      "at": 660,
+      "do": "dump",
+      "name": "02_monster"
+    },
+    {
+      "at": 660,
+      "do": "assert",
+      "key": "Player.form",
+      "equals": "monster"
+    },
+    {
+      "at": 660,
+      "do": "assert",
+      "key": "Player.carrier.unmasked",
+      "equals": true
+    },
+    {
+      "at": 662,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 700,
+      "do": "screenshot",
+      "name": "03_dawn"
+    },
+    {
+      "at": 700,
+      "do": "dump",
+      "name": "03_dawn"
+    },
+    {
+      "at": 700,
+      "do": "assert",
+      "key": "Player.carrier.exposed_at_dawn",
+      "equals": true
+    },
+    {
+      "at": 700,
+      "do": "assert",
+      "key": "Player.form",
+      "equals": "human"
+    },
+    {
+      "at": 705,
+      "do": "quit"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "name": "carrier_hidden_mutation",
+  "description": "Le joueur porte la Mue. La nuit, il se cache dans le chemin de ronde derrière les gravats, mue sans être vu, tue un villageois qui passe, puis redevient humain à l'abri : il n'est pas démasqué.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 300,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -2.5
+      ]
+    },
+    {
+      "at": 305,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.14
+      ]
+    },
+    {
+      "at": 310,
+      "do": "screenshot",
+      "name": "00_hiding"
+    },
+    {
+      "at": 310,
+      "do": "assert",
+      "key": "Hud.mutate_button",
+      "equals": true
+    },
+    {
+      "at": 312,
+      "do": "press",
+      "action": "mutate"
+    },
+    {
+      "at": 314,
+      "do": "release",
+      "action": "mutate"
+    },
+    {
+      "at": 360,
+      "do": "screenshot",
+      "name": "01_mutating"
+    },
+    {
+      "at": 360,
+      "do": "assert",
+      "key": "Player.carrier.state",
+      "equals": "mutating"
+    },
+    {
+      "at": 560,
+      "do": "screenshot",
+      "name": "02_monster"
+    },
+    {
+      "at": 560,
+      "do": "dump",
+      "name": "02_monster"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "Player.form",
+      "equals": "monster"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "Player.carrier.unmasked",
+      "equals": false
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "Hud.attack_button",
+      "equals": true
+    },
+    {
+      "at": 562,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -4
+      ]
+    },
+    {
+      "at": 564,
+      "do": "press",
+      "action": "attack"
+    },
+    {
+      "at": 566,
+      "do": "release",
+      "action": "attack"
+    },
+    {
+      "at": 580,
+      "do": "screenshot",
+      "name": "03_kill"
+    },
+    {
+      "at": 580,
+      "do": "assert",
+      "key": "Bot1.alive",
+      "equals": false
+    },
+    {
+      "at": 580,
+      "do": "assert",
+      "key": "Player.carrier.kills",
+      "equals": 1.0
+    },
+    {
+      "at": 582,
+      "do": "press",
+      "action": "mutate"
+    },
+    {
+      "at": 584,
+      "do": "release",
+      "action": "mutate"
+    },
+    {
+      "at": 840,
+      "do": "screenshot",
+      "name": "04_human_again"
+    },
+    {
+      "at": 840,
+      "do": "dump",
+      "name": "04_human_again"
+    },
+    {
+      "at": 840,
+      "do": "assert",
+      "key": "Player.form",
+      "equals": "human"
+    },
+    {
+      "at": 840,
+      "do": "assert",
+      "key": "Player.carrier.unmasked",
+      "equals": false
+    },
+    {
+      "at": 845,
+      "do": "quit"
+    }
+  ]
+}

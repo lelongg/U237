@@ -1,0 +1,46 @@
+{
+  "name": "bot_carrier_hunts",
+  "description": "Un bot porte la Mue. La nuit il attend de n'être vu par personne, mue, chasse et tue au moins un villageois.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot3"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 1200,
+      "do": "dump",
+      "name": "00_mid_night"
+    },
+    {
+      "at": 2400,
+      "do": "screenshot",
+      "name": "01_end"
+    },
+    {
+      "at": 2400,
+      "do": "dump",
+      "name": "01_end"
+    },
+    {
+      "at": 2400,
+      "do": "assert",
+      "key": "Bot3.carrier.kills",
+      "gt": 0.5
+    },
+    {
+      "at": 2405,
+      "do": "quit"
+    }
+  ]
+}
