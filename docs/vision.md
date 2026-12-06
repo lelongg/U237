@@ -126,6 +126,9 @@ Côté monstre :
 - **Le Porteur de la Mue** : humain le jour, Rongeur la nuit. Transformé, il est **impossible à identifier** :
   tous les Rongeurs se ressemblent, rien ne trahit qui est dessous (règle du producteur).
   Les indices viennent de ce qu'il fait et de quand il disparaît, pas de son apparence.
+  La mutation et le retour à la forme humaine prennent quelques secondes pendant lesquelles il est vulnérable
+  et visible : il doit se cacher pour muer (règle du producteur). Être surpris en train de muer le démasque.
+  C'est le moment de tension clé, et c'est ce qui donne de la valeur à la Petite Fille et au Sonneur.
 - **Le Contaminé** _(idée)_ : humain qui sert le monstre sans se transformer ; il peut effacer des indices
   ou en poser de faux. Il apparaît humain à la Voyante.
 
