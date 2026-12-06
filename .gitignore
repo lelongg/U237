@@ -1,3 +1,4 @@
 out/
 game/.godot/
 build/
+__pycache__/

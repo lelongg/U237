@@ -8,7 +8,6 @@ import bmesh
 from mathutils import Vector
 
 out_dir = Path(sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "game/assets")
-out_dir.mkdir(parents=True, exist_ok=True)
 
 MATERIALS = {
     "plaster": (0.62, 0.57, 0.48),
@@ -127,6 +126,7 @@ def export(file_name):
             tris += len(mesh.loop_triangles)
             obj.evaluated_get(depsgraph).to_mesh_clear()
     print(f"{file_name}: {tris} triangles")
+    out_dir.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=str(out_dir / file_name), export_format="GLB", export_apply=True, use_selection=False
     )
@@ -246,6 +246,16 @@ def lueur_chunk(x, y, z, s, rng):
 
 def street_corner():
     reset()
+    torches = build_street()
+    join_all("env_street_corner")
+    for i, (x, y, z) in enumerate(torches):
+        sign = 1 if x < 0 else -1
+        marker(f"torch_{i}", (x + sign * 0.25, y, z + 0.15))
+    marker("lueur_0", (1.3, 15.0, 1.1))
+    export("env_street_corner.glb")
+
+
+def build_street():
     rng = random.Random(237)
     cobbles(-4, 13, -4, 26, rng)
     house(-3.2, 5, -4, 2, 3, +1, rng)
@@ -294,12 +304,7 @@ def street_corner():
         box((x + sign * 0.1, y, z - 0.2), (0.25, 0.06, 0.06), "metal")
         segment((x + sign * 0.25, y, z - 0.45), (x + sign * 0.25, y, z), 0.04, "wood", verts=6)
         ball((x + sign * 0.25, y, z + 0.08), (0.08, 0.08, 0.14), "flame", segments=6, rings=4)
-    join_all("env_street_corner")
-    for i, (x, y, z) in enumerate(torches):
-        sign = 1 if x < 0 else -1
-        marker(f"torch_{i}", (x + sign * 0.25, y, z + 0.15))
-    marker("lueur_0", (1.3, 15.0, 1.1))
-    export("env_street_corner.glb")
+    return torches
 
 
 def survivor_hooded():
@@ -360,6 +365,12 @@ def survivor_doctor():
 
 def rongeur():
     reset()
+    build_rongeur()
+    join_all("char_rongeur")
+    export("char_rongeur.glb")
+
+
+def build_rongeur():
     spine = [(0, -0.9, 0.95), (0, -0.4, 1.15), (0, 0.15, 1.38), (0, 0.55, 1.42)]
     for (a, b), r in zip(zip(spine, spine[1:]), (0.32, 0.36, 0.3)):
         segment(a, b, r, "skin_pale", r1=r * 0.95, verts=10)
@@ -401,12 +412,11 @@ def rongeur():
         p = Vector(spine[1]).lerp(Vector(spine[3]), t)
         side = rng.choice((-1, 1))
         ball((side * rng.uniform(0.2, 0.32), p.y, p.z + rng.uniform(-0.1, 0.2)), (0.03, 0.12, 0.03), "lueur", segments=6, rings=3, rot=(rng.uniform(-1, 1), 0, 0))
-    join_all("char_rongeur")
-    export("char_rongeur.glb")
 
 
-street_corner()
-survivor_hooded()
-survivor_soldier()
-survivor_doctor()
-rongeur()
+if __name__ == "__main__":
+    street_corner()
+    survivor_hooded()
+    survivor_soldier()
+    survivor_doctor()
+    rongeur()
