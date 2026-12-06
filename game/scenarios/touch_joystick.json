@@ -1,0 +1,81 @@
+{
+  "name": "touch_joystick",
+  "description": "Joystick tactile (lancer avec --touch-ui) : un glissé vers le haut fait avancer le joueur, le relâcher l'arrête.",
+  "steps": [
+    {
+      "at": 10,
+      "do": "screenshot",
+      "name": "00_start"
+    },
+    {
+      "at": 10,
+      "do": "dump",
+      "name": "00_start"
+    },
+    {
+      "at": 12,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 14,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 16,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 50,
+      "do": "screenshot",
+      "name": "01_dragging"
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "Player.velocity.2",
+      "lt": -2.0
+    },
+    {
+      "at": 90,
+      "do": "dump",
+      "name": "02_moved"
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Player.position.2",
+      "lt": 0.0
+    },
+    {
+      "at": 91,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 100,
+      "do": "dump",
+      "name": "03_released"
+    },
+    {
+      "at": 100,
+      "do": "assert",
+      "key": "Player.velocity.2",
+      "equals": 0.0
+    },
+    {
+      "at": 120,
+      "do": "quit"
+    }
+  ]
+}

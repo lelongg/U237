@@ -1,0 +1,24 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="1"]
+
+[node name="TouchControls" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="MoveStick" type="VirtualJoystick" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -260.0
+offset_right = 260.0
+offset_bottom = -40.0
+grow_vertical = 0
+joystick_mode = 1
+joystick_size = 140.0
+tip_size = 60.0
+deadzone_ratio = 0.15
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_forward"
+action_down = &"move_back"

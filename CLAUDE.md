@@ -6,6 +6,7 @@
 - `tools/blender/*.py` : assets générés par script Blender (bpy), exportés en `.glb` dans `game/assets/`.
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
+- `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
 
 ## Solutions éprouvées d'abord
 Avant de coder une solution à un problème technique (caméra, physique, navigation, UI, shaders, réseau...),
@@ -35,11 +36,21 @@ Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build
 {"at": 60, "do": "dump", "name": "01_x"}
 {"at": 60, "do": "assert", "key": "Player.camera.body_visible", "equals": 1.0}
 {"at": 60, "do": "call", "node": "Player", "method": "foo", "args": []}
+{"at": 12, "do": "touch", "x": 150, "y": 400, "pressed": true}
+{"at": 14, "do": "drag", "x": 150, "y": 340, "dy": -60}
 {"at": 90, "do": "quit"}
 ```
 `at` est un numéro de frame (60 fps fixes, simulation déterministe via `--fixed-fps`).
 Un nœud apparaît dans les dumps s'il est dans le groupe `dumpable` et expose `dump_state() -> Dictionary`.
-Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé`.
+Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé` (index numérique pour un tableau : `Player.position.2`).
+`touch` / `drag` injectent des événements tactiles (coordonnées fenêtre 960x540). Les contrôles tactiles ne s'affichent que sur écran tactile :
+passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.json`).
+
+## Version web / téléphone
+- Le web n'a que le renderer Compatibility (OpenGL) : le rendu diffère de Forward+ (couleurs, ombres). Vérifier un changement visuel avec
+  `--renderer gl_compatibility` aussi.
+- Export local : `godot --headless --path game --export-release Web ../build/web/index.html` (templates web dans
+  `~/.local/share/godot/export_templates/4.7.1.stable/`). Build sans threads : pas besoin de SharedArrayBuffer.
 
 ## Limites connues
 - Pas de GPU : rendu Vulkan logiciel (lavapipe) ou OpenGL (llvmpipe). ~10-30 fps réels, `--write-movie` ~6 % du temps réel.
