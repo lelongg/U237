@@ -10,7 +10,9 @@ async function openClient(browser, name) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   const logs = [];
   page.on('console', (m) => logs.push(m.text()));
-  await page.goto(`${base}?server=${encodeURIComponent(server)}`);
+  const url = new URL(base);
+  url.searchParams.set('server', server);
+  await page.goto(url.toString());
   await page.waitForFunction(() => document.querySelector('canvas'), null, { timeout: 60000 });
   return { name, page, logs };
 }

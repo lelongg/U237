@@ -34,6 +34,7 @@ func _ready() -> void:
 	if is_multiplayer_authority():
 		camera.make_current()
 	else:
+		camera.clear_current(false)
 		set_process(false)
 		set_process_unhandled_input(false)
 

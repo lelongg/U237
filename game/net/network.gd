@@ -6,6 +6,7 @@ const SETTINGS: NetSettings = preload("res://net/net_settings.tres")
 
 var mode := Mode.SOLO
 var server_url := ""
+var fell_back := false
 
 var _timeout: SceneTreeTimer
 
@@ -82,6 +83,7 @@ func dump_state() -> Dictionary:
 		"peer_id": multiplayer.get_unique_id(),
 		"peers": multiplayer.get_peers().size(),
 		"connected": is_online() and not is_waiting_for_server(),
+		"fell_back": fell_back,
 	}
 
 
@@ -101,6 +103,8 @@ func _fall_back_to_solo() -> void:
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	mode = Mode.SOLO
+	fell_back = true
+	push_warning("network: lost %s, back to solo" % server_url)
 	get_tree().reload_current_scene.call_deferred()
 
 

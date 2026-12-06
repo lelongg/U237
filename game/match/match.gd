@@ -109,6 +109,7 @@ func dump_state() -> Dictionary:
 
 func _add_player(peer: int) -> void:
 	if _player_slots.size() >= Network.SETTINGS.max_players:
+		push_warning("match: full, refusing peer %d" % peer)
 		multiplayer.multiplayer_peer.disconnect_peer(peer)
 		return
 	var slot := _free_slot()
@@ -132,9 +133,15 @@ func _add_player(peer: int) -> void:
 
 func _remove_player(peer: int) -> void:
 	_player_slots.erase(peer)
-	var node := characters.get_node_or_null("Player%d" % peer)
-	if node:
-		node.queue_free()
+	var node := characters.get_node_or_null("Player%d" % peer) as Character
+	if node == null:
+		return
+	if carrier:
+		carrier.witnesses.erase(node)
+		if carrier.character == node:
+			var others := _characters().filter(func(c: Character) -> bool: return c != node)
+			_assign_carrier(others[rng.randi() % others.size()])
+	node.queue_free()
 
 
 func _add_bot(i: int) -> void:

@@ -19,6 +19,8 @@ while [ $# -gt 0 ]; do
 done
 
 mkdir -p "$ROOT/out"
+godot --headless --path "$ROOT/game" --import >/dev/null 2>&1
+touch "$ROOT/game/.godot"
 SERVER_LOG="$ROOT/out/net_server.log"
 godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" >"$SERVER_LOG" 2>&1 &
 SERVER=$!
@@ -27,6 +29,11 @@ for _ in $(seq 50); do
   grep -q "listening on port" "$SERVER_LOG" && break
   sleep 0.2
 done
+if ! grep -q "listening on port" "$SERVER_LOG"; then
+  echo "== server did not start, see $SERVER_LOG" >&2
+  cat "$SERVER_LOG" >&2
+  exit 1
+fi
 
 PIDS=()
 for s in "${SCENARIOS[@]}"; do

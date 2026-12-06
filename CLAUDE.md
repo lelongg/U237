@@ -65,7 +65,8 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
 - Modes (arguments après `--`) : `--net=server` (dédié, sans joueur local), `--net=host` (hôte qui joue), `--join=ws://hôte:8910`.
   Web : `index.html?server=wss://...` ou `server_url` de `game/net/net_settings.tres`. Serveur muet : retour en solo.
 - `tools/run_net_scenario.sh a.json b.json [--video]` lance un serveur dédié headless puis un client par scénario
-  (`net_mover.json` + `net_watcher.json`). `run_scenario.sh --join URL` connecte un seul client.
+  (`net_mover.json` + `net_watcher.json`). `run_scenario.sh --join URL` connecte un seul client
+  (`net_fallback.json` se lance avec `--join` vers un port fermé).
 - `node tools/web_net_check.js <url_page> <ws_url> <dossier>` : deux onglets Chromium du build web sur un serveur, captures avant/après.
 - Les nœuds d'un personnage portent le même nom sur tous les pairs : `Player` pour le pair 1, `Player<id>` sinon, `Bot<n>`.
 - La logique de jeu (porteur, mue, attaque, morts) ne tourne que sur le serveur et n'est pas encore répliquée aux clients.
