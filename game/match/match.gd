@@ -43,6 +43,7 @@ const NIGHT_GATHER_POINTS := [Vector3(0, 0, 5), Vector3(-10, 0, 10), Vector3(10,
 @export var characters: Node3D
 @export var district: District
 @export var spawner: MultiplayerSpawner
+@export var roster: Roster
 
 var rng := RandomNumberGenerator.new()
 var carrier: Carrier
@@ -65,6 +66,10 @@ func _ready() -> void:
 	for i in bot_count:
 		_add_bot(i)
 	var all := _characters()
+	for c in all:
+		roster.add_player(c.name, c.display_name, Roster.Team.VILLAGE, c != player)
+		c.died.connect(roster.eliminate.bind(c.name, &"attack"))
+	roster.player_eliminated.connect(_on_player_eliminated)
 	_assign_carrier(all[rng.randi() % all.size()])
 	var others := all.filter(func(c: Character) -> bool: return c != carrier.character)
 	for role_id in ROLE_SCRIPTS:
@@ -181,6 +186,7 @@ func _remove_player(peer: int) -> void:
 		if carrier.character == node:
 			var others := _characters().filter(func(c: Character) -> bool: return c != node)
 			_assign_carrier(others[rng.randi() % others.size()])
+	roster.eliminate(node.name, &"left")
 	node.queue_free()
 
 
@@ -236,6 +242,7 @@ func _assign_carrier(character: Character) -> void:
 		var old_brain := carrier.character.get_node_or_null("BotBrain") as BotBrain
 		if old_brain:
 			old_brain.carrier = null
+		roster.set_team(carrier.character.name, Roster.Team.VILLAGE)
 		carrier.queue_free()
 		carrier.get_parent().remove_child(carrier)
 	carrier = CARRIER_SCRIPT.new()
@@ -244,6 +251,7 @@ func _assign_carrier(character: Character) -> void:
 	var brain := character.get_node_or_null("BotBrain") as BotBrain
 	if brain:
 		brain.carrier = carrier
+	roster.set_team(character.name, Roster.Team.MUE)
 	carrier.witnessed.connect(_on_carrier_witnessed)
 	carrier.killed.connect(_on_carrier_killed)
 	if is_player_carrier():
@@ -308,3 +316,10 @@ func _on_player_died() -> void:
 
 func _announce(text: String) -> void:
 	notice.emit.call_deferred(text)
+
+
+func _on_player_eliminated(id: StringName, cause: StringName) -> void:
+	var body := characters.get_node(NodePath(id)) as Character
+	body.die()
+	if cause == &"pyre":
+		body.hide()
