@@ -50,6 +50,7 @@ Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build
 {"at": 14, "do": "drag", "x": 150, "y": 340, "dy": -60}
 {"at": 90, "do": "quit"}
 ```
+Une clé racine `"scene": "res://...tscn"` lance le scénario sur cette scène au lieu de la scène principale.
 `at` est un numéro de frame (60 fps fixes, simulation déterministe via `--fixed-fps`).
 Un nœud apparaît dans les dumps s'il est dans le groupe `dumpable` et expose `dump_state() -> Dictionary`.
 Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé` (index numérique pour un tableau : `Player.position.2`).

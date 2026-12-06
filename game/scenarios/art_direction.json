@@ -1,0 +1,335 @@
+{
+ "name": "art_direction",
+ "description": "Pistes de direction artistique : 3 styles x 4 plans (rue de jour, rue de nuit, silhouettes, Rongeur).",
+ "scene": "res://art_direction/lookdev.tscn",
+ "steps": [
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "gravure",
+    "rue_jour"
+   ]
+  },
+  {
+   "at": 28,
+   "do": "screenshot",
+   "name": "gravure_rue_jour"
+  },
+  {
+   "at": 28,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rue_jour"
+  },
+  {
+   "at": 28,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "gravure",
+    "rue_nuit"
+   ]
+  },
+  {
+   "at": 40,
+   "do": "screenshot",
+   "name": "gravure_rue_nuit"
+  },
+  {
+   "at": 40,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rue_nuit"
+  },
+  {
+   "at": 40,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 44,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "gravure",
+    "silhouettes"
+   ]
+  },
+  {
+   "at": 52,
+   "do": "screenshot",
+   "name": "gravure_silhouettes"
+  },
+  {
+   "at": 52,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "silhouettes"
+  },
+  {
+   "at": 52,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 56,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "gravure",
+    "rongeur"
+   ]
+  },
+  {
+   "at": 64,
+   "do": "screenshot",
+   "name": "gravure_rongeur"
+  },
+  {
+   "at": 64,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rongeur"
+  },
+  {
+   "at": 64,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 68,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "peint",
+    "rue_jour"
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "peint_rue_jour"
+  },
+  {
+   "at": 76,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rue_jour"
+  },
+  {
+   "at": 76,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "peint",
+    "rue_nuit"
+   ]
+  },
+  {
+   "at": 88,
+   "do": "screenshot",
+   "name": "peint_rue_nuit"
+  },
+  {
+   "at": 88,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rue_nuit"
+  },
+  {
+   "at": 88,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 92,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "peint",
+    "silhouettes"
+   ]
+  },
+  {
+   "at": 100,
+   "do": "screenshot",
+   "name": "peint_silhouettes"
+  },
+  {
+   "at": 100,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "silhouettes"
+  },
+  {
+   "at": 100,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 104,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "peint",
+    "rongeur"
+   ]
+  },
+  {
+   "at": 112,
+   "do": "screenshot",
+   "name": "peint_rongeur"
+  },
+  {
+   "at": 112,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rongeur"
+  },
+  {
+   "at": 112,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 116,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "pixel",
+    "rue_jour"
+   ]
+  },
+  {
+   "at": 124,
+   "do": "screenshot",
+   "name": "pixel_rue_jour"
+  },
+  {
+   "at": 124,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rue_jour"
+  },
+  {
+   "at": 124,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 128,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "pixel",
+    "rue_nuit"
+   ]
+  },
+  {
+   "at": 136,
+   "do": "screenshot",
+   "name": "pixel_rue_nuit"
+  },
+  {
+   "at": 136,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rue_nuit"
+  },
+  {
+   "at": 136,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 140,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "pixel",
+    "silhouettes"
+   ]
+  },
+  {
+   "at": 148,
+   "do": "screenshot",
+   "name": "pixel_silhouettes"
+  },
+  {
+   "at": 148,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "silhouettes"
+  },
+  {
+   "at": 148,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 152,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "pixel",
+    "rongeur"
+   ]
+  },
+  {
+   "at": 160,
+   "do": "screenshot",
+   "name": "pixel_rongeur"
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "Lookdev.shot",
+   "equals": "rongeur"
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "Lookdev.materials_overridden",
+   "gt": 20
+  },
+  {
+   "at": 164,
+   "do": "quit"
+  }
+ ]
+}

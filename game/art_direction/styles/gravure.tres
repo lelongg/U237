@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="LookdevStyle" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://art_direction/lookdev_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Clair-obscur"
+shading = 0
+roughness = 0.9
+grime = 0.8
+outline_width = 0.0
+pixel_shrink = 1
+emission_energy = 2.5
+palette = {"plaster": Color(0.500, 0.470, 0.410, 1), "timber": Color(0.130, 0.100, 0.080, 1), "stone": Color(0.330, 0.320, 0.300, 1), "cobble": Color(0.220, 0.210, 0.200, 1), "roof": Color(0.200, 0.170, 0.160, 1), "window_dark": Color(0.020, 0.020, 0.020, 1), "window_lit": Color(1.000, 0.550, 0.200, 1), "wood": Color(0.280, 0.200, 0.130, 1), "metal": Color(0.180, 0.180, 0.190, 1), "cloth": Color(0.300, 0.270, 0.230, 1), "cloth_dark": Color(0.090, 0.085, 0.080, 1), "leather": Color(0.200, 0.140, 0.090, 1), "skin": Color(0.600, 0.460, 0.380, 1), "skin_pale": Color(0.520, 0.510, 0.490, 1), "eye": Color(0.850, 0.860, 0.840, 1), "flame": Color(1.000, 0.500, 0.120, 1), "lueur": Color(0.400, 0.750, 1.000, 1), "ore": Color(0.040, 0.045, 0.050, 1)}
+day_sky = Color(0.560, 0.550, 0.520, 1)
+day_ambient = Color(0.550, 0.540, 0.520, 1)
+day_ambient_energy = 0.7
+day_sun = Color(0.950, 0.900, 0.800, 1)
+day_sun_energy = 0.9
+day_fog_density = 0.025
+night_sky = Color(0.015, 0.020, 0.030, 1)
+night_ambient = Color(0.250, 0.300, 0.400, 1)
+night_ambient_energy = 0.25
+night_moon = Color(0.550, 0.650, 0.850, 1)
+night_moon_energy = 0.12
+night_fog_density = 0.06
+torch_color = Color(1.000, 0.550, 0.220, 1)
+torch_energy = 2.6
+torch_range = 8.0
+lueur_color = Color(0.400, 0.720, 1.000, 1)
+lueur_energy = 3.0
+lueur_range = 5.0
+rim_energy = 6.0
+glow = true
+glow_intensity = 0.9
+tonemap = 2
+exposure = 1.0
+saturation = 0.65

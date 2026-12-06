@@ -20,6 +20,9 @@ while [ $# -gt 0 ]; do
 done
 
 NAME="$(basename "$SCENARIO" .json)"
+SCENE=()
+SCENE_PATH="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("scene", ""))' "$SCENARIO")"
+[ -n "$SCENE_PATH" ] && SCENE=("$SCENE_PATH")
 OUT="$ROOT/out/$NAME"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
@@ -42,7 +45,7 @@ fi
 START=$(date +%s.%N)
 xvfb-run -a -s "-screen 0 1280x720x24" \
   godot --path "$ROOT/game" --audio-driver Dummy --rendering-method "$RENDERER" "${DRIVER[@]}" \
-  --fixed-fps 60 --resolution 960x540 "${MOVIE[@]}" \
+  --fixed-fps 60 --resolution 960x540 "${MOVIE[@]}" "${SCENE[@]}" \
   -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1
 CODE=$?
 END=$(date +%s.%N)
