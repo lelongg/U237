@@ -2,7 +2,7 @@
 
 ## Layout
 - `game/` : projet Godot 4.7 (GDScript). `scripts/harness.gd` est un autoload qui rejoue un scénario.
-- `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré), `game/cycle/` (phases Jour / Nuit / Conseil, réglages et éclairage en `.tres`), `game/hud/`, `game/bot/` (cerveau de bot sur `NavigationAgent3D`), `game/match/` (peuple la partie, tire le porteur), `game/roles/` (pouvoirs : `Carrier` pour la Mue, `Role` et ses rôles `Seer`, `Hunter`), `game/council/` (conseil au beffroi : débat, vote, bûcher ; `Roster` et `GameRules` dans `match/` tiennent vivants, camps et victoire). `scenes/main.gd` relie les signaux.
+- `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré), `game/cycle/` (phases Jour / Nuit / Conseil, réglages et éclairage en `.tres`), `game/hud/`, `game/bot/` (cerveau de bot sur `NavigationAgent3D`), `game/match/` (peuple la partie via `MultiplayerSpawner`, tire le porteur), `game/roles/` (pouvoirs : `Carrier` pour la Mue, `Role` et ses rôles `Seer`, `Hunter`), `game/council/` (conseil au beffroi : débat, vote, bûcher ; `Roster` et `GameRules` dans `match/` tiennent vivants, camps et victoire), `game/net/` (autoload `Network` : solo, hôte, serveur dédié ou client WebSocket). `scenes/main.gd` relie les signaux.
 - `game/addons/phantom_camera/` : addon Phantom Camera v0.12 (MIT), caméra troisième personne. Code tiers : ne pas le modifier, exclu de `tools/lint.sh`.
 - Calques de collision : 1 = décor qui bloque la caméra (maisons, murs, sol), 2 = personnages, 3 (valeur 4) = props (étals, tonneaux, caisses) qui bloquent les personnages et la vue mais pas la caméra.
 - `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
@@ -60,6 +60,21 @@ Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_cl�
 `touch` / `drag` injectent des événements tactiles (coordonnées fenêtre 960x540). Les contrôles tactiles ne s'affichent que sur écran tactile :
 passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.json`).
 `--fps N` change la cadence simulée (ex. `--fps 24` pour un téléphone lent, voir `camera_low_fps.json` et `camera_square_orbit.json`) ; les numéros de frame suivent alors cette cadence.
+
+## Multijoueur
+- Serveur autoritaire sur WebSocket (seul transport commun natif + navigateur) avec le multijoueur haut niveau de Godot :
+  `MultiplayerSpawner` (personnages), `MultiplayerSynchronizer` `ServerSync` (position, serveur → clients, 20 Hz) et `InputSync`
+  (direction et regard, client → serveur). Le serveur simule tout ; un client n'envoie que ses entrées. Sans réseau, le jeu est en solo (pair hors ligne, même code).
+- Modes (arguments après `--`) : `--net=server` (dédié, sans joueur local), `--net=host` (hôte qui joue), `--join=ws://hôte:8910`.
+  Web : `index.html?server=wss://...` ou `server_url` de `game/net/net_settings.tres`. Serveur muet : retour en solo.
+- `tools/run_net_scenario.sh a.json b.json [--video]` lance un serveur dédié headless puis un client par scénario
+  (`net_mover.json` + `net_watcher.json`). `run_scenario.sh --join URL` connecte un seul client
+  (`net_fallback.json` se lance avec `--join` vers un port fermé).
+- `node tools/web_net_check.js <url_page> <ws_url> <dossier>` : deux onglets Chromium du build web sur un serveur, captures avant/après.
+- Serveur en ligne : `server/Dockerfile` (Godot headless, port lu dans `$PORT`) déployé sur Render (offre gratuite, `render.yaml`,
+  région Francfort, wss fourni par Render, s'endort après 15 min sans joueur). `.github/workflows/server.yml` construit l'image et la teste à chaque PR.
+- Les nœuds d'un personnage portent le même nom sur tous les pairs : `Player` pour le pair 1, `Player<id>` sinon, `Bot<n>`.
+- La logique de jeu (porteur, mue, attaque, morts, rôles) ne tourne que sur le serveur et n'est pas encore répliquée aux clients.
 
 ## Version web / téléphone
 - Le web n'a que le renderer Compatibility (OpenGL) : le rendu diffère de Forward+ (couleurs, ombres). Vérifier un changement visuel avec

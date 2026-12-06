@@ -1,0 +1,66 @@
+{
+  "name": "net_watcher",
+  "description": "Client B rejoint le même serveur et regarde : il voit les cinq bots, le joueur A apparaître puis se déplacer. Quand A quitte, son personnage disparaît.",
+  "steps": [
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Network.connected",
+      "equals": true
+    },
+    {
+      "at": 120,
+      "do": "screenshot",
+      "name": "00_watcher_start"
+    },
+    {
+      "at": 600,
+      "do": "screenshot",
+      "name": "01_watcher_after"
+    },
+    {
+      "at": 600,
+      "do": "dump",
+      "name": "01_watcher_after"
+    },
+    {
+      "at": 600,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 2
+    },
+    {
+      "at": 600,
+      "do": "assert",
+      "key": "Match.characters",
+      "equals": 7
+    },
+    {
+      "at": 600,
+      "do": "assert",
+      "key": "Match.others_moved",
+      "gt": 1.0
+    },
+    {
+      "at": 1200,
+      "do": "screenshot",
+      "name": "02_watcher_after_leave"
+    },
+    {
+      "at": 1200,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 1
+    },
+    {
+      "at": 1200,
+      "do": "assert",
+      "key": "Match.characters",
+      "equals": 6
+    },
+    {
+      "at": 1210,
+      "do": "quit"
+    }
+  ]
+}

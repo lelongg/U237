@@ -22,6 +22,7 @@ var _fed := false
 
 func _ready() -> void:
 	agent.target_desired_distance = arrive_distance
+	set_physics_process(multiplayer.is_server())
 	_pause = rng.randf_range(min_pause, max_pause)
 
 

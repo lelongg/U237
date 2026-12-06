@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui] [--fps N]" >&2; exit 2; }
+usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui] [--fps N] [--join ws://host:port]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,6 +14,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --video) VIDEO=1 ;;
     --touch-ui) EXTRA+=(--touch-ui) ;;
+    --join) EXTRA+=(--join="$2"); shift ;;
     --renderer) RENDERER="$2"; shift ;;
     --fps) FPS="$2"; shift ;;
     *) usage ;;

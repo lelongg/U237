@@ -10,6 +10,8 @@ const BIG_JUMP := 1.0
 @export var min_pitch := -1.1
 @export var max_pitch := 0.3
 
+var direction := Vector3.ZERO
+var gaze := Vector3.FORWARD
 var yaw := 0.0
 var pitch := -0.47
 
@@ -26,7 +28,14 @@ var _last_distance := -1.0
 
 
 func _ready() -> void:
+	if not is_multiplayer_authority():
+		pcam.queue_free()
+		camera.queue_free()
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
 	pcam.follow_target = character
+	camera.make_current()
 
 
 func _process(_delta: float) -> void:
@@ -54,22 +63,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var turn := Input.get_axis("camera_left", "camera_right")
-	if turn != 0.0:
-		yaw -= turn * key_turn_speed * delta
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var view := Basis(Vector3.UP, yaw)
-	character.move_direction = view * Vector3(input.x, 0, input.y)
-	character.gaze = view * Vector3.FORWARD
-	var carrier := character.get_node_or_null("Carrier") as Carrier
-	if carrier:
-		if Input.is_action_just_pressed("mutate"):
-			carrier.toggle_form()
-		if Input.is_action_just_pressed("attack"):
-			carrier.attack()
-	var role := character.get_node_or_null("Role") as Role
-	if role and Input.is_action_just_pressed("power"):
-		role.use_power()
+	if is_multiplayer_authority():
+		_read_input(delta)
+	character.move_direction = direction
+	character.gaze = gaze
 
 
 func reset_smoothness() -> void:
@@ -132,3 +129,22 @@ func _measure_smoothness() -> void:
 		if jump > BIG_JUMP:
 			_big_jumps += 1
 	_last_distance = distance
+
+
+func _read_input(delta: float) -> void:
+	var turn := Input.get_axis("camera_left", "camera_right")
+	if turn != 0.0:
+		yaw -= turn * key_turn_speed * delta
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var view := Basis(Vector3.UP, yaw)
+	direction = view * Vector3(input.x, 0, input.y)
+	gaze = view * Vector3.FORWARD
+	var carrier := character.get_node_or_null("Carrier") as Carrier
+	if carrier:
+		if Input.is_action_just_pressed("mutate"):
+			carrier.toggle_form()
+		if Input.is_action_just_pressed("attack"):
+			carrier.attack()
+	var role := character.get_node_or_null("Role") as Role
+	if role and Input.is_action_just_pressed("power"):
+		role.use_power()

@@ -23,6 +23,11 @@ var gaze := Vector3.ZERO
 var frozen := false
 var alive := true
 var form := Form.HUMAN
+var color := Color.WHITE:
+	set(value):
+		color = value
+		if is_node_ready():
+			_apply_color()
 var display_name := "":
 	set(value):
 		display_name = value
@@ -41,6 +46,8 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	name_label.text = display_name if display_name else String(name)
 	monster_visual.visible = false
+	_apply_color()
+	set_physics_process(multiplayer.is_server())
 
 
 func _physics_process(delta: float) -> void:
@@ -58,10 +65,8 @@ func _physics_process(delta: float) -> void:
 		visual.rotation.y = lerp_angle(visual.rotation.y, target, minf(1.0, turn_speed * delta))
 
 
-func set_color(color: Color) -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	body_mesh.material_override = mat
+func set_color(value: Color) -> void:
+	color = value
 
 
 func face(point: Vector3) -> void:
@@ -146,3 +151,9 @@ func dump_state() -> Dictionary:
 
 static func vec_to_array(v: Vector3) -> Array:
 	return [snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)]
+
+
+func _apply_color() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	body_mesh.material_override = mat

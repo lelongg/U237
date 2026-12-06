@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: u237-server
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - game/**
+        - server/**
+      ignoredPaths:
+        - game/scenarios/**

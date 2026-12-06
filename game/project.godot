@@ -10,6 +10,7 @@ config/features=PackedStringArray("4.7")
 
 Harness="*res://scripts/harness.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
+Network="*res://net/network.gd"
 
 [display]
 

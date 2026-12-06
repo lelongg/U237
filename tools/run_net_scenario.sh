@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+usage() { echo "usage: $0 <client_scenario.json>... [--renderer forward_plus|gl_compatibility] [--video]" >&2; exit 2; }
+[ $# -ge 1 ] || usage
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PORT="${NET_PORT:-8910}"
+SCENARIOS=()
+OPTS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --video) OPTS+=(--video) ;;
+    --renderer) OPTS+=(--renderer "$2"); shift ;;
+    *.json) SCENARIOS+=("$1") ;;
+    *) usage ;;
+  esac
+  shift
+done
+
+mkdir -p "$ROOT/out"
+godot --headless --path "$ROOT/game" --import >/dev/null 2>&1
+touch "$ROOT/game/.godot"
+SERVER_LOG="$ROOT/out/net_server.log"
+godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" >"$SERVER_LOG" 2>&1 &
+SERVER=$!
+trap 'kill $SERVER 2>/dev/null' EXIT
+for _ in $(seq 50); do
+  grep -q "listening on port" "$SERVER_LOG" && break
+  sleep 0.2
+done
+if ! grep -q "listening on port" "$SERVER_LOG"; then
+  echo "== server did not start, see $SERVER_LOG" >&2
+  cat "$SERVER_LOG" >&2
+  exit 1
+fi
+
+PIDS=()
+for s in "${SCENARIOS[@]}"; do
+  "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --join "ws://127.0.0.1:$PORT" &
+  PIDS+=($!)
+done
+STATUS=0
+for p in "${PIDS[@]}"; do
+  wait "$p" || STATUS=1
+done
+
+kill "$SERVER" 2>/dev/null
+wait "$SERVER" 2>/dev/null
+SERVER_ERRORS=$(grep -cE "SCRIPT ERROR|^ERROR|Parse Error" "$SERVER_LOG" || true)
+echo "== server: engine_errors=$SERVER_ERRORS log=$SERVER_LOG"
+grep -E "SCRIPT ERROR|^ERROR" "$SERVER_LOG" | head -10
+[ "$STATUS" = 0 ] && [ "$SERVER_ERRORS" = 0 ]
