@@ -8,7 +8,7 @@ mais ne les merge qu'avec son accord.
 > en fin de document, chacun avec une recommandation.
 
 ## Pitch
-Dans une cité murée rongée par la peste, une poignée de survivants doit tenir jusqu'à l'aube
+Dans une cité minière murée, empoisonnée par la pierre qui luit, une poignée de survivants doit tenir jusqu'à l'aube
 du dernier jour. L'un d'eux porte la Mue : le jour il ment, la nuit il chasse. Un jeu de
 déduction sociale en 3D où l'on enquête avec ses yeux autant qu'avec sa langue.
 
@@ -28,20 +28,27 @@ Chaque fonctionnalité doit servir au moins l'un d'eux, sinon elle sort du scope
 ## Univers (original)
 _(hypothèse, à valider ou remplacer par le producteur)_
 
-- **Le lieu** : Vaudrecôte, ancienne cité marchande bâtie sur un fleuve. Une peste (la « Grise ») a fait
-  murer la ville par ordre du roi. Les quartiers sont à moitié effondrés, inondés par endroits,
+- **Le lieu** : Vaudrecôte, cité minière et marchande bâtie sur un fleuve. Ses mineurs ont percé un filon
+  de **pechblende**, le minerai d'uranium, que les habitants appellent la **Lueur** : une pierre noire
+  veinée d'un éclat bleu pâle, chaude au toucher, qui se vend à prix d'or comme remède et talisman.
+  Puis le mal est venu : peau qui pèle, cheveux qui tombent, fièvres, et d'étranges mues. Le roi a fait
+  murer la ville. Les quartiers sont à moitié effondrés, inondés par endroits,
   envahis de rats et de brouillard. Les cloches du beffroi sonnent encore, personne ne sait qui les tire.
+- **La Lueur** : c'est notre équivalent de la malepierre, en version « réelle » : une richesse qui ronge.
+  Tout le monde en veut (elle achète une place dans le convoi de sortie, elle alimente certaines tâches),
+  mais s'en approcher expose. Le monstre est plus fort près des filons. Elle éclaire faiblement la nuit,
+  ce qui en fait aussi un repère et un piège. _(hypothèse : son rôle exact dans la boucle est à prototyper)_
 - **Les joueurs** : des survivants retranchés dans un quartier (pilleurs, prêtre défroqué, soldat déserteur,
   apothicaire...). Ils doivent rallumer les feux de garde, trouver vivres et remèdes, et tenir trois nuits
   jusqu'à l'ouverture des portes.
-- **Le traître** : un ou deux d'entre eux portent la **Mue**, une malédiction née de la peste.
+- **Le traître** : un ou deux d'entre eux portent la **Mue**, une mutation née de la Lueur.
   Humain le jour, il se transforme la nuit en **Rongeur** _(nom provisoire)_ : une bête grande et voûtée,
   à la peau grise et pelée, aux yeux laiteux, qui se déplace à quatre pattes sur les toits et dans les égouts.
   Transformé, il est plus fort et plus rapide, mais il laisse des traces (sang, boue, griffures)
   et doit reprendre forme humaine avant l'aube.
 - **Ton** : sombre, sale, fataliste, avec une pointe d'humour noir dans les rôles et les morts.
   On s'inspire de références historiques et folkloriques (pestes médiévales, loups-garous,
-  médecins à bec, cités murées) qui sont du domaine public.
+  médecins à bec, cités murées, mines de pechblende de Bohême et « mal des mineurs ») qui sont du domaine public.
 
 ### Note sur la propriété intellectuelle
 Warhammer, Mordheim, les Skavens et le rat-ogre sont des marques et créations de Games Workshop.
@@ -49,9 +56,11 @@ Un jeu qui reprend leurs noms, factions, lieux ou designs reconnaissables néces
 de Games Workshop, qui accorde ses licences jeu vidéo à des studios sous contrat et encadre de
 près les créations de fans depuis la mise à jour de sa politique IP en 2021.
 Le studio propose donc de garder le **ton** (cité en ruine maudite, guerre de bandes, monstre parmi
-les joueurs), qui n'appartient à personne, et d'inventer tout le reste : pas de comète, de pierre
-magique verte, d'hommes-rats organisés en clans, ni de brute-rat cousue de métal. Le monstre
-s'inspire du loup-garou et de la peste plutôt que d'un design existant.
+les joueurs), qui n'appartient à personne, et d'inventer tout le reste : pas d'hommes-rats organisés en clans, ni de brute-rat cousue de métal.
+Une pierre qui corrompt est un motif générique (on le retrouve dans beaucoup de fictions) : on le garde
+avec la Lueur, mais sans le nom « malepierre », sans comète tombée du ciel et sans éclat vert. La Lueur
+sort d'une mine et brille bleu pâle. Le monstre s'inspire du loup-garou et de l'irradiation plutôt que
+d'un design existant.
 
 ## Boucle de jeu
 _(hypothèse : recommandation du studio, fondée sur les jeux qui ont fait leurs preuves)_
@@ -85,7 +94,7 @@ _(hypothèse, à compléter avec des références visuelles choisies par le prod
 
 - **Palette** : désaturée, gris-vert et brun boue le jour ; bleu nuit et noir la nuit. Une seule couleur chaude
   forte : la lumière orangée des feux et des torches, qui signifie « sécurité ». Le rouge est réservé au sang
-  et aux traces du monstre.
+  et aux traces du monstre. Le bleu pâle froid est réservé à la Lueur : danger, richesse, corruption.
 - **Formes et silhouettes** : architecture médiévale tordue (colombages penchés, toits effondrés, ponts de bois),
   verticalité forte. Personnages trapus, exagérés, lisibles de loin : chaque survivant reconnaissable
   à sa silhouette et à une couleur d'accessoire (capuche, écharpe) même dans le noir.
@@ -100,7 +109,7 @@ _(hypothèse, à compléter avec des références visuelles choisies par le prod
 ## Décisions du producteur à prendre
 Pour chaque question, la recommandation du studio est en premier.
 
-1. **Univers** : garder le monde original proposé (Vaudrecôte, la Mue) ? Ou en proposer un autre ?
+1. **Univers** : garder le monde original proposé (Vaudrecôte, la Lueur, la Mue) ? Ou en proposer un autre ?
    Ou chercher une licence Games Workshop (démarche d'éditeur, coûteuse, réservée en pratique aux studios établis) ?
 2. **Vue** :
    - **Troisième personne** (recommandé) : on lit les silhouettes et les gestes des autres, le monstre est
