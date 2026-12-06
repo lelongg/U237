@@ -3,9 +3,11 @@ extends Node3D
 @onready var cycle: DayNightCycle = $DayNightCycle
 @onready var lighting: PhaseLighting = $PhaseLighting
 @onready var hud: Hud = $Hud
+@onready var navigation: NavigationRegion3D = $NavigationRegion3D
 
 
 func _ready() -> void:
+	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 
 

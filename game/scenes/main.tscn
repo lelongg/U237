@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://cycle/lighting_night.tres" id="10"]
 [ext_resource type="Resource" path="res://cycle/lighting_council.tres" id="11"]
 [ext_resource type="PackedScene" path="res://hud/hud.tscn" id="12"]
+[ext_resource type="Script" path="res://match/match.gd" id="13"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -27,6 +28,12 @@ fog_enabled = true
 fog_light_color = Color(0.62, 0.64, 0.62, 1)
 fog_density = 0.008
 
+[sub_resource type="NavigationMesh" id="navmesh"]
+geometry_parsed_geometry_type = 1
+agent_radius = 0.5
+agent_height = 2.0
+agent_max_climb = 0.25
+
 [node name="Main" type="Node3D"]
 script = ExtResource("5")
 
@@ -38,13 +45,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
 shadow_enabled = true
 directional_shadow_max_distance = 60.0
 
-[node name="District" type="Node3D" parent="."]
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("navmesh")
+
+[node name="District" type="Node3D" parent="NavigationRegion3D"]
 script = ExtResource("1")
 
-[node name="Player" parent="." instance=ExtResource("2")]
+[node name="Characters" type="Node3D" parent="."]
+
+[node name="Player" parent="Characters" instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 6)
 
-[node name="PlayerInput" parent="Player" instance=ExtResource("4")]
+[node name="PlayerInput" parent="Characters/Player" instance=ExtResource("4")]
+
+[node name="Match" type="Node" parent="." node_paths=PackedStringArray("characters", "district")]
+script = ExtResource("13")
+characters = NodePath("../Characters")
+district = NodePath("../NavigationRegion3D/District")
 
 [node name="TouchControls" parent="." instance=ExtResource("3")]
 
