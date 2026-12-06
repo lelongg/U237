@@ -137,6 +137,10 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 		_announce("La nuit tombe. Cachez-vous pour muer (F).")
 
 
+func living_characters() -> Array[Character]:
+	return _characters().filter(func(c: Character) -> bool: return c.alive)
+
+
 func is_player_carrier() -> bool:
 	return carrier != null and carrier.character == player
 

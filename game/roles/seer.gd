@@ -18,7 +18,7 @@ func set_night(value: bool) -> void:
 
 
 func can_use_power() -> bool:
-	return night and character.alive and not probed_tonight and not _target().is_empty()
+	return charged and night and character.alive and not probed_tonight and not _target().is_empty()
 
 
 func use_power() -> bool:

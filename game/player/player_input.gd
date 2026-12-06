@@ -156,3 +156,7 @@ func _read_input(delta: float) -> void:
 	var role := character.get_node_or_null("Role") as Role
 	if role and Input.is_action_just_pressed("power"):
 		role.use_power()
+	if Input.is_action_pressed("work"):
+		var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
+		if board and board.work(character):
+			direction = Vector3.ZERO

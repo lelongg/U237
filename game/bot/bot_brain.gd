@@ -5,6 +5,7 @@ extends Node
 @export var max_pause := 3.0
 @export var arrive_distance := 0.6
 @export var night_gather_radius := 2.0
+@export var task_patience := 10.0
 
 var waypoints: Array = []
 var night_waypoints: Array = []
@@ -15,6 +16,8 @@ var carrier: Carrier
 
 var _pause := 0.0
 var _fed := false
+var _task_index := 0
+var _task_wait := 0.0
 
 @onready var character: Character = get_parent()
 @onready var agent: NavigationAgent3D = character.get_node("NavigationAgent3D")
@@ -37,6 +40,8 @@ func _physics_process(delta: float) -> void:
 		role.think_as_bot()
 	if carrier and _think_as_carrier():
 		_follow_path(delta)
+		return
+	if not night and _think_about_tasks(delta):
 		return
 	if agent.is_navigation_finished():
 		character.move_direction = Vector3.ZERO
@@ -79,6 +84,25 @@ func _think_as_carrier() -> bool:
 				agent.target_position = prey.global_position
 				return true
 	return false
+
+
+func _think_about_tasks(delta: float) -> bool:
+	var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
+	if board == null or not board.day:
+		return false
+	var todo := board.pending(character)
+	if todo.is_empty():
+		return false
+	if board.work(character):
+		character.move_direction = Vector3.ZERO
+		_task_wait += delta
+		if _task_wait > task_patience:
+			_task_wait = 0.0
+			_task_index += 1
+		return true
+	agent.target_position = board.station_position(todo[_task_index % todo.size()])
+	_follow_path(delta)
+	return true
 
 
 func _nearest_prey() -> Character:

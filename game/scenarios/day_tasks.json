@@ -1,0 +1,121 @@
+{
+  "name": "day_tasks",
+  "description": "Le jour, le joueur fait la tâche de son rôle (maintenir T près du poste), puis sa tâche à deux : seul il n'avance pas, avec son binôme bot la tâche se termine. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
+  "steps": [
+    {
+      "at": 10,
+      "do": "dump",
+      "name": "00_dealt"
+    },
+    {
+      "at": 20,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "move_to_task",
+      "args": [
+        "Player",
+        0
+      ]
+    },
+    {
+      "at": 30,
+      "do": "press",
+      "action": "work"
+    },
+    {
+      "at": 200,
+      "do": "screenshot",
+      "name": "01_working_solo"
+    },
+    {
+      "at": 200,
+      "do": "assert",
+      "key": "Hud.work_button",
+      "equals": true
+    },
+    {
+      "at": 420,
+      "do": "release",
+      "action": "work"
+    },
+    {
+      "at": 425,
+      "do": "assert",
+      "key": "TaskBoard.Player.done",
+      "equals": 1
+    },
+    {
+      "at": 430,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "move_to_task",
+      "args": [
+        "Player",
+        1
+      ]
+    },
+    {
+      "at": 440,
+      "do": "press",
+      "action": "work"
+    },
+    {
+      "at": 560,
+      "do": "screenshot",
+      "name": "02_alone_at_shared"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "TaskBoard.Player.done",
+      "equals": 1
+    },
+    {
+      "at": 565,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "move_to_task",
+      "args": [
+        "Player",
+        1,
+        true
+      ]
+    },
+    {
+      "at": 700,
+      "do": "screenshot",
+      "name": "03_working_together"
+    },
+    {
+      "at": 950,
+      "do": "release",
+      "action": "work"
+    },
+    {
+      "at": 955,
+      "do": "screenshot",
+      "name": "04_charged"
+    },
+    {
+      "at": 955,
+      "do": "dump",
+      "name": "05_done"
+    },
+    {
+      "at": 955,
+      "do": "assert",
+      "key": "TaskBoard.Player.done",
+      "equals": 2
+    },
+    {
+      "at": 955,
+      "do": "assert",
+      "key": "TaskBoard.Player.charged",
+      "equals": true
+    },
+    {
+      "at": 960,
+      "do": "quit"
+    }
+  ]
+}
