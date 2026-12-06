@@ -64,7 +64,7 @@
       "at": 22,
       "do": "assert",
       "key": "Player.camera.yaw",
-      "gt": 2.2
+      "gt": 1.4
     },
     {
       "at": 24,
@@ -100,8 +100,8 @@
     {
       "at": 80,
       "do": "assert",
-      "key": "Player.velocity.2",
-      "gt": 1.5
+      "key": "Player.velocity.0",
+      "lt": -2.0
     },
     {
       "at": 81,

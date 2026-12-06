@@ -3,6 +3,8 @@
 ## Layout
 - `game/` : projet Godot 4.7 (GDScript). `scripts/harness.gd` est un autoload qui rejoue un scénario.
 - `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré), `game/cycle/` (phases Jour / Nuit / Conseil, réglages et éclairage en `.tres`), `game/hud/`, `game/bot/` (cerveau de bot sur `NavigationAgent3D`), `game/match/` (peuple la partie via `MultiplayerSpawner`, tire le porteur), `game/roles/` (pouvoirs : `Carrier` pour la Mue, `Role` et ses rôles `Seer`, `Hunter`), `game/council/` (conseil au beffroi : débat, vote, bûcher ; `Roster` et `GameRules` dans `match/` tiennent vivants, camps et victoire), `game/net/` (autoload `Network` : solo, hôte, serveur dédié ou client WebSocket). `scenes/main.gd` relie les signaux.
+- `game/addons/phantom_camera/` : addon Phantom Camera v0.12 (MIT), caméra troisième personne. Code tiers : ne pas le modifier, exclu de `tools/lint.sh`.
+- Calques de collision : 1 = décor qui bloque la caméra (maisons, murs, sol), 2 = personnages, 3 (valeur 4) = props (étals, tonneaux, caisses) qui bloquent les personnages et la vue mais pas la caméra.
 - `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
 - `tools/blender/*.py` : assets générés par script Blender (bpy), exportés en `.glb` dans `game/assets/`.
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
@@ -57,6 +59,7 @@ Un nœud apparaît dans les dumps s'il est dans le groupe `dumpable` et expose `
 Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé` (index numérique pour un tableau : `Player.position.2`).
 `touch` / `drag` injectent des événements tactiles (coordonnées fenêtre 960x540). Les contrôles tactiles ne s'affichent que sur écran tactile :
 passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.json`).
+`--fps N` change la cadence simulée (ex. `--fps 24` pour un téléphone lent, voir `camera_low_fps.json` et `camera_square_orbit.json`) ; les numéros de frame suivent alors cette cadence.
 
 ## Multijoueur
 - Serveur autoritaire sur WebSocket (seul transport commun natif + navigateur) avec le multijoueur haut niveau de Godot :
