@@ -1,6 +1,6 @@
 {
   "name": "hunter_shot",
-  "description": "Le joueur est le Chasseur. Il voit les traces rouges du Rongeur (bot porteur muté), ne peut pas tirer sur un humain, et abat le Rongeur quand il le vise.",
+  "description": "Le joueur est le Chasseur. Il voit les traces rouges du Rongeur (bot porteur muté), ne peut pas tirer sur un humain, et abat le Rongeur quand il le vise. Les tâches du jour sont validées d'office pour charger le pouvoir.",
   "steps": [
     {
       "at": 2,
@@ -19,6 +19,15 @@
       "args": [
         "Player",
         "hunter"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "complete_all",
+      "args": [
+        "Player"
       ]
     },
     {

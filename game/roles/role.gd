@@ -6,6 +6,7 @@ signal revealed(text: String)
 var night := false
 var role_id := "villager"
 var title := "Villageois"
+var charged := false
 
 @onready var character: Character = get_parent()
 

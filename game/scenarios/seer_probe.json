@@ -1,6 +1,6 @@
 {
   "name": "seer_probe",
-  "description": "Le joueur est la Voyante. La nuit, il fait face à Agnès (porteur forcé) et le sonde : il apprend qu'il porte la Mue. Un second sondage la même nuit est refusé.",
+  "description": "Le joueur est la Voyante. La nuit, il fait face à Agnès (porteur forcé) et le sonde : il apprend qu'il porte la Mue. Un second sondage la même nuit est refusé. Les tâches du jour sont validées d'office pour charger le pouvoir.",
   "steps": [
     {
       "at": 2,
@@ -19,6 +19,15 @@
       "args": [
         "Player",
         "seer"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "complete_all",
+      "args": [
+        "Player"
       ]
     },
     {

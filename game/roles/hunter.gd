@@ -15,12 +15,12 @@ func power_label() -> String:
 
 
 func can_use_power() -> bool:
-	return has_shot and character.alive and _target() != null
+	return charged and has_shot and character.alive and _target() != null
 
 
 func use_power() -> bool:
 	var target := _target()
-	if not has_shot or not character.alive or target == null:
+	if not can_use_power():
 		return false
 	has_shot = false
 	target.die()
@@ -29,7 +29,7 @@ func use_power() -> bool:
 
 
 func think_as_bot() -> void:
-	if has_shot and character.alive and _target(bot_awareness_degrees) != null:
+	if charged and has_shot and character.alive and _target(bot_awareness_degrees) != null:
 		character.gaze = _target(bot_awareness_degrees).global_position - character.global_position
 		use_power()
 		character.gaze = Vector3.ZERO

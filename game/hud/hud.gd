@@ -17,6 +17,8 @@ var _notice_tween: Tween
 @onready var mutate_button: Button = %MutateButton
 @onready var attack_button: Button = %AttackButton
 @onready var power_button: Button = %PowerButton
+@onready var work_button: Button = %WorkButton
+@onready var tasks_label: Label = %TasksLabel
 
 
 func _ready() -> void:
@@ -25,6 +27,9 @@ func _ready() -> void:
 	mutate_button.pressed.connect(_press_action.bind(&"mutate"))
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
 	power_button.pressed.connect(_press_action.bind(&"power"))
+	work_button.button_down.connect(Input.action_press.bind(&"work"))
+	work_button.button_up.connect(Input.action_release.bind(&"work"))
+	show_work(false)
 	show_power("")
 	show_actions("", false)
 
@@ -59,12 +64,22 @@ func show_power(text: String) -> void:
 	power_button.text = text
 
 
+func show_tasks(text: String) -> void:
+	tasks_label.text = text
+
+
+func show_work(can_work: bool) -> void:
+	work_button.visible = can_work
+
+
 func dump_state() -> Dictionary:
 	return {
 		"notice": notice_label.text if notice_label.modulate.a > 0.0 else "",
 		"mutate_button": mutate_button.visible,
 		"attack_button": attack_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
+		"work_button": work_button.visible,
+		"tasks": tasks_label.text,
 	}
 
 
