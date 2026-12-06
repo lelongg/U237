@@ -74,7 +74,18 @@ Patterns éprouvés repris :
 - **Jeux à voix de proximité (Lockdown Protocol...)** : on n'entend que ceux qui sont près de soi,
   ce qui rend les rencontres en 3D décisives.
 
-Déroulé proposé d'une partie (8 joueurs, 2 porteurs de la Mue, 3 cycles) :
+**Nombre de joueurs variable** (demande du producteur) : une partie se lance de 4 à 10 joueurs.
+Comme dans Among Us, l'hôte règle le salon et le jeu propose des valeurs par défaut selon le nombre :
+
+| Joueurs | Porteurs de la Mue | Durée visée |
+|---|---|---|
+| 4 à 6 | 1 | ~10 min |
+| 7 à 10 | 2 | ~15 min |
+
+Ce qui doit s'adapter au nombre _(hypothèse, à régler en playtest)_ : nombre de tâches et de feux à tenir,
+délai entre deux attaques, durée du jour et du conseil, taille du quartier ouvert (on ferme des rues à petit effectif).
+
+Déroulé proposé d'une partie (exemple à 8 joueurs, 2 porteurs de la Mue, 3 cycles) :
 1. **Jour (3 min)** : chacun reçoit des tâches dans le quartier (porter du bois au feu de garde, filtrer l'eau,
    barricader une porte). Les porteurs de la Mue font semblant et peuvent saboter discrètement.
 2. **Nuit (2 min)** : brouillard, lumière réduite aux torches. Les porteurs peuvent se transformer et tuer,
@@ -115,9 +126,10 @@ Pour chaque question, la recommandation du studio est en premier.
    - **Troisième personne** (recommandé) : on lit les silhouettes et les gestes des autres, le monstre est
      plus visible, c'est plus jouable au doigt sur téléphone, et la caméra SpringArm existe déjà.
    - Première personne : plus de paranoïa et d'immersion, mais plus dur sur téléphone et moins lisible.
-3. **Taille de partie** :
-   - **6 à 10 joueurs, 8 visés, 1 à 2 traîtres** (recommandé) : la norme du genre.
-   - 4 à 6 joueurs : plus facile à réunir pour les playtests, mais la déduction est plus pauvre.
+3. **Taille de partie** : variable, décidé par le producteur. Reste à fixer les bornes :
+   - **4 à 10 joueurs** (recommandé) : 4 permet de playtester à peu, 10 est le haut de gamme du genre
+     (au-delà, les conseils deviennent trop longs).
+   - 6 à 12 joueurs : plus riche en déduction, mais difficile à réunir pour tester.
 4. **Ce qui occupe les innocents** :
    - **Tâches de survie qui créent des alibis** (recommandé) : éprouvé par Among Us et Project Winter.
    - Enquête pure (indices à collecter, analyser des traces) : plus original, plus long à concevoir et à équilibrer.
