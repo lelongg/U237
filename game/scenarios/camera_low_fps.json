@@ -1,0 +1,269 @@
+{
+ "name": "camera_low_fps",
+ "description": "À lancer avec --fps 24 (téléphone lent) : marche, rotation clavier, glisser tactile, marche dans une rue. Mesure le tremblement du personnage à l'écran (seconde différence de sa position projetée, en pixels) et les sauts de distance de la caméra.",
+ "steps": [
+  {
+   "at": 8,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "reset_smoothness"
+  },
+  {
+   "at": 6,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 6,
+   "do": "press",
+   "action": "camera_right"
+  },
+  {
+   "at": 20,
+   "do": "release",
+   "action": "camera_right"
+  },
+  {
+   "at": 40,
+   "do": "screenshot",
+   "name": "00_walking"
+  },
+  {
+   "at": 40,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 41,
+   "do": "touch",
+   "index": 1,
+   "x": 700,
+   "y": 270,
+   "pressed": true
+  },
+  {
+   "at": 42,
+   "do": "drag",
+   "index": 1,
+   "x": 688,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 43,
+   "do": "drag",
+   "index": 1,
+   "x": 676,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 44,
+   "do": "drag",
+   "index": 1,
+   "x": 664,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 45,
+   "do": "drag",
+   "index": 1,
+   "x": 652,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 46,
+   "do": "drag",
+   "index": 1,
+   "x": 640,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 47,
+   "do": "drag",
+   "index": 1,
+   "x": 628,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 48,
+   "do": "drag",
+   "index": 1,
+   "x": 616,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 49,
+   "do": "drag",
+   "index": 1,
+   "x": 604,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 50,
+   "do": "drag",
+   "index": 1,
+   "x": 592,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 51,
+   "do": "drag",
+   "index": 1,
+   "x": 580,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 52,
+   "do": "drag",
+   "index": 1,
+   "x": 568,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 53,
+   "do": "drag",
+   "index": 1,
+   "x": 556,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 54,
+   "do": "drag",
+   "index": 1,
+   "x": 544,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 55,
+   "do": "drag",
+   "index": 1,
+   "x": 532,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 56,
+   "do": "drag",
+   "index": 1,
+   "x": 520,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 57,
+   "do": "drag",
+   "index": 1,
+   "x": 508,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 58,
+   "do": "drag",
+   "index": 1,
+   "x": 496,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 59,
+   "do": "drag",
+   "index": 1,
+   "x": 484,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 60,
+   "do": "drag",
+   "index": 1,
+   "x": 472,
+   "y": 270,
+   "dx": -12,
+   "dy": -2
+  },
+  {
+   "at": 61,
+   "do": "drag",
+   "index": 1,
+   "x": 460,
+   "y": 270,
+   "dx": -12,
+   "dy": 2
+  },
+  {
+   "at": 62,
+   "do": "touch",
+   "index": 1,
+   "x": 460,
+   "y": 270,
+   "pressed": false
+  },
+  {
+   "at": 63,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 110,
+   "do": "screenshot",
+   "name": "01_street"
+  },
+  {
+   "at": 110,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 111,
+   "do": "dump",
+   "name": "01_street"
+  },
+  {
+   "at": 111,
+   "do": "assert",
+   "key": "Player.camera.screen_jitter_px",
+   "lt": 6.0
+  },
+  {
+   "at": 111,
+   "do": "assert",
+   "key": "Player.camera.big_jumps",
+   "lt": 0.5
+  },
+  {
+   "at": 115,
+   "do": "quit"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui]" >&2; exit 2; }
+usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui] [--fps N]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -9,11 +9,13 @@ SCENARIO="$(realpath "$1")"; shift
 VIDEO=0
 EXTRA=()
 RENDERER="${GODOT_RENDERER:-forward_plus}"
+FPS=60
 while [ $# -gt 0 ]; do
   case "$1" in
     --video) VIDEO=1 ;;
     --touch-ui) EXTRA+=(--touch-ui) ;;
     --renderer) RENDERER="$2"; shift ;;
+    --fps) FPS="$2"; shift ;;
     *) usage ;;
   esac
   shift
@@ -45,13 +47,13 @@ fi
 START=$(date +%s.%N)
 xvfb-run -a -s "-screen 0 1280x720x24" \
   godot --path "$ROOT/game" --audio-driver Dummy --rendering-method "$RENDERER" "${DRIVER[@]}" \
-  --fixed-fps 60 --resolution 960x540 "${MOVIE[@]}" "${SCENE[@]}" \
+  --fixed-fps "$FPS" --resolution 960x540 "${MOVIE[@]}" "${SCENE[@]}" \
   -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1
 CODE=$?
 END=$(date +%s.%N)
 
 if [ "$VIDEO" = 1 ] && ls "$OUT"/frames/*.png >/dev/null 2>&1; then
-  ffmpeg -loglevel error -y -framerate 60 -pattern_type glob -i "$OUT/frames/*.png" -c:v libx264 -pix_fmt yuv420p "$OUT/run.mp4"
+  ffmpeg -loglevel error -y -framerate "$FPS" -pattern_type glob -i "$OUT/frames/*.png" -c:v libx264 -pix_fmt yuv420p "$OUT/run.mp4"
   ffmpeg -loglevel error -y -pattern_type glob -i "$OUT/frames/*.png" \
     -vf "select='not(mod(n\,15))',scale=320:-1,tile=4x3" -frames:v 1 "$OUT/contact_sheet.png"
   rm -rf "$OUT/frames"

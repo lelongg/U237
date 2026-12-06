@@ -1,38 +1,37 @@
 class_name PlayerInput
 extends Node3D
 
+const HEAD_OFFSET := Vector3(0, 0.6, 0)
+const BIG_JUMP := 1.0
+
 @export var key_turn_speed := 2.5
 @export var mouse_sensitivity := 0.005
-@export var touch_sensitivity := 0.008
+@export var touch_sensitivity := 0.005
 @export var min_pitch := -1.1
 @export var max_pitch := 0.3
-@export var zoom_out_speed := 4.0
 
 var yaw := 0.0
 var pitch := -0.47
 
-var _offset := Vector3.ZERO
-var _distance := 0.0
 var _camera_touches := {}
+var _screen_history: Array[Vector2] = []
+var _screen_jitter := 0.0
+var _distance_jump := 0.0
+var _big_jumps := 0
+var _last_distance := -1.0
 
 @onready var character: Character = get_parent()
-@onready var spring_arm: SpringArm3D = $SpringArm3D
+@onready var pcam: PhantomCamera3D = $PlayerCamera
 @onready var camera: Camera3D = $Camera3D
 
 
 func _ready() -> void:
-	_offset = position
-	top_level = true
-	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	spring_arm.add_excluded_object(character.get_rid())
-	_distance = spring_arm.spring_length
-	_apply_rotation()
-	_follow(0.0)
+	pcam.follow_target = character
 
 
-func _process(delta: float) -> void:
-	_follow(delta)
+func _process(_delta: float) -> void:
+	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
+	_measure_smoothness()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -58,7 +57,6 @@ func _physics_process(delta: float) -> void:
 	var turn := Input.get_axis("camera_left", "camera_right")
 	if turn != 0.0:
 		yaw -= turn * key_turn_speed * delta
-		_apply_rotation()
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var view := Basis(Vector3.UP, yaw)
 	character.move_direction = view * Vector3(input.x, 0, input.y)
@@ -74,13 +72,20 @@ func _physics_process(delta: float) -> void:
 		role.use_power()
 
 
+func reset_smoothness() -> void:
+	_screen_history.clear()
+	_screen_jitter = 0.0
+	_distance_jump = 0.0
+	_big_jumps = 0
+	_last_distance = -1.0
+
+
 func set_yaw(value: float) -> void:
 	yaw = value
-	_apply_rotation()
 
 
 func dump_extra() -> Dictionary:
-	var head := global_position
+	var head := character.global_position + HEAD_OFFSET
 	var space := get_world_3d().direct_space_state
 	var ray := PhysicsRayQueryParameters3D.create(
 		head, camera.global_position, 0xFFFFFFFF, [character.get_rid()]
@@ -100,6 +105,9 @@ func dump_extra() -> Dictionary:
 			"inside_geometry": not inside.is_empty(),
 			"body_visible": character.visibility_from(camera.global_position),
 			"distance_to_head": snappedf(camera.global_position.distance_to(head), 0.01),
+			"screen_jitter_px": snappedf(_screen_jitter, 0.01),
+			"distance_jump": snappedf(_distance_jump, 0.01),
+			"big_jumps": _big_jumps,
 		},
 	}
 
@@ -107,21 +115,20 @@ func dump_extra() -> Dictionary:
 func _orbit(delta: Vector2) -> void:
 	yaw -= delta.x
 	pitch = clampf(pitch - delta.y, min_pitch, max_pitch)
-	_apply_rotation()
 
 
-func _follow(delta: float) -> void:
-	global_position = character.get_global_transform_interpolated().origin + _offset
-	var hit := spring_arm.get_hit_length()
-	if hit <= 0.0:
-		hit = spring_arm.spring_length
-	if hit < _distance or delta == 0.0:
-		_distance = hit
-	else:
-		_distance = lerpf(_distance, hit, 1.0 - exp(-zoom_out_speed * delta))
-	camera.global_transform = spring_arm.global_transform.translated_local(Vector3(0, 0, _distance))
-
-
-func _apply_rotation() -> void:
-	rotation = Vector3(0, yaw, 0)
-	spring_arm.rotation = Vector3(pitch, 0, 0)
+func _measure_smoothness() -> void:
+	var head := character.get_global_transform_interpolated().origin + HEAD_OFFSET
+	_screen_history.append(camera.unproject_position(head))
+	if _screen_history.size() > 3:
+		_screen_history.pop_front()
+	if _screen_history.size() == 3:
+		var accel := _screen_history[2] - 2.0 * _screen_history[1] + _screen_history[0]
+		_screen_jitter = maxf(_screen_jitter, accel.length())
+	var distance := camera.global_position.distance_to(head)
+	if _last_distance >= 0.0:
+		var jump := absf(distance - _last_distance)
+		_distance_jump = maxf(_distance_jump, jump)
+		if jump > BIG_JUMP:
+			_big_jumps += 1
+	_last_distance = distance

@@ -6,7 +6,7 @@ if ! command -v gdlint >/dev/null; then
   pip install --break-system-packages -q "gdtoolkit==4.*"
 fi
 
-mapfile -t files < <(git ls-files '*.gd')
+mapfile -t files < <(git ls-files '*.gd' ':!:game/addons/*')
 if [[ "${1:-}" == "--fix" ]]; then
   gdformat "${files[@]}"
 else
