@@ -6,16 +6,34 @@ signal notice(text: String)
 const PLAYER_SCENE := preload("res://player/player.tscn")
 const BOT_SCENE := preload("res://bot/bot.tscn")
 const CARRIER_SCRIPT := preload("res://roles/carrier.gd")
-const ROLE_SCRIPTS := {
-	"seer": preload("res://roles/seer.gd"),
-	"hunter": preload("res://roles/hunter.gd"),
-}
-const ROLE_INTROS := {
+const ROLE_SCRIPT := preload("res://roles/role.gd")
+const ROLES := {
 	"seer":
-	"Vous êtes la Voyante. Une fois par nuit, approchez-vous de quelqu'un et sondez-le (R).",
+	{
+		"title": "Voyante",
+		"script": preload("res://roles/seer.gd"),
+		"intro": "Une fois par nuit, approchez-vous de quelqu'un et sondez-le (R).",
+	},
 	"hunter":
-	"Vous êtes le Chasseur. Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
+	{
+		"title": "Chasseur",
+		"script": preload("res://roles/hunter.gd"),
+		"intro": "Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
+	},
+	"little_girl": {"title": "Petite Fille"},
+	"mage": {"title": "Mage"},
+	"apothecary": {"title": "Apothicaire"},
+	"bellringer": {"title": "Sonneur"},
+	"guard": {"title": "Garde"},
+	"miner": {"title": "Mineur"},
 }
+const GUARANTEED_ROLES := ["seer", "hunter"]
+const VILLAGER_ROLE := "villager"
+const VILLAGER_TITLE := "Villageois"
+const CARRIER_INTRO := (
+	"Vous portez aussi la Mue, ce rôle est votre couverture. "
+	+ "La nuit, cachez-vous pour muer (F)."
+)
 const PALETTE := [
 	Color(0.9, 0.3, 0.2),
 	Color(0.25, 0.45, 0.85),
@@ -70,26 +88,26 @@ func _ready() -> void:
 		roster.add_player(c.name, c.display_name, Roster.Team.VILLAGE, c != player)
 		c.died.connect(roster.eliminate.bind(c.name, &"attack"))
 	roster.player_eliminated.connect(_on_player_eliminated)
+	_deal_roles(all)
 	_assign_carrier(all[rng.randi() % all.size()])
-	var others := all.filter(func(c: Character) -> bool: return c != carrier.character)
-	for role_id in ROLE_SCRIPTS:
-		var pick: Character = others.pop_at(rng.randi() % others.size())
-		_assign_role(pick, role_id)
-	if not is_player_carrier() and player_role() == null:
-		_announce("Vous êtes villageois. Survivez et démasquez le porteur de la Mue.")
+	_announce_player_role()
 
 
 func force_carrier(character_name: String) -> void:
 	_assign_carrier(characters.get_node(character_name) as Character)
+	_announce_player_role()
 
 
 func force_role(character_name: String, role_id: String) -> void:
 	var target := characters.get_node(character_name) as Character
+	var previous := target.get_node_or_null("Role") as Role
+	var previous_id := previous.role_id if previous else VILLAGER_ROLE
 	for c in _characters():
 		var existing := c.get_node_or_null("Role") as Role
-		if existing and existing.get_script() == ROLE_SCRIPTS.get(role_id):
-			_remove_role(c)
+		if c != target and existing and existing.role_id == role_id:
+			_assign_role(c, previous_id)
 	_assign_role(target, role_id)
+	_announce_player_role()
 
 
 func player_role() -> Role:
@@ -147,6 +165,8 @@ func dump_state() -> Dictionary:
 		"characters": all.size(),
 		"others_moved": snappedf(others_moved, 0.01),
 		"roles": roles,
+		"roles_dealt": roles.size(),
+		"carrier_has_role": carrier != null and carrier.character.has_node("Role"),
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
 		"traces_visible": Carrier.traces_visible,
 	}
@@ -186,6 +206,8 @@ func _remove_player(peer: int) -> void:
 		if carrier.character == node:
 			var others := _characters().filter(func(c: Character) -> bool: return c != node)
 			_assign_carrier(others[rng.randi() % others.size()])
+			if is_player_carrier():
+				_announce_player_role()
 	roster.eliminate(node.name, &"left")
 	node.queue_free()
 
@@ -237,7 +259,6 @@ func _free_slot() -> int:
 
 
 func _assign_carrier(character: Character) -> void:
-	_remove_role(character)
 	if carrier:
 		var old_brain := carrier.character.get_node_or_null("BotBrain") as BotBrain
 		if old_brain:
@@ -254,20 +275,57 @@ func _assign_carrier(character: Character) -> void:
 	roster.set_team(character.name, Roster.Team.MUE)
 	carrier.witnessed.connect(_on_carrier_witnessed)
 	carrier.killed.connect(_on_carrier_killed)
+
+
+func _deal_roles(all: Array[Character]) -> void:
+	var extra: Array = ROLES.keys().filter(
+		func(id: String) -> bool: return id not in GUARANTEED_ROLES
+	)
+	for i in range(extra.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var swap: String = extra[i]
+		extra[i] = extra[j]
+		extra[j] = swap
+	var deck: Array = GUARANTEED_ROLES + extra
+	var seats := all.duplicate()
+	for role_id: String in deck:
+		if seats.is_empty():
+			break
+		_assign_role(seats.pop_at(rng.randi() % seats.size()), role_id)
+	for c: Character in seats:
+		_assign_role(c, VILLAGER_ROLE)
+
+
+func _announce_player_role() -> void:
+	if player == null:
+		return
+	var role := player_role()
+	var title := role.title if role else VILLAGER_TITLE
+	var intro: String = ROLES.get(role.role_id if role else "", {}).get("intro", "")
+	var text := "Votre rôle : %s." % title
 	if is_player_carrier():
-		_announce("Vous portez la Mue. La nuit, cachez-vous pour muer, puis chassez.")
+		text += " " + CARRIER_INTRO
+	elif intro:
+		text += " " + intro
+	else:
+		text += " Survivez et démasquez le porteur de la Mue."
+	_announce(text)
 
 
 func _assign_role(character: Character, role_id: String) -> void:
 	_remove_role(character)
-	var role: Role = ROLE_SCRIPTS[role_id].new()
+	var info: Dictionary = ROLES.get(role_id, {"title": VILLAGER_TITLE})
+	var role: Role = info.get("script", ROLE_SCRIPT).new()
 	role.name = "Role"
+	role.role_id = role_id
+	role.title = info["title"]
 	character.add_child(role)
+	character.role_title = role.title
+	if roster.has_player(character.name):
+		roster.set_role(character.name, role.title)
 	role.revealed.connect(_on_role_revealed.bind(character))
 	if role is Hunter:
 		(role as Hunter).shot.connect(_on_hunter_shot)
-	if character == player:
-		_announce(ROLE_INTROS[role_id])
 	Carrier.traces_visible = player_role() is Hunter
 	for trace in get_tree().get_nodes_in_group(Carrier.TRACE_GROUP):
 		trace.visible = Carrier.traces_visible
