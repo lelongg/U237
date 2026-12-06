@@ -3,6 +3,12 @@
 ## Pipeline
 - Les modèles sont générés par script : `tools/blender/*.py` (bpy) → `game/assets/*.glb`.
   Le script est la source de vérité, le `.glb` est un artefact régénéré par `make_assets.py`.
+- Les props texturés (`tools/blender/props.py`, helpers dans `kit.py`) sortent en `.gltf` + `.bin` avec des textures
+  partagées dans `game/assets/textures/` : un `.glb` embarque ses textures et Godot les extrait en double pour chaque asset.
+  Textures sources : Poly Haven CC0, 512 px, dans `tools/blender/textures/polyhaven/` (licence à côté).
+  Ne jamais modifier les pixels d'une image dans Blender (ses JPEG réencodés ne se chargent pas dans Godot) :
+  la teinte et la crasse passent par la couleur de sommet.
+- La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.
 

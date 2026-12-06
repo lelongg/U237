@@ -1,0 +1,142 @@
+{
+ "name": "asset_gallery",
+ "description": "Galerie des props : jour et nuit, plan large et trois plans rapprochés, à côté d'un survivant de 1,80 m.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "wide"
+   ]
+  },
+  {
+   "at": 28,
+   "do": "screenshot",
+   "name": "day_wide"
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "left"
+   ]
+  },
+  {
+   "at": 40,
+   "do": "screenshot",
+   "name": "day_left"
+  },
+  {
+   "at": 44,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "centre"
+   ]
+  },
+  {
+   "at": 52,
+   "do": "screenshot",
+   "name": "day_centre"
+  },
+  {
+   "at": 56,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "right"
+   ]
+  },
+  {
+   "at": 64,
+   "do": "screenshot",
+   "name": "day_right"
+  },
+  {
+   "at": 68,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "wide"
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "night_wide"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "left"
+   ]
+  },
+  {
+   "at": 88,
+   "do": "screenshot",
+   "name": "night_left"
+  },
+  {
+   "at": 92,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "centre"
+   ]
+  },
+  {
+   "at": 100,
+   "do": "screenshot",
+   "name": "night_centre"
+  },
+  {
+   "at": 104,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "right"
+   ]
+  },
+  {
+   "at": 112,
+   "do": "screenshot",
+   "name": "night_right"
+  },
+  {
+   "at": 116,
+   "do": "dump",
+   "name": "gallery"
+  },
+  {
+   "at": 116,
+   "do": "assert",
+   "key": "AssetGallery.props",
+   "equals": 8
+  },
+  {
+   "at": 118,
+   "do": "quit"
+  }
+ ]
+}

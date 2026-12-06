@@ -19,7 +19,11 @@ const GROUND_COLOR := Color(0.32, 0.3, 0.27)
 const HOUSE_COLOR := Color(0.62, 0.6, 0.56)
 const ROOF_COLOR := Color(0.3, 0.3, 0.32)
 const WALL_COLOR := Color(0.48, 0.46, 0.43)
-const PROP_COLOR := Color(0.45, 0.38, 0.3)
+const STALL_SCENE := preload("res://assets/prop_stall.gltf")
+const BARREL_SCENE := preload("res://assets/prop_barrel.gltf")
+const CRATE_SCENE := preload("res://assets/prop_crate.gltf")
+const BRAZIER_SCENE := preload("res://assets/prop_brazier.gltf")
+const CRATE_SIZE := 0.9
 
 const STALLS := [Vector3(-5, 0, -5), Vector3(5, 0, -5), Vector3(-5.5, 0, 4.5)]
 const BARRELS := [
@@ -97,7 +101,7 @@ func _ready() -> void:
 	for p in BARRELS:
 		_barrel(p)
 	for p in CRATES:
-		_solid("Crate", p + Vector3(0, 0.45, 0), Vector3(0.9, 0.9, 0.9), PROP_COLOR, PROP_LAYER)
+		_crate(p)
 	for p in BRAZIERS:
 		_brazier(p)
 	for r in RUBBLE:
@@ -154,43 +158,25 @@ func _house_row(xs: Vector2, zs: Vector2, axis: int, count: int) -> void:
 
 
 func _stall(pos: Vector3) -> void:
-	_solid("Stall", pos + Vector3(0, 0.5, 0), Vector3(2.2, 1.0, 0.9), PROP_COLOR, PROP_LAYER)
-	var canopy := Vector3(2.6, 0.1, 1.6)
-	_solid("StallCanopy", pos + Vector3(0, 2.2, -0.2), canopy, ROOF_COLOR, PROP_LAYER)
+	var body := _prop_body("Stall", pos, STALL_SCENE)
+	_add_box(body, Vector3(0, 0.5, 0), Vector3(2.2, 1.0, 0.9))
+	_add_box(body, Vector3(0, 2.2, -0.2), Vector3(2.6, 0.1, 1.6))
 	for x in [-1.2, 1.2]:
-		var post := Vector3(0.1, 2.2, 0.1)
-		_solid("StallPost", pos + Vector3(x, 1.1, -0.9), post, PROP_COLOR, PROP_LAYER)
+		_add_box(body, Vector3(x, 1.1, -0.9), Vector3(0.1, 2.2, 0.1))
+		_add_box(body, Vector3(x, 1.0, 0.7), Vector3(0.1, 2.0, 0.1))
 
 
-func _barrel(pos: Vector3, node_name := "Barrel", radius := 0.4, height := 1.1) -> void:
-	var body := StaticBody3D.new()
-	body.name = node_name
-	body.position = pos + Vector3(0, height / 2, 0)
-	body.collision_layer = PROP_LAYER
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = height
-	mesh.material = _material(PROP_COLOR)
-	var shape := CylinderShape3D.new()
-	shape.radius = radius
-	shape.height = height
-	_attach(body, mesh, shape)
+func _barrel(pos: Vector3) -> void:
+	_cylinder_prop("Barrel", pos, BARREL_SCENE, 0.4, 1.1)
+
+
+func _crate(pos: Vector3) -> void:
+	var body := _prop_body("Crate", pos, CRATE_SCENE)
+	_add_box(body, Vector3(0, CRATE_SIZE / 2, 0), Vector3.ONE * CRATE_SIZE)
 
 
 func _brazier(pos: Vector3) -> void:
-	_barrel(pos, "Brazier", 0.3, 0.9)
-	var fire := MeshInstance3D.new()
-	var fire_mesh := BoxMesh.new()
-	fire_mesh.size = Vector3(0.4, 0.3, 0.4)
-	var fire_mat := StandardMaterial3D.new()
-	fire_mat.albedo_color = TORCH_COLOR
-	fire_mat.emission_enabled = true
-	fire_mat.emission = TORCH_COLOR
-	fire_mesh.material = fire_mat
-	fire.mesh = fire_mesh
-	fire.position = pos + Vector3(0, 1.05, 0)
-	add_child(fire)
+	_cylinder_prop("Brazier", pos, BRAZIER_SCENE, 0.3, 0.9)
 	var light := OmniLight3D.new()
 	light.name = "Torch"
 	light.light_color = TORCH_COLOR
@@ -198,6 +184,38 @@ func _brazier(pos: Vector3) -> void:
 	light.position = pos + Vector3(0, 1.8, 0)
 	light.add_to_group(&"torch")
 	add_child(light, true)
+
+
+func _cylinder_prop(
+	node_name: String, pos: Vector3, scene: PackedScene, radius: float, height: float
+) -> void:
+	var body := _prop_body(node_name, pos, scene)
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position.y = height / 2
+	body.add_child(collision)
+
+
+func _prop_body(node_name: String, pos: Vector3, scene: PackedScene) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.collision_layer = PROP_LAYER
+	body.position = pos
+	body.add_child(scene.instantiate())
+	add_child(body, true)
+	return body
+
+
+func _add_box(body: StaticBody3D, offset: Vector3, size: Vector3) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position = offset
+	body.add_child(collision)
 
 
 func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color, layer := 1) -> void:
