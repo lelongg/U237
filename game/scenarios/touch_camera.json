@@ -1,0 +1,22 @@
+{
+  "name": "touch_camera",
+  "description": "Tactile (lancer avec --touch-ui) : glisser sur la moitié droite de l'écran tourne la caméra, puis le joystick fait avancer dans la nouvelle direction de la caméra.",
+  "steps": [
+    {"at": 10, "do": "screenshot", "name": "00_start"},
+    {"at": 12, "do": "touch", "index": 1, "x": 700, "y": 270, "pressed": true},
+    {"at": 14, "do": "drag", "index": 1, "x": 650, "y": 270, "dx": -50},
+    {"at": 16, "do": "drag", "index": 1, "x": 580, "y": 270, "dx": -70},
+    {"at": 18, "do": "drag", "index": 1, "x": 504, "y": 270, "dx": -76},
+    {"at": 20, "do": "touch", "index": 1, "x": 504, "y": 270, "pressed": false},
+    {"at": 22, "do": "screenshot", "name": "01_turned"},
+    {"at": 22, "do": "assert", "key": "Player.camera.yaw", "gt": 1.4},
+    {"at": 24, "do": "touch", "x": 150, "y": 400, "pressed": true},
+    {"at": 26, "do": "drag", "x": 150, "y": 340, "dy": -60},
+    {"at": 28, "do": "drag", "x": 150, "y": 300, "dy": -40},
+    {"at": 80, "do": "screenshot", "name": "02_walking"},
+    {"at": 80, "do": "dump", "name": "02_walking"},
+    {"at": 80, "do": "assert", "key": "Player.velocity.0", "lt": -2.0},
+    {"at": 81, "do": "touch", "x": 150, "y": 300, "pressed": false},
+    {"at": 90, "do": "quit"}
+  ]
+}
