@@ -7,6 +7,10 @@ signal form_changed(form: Character.Form)
 
 enum State { HUMAN, MUTATING, MONSTER, REVERTING }
 
+const TRACE_GROUP := &"monster_trace"
+const TRACE_SIZE := Vector3(0.35, 0.02, 0.5)
+const TRACE_COLOR := Color(0.6, 0.05, 0.04)
+
 const STATE_NAMES := {
 	State.HUMAN: "human",
 	State.MUTATING: "mutating",
@@ -14,10 +18,14 @@ const STATE_NAMES := {
 	State.REVERTING: "reverting",
 }
 
+static var traces_visible := false
+
 @export var mutation_seconds := 4.0
 @export var witness_range := 12.0
 @export var attack_range := 2.0
 @export var attack_cooldown := 20.0
+@export var trace_spacing := 1.2
+@export var trace_lifetime := 40.0
 
 var night := false
 var state := State.HUMAN
@@ -27,12 +35,15 @@ var exposed_at_dawn := false
 
 var _progress := 0.0
 var _cooldown := 0.0
+var _last_trace := Vector3.INF
 
 @onready var character: Character = get_parent()
 
 
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
+	if state == State.MONSTER:
+		_drop_trace()
 	if state != State.MUTATING and state != State.REVERTING:
 		return
 	for witness in observers():
@@ -148,3 +159,25 @@ func _finish_transition() -> void:
 		state = State.HUMAN
 		character.set_form(Character.Form.HUMAN)
 	form_changed.emit(character.form)
+
+
+func _drop_trace() -> void:
+	var pos := character.global_position
+	if _last_trace.distance_to(pos) < trace_spacing:
+		return
+	_last_trace = pos
+	var trace := MeshInstance3D.new()
+	trace.add_to_group(TRACE_GROUP)
+	var mesh := BoxMesh.new()
+	mesh.size = TRACE_SIZE
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = TRACE_COLOR
+	mat.emission_enabled = true
+	mat.emission = TRACE_COLOR * 0.6
+	mesh.material = mat
+	trace.mesh = mesh
+	trace.visible = traces_visible
+	character.get_parent().add_child(trace)
+	trace.global_position = Vector3(pos.x, pos.y - 0.88, pos.z)
+	trace.rotation.y = character.visual.rotation.y
+	character.get_tree().create_timer(trace_lifetime).timeout.connect(trace.queue_free)

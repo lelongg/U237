@@ -69,6 +69,9 @@ func _physics_process(delta: float) -> void:
 			carrier.toggle_form()
 		if Input.is_action_just_pressed("attack"):
 			carrier.attack()
+	var role := character.get_node_or_null("Role") as Role
+	if role and Input.is_action_just_pressed("power"):
+		role.use_power()
 
 
 func set_yaw(value: float) -> void:
