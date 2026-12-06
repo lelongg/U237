@@ -59,6 +59,18 @@ func _run_step(step: Dictionary) -> void:
 		"call":
 			var node := get_tree().current_scene.get_node(step["node"])
 			node.callv(step["method"], step.get("args", []))
+		"touch":
+			var touch := InputEventScreenTouch.new()
+			touch.index = step.get("index", 0)
+			touch.position = Vector2(step["x"], step["y"])
+			touch.pressed = step.get("pressed", true)
+			Input.parse_input_event(touch)
+		"drag":
+			var drag := InputEventScreenDrag.new()
+			drag.index = step.get("index", 0)
+			drag.position = Vector2(step["x"], step["y"])
+			drag.relative = Vector2(step.get("dx", 0.0), step.get("dy", 0.0))
+			Input.parse_input_event(drag)
 		"screenshot":
 			await RenderingServer.frame_post_draw
 			var img := get_viewport().get_texture().get_image()
@@ -93,9 +105,12 @@ func collect_state() -> Dictionary:
 func _lookup(state: Dictionary, key: String):
 	var cur = state["nodes"]
 	for part in key.split("."):
-		if typeof(cur) != TYPE_DICTIONARY or not cur.has(part):
+		if typeof(cur) == TYPE_ARRAY and part.is_valid_int() and int(part) < cur.size():
+			cur = cur[int(part)]
+		elif typeof(cur) == TYPE_DICTIONARY and cur.has(part):
+			cur = cur[part]
+		else:
 			return null
-		cur = cur[part]
 	return cur
 
 

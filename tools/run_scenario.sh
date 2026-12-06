@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility]" >&2; exit 2; }
+usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCENARIO="$(realpath "$1")"; shift
 VIDEO=0
+EXTRA=()
 RENDERER="${GODOT_RENDERER:-forward_plus}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --video) VIDEO=1 ;;
+    --touch-ui) EXTRA+=(--touch-ui) ;;
     --renderer) RENDERER="$2"; shift ;;
     *) usage ;;
   esac
@@ -41,7 +43,7 @@ START=$(date +%s.%N)
 xvfb-run -a -s "-screen 0 1280x720x24" \
   godot --path "$ROOT/game" --audio-driver Dummy --rendering-method "$RENDERER" "${DRIVER[@]}" \
   --fixed-fps 60 --resolution 960x540 "${MOVIE[@]}" \
-  -- --scenario="$SCENARIO" --out="$OUT" >"$OUT/godot.log" 2>&1
+  -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1
 CODE=$?
 END=$(date +%s.%N)
 
