@@ -1,0 +1,59 @@
+{
+  "name": "net_mover",
+  "description": "Client A rejoint un serveur dédié (lancé par tools/run_net_scenario.sh), voit l'autre joueur, puis avance : le serveur fait autorité sur sa position. Il quitte la partie à la frame 800.",
+  "steps": [
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Network.connected",
+      "equals": true
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Network.mode",
+      "equals": "client"
+    },
+    {
+      "at": 120,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 120,
+      "do": "screenshot",
+      "name": "00_mover_before"
+    },
+    {
+      "at": 240,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 300,
+      "do": "screenshot",
+      "name": "01_mover_after"
+    },
+    {
+      "at": 300,
+      "do": "dump",
+      "name": "01_mover_after"
+    },
+    {
+      "at": 300,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 2
+    },
+    {
+      "at": 300,
+      "do": "assert",
+      "key": "Match.characters",
+      "equals": 7
+    },
+    {
+      "at": 800,
+      "do": "quit"
+    }
+  ]
+}

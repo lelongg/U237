@@ -1,0 +1,14 @@
+{
+  "name": "net_client_council",
+  "description": "Client connecté à un serveur dédié qui passe en nuit puis au conseil de son côté : le jeu ne plante pas même si la Mue, les rôles et le conseil ne sont pas encore répliqués (#24).",
+  "steps": [
+    {"at": 90, "do": "assert", "key": "Network.connected", "equals": true},
+    {"at": 100, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 102, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 300, "do": "screenshot", "name": "00_client_council"},
+    {"at": 300, "do": "dump", "name": "00_client_council"},
+    {"at": 300, "do": "assert", "key": "DayNightCycle.phase", "equals": "council"},
+    {"at": 300, "do": "assert", "key": "Match.humans", "equals": 1},
+    {"at": 310, "do": "quit"}
+  ]
+}

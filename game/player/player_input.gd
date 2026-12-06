@@ -8,6 +8,8 @@ extends Node3D
 @export var max_pitch := 0.3
 @export var zoom_out_speed := 4.0
 
+var direction := Vector3.ZERO
+var gaze := Vector3.FORWARD
 var yaw := 0.0
 var pitch := -0.47
 
@@ -29,6 +31,12 @@ func _ready() -> void:
 	_distance = spring_arm.spring_length
 	_apply_rotation()
 	_follow(0.0)
+	if is_multiplayer_authority():
+		camera.make_current()
+	else:
+		camera.clear_current(false)
+		set_process(false)
+		set_process_unhandled_input(false)
 
 
 func _process(delta: float) -> void:
@@ -55,23 +63,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var turn := Input.get_axis("camera_left", "camera_right")
-	if turn != 0.0:
-		yaw -= turn * key_turn_speed * delta
-		_apply_rotation()
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var view := Basis(Vector3.UP, yaw)
-	character.move_direction = view * Vector3(input.x, 0, input.y)
-	character.gaze = view * Vector3.FORWARD
-	var carrier := character.get_node_or_null("Carrier") as Carrier
-	if carrier:
-		if Input.is_action_just_pressed("mutate"):
-			carrier.toggle_form()
-		if Input.is_action_just_pressed("attack"):
-			carrier.attack()
-	var role := character.get_node_or_null("Role") as Role
-	if role and Input.is_action_just_pressed("power"):
-		role.use_power()
+	if is_multiplayer_authority():
+		_read_input(delta)
+	character.move_direction = direction
+	character.gaze = gaze
 
 
 func set_yaw(value: float) -> void:
@@ -125,3 +120,23 @@ func _follow(delta: float) -> void:
 func _apply_rotation() -> void:
 	rotation = Vector3(0, yaw, 0)
 	spring_arm.rotation = Vector3(pitch, 0, 0)
+
+
+func _read_input(delta: float) -> void:
+	var turn := Input.get_axis("camera_left", "camera_right")
+	if turn != 0.0:
+		yaw -= turn * key_turn_speed * delta
+		_apply_rotation()
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var view := Basis(Vector3.UP, yaw)
+	direction = view * Vector3(input.x, 0, input.y)
+	gaze = view * Vector3.FORWARD
+	var carrier := character.get_node_or_null("Carrier") as Carrier
+	if carrier:
+		if Input.is_action_just_pressed("mutate"):
+			carrier.toggle_form()
+		if Input.is_action_just_pressed("attack"):
+			carrier.attack()
+	var role := character.get_node_or_null("Role") as Role
+	if role and Input.is_action_just_pressed("power"):
+		role.use_power()

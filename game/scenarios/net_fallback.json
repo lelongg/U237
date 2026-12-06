@@ -1,0 +1,12 @@
+{
+  "name": "net_fallback",
+  "description": "Lancer avec --join vers un port fermé (run_scenario.sh net_fallback.json --join ws://127.0.0.1:8999). Le serveur ne répond pas : le jeu repasse en solo et le joueur peut jouer avec les bots au lieu de rester bloqué.",
+  "steps": [
+    {"at": 240, "do": "assert", "key": "Network.mode", "equals": "solo"},
+    {"at": 240, "do": "assert", "key": "Network.fell_back", "equals": true},
+    {"at": 240, "do": "assert", "key": "Match.humans", "equals": 1},
+    {"at": 240, "do": "assert", "key": "Match.characters", "equals": 6},
+    {"at": 240, "do": "screenshot", "name": "00_solo_after_fallback"},
+    {"at": 245, "do": "quit"}
+  ]
+}
