@@ -3,6 +3,7 @@ extends Node3D
 
 const HEAD_OFFSET := Vector3(0, 0.6, 0)
 const BIG_JUMP := 1.0
+const MOTION_WARMUP := 10
 
 @export var key_turn_speed := 2.5
 @export var mouse_sensitivity := 0.005
@@ -23,6 +24,9 @@ var _big_jumps := 0
 var _yaw_jump := 0.0
 var _last_yaw := 0.0
 var _last_distance := -1.0
+var _last_usec := 0
+var _last_origin := Vector3.ZERO
+var _speeds: Array[float] = []
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -80,6 +84,7 @@ func reset_smoothness() -> void:
 	_yaw_jump = 0.0
 	_last_yaw = yaw
 	_last_distance = -1.0
+	_speeds.clear()
 
 
 func set_yaw(value: float) -> void:
@@ -87,6 +92,8 @@ func set_yaw(value: float) -> void:
 
 
 func dump_extra() -> Dictionary:
+	if not is_multiplayer_authority():
+		return {}
 	var head := character.global_position + HEAD_OFFSET
 	var space := get_world_3d().direct_space_state
 	var ray := PhysicsRayQueryParameters3D.create(
@@ -112,6 +119,7 @@ func dump_extra() -> Dictionary:
 			"big_jumps": _big_jumps,
 			"yaw_jump": snappedf(_yaw_jump, 0.001),
 		},
+		"motion": motion_stats(),
 	}
 
 
@@ -137,6 +145,35 @@ func _measure_smoothness() -> void:
 		if jump > BIG_JUMP:
 			_big_jumps += 1
 	_last_distance = distance
+	var now := Time.get_ticks_usec()
+	var origin := character.get_global_transform_interpolated().origin
+	if _last_usec > 0 and direction.length_squared() > 0.01:
+		var step := Vector2(origin.x - _last_origin.x, origin.z - _last_origin.z).length()
+		_speeds.append(step / ((now - _last_usec) / 1e6))
+	_last_usec = now
+	_last_origin = origin
+
+
+func motion_stats() -> Dictionary:
+	var samples := _speeds.slice(MOTION_WARMUP)
+	if samples.size() < 2:
+		return {"samples": samples.size(), "speed_mean": 0.0, "speed_jitter": 0.0, "stalls": 0}
+	var mean := 0.0
+	for v in samples:
+		mean += v
+	mean /= samples.size()
+	var variance := 0.0
+	var stalls := 0
+	for v in samples:
+		variance += (v - mean) * (v - mean)
+		if v < mean * 0.25:
+			stalls += 1
+	return {
+		"samples": samples.size(),
+		"speed_mean": snappedf(mean, 0.01),
+		"speed_jitter": snappedf(sqrt(variance / samples.size()) / maxf(mean, 0.001), 0.01),
+		"stalls": stalls,
+	}
 
 
 func _read_input(delta: float) -> void:

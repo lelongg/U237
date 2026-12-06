@@ -4,6 +4,7 @@
 - `game/` : projet Godot 4.7 (GDScript). `scripts/harness.gd` est un autoload qui rejoue un scénario.
 - `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré), `game/cycle/` (phases Jour / Nuit / Conseil, réglages et éclairage en `.tres`), `game/hud/`, `game/bot/` (cerveau de bot sur `NavigationAgent3D`), `game/match/` (peuple la partie via `MultiplayerSpawner`, tire le porteur), `game/roles/` (pouvoirs : `Carrier` pour la Mue, `Role` et ses rôles `Seer`, `Hunter`), `game/council/` (conseil au beffroi : débat, vote, bûcher ; `Roster` et `GameRules` dans `match/` tiennent vivants, camps et victoire), `game/net/` (autoload `Network` : solo, hôte, serveur dédié ou client WebSocket). `scenes/main.gd` relie les signaux.
 - `game/addons/phantom_camera/` : addon Phantom Camera v0.12 (MIT), caméra troisième personne. Code tiers : ne pas le modifier, exclu de `tools/lint.sh`.
+- `game/addons/netfox/`, `game/addons/netfox.internals/` : addon netfox v1.49 (MIT), prédiction côté client, rollback et interpolation en ligne. Code tiers : ne pas le modifier.
 - Calques de collision : 1 = décor qui bloque la caméra (maisons, murs, sol), 2 = personnages, 3 (valeur 4) = props (étals, tonneaux, caisses) qui bloquent les personnages et la vue mais pas la caméra.
 - `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
 - `tools/blender/*.py` : assets générés par script Blender (bpy), exportés en `.glb` dans `game/assets/`.
@@ -62,18 +63,28 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
 `--fps N` change la cadence simulée (ex. `--fps 24` pour un téléphone lent, voir `camera_low_fps.json` et `camera_square_orbit.json`) ; les numéros de frame suivent alors cette cadence.
 
 ## Multijoueur
-- Serveur autoritaire sur WebSocket (seul transport commun natif + navigateur) avec le multijoueur haut niveau de Godot :
-  `MultiplayerSpawner` (personnages), `MultiplayerSynchronizer` `ServerSync` (position, serveur → clients, 20 Hz) et `InputSync`
-  (direction et regard, client → serveur). Le serveur simule tout ; un client n'envoie que ses entrées. Sans réseau, le jeu est en solo (pair hors ligne, même code).
+- Serveur autoritaire sur WebSocket (seul transport commun natif + navigateur) avec le multijoueur haut niveau de Godot
+  (`MultiplayerSpawner` pour les personnages) et l'addon **netfox** (`game/addons/netfox*`, MIT, code tiers à ne pas modifier) :
+  en ligne, `Character._setup_netcode()` ajoute un `RollbackSynchronizer` (état `position`, `velocity`, `facing` ; entrées
+  `PlayerInput:direction` et `gaze`) et un `TickInterpolator`. Le client prédit son propre personnage et se recale sur le
+  serveur (rollback), les autres personnages sont interpolés entre deux ticks (30 Hz). Le déplacement tourne alors dans
+  `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique plus que `alive`, `frozen`, `form`.
+  Une propriété d'état modifiée hors tick est écrasée par le rollback : passer par une méthode qui l'applique dans `_rollback_tick`
+  (voir `Character.teleport()`). En solo (pair hors ligne), netfox n'est pas démarré et le code d'origine tourne tel quel.
 - Modes (arguments après `--`) : `--net=server` (dédié, sans joueur local), `--net=host` (hôte qui joue), `--join=ws://hôte:8910`.
   Web : `index.html?server=wss://...` ou `server_url` de `game/net/net_settings.tres`. Serveur muet : retour en solo.
 - `tools/run_net_scenario.sh a.json b.json [--video]` lance un serveur dédié headless puis un client par scénario
-  (`net_mover.json` + `net_watcher.json`). `run_scenario.sh --join URL` connecte un seul client
+  (`net_mover.json` + `net_watcher.json`). `--latency 60:20` intercale `tools/latency_proxy.py` (60 ms par sens + 20 ms de gigue).
+  `net_smooth_move.json` (clé `"realtime": true` : client sans rendu, horloge réelle à 60 images/s comme un téléphone) mesure
+  la régularité du déplacement local (`Match.local_motion` : `speed_jitter`, `stalls`). L'horloge de netfox est l'horloge réelle :
+  un client rendu doit tourner avec `--fps` proche de sa cadence réelle (`--fps 10 --renderer gl_compatibility`), sinon il se désynchronise. `run_scenario.sh --join URL` connecte un seul client
   (`net_fallback.json` se lance avec `--join` vers un port fermé).
 - `node tools/web_net_check.js <url_page> <ws_url> <dossier>` : deux onglets Chromium du build web sur un serveur, captures avant/après.
 - Serveur en ligne : `server/Dockerfile` (Godot headless, port lu dans `$PORT`) déployé sur Render (offre gratuite, `render.yaml`,
   région Francfort, `wss://u237-server.onrender.com`, s'endort après 15 min sans joueur). `.github/workflows/server.yml` construit l'image et la teste à chaque PR ;
-  `server-online.yml` (manuel ou PR réseau) réveille le serveur Render et y connecte deux clients. Le réseau du cloud Claude ne joint pas Render.
+  `server-online.yml` (manuel ou PR réseau) réveille le serveur Render et y connecte deux clients. Une requête HTTP simple
+  sur le serveur répond 502 (il ne parle que WebSocket) : tester avec `curl --http1.1` et les en-têtes `Upgrade` (101 attendu).
+  L'API Render (`https://api.render.com/v1/...`) répond depuis le cloud Claude : la clé est injectée par le proxy, sans en-tête à fournir.
 - Web : le jeu démarre en solo avec un bouton « Jouer en ligne » (`net/online_menu.tscn`) qui rejoint `server_url`, en réessayant
   jusqu'à `wake_timeout` le temps que Render se réveille. Scénario : `net_online_menu.json` (clé `"net_client": "menu"`).
 - Les nœuds d'un personnage portent le même nom sur tous les pairs : `Player` pour le pair 1, `Player<id>` sinon, `Bot<n>`.

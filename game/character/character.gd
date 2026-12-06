@@ -19,6 +19,11 @@ const SIGHT_MASK := 5
 @export var awareness_radius := 3.0
 
 var move_direction := Vector3.ZERO
+var facing := 0.0:
+	set(value):
+		facing = value
+		if is_node_ready():
+			visual.rotation.y = value
 var gaze := Vector3.ZERO
 var frozen := false
 var alive := true
@@ -34,11 +39,16 @@ var display_name := "":
 		if is_node_ready():
 			name_label.text = value
 
+var _pose_tick := -1
+var _pose_position := Vector3.ZERO
+var _pose_facing := 0.0
+
 @onready var visual: Node3D = $Visual
 @onready var human_visual: Node3D = $Visual/Human
 @onready var monster_visual: Node3D = $Visual/Monster
 @onready var body_mesh: MeshInstance3D = $Visual/Human/Body
 @onready var name_label: Label3D = $NameLabel
+@onready var input: PlayerInput = get_node_or_null("PlayerInput")
 
 
 func _ready() -> void:
@@ -47,22 +57,38 @@ func _ready() -> void:
 	name_label.text = display_name if display_name else String(name)
 	monster_visual.visible = false
 	_apply_color()
-	set_physics_process(multiplayer.is_server())
+	if Network.is_online():
+		_setup_netcode()
+	set_physics_process(multiplayer.is_server() and not Network.is_online())
 
 
 func _physics_process(delta: float) -> void:
+	_step(move_direction, delta, 1.0)
+
+
+func _rollback_tick(delta: float, tick: int, _is_fresh: bool) -> void:
+	if tick == _pose_tick:
+		position = _pose_position
+		facing = _pose_facing
+		velocity = Vector3.ZERO
+	_step(input.direction if input else move_direction, delta, NetworkTime.physics_factor)
+
+
+func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
 	var dir := Vector3.ZERO
 	if alive and not frozen:
-		dir = Vector3(move_direction.x, 0, move_direction.z).limit_length(1.0)
+		dir = Vector3(wanted.x, 0, wanted.z).limit_length(1.0)
 	var current_speed := monster_speed if form == Form.MONSTER else speed
 	velocity.x = dir.x * current_speed
 	velocity.z = dir.z * current_speed
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
+	velocity *= time_factor
 	move_and_slide()
+	velocity /= time_factor
 	if dir.length_squared() > 0.01:
 		var target := atan2(-dir.x, -dir.z)
-		visual.rotation.y = lerp_angle(visual.rotation.y, target, minf(1.0, turn_speed * delta))
+		facing += angle_difference(facing, target) * minf(1.0, turn_speed * delta)
 
 
 func set_color(value: Color) -> void:
@@ -71,7 +97,8 @@ func set_color(value: Color) -> void:
 
 func face(point: Vector3) -> void:
 	var to := point - global_position
-	visual.rotation.y = atan2(-to.x, -to.z)
+	facing = atan2(-to.x, -to.z)
+	_hold_pose()
 
 
 func set_form(new_form: Form) -> void:
@@ -97,6 +124,7 @@ func teleport(x: float, y: float, z: float) -> void:
 	global_position = Vector3(x, y, z)
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
+	_hold_pose()
 
 
 func eye_position() -> Vector3:
@@ -139,7 +167,7 @@ func dump_state() -> Dictionary:
 		"position": vec_to_array(global_position),
 		"velocity": vec_to_array(velocity),
 		"on_floor": is_on_floor(),
-		"facing": snappedf(visual.rotation.y, 0.01),
+		"facing": snappedf(wrapf(facing, -PI, PI), 0.01),
 		"alive": alive,
 		"form": "monster" if form == Form.MONSTER else "human",
 	}
@@ -151,6 +179,30 @@ func dump_state() -> Dictionary:
 
 static func vec_to_array(v: Vector3) -> Array:
 	return [snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)]
+
+
+func _hold_pose() -> void:
+	if Network.is_online():
+		_pose_tick = NetworkTime.tick
+		_pose_position = position
+		_pose_facing = facing
+
+
+func _setup_netcode() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var rollback := RollbackSynchronizer.new()
+	rollback.name = "RollbackSynchronizer"
+	rollback.root = self
+	rollback.enable_input_broadcast = false
+	rollback.state_properties = [":position", ":velocity", ":facing"]
+	if input:
+		rollback.input_properties = ["PlayerInput:direction", "PlayerInput:gaze"]
+	add_child(rollback)
+	var interpolator := TickInterpolator.new()
+	interpolator.name = "TickInterpolator"
+	interpolator.root = self
+	interpolator.properties = [":position", ":facing"]
+	add_child(interpolator)
 
 
 func _apply_color() -> void:
