@@ -37,6 +37,8 @@ func _process(_delta: float) -> void:
 		hud.show_actions(text, monster)
 	else:
 		hud.show_actions("", false)
+	var role := game_match.player_role()
+	hud.show_power(role.power_label() if role and role.can_use_power() else "")
 
 
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:

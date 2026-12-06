@@ -31,6 +31,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if NavigationServer3D.map_get_iteration_id(agent.get_navigation_map()) == 0:
 		return
+	var role := character.get_node_or_null("Role") as Role
+	if role:
+		role.think_as_bot()
 	if carrier and _think_as_carrier():
 		_follow_path(delta)
 		return

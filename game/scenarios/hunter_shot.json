@@ -1,0 +1,246 @@
+{
+  "name": "hunter_shot",
+  "description": "Le joueur est le Chasseur. Il voit les traces rouges du Rongeur (bot porteur muté), ne peut pas tirer sur un humain, et abat le Rongeur quand il le vise.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot2"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "hunter"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        2.8
+      ]
+    },
+    {
+      "at": 201,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0
+      ]
+    },
+    {
+      "at": 202,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 205,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": ""
+    },
+    {
+      "at": 206,
+      "do": "press",
+      "action": "power"
+    },
+    {
+      "at": 208,
+      "do": "release",
+      "action": "power"
+    },
+    {
+      "at": 210,
+      "do": "assert",
+      "key": "Bot1.alive",
+      "equals": true
+    },
+    {
+      "at": 210,
+      "do": "assert",
+      "key": "Player.hunter.has_shot",
+      "equals": true
+    },
+    {
+      "at": 212,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -8,
+        1,
+        10
+      ]
+    },
+    {
+      "at": 214,
+      "do": "call",
+      "node": "Characters/Bot2/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 215,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "at": 440,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "at": 442,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 540,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -12
+      ]
+    },
+    {
+      "at": 541,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.14
+      ]
+    },
+    {
+      "at": 545,
+      "do": "assert",
+      "key": "Match.traces",
+      "gt": 3.0
+    },
+    {
+      "at": 545,
+      "do": "assert",
+      "key": "Match.traces_visible",
+      "equals": true
+    },
+    {
+      "at": 545,
+      "do": "screenshot",
+      "name": "00_traces"
+    },
+    {
+      "at": 546,
+      "do": "dump",
+      "name": "00_traces"
+    },
+    {
+      "at": 547,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8.5
+      ]
+    },
+    {
+      "at": 549,
+      "do": "assert",
+      "key": "Bot2.form",
+      "equals": "monster"
+    },
+    {
+      "at": 549,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": "Tirer (R)"
+    },
+    {
+      "at": 549,
+      "do": "screenshot",
+      "name": "01_aiming_monster"
+    },
+    {
+      "at": 550,
+      "do": "press",
+      "action": "power"
+    },
+    {
+      "at": 552,
+      "do": "release",
+      "action": "power"
+    },
+    {
+      "at": 560,
+      "do": "screenshot",
+      "name": "02_shot"
+    },
+    {
+      "at": 560,
+      "do": "dump",
+      "name": "02_shot"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "Bot2.alive",
+      "equals": false
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "Player.hunter.has_shot",
+      "equals": false
+    },
+    {
+      "at": 565,
+      "do": "quit"
+    }
+  ]
+}

@@ -5,6 +5,16 @@ signal notice(text: String)
 
 const BOT_SCENE := preload("res://bot/bot.tscn")
 const CARRIER_SCRIPT := preload("res://roles/carrier.gd")
+const ROLE_SCRIPTS := {
+	"seer": preload("res://roles/seer.gd"),
+	"hunter": preload("res://roles/hunter.gd"),
+}
+const ROLE_INTROS := {
+	"seer":
+	"Vous êtes la Voyante. Une fois par nuit, approchez-vous de quelqu'un et sondez-le (R).",
+	"hunter":
+	"Vous êtes le Chasseur. Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
+}
 const PALETTE := [
 	Color(0.9, 0.3, 0.2),
 	Color(0.25, 0.45, 0.85),
@@ -59,10 +69,29 @@ func _ready() -> void:
 		c.died.connect(roster.eliminate.bind(c.name, &"attack"))
 	roster.player_eliminated.connect(_on_player_eliminated)
 	_assign_carrier(all[rng.randi() % all.size()])
+	var others := all.filter(func(c: Character) -> bool: return c != carrier.character)
+	for role_id in ROLE_SCRIPTS:
+		var pick: Character = others.pop_at(rng.randi() % others.size())
+		_assign_role(pick, role_id)
+	if not is_player_carrier() and player_role() == null:
+		_announce("Vous êtes villageois. Survivez et démasquez le porteur de la Mue.")
 
 
 func force_carrier(character_name: String) -> void:
 	_assign_carrier(characters.get_node(character_name) as Character)
+
+
+func force_role(character_name: String, role_id: String) -> void:
+	var target := characters.get_node(character_name) as Character
+	for c in _characters():
+		var existing := c.get_node_or_null("Role") as Role
+		if existing and existing.get_script() == ROLE_SCRIPTS.get(role_id):
+			_remove_role(c)
+	_assign_role(target, role_id)
+
+
+func player_role() -> Role:
+	return player.get_node_or_null("Role") as Role
 
 
 func set_phase(phase: DayNightCycle.Phase) -> void:
@@ -79,6 +108,9 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 		var brain := c.get_node_or_null("BotBrain") as BotBrain
 		if brain:
 			brain.set_night(night)
+		var role := c.get_node_or_null("Role") as Role
+		if role:
+			role.set_night(night)
 	if night and is_player_carrier():
 		_announce("La nuit tombe. Cachez-vous pour muer (F).")
 
@@ -89,10 +121,22 @@ func is_player_carrier() -> bool:
 
 func dump_state() -> Dictionary:
 	var alive := _characters().filter(func(c: Character) -> bool: return c.alive)
-	return {"carrier": String(carrier.character.name), "alive_count": alive.size()}
+	var roles := {}
+	for c in _characters():
+		var role := c.get_node_or_null("Role") as Role
+		if role:
+			roles[String(c.name)] = role.role_name()
+	return {
+		"carrier": String(carrier.character.name),
+		"alive_count": alive.size(),
+		"roles": roles,
+		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
+		"traces_visible": Carrier.traces_visible,
+	}
 
 
 func _assign_carrier(character: Character) -> void:
+	_remove_role(character)
 	if carrier:
 		var old_brain := carrier.character.get_node_or_null("BotBrain") as BotBrain
 		if old_brain:
@@ -111,8 +155,29 @@ func _assign_carrier(character: Character) -> void:
 	carrier.killed.connect(_on_carrier_killed)
 	if is_player_carrier():
 		_announce("Vous portez la Mue. La nuit, cachez-vous pour muer, puis chassez.")
-	else:
-		_announce("Vous êtes villageois. Survivez et démasquez le porteur de la Mue.")
+
+
+func _assign_role(character: Character, role_id: String) -> void:
+	_remove_role(character)
+	var role: Role = ROLE_SCRIPTS[role_id].new()
+	role.name = "Role"
+	character.add_child(role)
+	role.revealed.connect(_on_role_revealed.bind(character))
+	if role is Hunter:
+		(role as Hunter).shot.connect(_on_hunter_shot)
+	if character == player:
+		_announce(ROLE_INTROS[role_id])
+	Carrier.traces_visible = player_role() is Hunter
+	for trace in get_tree().get_nodes_in_group(Carrier.TRACE_GROUP):
+		trace.visible = Carrier.traces_visible
+
+
+func _remove_role(character: Character) -> void:
+	var role := character.get_node_or_null("Role")
+	if role:
+		character.remove_child(role)
+		role.queue_free()
+	Carrier.traces_visible = player_role() is Hunter
 
 
 func _characters() -> Array[Character]:
@@ -133,6 +198,15 @@ func _on_carrier_witnessed(witness: Character) -> void:
 func _on_carrier_killed(victim: Character) -> void:
 	if is_player_carrier():
 		_announce("Vous avez tué %s." % victim.display_name)
+
+
+func _on_role_revealed(text: String, holder: Character) -> void:
+	if holder == player:
+		_announce(text)
+
+
+func _on_hunter_shot(target: Character) -> void:
+	_announce("Un coup de feu ! Le Rongeur est abattu : c'était %s." % target.display_name)
 
 
 func _on_player_died() -> void:
