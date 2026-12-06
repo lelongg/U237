@@ -36,6 +36,16 @@ const CRATES := [
 	Vector3(6.5, 0, 6.2),
 	Vector3(-16.8, 0, 22.9),
 ]
+const BRAZIERS := [
+	Vector3(-3.5, 0, 3.5),
+	Vector3(3.5, 0, 3.5),
+	Vector3(-10, 0, -10),
+	Vector3(10, 0, -10),
+	Vector3(-10, 0, 10),
+	Vector3(10, 0, 10),
+]
+const TORCH_COLOR := Color(1, 0.6, 0.25)
+const TORCH_RANGE := 8.0
 const RUBBLE := [
 	[Vector3(23, 0, 0), Vector3(2, 1.6, 2.5)],
 	[Vector3(-6, 0, -23), Vector3(2.5, 1.8, 2)],
@@ -59,6 +69,8 @@ func _ready() -> void:
 		_barrel(p)
 	for p in CRATES:
 		_solid("Crate", p + Vector3(0, 0.45, 0), Vector3(0.9, 0.9, 0.9), PROP_COLOR)
+	for p in BRAZIERS:
+		_brazier(p)
 	for r in RUBBLE:
 		_solid("Rubble", r[0] + Vector3(0, r[1].y / 2, 0), r[1], WALL_COLOR)
 
@@ -119,19 +131,41 @@ func _stall(pos: Vector3) -> void:
 		_solid("StallPost", pos + Vector3(x, 1.1, -0.9), Vector3(0.1, 2.2, 0.1), PROP_COLOR)
 
 
-func _barrel(pos: Vector3) -> void:
+func _barrel(pos: Vector3, node_name := "Barrel", radius := 0.4, height := 1.1) -> void:
 	var body := StaticBody3D.new()
-	body.name = "Barrel"
-	body.position = pos + Vector3(0, 0.55, 0)
+	body.name = node_name
+	body.position = pos + Vector3(0, height / 2, 0)
 	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.4
-	mesh.bottom_radius = 0.4
-	mesh.height = 1.1
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
 	mesh.material = _material(PROP_COLOR)
 	var shape := CylinderShape3D.new()
-	shape.radius = 0.4
-	shape.height = 1.1
+	shape.radius = radius
+	shape.height = height
 	_attach(body, mesh, shape)
+
+
+func _brazier(pos: Vector3) -> void:
+	_barrel(pos, "Brazier", 0.3, 0.9)
+	var fire := MeshInstance3D.new()
+	var fire_mesh := BoxMesh.new()
+	fire_mesh.size = Vector3(0.4, 0.3, 0.4)
+	var fire_mat := StandardMaterial3D.new()
+	fire_mat.albedo_color = TORCH_COLOR
+	fire_mat.emission_enabled = true
+	fire_mat.emission = TORCH_COLOR
+	fire_mesh.material = fire_mat
+	fire.mesh = fire_mesh
+	fire.position = pos + Vector3(0, 1.05, 0)
+	add_child(fire)
+	var light := OmniLight3D.new()
+	light.name = "Torch"
+	light.light_color = TORCH_COLOR
+	light.omni_range = TORCH_RANGE
+	light.position = pos + Vector3(0, 1.8, 0)
+	light.add_to_group(&"torch")
+	add_child(light, true)
 
 
 func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color) -> void:

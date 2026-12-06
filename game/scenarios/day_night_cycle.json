@@ -1,0 +1,27 @@
+{
+  "name": "day_night_cycle",
+  "description": "Le cycle passe de Jour à Nuit puis Conseil puis Jour 2 (phases sautées par appel), la lumière et le HUD suivent : nuit sombre avec braseros allumés, conseil à l'aube.",
+  "steps": [
+    {"at": 10, "do": "screenshot", "name": "00_day"},
+    {"at": 10, "do": "dump", "name": "00_day"},
+    {"at": 10, "do": "assert", "key": "DayNightCycle.phase", "equals": "day"},
+    {"at": 10, "do": "assert", "key": "DayNightCycle.time_left", "gt": 80.0},
+    {"at": 10, "do": "assert", "key": "PhaseLighting.sun_energy", "gt": 0.9},
+    {"at": 12, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 220, "do": "screenshot", "name": "01_night"},
+    {"at": 220, "do": "dump", "name": "01_night"},
+    {"at": 220, "do": "assert", "key": "DayNightCycle.phase", "equals": "night"},
+    {"at": 220, "do": "assert", "key": "PhaseLighting.sun_energy", "lt": 0.2},
+    {"at": 220, "do": "assert", "key": "PhaseLighting.torch_energy", "gt": 2.0},
+    {"at": 222, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 430, "do": "screenshot", "name": "02_council"},
+    {"at": 430, "do": "assert", "key": "DayNightCycle.phase", "equals": "council"},
+    {"at": 432, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 640, "do": "screenshot", "name": "03_day2"},
+    {"at": 640, "do": "dump", "name": "03_day2"},
+    {"at": 640, "do": "assert", "key": "DayNightCycle.phase", "equals": "day"},
+    {"at": 640, "do": "assert", "key": "DayNightCycle.day", "equals": 2.0},
+    {"at": 640, "do": "assert", "key": "PhaseLighting.sun_energy", "gt": 0.9},
+    {"at": 645, "do": "quit"}
+  ]
+}

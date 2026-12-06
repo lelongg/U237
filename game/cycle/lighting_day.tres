@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LightingPreset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://cycle/lighting_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.0
+sun_pitch_degrees = -50.0
+ambient_color = Color(0.62, 0.64, 0.66, 1)
+ambient_energy = 0.6
+sky_top_color = Color(0.45, 0.52, 0.58, 1)
+sky_horizon_color = Color(0.68, 0.69, 0.68, 1)
+fog_color = Color(0.62, 0.64, 0.62, 1)
+fog_density = 0.01
+torch_energy = 0.0

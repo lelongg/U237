@@ -1,0 +1,18 @@
+extends Node3D
+
+@onready var cycle: DayNightCycle = $DayNightCycle
+@onready var lighting: PhaseLighting = $PhaseLighting
+@onready var hud: Hud = $Hud
+
+
+func _ready() -> void:
+	cycle.phase_changed.connect(_on_phase_changed)
+
+
+func _process(_delta: float) -> void:
+	hud.show_time(cycle.time_left)
+
+
+func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
+	lighting.show_phase(phase)
+	hud.show_phase(phase, day)
