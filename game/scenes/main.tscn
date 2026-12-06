@@ -13,6 +13,13 @@
 [ext_resource type="Resource" path="res://cycle/lighting_council.tres" id="11"]
 [ext_resource type="PackedScene" path="res://hud/hud.tscn" id="12"]
 [ext_resource type="Script" path="res://match/match.gd" id="13"]
+[ext_resource type="Script" path="res://match/roster.gd" id="14"]
+[ext_resource type="Script" path="res://match/game_rules.gd" id="15"]
+[ext_resource type="Script" path="res://council/council.gd" id="16"]
+[ext_resource type="Resource" path="res://council/council_settings.tres" id="17"]
+[ext_resource type="Script" path="res://council/bot_voter.gd" id="18"]
+[ext_resource type="PackedScene" path="res://council/council_panel.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://hud/game_over_panel.tscn" id="20"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -58,10 +65,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 6)
 
 [node name="PlayerInput" parent="Characters/Player" instance=ExtResource("4")]
 
-[node name="Match" type="Node" parent="." node_paths=PackedStringArray("characters", "district")]
+[node name="Roster" type="Node" parent="."]
+script = ExtResource("14")
+
+[node name="Match" type="Node" parent="." node_paths=PackedStringArray("characters", "district", "roster")]
 script = ExtResource("13")
 characters = NodePath("../Characters")
 district = NodePath("../NavigationRegion3D/District")
+roster = NodePath("../Roster")
 
 [node name="TouchControls" parent="." instance=ExtResource("3")]
 
@@ -78,3 +89,23 @@ world_environment = NodePath("../WorldEnvironment")
 day = ExtResource("9")
 night = ExtResource("10")
 council = ExtResource("11")
+
+[node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters")]
+script = ExtResource("16")
+settings = ExtResource("17")
+roster = NodePath("../Roster")
+characters = NodePath("../Characters")
+
+[node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster")]
+script = ExtResource("18")
+council = NodePath("../Council")
+roster = NodePath("../Roster")
+
+[node name="GameRules" type="Node" parent="." node_paths=PackedStringArray("roster", "cycle")]
+script = ExtResource("15")
+roster = NodePath("../Roster")
+cycle = NodePath("../DayNightCycle")
+
+[node name="CouncilPanel" parent="." instance=ExtResource("19")]
+
+[node name="GameOverPanel" parent="." instance=ExtResource("20")]

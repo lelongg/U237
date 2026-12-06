@@ -2,7 +2,7 @@
 
 ## Layout
 - `game/` : projet Godot 4.7 (GDScript). `scripts/harness.gd` est un autoload qui rejoue un scénario.
-- `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré), `game/cycle/` (phases Jour / Nuit / Conseil, réglages et éclairage en `.tres`), `game/hud/`, `game/bot/` (cerveau de bot sur `NavigationAgent3D`), `game/match/` (peuple la partie, tire le porteur), `game/roles/` (pouvoirs : `Carrier` pour la Mue, `Role` et ses rôles `Seer`, `Hunter`). `scenes/main.gd` relie les signaux.
+- `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré), `game/cycle/` (phases Jour / Nuit / Conseil, réglages et éclairage en `.tres`), `game/hud/`, `game/bot/` (cerveau de bot sur `NavigationAgent3D`), `game/match/` (peuple la partie, tire le porteur), `game/roles/` (pouvoirs : `Carrier` pour la Mue, `Role` et ses rôles `Seer`, `Hunter`), `game/council/` (conseil au beffroi : débat, vote, bûcher ; `Roster` et `GameRules` dans `match/` tiennent vivants, camps et victoire). `scenes/main.gd` relie les signaux.
 - `game/addons/phantom_camera/` : addon Phantom Camera v0.12 (MIT), caméra troisième personne. Code tiers : ne pas le modifier, exclu de `tools/lint.sh`.
 - Calques de collision : 1 = décor qui bloque la caméra (maisons, murs, sol), 2 = personnages, 3 (valeur 4) = props (étals, tonneaux, caisses) qui bloquent les personnages et la vue mais pas la caméra.
 - `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
