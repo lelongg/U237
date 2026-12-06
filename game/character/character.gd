@@ -32,7 +32,12 @@ var display_name := "":
 	set(value):
 		display_name = value
 		if is_node_ready():
-			name_label.text = value
+			_update_label()
+var role_title := "":
+	set(value):
+		role_title = value
+		if is_node_ready():
+			_update_label()
 
 @onready var visual: Node3D = $Visual
 @onready var human_visual: Node3D = $Visual/Human
@@ -44,7 +49,7 @@ var display_name := "":
 func _ready() -> void:
 	add_to_group("dumpable")
 	add_to_group(GROUP)
-	name_label.text = display_name if display_name else String(name)
+	_update_label()
 	monster_visual.visible = false
 	_apply_color()
 	set_physics_process(multiplayer.is_server())
@@ -157,3 +162,8 @@ func _apply_color() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	body_mesh.material_override = mat
+
+
+func _update_label() -> void:
+	var shown := display_name if display_name else String(name)
+	name_label.text = "%s\n%s" % [shown, role_title] if role_title else shown

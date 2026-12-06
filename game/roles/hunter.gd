@@ -10,16 +10,8 @@ signal shot(target: Character)
 var has_shot := true
 
 
-func role_name() -> String:
-	return "Chasseur"
-
-
 func power_label() -> String:
 	return "Tirer (R)" if has_shot else ""
-
-
-func set_night(value: bool) -> void:
-	night = value
 
 
 func can_use_power() -> bool:

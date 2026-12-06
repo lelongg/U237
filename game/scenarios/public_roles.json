@@ -1,0 +1,58 @@
+{
+  "name": "public_roles",
+  "description": "Rôles publics : chaque personnage tire un rôle, affiché sous son nom, y compris le porteur de la Mue qui s'en sert de couverture. Voyante et Chasseur sont toujours distribués.",
+  "steps": [
+    {
+      "at": 30,
+      "do": "screenshot",
+      "name": "01_labels"
+    },
+    {
+      "at": 30,
+      "do": "dump",
+      "name": "roles"
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "Match.roles_dealt",
+      "equals": 6
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "Match.carrier_has_role",
+      "equals": true
+    },
+    {
+      "at": 31,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "02_carrier_notice"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Match.carrier_has_role",
+      "equals": true
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Match.roles_dealt",
+      "equals": 6
+    },
+    {
+      "at": 42,
+      "do": "quit"
+    }
+  ]
+}

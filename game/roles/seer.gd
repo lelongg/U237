@@ -8,16 +8,12 @@ var knowledge := {}
 var probed_tonight := false
 
 
-func role_name() -> String:
-	return "Voyante"
-
-
 func power_label() -> String:
 	return "Sonder (R)"
 
 
 func set_night(value: bool) -> void:
-	night = value
+	super(value)
 	probed_tonight = false
 
 
