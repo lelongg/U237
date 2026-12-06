@@ -3,6 +3,7 @@ extends Node
 
 signal notice(text: String)
 
+const PLAYER_SCENE := preload("res://player/player.tscn")
 const BOT_SCENE := preload("res://bot/bot.tscn")
 const CARRIER_SCRIPT := preload("res://roles/carrier.gd")
 const PALETTE := [
@@ -18,6 +19,10 @@ const PALETTE := [
 	Color(0.9, 0.5, 0.65),
 ]
 const SPAWN_RADIUS := 6.0
+const PLAYER_SPAWN := Vector3(0, 1, 6)
+const PLAYER_SPACING := 1.1
+const HOST_PEER := 1
+const LOCAL_LABEL := "Vous"
 const BOT_NAMES := [
 	"Agnès", "Bastien", "Clémence", "Dimitri", "Eudes", "Fanny", "Gaspard", "Hortense", "Isaure"
 ]
@@ -27,31 +32,28 @@ const NIGHT_GATHER_POINTS := [Vector3(0, 0, 5), Vector3(-10, 0, 10), Vector3(10,
 @export var rng_seed := 237
 @export var characters: Node3D
 @export var district: District
+@export var spawner: MultiplayerSpawner
 
 var rng := RandomNumberGenerator.new()
 var carrier: Carrier
 var player: Character
 
+var _player_slots := {}
+var _spawn_points := {}
+
 
 func _ready() -> void:
 	add_to_group("dumpable")
 	rng.seed = rng_seed
-	player = characters.get_node("Player") as Character
-	player.set_color(PALETTE[0])
-	player.display_name = "Vous"
-	player.died.connect(_on_player_died)
+	spawner.spawn_function = _spawn_character
+	if not multiplayer.is_server():
+		return
+	multiplayer.peer_connected.connect(_add_player)
+	multiplayer.peer_disconnected.connect(_remove_player)
+	if Network.has_local_player():
+		_add_player(HOST_PEER)
 	for i in bot_count:
-		var bot := BOT_SCENE.instantiate() as Character
-		bot.name = "Bot%d" % (i + 1)
-		var angle := TAU * (i + 1) / (bot_count + 1)
-		bot.position = Vector3(sin(angle), 0, cos(angle)) * SPAWN_RADIUS + Vector3.UP
-		characters.add_child(bot)
-		bot.set_color(PALETTE[(i + 1) % PALETTE.size()])
-		bot.display_name = BOT_NAMES[i % BOT_NAMES.size()]
-		var brain := bot.get_node("BotBrain") as BotBrain
-		brain.rng.seed = rng.randi()
-		brain.waypoints = district.WAYPOINTS
-		brain.night_waypoints = NIGHT_GATHER_POINTS
+		_add_bot(i)
 	var all := _characters()
 	_assign_carrier(all[rng.randi() % all.size()])
 
@@ -61,6 +63,8 @@ func force_carrier(character_name: String) -> void:
 
 
 func set_phase(phase: DayNightCycle.Phase) -> void:
+	if carrier == null:
+		return
 	var night := phase == DayNightCycle.Phase.NIGHT
 	if night:
 		carrier.night = true
@@ -83,8 +87,100 @@ func is_player_carrier() -> bool:
 
 
 func dump_state() -> Dictionary:
-	var alive := _characters().filter(func(c: Character) -> bool: return c.alive)
-	return {"carrier": String(carrier.character.name), "alive_count": alive.size()}
+	var all := _characters()
+	var alive := all.filter(func(c: Character) -> bool: return c.alive)
+	var humans := all.filter(func(c: Character) -> bool: return c.has_node("PlayerInput"))
+	var others_moved := 0.0
+	for c: Character in humans:
+		if c == player:
+			continue
+		var start: Vector3 = _spawn_points.get(c.name, c.position)
+		others_moved = maxf(
+			others_moved, Vector2(c.position.x - start.x, c.position.z - start.z).length()
+		)
+	return {
+		"carrier": String(carrier.character.name) if carrier else "",
+		"alive_count": alive.size(),
+		"humans": humans.size(),
+		"characters": all.size(),
+		"others_moved": snappedf(others_moved, 0.01),
+	}
+
+
+func _add_player(peer: int) -> void:
+	if _player_slots.size() >= Network.SETTINGS.max_players:
+		multiplayer.multiplayer_peer.disconnect_peer(peer)
+		return
+	var slot := _free_slot()
+	_player_slots[peer] = slot
+	var side := 1 if slot % 2 else -1
+	var pos := PLAYER_SPAWN + Vector3.RIGHT * side * ceili(slot / 2.0) * PLAYER_SPACING
+	(
+		spawner
+		. spawn(
+			{
+				"bot": false,
+				"name": "Player" if peer == HOST_PEER else "Player%d" % peer,
+				"peer": peer,
+				"label": "Joueur %d" % (slot + 1),
+				"color": PALETTE[slot % PALETTE.size()],
+				"position": pos,
+			}
+		)
+	)
+
+
+func _remove_player(peer: int) -> void:
+	_player_slots.erase(peer)
+	var node := characters.get_node_or_null("Player%d" % peer)
+	if node:
+		node.queue_free()
+
+
+func _add_bot(i: int) -> void:
+	var angle := TAU * (i + 1) / (bot_count + 1)
+	var bot := (
+		spawner
+		. spawn(
+			{
+				"bot": true,
+				"name": "Bot%d" % (i + 1),
+				"peer": HOST_PEER,
+				"label": BOT_NAMES[i % BOT_NAMES.size()],
+				"color": PALETTE[(i + 1) % PALETTE.size()],
+				"position": Vector3(sin(angle), 0, cos(angle)) * SPAWN_RADIUS + Vector3.UP,
+			}
+		)
+	)
+	var brain := bot.get_node("BotBrain") as BotBrain
+	brain.rng.seed = rng.randi()
+	brain.waypoints = district.WAYPOINTS
+	brain.night_waypoints = NIGHT_GATHER_POINTS
+
+
+func _spawn_character(data: Dictionary) -> Node:
+	var scene := BOT_SCENE if data["bot"] else PLAYER_SCENE
+	var character := scene.instantiate() as Character
+	character.name = data["name"]
+	character.position = data["position"]
+	character.display_name = data["label"]
+	character.color = data["color"]
+	if not data["bot"]:
+		character.get_node("PlayerInput").set_multiplayer_authority(data["peer"])
+		if data["peer"] == multiplayer.get_unique_id():
+			character.display_name = LOCAL_LABEL
+			player = character
+			player.died.connect(_on_player_died)
+	_spawn_points[character.name] = character.position
+	return character
+
+
+func _free_slot() -> int:
+	var taken := _player_slots.values()
+	var slot := 0
+	while slot in taken:
+		slot += 1
+	return slot
 
 
 func _assign_carrier(character: Character) -> void:

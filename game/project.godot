@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 Harness="*res://scripts/harness.gd"
+Network="*res://net/network.gd"
 
 [display]
 
