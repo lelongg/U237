@@ -120,7 +120,9 @@ Idées du studio _(hypothèses, à trier par le producteur)_ :
   ne peut pas être attaqué. Le Garde peut se tromper de protégé (s'il escorte un porteur, celui-ci a un alibi).
 - **Le Fossoyeur** (le Chaman) : peut entendre un mort une fois ; le mort peut lui dire un seul mot.
 - **Le Vieux Soldat** (l'Ancien) : survit à la première attaque et blesse le Rongeur. La blessure reste
-  sur la forme humaine du porteur le lendemain (il boite) : un indice, pas une preuve.
+  sur la forme humaine du porteur le lendemain (il boite). Pour que ce soit un indice et pas une preuve,
+  d'autres joueurs doivent pouvoir boiter aussi : la ville en ruine blesse (plancher pourri qui cède,
+  éboulis, morsure de rats), et une blessure se soigne chez l'Apothicaire _(hypothèse)_.
 
 Côté monstre :
 - **Le Porteur de la Mue** : humain le jour, Rongeur la nuit. Transformé, il est **impossible à identifier** :
