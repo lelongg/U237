@@ -6,27 +6,49 @@ extends Node3D
 @export var touch_sensitivity := 0.008
 @export var min_pitch := -1.1
 @export var max_pitch := 0.3
+@export var zoom_out_speed := 4.0
 
 var yaw := 0.0
 var pitch := -0.47
 
+var _offset := Vector3.ZERO
+var _distance := 0.0
+var _camera_touches := {}
+
 @onready var character: Character = get_parent()
 @onready var spring_arm: SpringArm3D = $SpringArm3D
-@onready var camera: Camera3D = $SpringArm3D/Camera3D
+@onready var camera: Camera3D = $Camera3D
 
 
 func _ready() -> void:
+	_offset = position
+	top_level = true
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	spring_arm.add_excluded_object(character.get_rid())
+	_distance = spring_arm.spring_length
 	_apply_rotation()
+	_follow(0.0)
+
+
+func _process(delta: float) -> void:
+	_follow(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag:
-		if event.position.x > get_viewport().get_visible_rect().size.x * 0.5:
+	if event is InputEventScreenTouch:
+		var half := get_viewport().get_visible_rect().size.x * 0.5
+		if event.pressed and event.position.x > half:
+			_camera_touches[event.index] = true
+		elif not event.pressed:
+			_camera_touches.erase(event.index)
+	elif event is InputEventScreenDrag:
+		if _camera_touches.has(event.index):
 			_orbit(event.relative * touch_sensitivity)
 	elif event is InputEventMouseMotion:
 		if (
 			event.device != InputEvent.DEVICE_ID_EMULATION
+			and _camera_touches.is_empty()
 			and event.button_mask & MOUSE_BUTTON_MASK_LEFT
 		):
 			_orbit(event.relative * mouse_sensitivity)
@@ -70,6 +92,18 @@ func _orbit(delta: Vector2) -> void:
 	yaw -= delta.x
 	pitch = clampf(pitch - delta.y, min_pitch, max_pitch)
 	_apply_rotation()
+
+
+func _follow(delta: float) -> void:
+	global_position = character.get_global_transform_interpolated().origin + _offset
+	var hit := spring_arm.get_hit_length()
+	if hit <= 0.0:
+		hit = spring_arm.spring_length
+	if hit < _distance or delta == 0.0:
+		_distance = hit
+	else:
+		_distance = lerpf(_distance, hit, 1.0 - exp(-zoom_out_speed * delta))
+	camera.global_transform = spring_arm.global_transform.translated_local(Vector3(0, 0, _distance))
 
 
 func _apply_rotation() -> void:

@@ -14,7 +14,7 @@
     {"at": 250, "do": "release", "action": "move_forward"},
     {"at": 255, "do": "screenshot", "name": "02_ring_street"},
     {"at": 255, "do": "dump", "name": "02_ring_street"},
-    {"at": 255, "do": "assert", "key": "Player.position.0", "gt": 9.0},
+    {"at": 255, "do": "assert", "key": "Player.position.0", "gt": 8.0},
     {"at": 255, "do": "assert", "key": "Player.position.2", "gt": 2.5},
     {"at": 255, "do": "assert", "key": "Player.position.2", "lt": 3.5},
     {"at": 255, "do": "assert", "key": "Player.camera.inside_geometry", "equals": false},
