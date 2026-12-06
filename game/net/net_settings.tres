@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1")
+server_url = "wss://u237-server.onrender.com"

@@ -1,0 +1,47 @@
+name: Online server
+
+on:
+  pull_request:
+    paths: [game/net/**, server/**, .github/workflows/server-online.yml]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.1-stable
+  SERVER: u237-server.onrender.com
+
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wake the server and check the WebSocket handshake
+        run: |
+          for i in $(seq 36); do
+            code=$(curl -s --http1.1 -o /dev/null -w "%{http_code}" --max-time 10 \
+              -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" \
+              -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" "https://$SERVER/" || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = 101 ] && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Install Godot
+        run: |
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+
+      - name: Two game clients join over wss
+        run: |
+          godot --headless --path game --import >/dev/null 2>&1
+          for c in a b; do
+            timeout 45 godot --headless --path game --audio-driver Dummy -- --join="wss://$SERVER" >"client_$c.log" 2>&1 &
+            sleep 5
+          done
+          wait || true
+          cat client_a.log client_b.log
+          grep -q "connected as peer" client_a.log
+          grep -q "connected as peer" client_b.log
+          ! grep -E "SCRIPT ERROR|^ERROR" client_a.log client_b.log

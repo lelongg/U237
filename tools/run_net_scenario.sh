@@ -37,7 +37,12 @@ fi
 
 PIDS=()
 for s in "${SCENARIOS[@]}"; do
-  "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --join "ws://127.0.0.1:$PORT" &
+  HOW="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("net_client", "join"))' "$s")"
+  if [ "$HOW" = menu ]; then
+    "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --online-menu "ws://127.0.0.1:$PORT" &
+  else
+    "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --join "ws://127.0.0.1:$PORT" &
+  fi
   PIDS+=($!)
 done
 STATUS=0

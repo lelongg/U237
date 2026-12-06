@@ -3,21 +3,24 @@ extends Node
 enum Mode { SOLO, HOST, SERVER, CLIENT }
 
 const SETTINGS: NetSettings = preload("res://net/net_settings.tres")
+const ONLINE_MENU := preload("res://net/online_menu.tscn")
 
 var mode := Mode.SOLO
 var server_url := ""
+var online_url := SETTINGS.server_url
 var fell_back := false
 
-var _timeout: SceneTreeTimer
+var _deadline_ms := 0
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
 	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(_fall_back_to_solo)
+	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_fall_back_to_solo)
 	var args := _parse_args()
 	var port := int(args.get("port", SETTINGS.port))
+	online_url = args.get("server-url", online_url)
 	match args.get("net", ""):
 		"server":
 			host(port, Mode.SERVER)
@@ -25,10 +28,19 @@ func _ready() -> void:
 			host(port, Mode.HOST)
 		_:
 			var url: String = args.get("join", _url_from_page())
-			if url.is_empty() and OS.has_feature("web"):
-				url = SETTINGS.server_url
 			if not url.is_empty():
 				join(url)
+			elif not online_url.is_empty() and (OS.has_feature("web") or args.has("online-ui")):
+				add_child(ONLINE_MENU.instantiate())
+
+
+func _process(_delta: float) -> void:
+	if (
+		is_waiting_for_server()
+		and Time.get_ticks_msec() > _deadline_ms + int(SETTINGS.connect_timeout * 1000)
+	):
+		push_warning("network: no answer from %s, playing solo" % server_url)
+		_fall_back_to_solo()
 
 
 func host(port: int, as_mode: Mode) -> Error:
@@ -43,20 +55,18 @@ func host(port: int, as_mode: Mode) -> Error:
 	return OK
 
 
-func join(url: String) -> Error:
-	var peer := WebSocketMultiplayerPeer.new()
-	peer.inbound_buffer_size = SETTINGS.inbound_buffer_size
-	var err := peer.create_client(url)
-	if err != OK:
-		push_warning("network: cannot reach %s (%s)" % [url, error_string(err)])
-		return err
-	multiplayer.multiplayer_peer = peer
-	mode = Mode.CLIENT
+func join(url: String, patience := 0.0) -> Error:
 	server_url = url
-	_timeout = get_tree().create_timer(SETTINGS.connect_timeout)
-	_timeout.timeout.connect(_on_connect_timeout)
-	print("network: joining %s" % url)
-	return OK
+	_deadline_ms = Time.get_ticks_msec() + int(patience * 1000)
+	return _open_client()
+
+
+func join_online() -> void:
+	if mode != Mode.SOLO or online_url.is_empty():
+		return
+	fell_back = false
+	if join(online_url, SETTINGS.wake_timeout) == OK:
+		get_tree().reload_current_scene.call_deferred()
 
 
 func is_online() -> bool:
@@ -87,14 +97,33 @@ func dump_state() -> Dictionary:
 	}
 
 
+func _open_client() -> Error:
+	var peer := WebSocketMultiplayerPeer.new()
+	peer.inbound_buffer_size = SETTINGS.inbound_buffer_size
+	var err := peer.create_client(server_url)
+	if err != OK:
+		push_warning("network: cannot reach %s (%s)" % [server_url, error_string(err)])
+		return err
+	multiplayer.multiplayer_peer = peer
+	mode = Mode.CLIENT
+	print("network: joining %s" % server_url)
+	return OK
+
+
 func _on_connected() -> void:
 	print("network: connected as peer %d" % multiplayer.get_unique_id())
 
 
-func _on_connect_timeout() -> void:
-	if is_waiting_for_server():
-		push_warning("network: no answer from %s, playing solo" % server_url)
-		_fall_back_to_solo()
+func _on_connection_failed() -> void:
+	if mode != Mode.CLIENT:
+		return
+	if Time.get_ticks_msec() + SETTINGS.retry_delay * 1000 < _deadline_ms:
+		print("network: %s not ready, retrying" % server_url)
+		await get_tree().create_timer(SETTINGS.retry_delay).timeout
+		if mode == Mode.CLIENT and is_waiting_for_server():
+			_open_client()
+		return
+	_fall_back_to_solo()
 
 
 func _fall_back_to_solo() -> void:
