@@ -25,6 +25,10 @@
 
 [ext_resource type="Script" path="res://debug/debug_commands.gd" id="23"]
 [ext_resource type="PackedScene" path="res://debug/debug_panel.tscn" id="24"]
+[ext_resource type="Script" path="res://perf/render_stats.gd" id="perf23"]
+[ext_resource type="Script" path="res://perf/graphics_quality.gd" id="perf24"]
+[ext_resource type="Resource" path="res://perf/quality_low.tres" id="perf25"]
+[ext_resource type="Resource" path="res://perf/quality_high.tres" id="perf26"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -141,3 +145,13 @@ cycle = NodePath("../DayNightCycle")
 game_match = NodePath("../Match")
 
 [node name="DebugPanel" parent="." instance=ExtResource("24")]
+
+[node name="Perf" type="Node" parent="."]
+script = ExtResource("perf23")
+
+[node name="GraphicsQuality" type="Node" parent="." node_paths=PackedStringArray("sun", "phase_lighting")]
+script = ExtResource("perf24")
+sun = NodePath("../Sun")
+phase_lighting = NodePath("../PhaseLighting")
+low = ExtResource("perf25")
+high = ExtResource("perf26")

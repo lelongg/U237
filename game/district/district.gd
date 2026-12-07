@@ -5,6 +5,8 @@ const LAYOUT: JSON = preload("res://district/village_layout.json")
 const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
 const PROP_LAYER := 4
+const DETAIL_GROUP := &"detail"
+const SCENERY_GROUP := &"scenery"
 const INDOOR_GROUP := &"indoor"
 const STAIR_GATE_WIDTH := 1.8
 const MINE_GATE_WIDTH := 3.4
@@ -422,7 +424,9 @@ func _prop_body(node_name: String, pos: Vector3, scene: PackedScene) -> StaticBo
 	body.name = node_name
 	body.collision_layer = PROP_LAYER
 	body.position = pos
-	body.add_child(scene.instantiate())
+	var visual := scene.instantiate()
+	visual.add_to_group(DETAIL_GROUP)
+	body.add_child(visual)
 	add_child(body, true)
 	return body
 
@@ -459,4 +463,5 @@ func _visual(scene: PackedScene, pos: Vector3, facing := 0.0, scale_by := Vector
 	node.position = pos
 	node.rotation.y = facing
 	node.scale = scale_by
+	node.add_to_group(SCENERY_GROUP)
 	add_child(node, true)
