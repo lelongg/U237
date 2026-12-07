@@ -39,7 +39,7 @@ PALETTE = {
     "window_lit": ((1.0, 1.0, 1.0), 0.4, 0.0, "window_lit", 0.6),
     "props": ((1.0, 1.0, 1.0), 0.8, 0.0, "props_atlas", 1.0),
     "cliff": ((0.5, 0.5, 0.52), 0.9, 0.0, "marble_cliff_05", 6.0),
-    "meadow": ((0.42, 0.44, 0.39), 0.95, 0.0, "aerial_grass_rock", 14.0),
+    "meadow": ((0.32, 0.36, 0.31), 0.95, 0.0, "aerial_grass_rock", 14.0),
     "canal": ((0.05, 0.07, 0.07), 0.1, 0.0, None, 1.0),
 }
 EMISSIVE = {"glass_warm": 3.0, "flame": 4.0, "ember": 2.0, "lueur": 1.6, "window_lit": 1.6}
