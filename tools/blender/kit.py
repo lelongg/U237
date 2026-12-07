@@ -38,6 +38,9 @@ PALETTE = {
     "glass": ((1.0, 1.0, 1.0), 0.2, 0.0, "window_dark", 0.6),
     "window_lit": ((1.0, 1.0, 1.0), 0.4, 0.0, "window_lit", 0.6),
     "props": ((1.0, 1.0, 1.0), 0.8, 0.0, "props_atlas", 1.0),
+    "cliff": ((0.5, 0.5, 0.52), 0.9, 0.0, "marble_cliff_05", 6.0),
+    "meadow": ((0.42, 0.44, 0.39), 0.95, 0.0, "aerial_grass_rock", 14.0),
+    "canal": ((0.05, 0.07, 0.07), 0.1, 0.0, None, 1.0),
 }
 EMISSIVE = {"glass_warm": 3.0, "flame": 4.0, "ember": 2.0, "lueur": 1.6, "window_lit": 1.6}
 
@@ -235,8 +238,9 @@ def sheet(name, width, depth, sag, mat, nx=6, ny=4, location=(0, 0, 0), tilt=0.0
     return obj
 
 
-def join_all(name):
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+def join_all(name, meshes=None):
+    if meshes is None:
+        meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     bpy.ops.object.select_all(action="DESELECT")
     for o in meshes:
         o.select_set(True)

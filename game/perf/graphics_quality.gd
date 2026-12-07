@@ -7,6 +7,7 @@ const LEVEL_NAMES := {Level.LOW: "low", Level.HIGH: "high"}
 const DETAIL_GROUP := &"detail"
 const SCENERY_GROUP := &"scenery"
 const FADING_LIGHT_GROUP := &"torch"
+const BACKDROP_META := &"backdrop"
 
 @export var sun: DirectionalLight3D
 @export var phase_lighting: PhaseLighting
@@ -52,7 +53,8 @@ func set_level(value: Level) -> void:
 		for geometry: GeometryInstance3D in node.find_children(
 			"*", "GeometryInstance3D", true, false
 		):
-			geometry.cast_shadow = scenery_shadow
+			if not geometry.has_meta(BACKDROP_META):
+				geometry.cast_shadow = scenery_shadow
 	for light: Light3D in get_tree().get_nodes_in_group(FADING_LIGHT_GROUP):
 		light.distance_fade_enabled = preset.light_fade_begin > 0.0
 		light.distance_fade_begin = preset.light_fade_begin

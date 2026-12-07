@@ -15,6 +15,14 @@ const SHOTS := {
 	"lane": [Vector3(-1, 1.8, -20.5), Vector3(13, 3, -16), 62.0],
 	"well": [Vector3(-18, 1.9, 8), Vector3(-20, 1.2, 14), 62.0],
 	"aerial": [Vector3(-20, 42, 52), Vector3(0, 0, -4), 55.0],
+	"harbour": [Vector3(29, 3.2, 12), Vector3(40, 0, -4), 65.0],
+	"harbour_bank": [Vector3(29.5, 2.2, -20), Vector3(32, -1.4, -6), 65.0],
+	"harbour_far": [Vector3(28.5, 5, 27), Vector3(70, 4, 0), 70.0],
+	"harbour_aerial": [Vector3(8, 32, 32), Vector3(32, 0, 0), 60.0],
+	"cliff_front": [Vector3(-12.5, 2.0, -21), Vector3(-13, 6, -34), 75.0],
+	"cliff_side": [Vector3(22, 2.2, -28.3), Vector3(-5, 6, -33), 70.0],
+	"overview_east": [Vector3(70, 50, 80), Vector3(10, 0, -10), 60.0],
+	"overview_north": [Vector3(-4, 20, -38), Vector3(20, 0, 15), 70.0],
 }
 const REFERENCE_SPOTS := [
 	Vector3(-4.5, 0, 4.5),

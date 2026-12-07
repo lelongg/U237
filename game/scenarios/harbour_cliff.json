@@ -1,0 +1,232 @@
+{
+ "name": "harbour_cliff",
+ "description": "Port, berge du canal, lointain vers l'est et falaise de la mine, de jour et de nuit.",
+ "scene": "res://gallery/city_tour.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "harbour"
+   ]
+  },
+  {
+   "at": 22,
+   "do": "screenshot",
+   "name": "day_harbour"
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "harbour_bank"
+   ]
+  },
+  {
+   "at": 38,
+   "do": "screenshot",
+   "name": "day_harbour_bank"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "harbour_far"
+   ]
+  },
+  {
+   "at": 54,
+   "do": "screenshot",
+   "name": "day_harbour_far"
+  },
+  {
+   "at": 58,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "harbour_aerial"
+   ]
+  },
+  {
+   "at": 70,
+   "do": "screenshot",
+   "name": "day_harbour_aerial"
+  },
+  {
+   "at": 74,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cliff_front"
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "day_cliff_front"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cliff_side"
+   ]
+  },
+  {
+   "at": 102,
+   "do": "screenshot",
+   "name": "day_cliff_side"
+  },
+  {
+   "at": 106,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "overview_east"
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "day_overview_east"
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "overview_north"
+   ]
+  },
+  {
+   "at": 134,
+   "do": "screenshot",
+   "name": "day_overview_north"
+  },
+  {
+   "at": 138,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "harbour"
+   ]
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "night_harbour"
+  },
+  {
+   "at": 154,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "harbour_bank"
+   ]
+  },
+  {
+   "at": 166,
+   "do": "screenshot",
+   "name": "night_harbour_bank"
+  },
+  {
+   "at": 170,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "harbour_far"
+   ]
+  },
+  {
+   "at": 182,
+   "do": "screenshot",
+   "name": "night_harbour_far"
+  },
+  {
+   "at": 186,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "harbour_aerial"
+   ]
+  },
+  {
+   "at": 198,
+   "do": "screenshot",
+   "name": "night_harbour_aerial"
+  },
+  {
+   "at": 202,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "cliff_front"
+   ]
+  },
+  {
+   "at": 214,
+   "do": "screenshot",
+   "name": "night_cliff_front"
+  },
+  {
+   "at": 218,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "cliff_side"
+   ]
+  },
+  {
+   "at": 230,
+   "do": "screenshot",
+   "name": "night_cliff_side"
+  },
+  {
+   "at": 234,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 234,
+   "do": "assert",
+   "key": "CityTour.children",
+   "gt": 50
+  },
+  {
+   "at": 236,
+   "do": "quit"
+  }
+ ]
+}
