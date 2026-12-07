@@ -16,7 +16,7 @@
 - `tools/scenario_suite.json` : la batterie complète, une entrée par scénario avec ses options (`--touch-ui`, `--fps`, serveur...).
   `tools/run_suite.py [noms...] [--shard K/N] [--video]` la lance ; `--check` vérifie que chaque `game/scenarios/*.json` y figure.
   `ci_seconds` (durée mesurée en CI) sert à répartir les parts, les plus longs d'abord ; le mettre à jour quand un scénario change beaucoup.
-- `.github/workflows/scenarios.yml` : la batterie complète en CI, en 8 parts parallèles (matrice), sur chaque PR prête à relire
+- `.github/workflows/scenarios.yml` : la batterie complète en CI, en 10 parts parallèles (matrice), sur chaque PR prête à relire
   (pas en brouillon) qui touche `game/` ou `tools/`. Godot et l'import `.godot/` sont en cache. Résumé par part dans l'onglet
   du run, captures et rapports dans les artefacts `scenarios-<k>`. Le job `scenarios-ok` est le garde-fou avant fusion.
 - `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
