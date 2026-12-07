@@ -91,6 +91,11 @@
   qui traverse le pantalon) et écrit `clip_<clé>.json` (pires images et sommets) et `clip_<clé>.blend`. En jeu, `hero_springs.json`
   mesure à chaque image la distance entre les pans et les capsules des jambes (`AssetGallery.clearance`).
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
+  Sonneur : `tools/blender/hero_sonneur.py` (`python3 tools/blender/hero_sonneur.py -- game/assets`, mêmes contrôles avec `HERO_REPORT`),
+  bossu (bosse sculptée sur le corps, dos courbé dans les animations), une seule couche drapée : la cape, construite en tombant
+  de la bosse (pas de simulation de tissu : le tissu se froissait entre les bras en T), haut pesé sur la colonne, bas sur les ressorts.
+  Les coques des jambes ne croisent plus l'axe du corps (genoux et cuisses quasi jointifs : un sommet passé de l'autre côté prenait
+  les poids de l'autre jambe), les sommets envoyés loin du corps par la décimation sont supprimés (`prune`). Revue : `hero_sonneur.json`.
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
