@@ -81,7 +81,17 @@ func dump_state() -> Dictionary:
 		"work_button": work_button.visible,
 		"tasks": tasks_label.text,
 		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
+		"min_button_px": _smallest_visible_button_side(),
 	}
+
+
+func _smallest_visible_button_side() -> float:
+	var smallest := 0.0
+	for button: Button in [mutate_button, attack_button, power_button, work_button]:
+		if button.is_visible_in_tree():
+			var side := minf(button.size.x, button.size.y)
+			smallest = side if smallest == 0.0 else minf(smallest, side)
+	return smallest
 
 
 func _press_action(action: StringName) -> void:
