@@ -81,6 +81,41 @@
 
 `make_assets.py` affiche le nombre de triangles de chaque asset généré pour vérifier le budget.
 
+## Budget de rendu par image (téléphone)
+Mesuré par le scénario `perf_village.json` (nœud `Perf`, `game/perf/render_stats.gd`) en qualité basse, renderer
+Compatibility (celui du web) : `tools/run_scenario.sh game/scenarios/perf_village.json --renderer gl_compatibility`.
+Les chiffres comptent toutes les passes (image + ombres) et les personnages.
+
+| Mesure | Budget qualité basse |
+|---|---|
+| Draw calls | ≤ 450 |
+| Triangles (primitives) | ≤ 250 k |
+| Lumières omni visibles | ≤ 16, sans ombre |
+
+Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
+- les ombres du soleil (chaque cascade redessine tout ce qu'elle couvre) ;
+- les matériaux : un quartier fusionné `env_village_<n>` compte 15 matériaux, un personnage 10 à 12.
+  Un matériau de plus dans `kit.py` ou `survivors.py` coûte un draw call par quartier ou par personnage et par passe :
+  préférer la couleur de sommet.
+
+## Qualité graphique
+`GraphicsQuality` (`game/perf/`, nœud de `main.tscn`) applique un `QualityPreset` : `quality_low.tres` ou
+`quality_high.tres`. Basse sur téléphone (`web_android`, `web_ios`, `mobile`), haute ailleurs. Forcer :
+`--quality=low` après `--` (`run_scenario.sh --quality low`), `?quality=low` dans l'URL du build web, ou
+`GraphicsQuality.set_level()`.
+
+| Réglage | Basse | Haute |
+|---|---|---|
+| Résolution 3D (`scaling_3d_scale`, bilinéaire) | 70 % | 100 % |
+| Seuil de LOD (`mesh_lod_threshold`) | 4 px | 1 px |
+| Ombres du soleil | orthogonale, 25 m, personnages et props seulement | 4 cascades, 60 m, tout |
+| Props (groupe `detail`) affichés jusqu'à | 25 m | 45 m |
+| Braseros (groupe `torch`) éteints en fondu au-delà de | 20 m | 40 m |
+
+Le décor posé par `District._visual` est dans le groupe `scenery` (ne projette pas d'ombre en basse), les props
+dans `detail`. La nuit, le soleil ne projette plus d'ombre quelle que soit la qualité (`LightingPreset.sun_shadows`) :
+à cette intensité elles ne se voient pas et coûtaient deux tiers des draw calls.
+
 ## Review d'un asset
 Avant merge, la PR contient une capture in-game de l'asset (scénario dédié si besoin) et on vérifie :
 - debout, à la bonne échelle à côté du joueur, origine au sol, rien qui flotte ou s'enfonce ;

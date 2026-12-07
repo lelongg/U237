@@ -20,6 +20,10 @@
 [ext_resource type="PackedScene" path="res://hud/game_over_panel.tscn" id="20"]
 [ext_resource type="Script" path="res://tasks/task_board.gd" id="21"]
 [ext_resource type="Script" path="res://clues/clue_board.gd" id="22"]
+[ext_resource type="Script" path="res://perf/render_stats.gd" id="23"]
+[ext_resource type="Script" path="res://perf/graphics_quality.gd" id="24"]
+[ext_resource type="Resource" path="res://perf/quality_low.tres" id="25"]
+[ext_resource type="Resource" path="res://perf/quality_high.tres" id="26"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -115,3 +119,13 @@ script = ExtResource("21")
 [node name="ClueBoard" type="Node3D" parent="." node_paths=PackedStringArray("cycle")]
 script = ExtResource("22")
 cycle = NodePath("../DayNightCycle")
+
+[node name="Perf" type="Node" parent="."]
+script = ExtResource("23")
+
+[node name="GraphicsQuality" type="Node" parent="." node_paths=PackedStringArray("sun", "phase_lighting")]
+script = ExtResource("24")
+sun = NodePath("../Sun")
+phase_lighting = NodePath("../PhaseLighting")
+low = ExtResource("25")
+high = ExtResource("26")

@@ -1,0 +1,490 @@
+{
+ "name": "perf_village",
+ "description": "Mesure du rendu (draw calls, triangles, objets, lumières) en qualité basse (celle du téléphone) aux points clés du village, de jour puis de nuit, dans la scène de jeu avec les bots. Budget de docs/assets.md vérifié par assertion. Chiffres de référence : --renderer gl_compatibility (le renderer du web).",
+ "steps": [
+  {
+   "at": 1,
+   "do": "call",
+   "node": "GraphicsQuality",
+   "method": "set_level",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "screenshot",
+   "name": "00_spawn"
+  },
+  {
+   "at": 30,
+   "do": "dump",
+   "name": "00_spawn"
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -4.5,
+    0,
+    4.5
+   ]
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    0.6
+   ]
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "day_square"
+  },
+  {
+   "at": 80,
+   "do": "dump",
+   "name": "day_square"
+  },
+  {
+   "at": 80,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 80,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 85,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    1.5,
+    0,
+    15
+   ]
+  },
+  {
+   "at": 85,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    3.14
+   ]
+  },
+  {
+   "at": 125,
+   "do": "screenshot",
+   "name": "day_grand_rue"
+  },
+  {
+   "at": 125,
+   "do": "dump",
+   "name": "day_grand_rue"
+  },
+  {
+   "at": 125,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 125,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 130,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10.5,
+    0,
+    -19
+   ]
+  },
+  {
+   "at": 130,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    0.2
+   ]
+  },
+  {
+   "at": 170,
+   "do": "screenshot",
+   "name": "day_mine"
+  },
+  {
+   "at": 170,
+   "do": "dump",
+   "name": "day_mine"
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 175,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    28.5,
+    0,
+    -2
+   ]
+  },
+  {
+   "at": 175,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    -1.2
+   ]
+  },
+  {
+   "at": 215,
+   "do": "screenshot",
+   "name": "day_quay"
+  },
+  {
+   "at": 215,
+   "do": "dump",
+   "name": "day_quay"
+  },
+  {
+   "at": 215,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 215,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 220,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -18,
+    0,
+    13
+   ]
+  },
+  {
+   "at": 220,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    2.4
+   ]
+  },
+  {
+   "at": 260,
+   "do": "screenshot",
+   "name": "day_well"
+  },
+  {
+   "at": 260,
+   "do": "dump",
+   "name": "day_well"
+  },
+  {
+   "at": 260,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 260,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 265,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 465,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -4.5,
+    0,
+    4.5
+   ]
+  },
+  {
+   "at": 465,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    0.6
+   ]
+  },
+  {
+   "at": 505,
+   "do": "screenshot",
+   "name": "night_square"
+  },
+  {
+   "at": 505,
+   "do": "dump",
+   "name": "night_square"
+  },
+  {
+   "at": 505,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 505,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 510,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    1.5,
+    0,
+    15
+   ]
+  },
+  {
+   "at": 510,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    3.14
+   ]
+  },
+  {
+   "at": 550,
+   "do": "screenshot",
+   "name": "night_grand_rue"
+  },
+  {
+   "at": 550,
+   "do": "dump",
+   "name": "night_grand_rue"
+  },
+  {
+   "at": 550,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 550,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 555,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10.5,
+    0,
+    -19
+   ]
+  },
+  {
+   "at": 555,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    0.2
+   ]
+  },
+  {
+   "at": 595,
+   "do": "screenshot",
+   "name": "night_mine"
+  },
+  {
+   "at": 595,
+   "do": "dump",
+   "name": "night_mine"
+  },
+  {
+   "at": 595,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 595,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 600,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    28.5,
+    0,
+    -2
+   ]
+  },
+  {
+   "at": 600,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    -1.2
+   ]
+  },
+  {
+   "at": 640,
+   "do": "screenshot",
+   "name": "night_quay"
+  },
+  {
+   "at": 640,
+   "do": "dump",
+   "name": "night_quay"
+  },
+  {
+   "at": 640,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 640,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 645,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -18,
+    0,
+    13
+   ]
+  },
+  {
+   "at": 645,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    2.4
+   ]
+  },
+  {
+   "at": 685,
+   "do": "screenshot",
+   "name": "night_well"
+  },
+  {
+   "at": 685,
+   "do": "dump",
+   "name": "night_well"
+  },
+  {
+   "at": 685,
+   "do": "assert",
+   "key": "Perf.draw_calls",
+   "lt": 450
+  },
+  {
+   "at": 685,
+   "do": "assert",
+   "key": "Perf.primitives",
+   "lt": 250000
+  },
+  {
+   "at": 690,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "night"
+  },
+  {
+   "at": 690,
+   "do": "assert",
+   "key": "GraphicsQuality.level",
+   "equals": "low"
+  },
+  {
+   "at": 691,
+   "do": "quit"
+  }
+ ]
+}
