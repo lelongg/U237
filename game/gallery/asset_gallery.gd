@@ -2,7 +2,7 @@ extends Node3D
 
 const STYLE: LookdevStyle = preload("res://art_direction/styles/gravure.tres")
 const REFERENCE := preload("res://assets/char_survivor_hooded.glb")
-const RONGEUR := preload("res://assets/char_rongeur.glb")
+const RONGEUR := preload("res://assets/char_rongeur.gltf")
 const PROPS := [
 	["prop_barrel", Vector3(-6.4, 0, 0.6)],
 	["prop_crate", Vector3(-5.0, 0, 0.8)],

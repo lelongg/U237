@@ -2,23 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d11qsgocklwj2"
-path="res://.godot/imported/char_rongeur_char_rongeur_color.png-7dcb64f5e0f42d7a0486a49c3be8320d.ctex"
+uid="uid://c362380gckj1a"
+path.s3tc="res://.godot/imported/rongeur_orm.png-b07dbb04b0adeae1805061beadb13ed9.s3tc.ctex"
+path.etc2="res://.godot/imported/rongeur_orm.png-b07dbb04b0adeae1805061beadb13ed9.etc2.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "3c6119e3de14f71cf1c0031a682e8ea1"
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/char_rongeur_char_rongeur_color.png"
-dest_files=["res://.godot/imported/char_rongeur_char_rongeur_color.png-7dcb64f5e0f42d7a0486a49c3be8320d.ctex"]
+source_file="res://assets/textures/rongeur_orm.png"
+dest_files=["res://.godot/imported/rongeur_orm.png-b07dbb04b0adeae1805061beadb13ed9.s3tc.ctex", "res://.godot/imported/rongeur_orm.png-b07dbb04b0adeae1805061beadb13ed9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

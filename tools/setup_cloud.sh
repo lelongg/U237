@@ -18,6 +18,7 @@ fi
 
 python3 -c "import bpy" 2>/dev/null || pip install --break-system-packages -q "bpy==${BPY_VERSION}"
 python3 -c "import shapely, matplotlib" 2>/dev/null || pip install --break-system-packages -q shapely matplotlib
+python3 -c "import skimage, scipy" 2>/dev/null || pip install --break-system-packages -q scikit-image scipy
 
 godot --version
 python3 -c "import bpy; print('bpy', bpy.app.version_string)"
