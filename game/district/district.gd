@@ -5,6 +5,7 @@ const LAYOUT: JSON = preload("res://district/village_layout.json")
 const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
 const PROP_LAYER := 4
+const INDOOR_GROUP := &"indoor"
 const CHARACTER_LAYER := 2
 const BELFRY_SIZE := Vector3(4, 14, 4)
 const GROUND_EXTENT := Rect2(-46, -40, 78, 84)
@@ -126,6 +127,7 @@ func _house(house: Dictionary) -> void:
 func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -> void:
 	var indoor := Area3D.new()
 	indoor.name = "Indoor"
+	indoor.add_to_group(INDOOR_GROUP)
 	indoor.collision_layer = 0
 	indoor.collision_mask = CHARACTER_LAYER
 	indoor.position = pos

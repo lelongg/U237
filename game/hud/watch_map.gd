@@ -1,7 +1,7 @@
 class_name WatchMap
 extends Control
 
-const WORLD_HALF := 26.0
+const WORLD_HALF := 33.0
 const BELFRY_HALF := 2.0
 const BACKGROUND := Color(0.02, 0.03, 0.06, 0.85)
 const OUTLINE := Color(0.55, 0.5, 0.4)
@@ -43,7 +43,10 @@ func _draw() -> void:
 	var belfry := Vector2.ONE * BELFRY_HALF
 	draw_rect(Rect2(_to_map(-belfry, side), belfry * 2.0 / (WORLD_HALF * 2.0) * side), BELFRY_COLOR)
 	for torch in torches:
-		draw_circle(_to_map(torch, side), TORCH_RADIUS, TORCH_COLOR)
+		var at := _to_map(torch, side).clamp(
+			Vector2.ONE * TORCH_RADIUS, Vector2.ONE * (side - TORCH_RADIUS)
+		)
+		draw_circle(at, TORCH_RADIUS, TORCH_COLOR)
 
 
 func _to_map(world: Vector2, side: float) -> Vector2:

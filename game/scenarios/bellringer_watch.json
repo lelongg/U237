@@ -1,6 +1,6 @@
 {
   "name": "bellringer_watch",
-  "description": "Le joueur est le Sonneur (tâches validées d'office). La nuit, loin du beffroi, il ne peut pas guetter ; au pied du beffroi il guette et voit 4 torches sur la carte : les 4 villageois humains, pas le Rongeur (Agnès, mutée).",
+  "description": "Le joueur est le Sonneur (tâches validées d'office). La nuit, loin du beffroi, il ne peut pas guetter ; au pied du beffroi il guette et voit 3 torches sur la carte : les villageois humains dehors, ni Bastien descendu aux égouts, ni le Rongeur (Agnès, mutée).",
   "steps": [
     {
       "at": 2,
@@ -91,6 +91,17 @@
       ]
     },
     {
+      "at": 452,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -6.5,
+        -2,
+        10.5
+      ]
+    },
+    {
       "at": 455,
       "do": "assert",
       "key": "Bot1.form",
@@ -126,19 +137,19 @@
       "at": 465,
       "do": "assert",
       "key": "Player.bellringer.last_count",
-      "equals": 4
+      "equals": 3
     },
     {
       "at": 465,
       "do": "assert",
       "key": "Hud.watch_torches",
-      "equals": 4
+      "equals": 3
     },
     {
       "at": 465,
       "do": "assert",
       "key": "Hud.notice",
-      "equals": "Du haut du beffroi, vous comptez 4 torches dehors."
+      "equals": "Du haut du beffroi, vous comptez 3 torches dehors."
     },
     {
       "at": 470,
