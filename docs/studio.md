@@ -53,8 +53,8 @@ Règles :
 2. **Thread** : le coordinateur ouvre un thread par tâche. Branche dédiée, PR en brouillon dès le premier push.
 3. **Livraison** : le thread applique la règle de livraison de `CLAUDE.md` : il ne lance en local que les scénarios
    de la zone touchée et regarde leurs captures, puis sort la PR du brouillon.
-   La CI (workflow `Scenarios`) repasse alors toute la batterie en parallèle.
-4. **Review** : relecture avec `docs/review.md`. Merge en squash quand la Definition of Done est remplie et que la CI est verte.
+   La batterie complète en CI (workflow `Scenarios`) ne se lance qu'à la main : quota Actions limité sur le dépôt privé.
+4. **Review** : relecture avec `docs/review.md`. Merge en squash quand la Definition of Done est remplie et que les checks lancés sont verts.
 5. **Clôture** : l'issue est fermée par la PR (`Closes #n`).
 
 Les tâches bloquées sur une décision du producteur portent le label `needs:producer`
@@ -66,14 +66,14 @@ Une PR est mergeable quand :
 - le scénario qui couvre la zone passe (`passed: true`, `engine_errors: 0`), et une capture a été regardée ;
 - un nouveau comportement a un scénario avec au moins une assertion ;
 - `tools/lint.sh` passe ;
-- la CI est verte, dont `scenarios-ok` (toute la batterie de scénarios) ;
+- les checks de la PR sont verts ;
 - les assets respectent `docs/assets.md` ;
 - la PR dit ce qui a été vérifié et ce qui ne l'a pas été ;
 - la doc touchée est à jour (CLAUDE.md, docs/).
 
 ## Cadence
 
-- **En continu** : `main` doit toujours se lancer et passer tous les scénarios ; la CI le vérifie sur chaque PR avant fusion.
+- **En continu** : `main` doit toujours se lancer et passer tous les scénarios ; chaque PR passe les scénarios de sa zone, et la batterie complète se lance à la main en CI.
 - **Build de playtest** : à chaque incrément jouable significatif, et au moins à chaque fin de jalon,
   le studio publie un build testable sur téléphone et poste au producteur : ce qui a changé,
   quoi tester, 2 ou 3 questions précises (« le saut est-il trop flottant ? »).
