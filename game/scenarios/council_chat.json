@@ -1,6 +1,6 @@
 {
   "name": "council_chat",
-  "description": "Au conseil, le joueur accuse Bastien en touchant son nom pendant le débat, écrit un message, les bots parlent seuls. Un mort (Dimitri) écrit : les vivants ne le lisent pas ; une fois le joueur mort, il lit les morts.",
+  "description": "Au conseil, le joueur vote contre Bastien en touchant son nom pendant le débat puis l'accuse avec le bouton « J'accuse ! », écrit un message, les bots parlent seuls. Un mort (Dimitri) écrit : les vivants ne le lisent pas ; une fois le joueur mort, il lit les morts.",
   "steps": [
     {"at": 2, "do": "call", "node": "Match", "method": "force_carrier", "args": ["Bot1"]},
     {"at": 10, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
@@ -9,7 +9,9 @@
     {"at": 200, "do": "assert", "key": "Council.stage", "equals": "debate"},
     {"at": 205, "do": "touch", "x": 480, "y": 425, "pressed": true},
     {"at": 207, "do": "touch", "x": 480, "y": 425, "pressed": false},
-    {"at": 215, "do": "assert", "key": "CouncilChat.heard.J'accuse Bastien !", "equals": 1},
+    {"at": 209, "do": "touch", "x": 678, "y": 183, "pressed": true},
+    {"at": 211, "do": "touch", "x": 678, "y": 183, "pressed": false},
+    {"at": 216, "do": "assert", "key": "CouncilChat.heard.J'accuse Bastien !", "equals": 1},
     {"at": 320, "do": "call", "node": "CouncilChat", "method": "submit", "args": ["Clémence rôdait près du puits cette nuit"]},
     {"at": 325, "do": "assert", "key": "CouncilChat.heard.Clémence rôdait près du puits cette nuit", "equals": 1},
     {"at": 1300, "do": "screenshot", "name": "01_debate_chat"},

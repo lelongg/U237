@@ -3,6 +3,9 @@ extends Node
 
 @export var council: Council
 @export var roster: Roster
+@export var chat: CouncilChat
+@export_range(0.0, 1.0) var min_debate_share := 0.3
+@export_range(0.0, 1.0) var max_debate_share := 0.9
 @export var min_delay := 1.0
 @export var max_delay := 6.0
 @export_range(0.0, 1.0) var abstain_chance := 0.1
@@ -42,28 +45,36 @@ func choose_target(voter: StringName) -> StringName:
 	)
 	if suspects.is_empty():
 		return Council.NOBODY
-	var leader := _leading_target()
-	if leader in suspects and rng.randf() < follow_chance:
+	var leader := _most_accused(suspects)
+	if leader != Council.NOBODY and rng.randf() < follow_chance:
 		return leader
 	return suspects[rng.randi() % suspects.size()]
 
 
-func _leading_target() -> StringName:
-	var counts := {}
-	for target: StringName in council.ballots.values():
-		if target != Council.NOBODY:
-			counts[target] = counts.get(target, 0) + 1
+func _most_accused(suspects: Array) -> StringName:
 	var leader := Council.NOBODY
-	for target: StringName in counts:
-		if leader == Council.NOBODY or counts[target] > counts[leader]:
-			leader = target
+	var best := 0
+	for id: StringName in suspects:
+		var said := CouncilChat.ACCUSE_FORMAT % roster.display_name_of(id)
+		var count := (
+			chat.lines.filter(func(line: Dictionary) -> bool: return line["text"] == said).size()
+		)
+		if count > best:
+			best = count
+			leader = id
 	return leader
 
 
 func _on_stage_changed(stage: Council.Stage) -> void:
 	_pending.clear()
-	if stage == Council.Stage.VOTE:
+	if council.is_voting():
 		for id in roster.alive_ids():
-			if roster.is_bot(id):
-				_pending[id] = rng.randf_range(min_delay, max_delay)
+			if roster.is_bot(id) and not council.ballots.has(id):
+				_pending[id] = _delay(stage)
 	set_process(not _pending.is_empty())
+
+
+func _delay(stage: Council.Stage) -> float:
+	if stage == Council.Stage.DEBATE:
+		return council.time_left * rng.randf_range(min_debate_share, max_debate_share)
+	return rng.randf_range(min_delay, max_delay)

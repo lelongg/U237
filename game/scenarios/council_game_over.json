@@ -12,7 +12,7 @@
     {"at": 25, "do": "assert", "key": "Council.ballots", "equals": 0.0},
     {"at": 26, "do": "call", "node": "Council", "method": "cast_vote", "args": ["Player", "Bot1"]},
     {"at": 26, "do": "call", "node": "Council", "method": "cast_vote", "args": ["Player", "Bot2"]},
-    {"at": 27, "do": "assert", "key": "Council.votes.Player", "equals": "Bot1"},
+    {"at": 27, "do": "assert", "key": "Council.votes.Player", "equals": "Bot2"},
     {"at": 28, "do": "call", "node": "Council", "method": "cast_vote", "args": ["Bot2", "Bot1"]},
     {"at": 28, "do": "call", "node": "Council", "method": "cast_vote", "args": ["Bot3", "Bot1"]},
     {"at": 28, "do": "call", "node": "Council", "method": "cast_vote", "args": ["Bot4", "Bot1"]},

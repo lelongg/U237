@@ -106,10 +106,11 @@ roster = NodePath("../Roster")
 characters = NodePath("../Characters")
 cycle = NodePath("../DayNightCycle")
 
-[node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster")]
+[node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster", "chat")]
 script = ExtResource("18")
 council = NodePath("../Council")
 roster = NodePath("../Roster")
+chat = NodePath("../CouncilChat")
 
 [node name="CouncilChat" type="Node" parent="." node_paths=PackedStringArray("council", "roster", "characters")]
 script = ExtResource("chat23")

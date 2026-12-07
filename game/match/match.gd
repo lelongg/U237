@@ -141,7 +141,9 @@ func begin() -> void:
 		_add_bot(i)
 	var all := _characters()
 	for c in all:
-		roster.add_player(c.name, c.display_name, Roster.Team.VILLAGE, c != player)
+		roster.add_player(
+			c.name, c.display_name, Roster.Team.VILLAGE, not c.has_node("PlayerInput")
+		)
 		c.died.connect(roster.eliminate.bind(c.name, &"attack"))
 	roster.player_eliminated.connect(_on_player_eliminated)
 	party = PARTY_TABLE.for_count(all.size())
