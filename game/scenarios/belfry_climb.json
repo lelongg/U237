@@ -1,0 +1,315 @@
+{
+  "name": "belfry_climb",
+  "description": "Le Sonneur entre dans le beffroi, monte l'escalier tournant contre les murs jusqu'à la chambre des cloches et regarde la ville depuis le sommet.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "bellringer"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -5.5
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.142
+      ]
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "00_door"
+    },
+    {
+      "at": 21,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 75,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 80,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.637
+      ]
+    },
+    {
+      "at": 81,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 110,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 118,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -3.142
+      ]
+    },
+    {
+      "at": 119,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 187,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 195,
+      "do": "dump",
+      "name": "flight0"
+    },
+    {
+      "at": 197,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        1.571
+      ]
+    },
+    {
+      "at": 198,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 266,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 274,
+      "do": "dump",
+      "name": "flight1"
+    },
+    {
+      "at": 274,
+      "do": "screenshot",
+      "name": "01_flight1"
+    },
+    {
+      "at": 276,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -0.0
+      ]
+    },
+    {
+      "at": 277,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 345,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 353,
+      "do": "dump",
+      "name": "flight2"
+    },
+    {
+      "at": 355,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.571
+      ]
+    },
+    {
+      "at": 356,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 424,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 432,
+      "do": "dump",
+      "name": "flight3"
+    },
+    {
+      "at": 434,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -3.142
+      ]
+    },
+    {
+      "at": 435,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 503,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 511,
+      "do": "dump",
+      "name": "flight4"
+    },
+    {
+      "at": 511,
+      "do": "screenshot",
+      "name": "04_flight4"
+    },
+    {
+      "at": 513,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        1.571
+      ]
+    },
+    {
+      "at": 514,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 582,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 590,
+      "do": "dump",
+      "name": "flight5"
+    },
+    {
+      "at": 592,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -0.0
+      ]
+    },
+    {
+      "at": 593,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 661,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 669,
+      "do": "dump",
+      "name": "flight6"
+    },
+    {
+      "at": 671,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.776
+      ]
+    },
+    {
+      "at": 672,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 719,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 737,
+      "do": "dump",
+      "name": "top"
+    },
+    {
+      "at": 737,
+      "do": "screenshot",
+      "name": "10_top"
+    },
+    {
+      "at": 737,
+      "do": "assert",
+      "key": "Player.position.1",
+      "gt": 10.5
+    },
+    {
+      "at": 738,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "at": 777,
+      "do": "screenshot",
+      "name": "11_view_north"
+    },
+    {
+      "at": 778,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        2.4
+      ]
+    },
+    {
+      "at": 817,
+      "do": "screenshot",
+      "name": "12_view_south"
+    },
+    {
+      "at": 818,
+      "do": "quit"
+    }
+  ]
+}

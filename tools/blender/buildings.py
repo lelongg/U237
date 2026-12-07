@@ -452,60 +452,71 @@ def arch_window(b, f, s, z, w, h, mat="glass", depth=0.02, trim="stone", panel=T
             b.box(f.at(s + math.cos(a) * (w / 2) * 0.98, z + h + math.sin(a) * (w / 2) * 0.88, depth), _sized(f, w / steps * 1.4, 0.2, 0.04), mat)
 
 
-BELFRY_ROOM = 4.2
-BELFRY_WALL = 0.5
-BELFRY_DOOR = (1.3, 2.5)
+BELFRY_LAYOUT = Path(__file__).resolve().parents[2] / "game" / "district" / "village_layout.json"
+
+
+def godot_box(b, box, mat, jitter=0.0, shrink=0.0):
+    x, y, z, sx, sy, sz, yaw, pitch = box
+    ex = Vector((math.cos(yaw), 0.0, -math.sin(yaw)))
+    ey = Vector((math.sin(yaw) * math.sin(pitch), math.cos(pitch), math.cos(yaw) * math.sin(pitch)))
+    ez = ex.cross(ey)
+    to_b = lambda v: Vector((v.x, -v.z, v.y))
+    b.obox(Vector((x, -z, y)), to_b(ex), to_b(ey), to_b(ez), (sx / 2 - shrink, sy / 2 - shrink, sz / 2 - shrink), mat, jitter)
 
 
 def belfry():
     kit.reset(seed=11)
     rnd = random.Random(11)
     b = Builder(rnd)
-    s = 4.0
-    shaft_top = 10.4
-    stage_top = 13.6
-    room = BELFRY_ROOM
-    wall = BELFRY_WALL
-    door_w, door_h = BELFRY_DOOR
+    data = json.loads(BELFRY_LAYOUT.read_text())["belfry"]
+    s = data["size"]
+    shaft_top = data["shaft_top"]
+    stage_top = data["stage_top"]
+    door_w, door_h, frame = data["door"]
+    inner = data["inner"]
     half = s / 2
+    wall = half - inner
     jamb = (s - door_w) / 2
     for sx in (-1, 1):
         b.box((sx * (half + 0.25 - (jamb + 0.25) / 2), half - (wall - 0.25) / 2, 0.35), (jamb + 0.25, wall + 0.25, 0.7), "stone", jitter=0.01)
     b.box((0, -half + (wall - 0.25) / 2, 0.35), (s + 0.5, wall + 0.25, 0.7), "stone", jitter=0.01)
     for sx in (-1, 1):
         b.box((sx * (half - (wall - 0.25) / 2), 0, 0.35), (wall + 0.25, s - 2 * wall, 0.7), "stone", jitter=0.01)
-    b.box((0, 0, (room + shaft_top) / 2), (s, s, shaft_top - room), "stone")
-    b.box((0, -half + wall / 2, room / 2), (s, wall, room), "stone")
-    for sx in (-1, 1):
-        b.box((sx * (half - wall / 2), 0, room / 2), (wall, s - 2 * wall, room), "stone")
-        b.box((sx * (half - jamb / 2), half - wall / 2, room / 2), (jamb, wall, room), "stone")
-    b.box((0, half - wall / 2, (door_h + room) / 2), (door_w, wall, room - door_h), "stone")
-    inner = half - wall
+    for box in data["walls"]:
+        godot_box(b, box, "stone")
     b.box((0, 0, 0.03), (2 * inner, 2 * inner, 0.06), "wood_dark", jitter=0.004)
-    for x in (-0.8, 0.8):
-        b.beam((x, -inner, room - 0.15), (x, inner, room - 0.15), Z, 0.22, 0.22, "timber", jitter=0.01)
-    b.box((-door_w / 2 - door_w / 2, inner - 0.04, door_h / 2), (door_w, 0.06, door_h), "wood_dark", jitter=0.004)
+    godot_box(b, data["leaf"], "wood_dark", jitter=0.004, shrink=0.01)
+    lx, _, lz, lw = data["leaf"][0], 0, data["leaf"][2], data["leaf"][3]
     for z in (0.5, 1.4, 2.1):
-        b.box((-door_w, inner - 0.08, z), (door_w - 0.1, 0.03, 0.06), "iron")
-    for x in (-0.32, 0.32):
-        b.beam((x, -inner + 0.08, 0.0), (x, -inner + 0.02, room), Y, 0.07, 0.05, "timber", jitter=0.004)
-    for k in range(1, 14):
-        z = k * 0.3
-        b.beam((-0.32, -inner + 0.08 - z * 0.015, z), (0.32, -inner + 0.08 - z * 0.015, z), Z, 0.04, 0.04, "timber")
-    b.box((0, -inner + 0.4, room - 0.02), (0.9, 0.8, 0.06), "wood_dark", jitter=0.004)
-    b.beam((0, 0.3, room - 0.3), (0, 0.3, 0.9), Y, 0.03, 0.03, "rope")
-    b.beam((0, 0.3, 1.7), (0, 0.3, 1.2), Y, 0.07, 0.07, "cloth_ochre", jitter=0.004)
-    b.box((inner - 0.22, 0, 0.45), (0.42, 1.6, 0.07), "wood_dark", jitter=0.004)
-    for dy in (-0.65, 0.65):
-        b.box((inner - 0.22, dy, 0.21), (0.36, 0.08, 0.42), "wood_dark", jitter=0.004)
+        godot_box(b, [lx, z, lz + 0.05, lw - 0.1, 0.06, 0.03, 0.0, 0.0], "iron")
+    for box in data["ramps"]:
+        soffit = list(box)
+        soffit[5] -= 0.2
+        godot_box(b, soffit, "stone", jitter=0.005, shrink=0.01)
+    for box in data["steps"]:
+        godot_box(b, box, "stone", jitter=0.004)
+        nose = list(box)
+        nose[1] = box[1] + box[4] / 2 + 0.02
+        nose[4] = 0.06
+        godot_box(b, nose, "timber", jitter=0.003)
+    for box in data["landings"]:
+        godot_box(b, box, "wood_dark", jitter=0.004)
+    for box in data["rail_caps"]:
+        godot_box(b, box, "timber", jitter=0.004)
+    for box in data["rail_posts"]:
+        godot_box(b, box, "timber", jitter=0.003)
+    for box in data["slab"]:
+        godot_box(b, box, "wood_dark", jitter=0.004)
     for sx in (-1, 1):
         for sy in (-1, 1):
             for k, (z0, z1, d) in enumerate(((0.7, 4.2, 0.55), (4.2, 7.6, 0.4), (7.6, 9.8, 0.25))):
                 c = Vector((sx * (s / 2 + d / 2 - 0.25), sy * (s / 2 + d / 2 - 0.25), (z0 + z1) / 2))
                 b.box(c, (d + 0.3, d + 0.3, z1 - z0), "stone", jitter=0.01)
                 b.box(c + Vector((0, 0, (z1 - z0) / 2 + 0.06)), (d + 0.4, d + 0.4, 0.12), "stone", jitter=0.01)
-    for z in (4.2, 7.6, shaft_top):
-        b.box((0, 0, z), (s + 0.24, s + 0.24, 0.18), "stone", jitter=0.01)
+    for z in (frame, 7.6, shaft_top):
+        for sy in (-1, 1):
+            b.box((0, sy * (half - 0.03), z), (s + 0.24, 0.3, 0.18), "stone", jitter=0.01)
+            b.box((sy * (half - 0.03), 0, z), (0.3, s + 0.24, 0.18), "stone", jitter=0.01)
     faces = [
         Facade((-s / 2, s / 2, 0), X, Y),
         Facade((s / 2, -s / 2, 0), -X, -Y),
@@ -518,11 +529,10 @@ def belfry():
         arch_window(b, f, s / 2, 5.0, 0.35, 1.3, mat="window_lit" if i == 0 else "glass")
         if i > 0:
             arch_window(b, f, s / 2, 1.6, 0.3, 1.0)
-    pier = 0.7
+    pier = data["pier"]
     for sx in (-1, 1):
         for sy in (-1, 1):
             b.box((sx * (s / 2 - pier / 2), sy * (s / 2 - pier / 2), (shaft_top + stage_top) / 2), (pier, pier, stage_top - shaft_top), "stone", jitter=0.01)
-    b.box((0, 0, shaft_top + 0.15), (s - 0.2, s - 0.2, 0.3), "stone")
     for f in faces:
         open_w = s - 2 * pier
         for i in range(9):
