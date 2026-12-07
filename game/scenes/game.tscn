@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://lobby/lobby.tscn" id="1"]
+
+[node name="Game" type="Node"]
+
+[node name="Level" type="Node" parent="."]
+
+[node name="LevelSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("res://scenes/main.tscn")
+spawn_path = NodePath("../Level")
+spawn_limit = 1
+
+[node name="Lobby" parent="." node_paths=PackedStringArray("level_root") instance=ExtResource("1")]
+level_root = NodePath("../Level")

@@ -1,0 +1,126 @@
+{
+  "name": "net_lobby_spectator",
+  "lobby": true,
+  "join_delay_s": 25,
+  "description": "Troisième client qui arrive pendant la partie de net_lobby_a/b : il regarde en spectateur (vue du village, bandeau), sans personnage. De retour en salle, il se dit prêt et joue la seconde partie.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.spectating",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "equals": 2,
+      "timeout_s": 60
+    },
+    {
+      "at": 4,
+      "do": "assert",
+      "key": "Lobby.spectating",
+      "equals": true
+    },
+    {
+      "at": 4,
+      "do": "assert",
+      "key": "Lobby.panel_visible",
+      "equals": false
+    },
+    {
+      "at": 4,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 2
+    },
+    {
+      "at": 4,
+      "do": "assert",
+      "key": "Match.local.has_role",
+      "equals": false
+    },
+    {
+      "at": 4,
+      "do": "screenshot",
+      "name": "00_spectating"
+    },
+    {
+      "at": 31,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "waiting",
+      "timeout_s": 180
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.spectating",
+      "equals": false
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.panel_visible",
+      "equals": true
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "01_lobby"
+    },
+    {
+      "at": 50,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_ready",
+      "args": [
+        true
+      ]
+    },
+    {
+      "at": 51,
+      "do": "wait_until",
+      "key": "Lobby.matches",
+      "equals": 2,
+      "timeout_s": 60
+    },
+    {
+      "at": 52,
+      "do": "wait_until",
+      "key": "Match.local.has_role",
+      "equals": true,
+      "timeout_s": 30
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 3
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Lobby.spectating",
+      "equals": false
+    },
+    {
+      "at": 90,
+      "do": "screenshot",
+      "name": "02_second_match"
+    },
+    {
+      "at": 140,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 1,
+      "timeout_s": 120
+    },
+    {
+      "at": 141,
+      "do": "quit"
+    }
+  ]
+}

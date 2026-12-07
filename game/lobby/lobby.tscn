@@ -1,0 +1,124 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://lobby/lobby.gd" id="1"]
+[ext_resource type="Script" path="res://lobby/lobby_panel.gd" id="2"]
+
+[node name="Lobby" type="Node"]
+script = ExtResource("1")
+
+[node name="LobbyPanel" type="CanvasLayer" parent="."]
+layer = 4
+script = ExtResource("2")
+
+[node name="Backdrop" type="ColorRect" parent="LobbyPanel"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.05, 0.05, 1)
+
+[node name="Box" type="VBoxContainer" parent="LobbyPanel/Backdrop"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -240.0
+offset_right = 260.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="LobbyPanel/Backdrop/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.85, 0.66, 1)
+theme_override_font_sizes/font_size = 36
+text = "Salle d'attente"
+horizontal_alignment = 1
+
+[node name="NameRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="LobbyPanel/Backdrop/Box/NameRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Votre nom"
+
+[node name="NameEdit" type="LineEdit" parent="LobbyPanel/Backdrop/Box/NameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+placeholder_text = "Votre nom"
+max_length = 16
+
+[node name="PlayerList" type="VBoxContainer" parent="LobbyPanel/Backdrop/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="StatusLabel" type="Label" parent="LobbyPanel/Backdrop/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="ReadyButton" type="Button" parent="LobbyPanel/Backdrop/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+toggle_mode = true
+text = "Prêt"
+
+[node name="StartButton" type="Button" parent="LobbyPanel/Backdrop/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Lancer la partie"
+
+[node name="ResultLabel" type="Label" parent="LobbyPanel/Backdrop/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.66, 0.6, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="SpectatorBanner" type="PanelContainer" parent="LobbyPanel"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -70.0
+offset_right = 260.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="LobbyPanel/SpectatorBanner"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Partie en cours : vous jouerez à la suivante."
+horizontal_alignment = 1
