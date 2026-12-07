@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "game" / "scenarios"
 SUITE = ROOT / "tools" / "scenario_suite.json"
+DEFAULT_SECONDS = 120
 CI = os.environ.get("GITHUB_ACTIONS") == "true"
 
 
@@ -26,6 +27,16 @@ def check_coverage(suite):
     for name in unknown:
         print(f"scénario introuvable dans game/scenarios : {name}", file=sys.stderr)
     return not missing and not unknown
+
+
+def shard(suite, k, n):
+    loads = [0] * n
+    parts = [[] for _ in range(n)]
+    for entry in sorted(suite, key=lambda e: -e.get("ci_seconds", DEFAULT_SECONDS)):
+        i = loads.index(min(loads))
+        parts[i].append(entry["name"])
+        loads[i] += entry.get("ci_seconds", DEFAULT_SECONDS)
+    return [e for e in suite if e["name"] in parts[k - 1]]
 
 
 def command(entry, video):
@@ -59,7 +70,7 @@ def main():
         suite = [e for e in suite if e["name"] in opts.names]
     if opts.shard:
         k, n = (int(x) for x in opts.shard.split("/"))
-        suite = suite[k - 1 :: n]
+        suite = shard(suite, k, n)
     if opts.list:
         for entry in suite:
             print(entry["name"])
