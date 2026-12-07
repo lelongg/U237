@@ -18,6 +18,14 @@ const JOG_SPEED := 2.6
 const JOG_NATURAL_SPEED := 4.0
 const BLEND := 0.2
 const COLOR_SLOT := "PlayerColor"
+const SKIRT_BONE := "Skirt%d_%d"
+const LEG_COLLIDERS := {
+	"DEF-thigh.L": 0.085,
+	"DEF-thigh.R": 0.085,
+	"DEF-shin.L": 0.065,
+	"DEF-shin.R": 0.065,
+}
+const SKIRT_RADIUS := 0.04
 
 var model: Node3D
 var model_title := "-"
@@ -26,6 +34,7 @@ var _animation: AnimationPlayer
 var _color_material := StandardMaterial3D.new()
 var _last_position := Vector3.ZERO
 var _dead := false
+var _clearance := INF
 
 
 func _ready() -> void:
@@ -46,6 +55,7 @@ func show_role(title: String) -> void:
 	model.position.y = FOOT_OFFSET
 	add_child(model)
 	_animation = model.find_children("*", "AnimationPlayer", true, false)[0]
+	_add_springs()
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
 			var mat := mesh.mesh.surface_get_material(i)
@@ -96,6 +106,88 @@ func _process(delta: float) -> void:
 		wanted = &"Walk"
 	if _animation.current_animation != wanted:
 		_animation.play(wanted, BLEND)
+
+
+func _skeleton() -> Skeleton3D:
+	var found := model.find_children("*", "Skeleton3D", true, false)
+	return found[0] as Skeleton3D if not found.is_empty() else null
+
+
+func _add_springs() -> void:
+	var skeleton := _skeleton()
+	if skeleton == null or skeleton.find_bone(SKIRT_BONE % [0, 0]) < 0:
+		return
+	var springs := SpringBoneSimulator3D.new()
+	springs.name = "Springs"
+	skeleton.add_child(springs)
+	for bone: String in LEG_COLLIDERS:
+		var length := _bone_length(skeleton, skeleton.find_bone(bone))
+		var capsule := SpringBoneCollisionCapsule3D.new()
+		capsule.bone_name = bone
+		capsule.radius = LEG_COLLIDERS[bone]
+		capsule.height = length + 2.0 * capsule.radius
+		capsule.position_offset = Vector3(0.0, length * 0.5, 0.0)
+		springs.add_child(capsule)
+	var chains := 0
+	while skeleton.find_bone(SKIRT_BONE % [chains, 0]) >= 0:
+		chains += 1
+	springs.setting_count = chains
+	for i in chains:
+		var last := 0
+		while skeleton.find_bone(SKIRT_BONE % [i, last + 1]) >= 0:
+			last += 1
+		springs.set_root_bone_name(i, SKIRT_BONE % [i, 0])
+		springs.set_end_bone_name(i, SKIRT_BONE % [i, last])
+		springs.set_extend_end_bone(i, true)
+		springs.set_end_bone_length(
+			i, _bone_length(skeleton, skeleton.find_bone(SKIRT_BONE % [i, last]))
+		)
+		springs.set_radius(i, SKIRT_RADIUS)
+		springs.set_stiffness(i, 3.0)
+		springs.set_drag(i, 0.6)
+		springs.set_gravity(i, 1.0)
+		springs.set_enable_all_child_collisions(i, true)
+	skeleton.skeleton_updated.connect(_measure_clearance)
+
+
+func spring_clearance() -> float:
+	return _clearance
+
+
+func reset_clearance() -> void:
+	_clearance = INF
+
+
+func _measure_clearance() -> void:
+	var skeleton := _skeleton()
+	var springs := skeleton.get_node("Springs") as SpringBoneSimulator3D
+	var scale := skeleton.global_basis.get_scale().x
+	var joints: Array[Vector3] = []
+	for i in springs.setting_count:
+		var bone := skeleton.get_bone_children(skeleton.find_bone(springs.get_root_bone_name(i)))[0]
+		while bone >= 0:
+			joints.append(skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin)
+			var children := skeleton.get_bone_children(bone)
+			bone = children[0] if not children.is_empty() else -1
+	var best := INF
+	for capsule: SpringBoneCollisionCapsule3D in springs.get_children():
+		var pose := (
+			skeleton.global_transform
+			* skeleton.get_bone_global_pose(skeleton.find_bone(capsule.bone_name))
+		)
+		var length := (capsule.height - 2.0 * capsule.radius) * scale
+		var a := pose.origin
+		var b := a + pose.basis.y.normalized() * length
+		for joint in joints:
+			var closest := Geometry3D.get_closest_point_to_segment(joint, a, b)
+			best = minf(best, joint.distance_to(closest) - (capsule.radius + SKIRT_RADIUS) * scale)
+	_clearance = minf(_clearance, best)
+
+
+func _bone_length(skeleton: Skeleton3D, bone: int) -> float:
+	for child in skeleton.get_bone_children(bone):
+		return skeleton.get_bone_rest(child).origin.length()
+	return 0.1
 
 
 func _rig_scale() -> float:

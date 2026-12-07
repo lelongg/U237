@@ -24,6 +24,7 @@ KEEP_ACTIONS = [
     "Crouch_Fwd_Loop",
     "Idle_Torch_Loop",
     "Pistol_Idle_Loop",
+    "Pistol_Aim_Neutral",
     "Pistol_Aim_Down",
 ]
 BUDGET = 15000

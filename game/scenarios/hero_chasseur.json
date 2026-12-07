@@ -168,23 +168,59 @@
   },
   {
    "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    15,
+    1.1,
+    0.2
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "day_chasseur_hands"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    150,
+    1.0,
+    0.3
+   ]
+  },
+  {
+   "at": 116,
+   "do": "screenshot",
+   "name": "day_chasseur_cloth"
+  },
+  {
+   "at": 120,
    "do": "dump",
    "name": "end"
   },
   {
-   "at": 100,
+   "at": 120,
    "do": "assert",
    "key": "AssetGallery.cast_animation",
    "equals": "Walk"
   },
   {
-   "at": 100,
+   "at": 120,
    "do": "assert",
    "key": "AssetGallery.detailed.0",
    "equals": "Chasseur"
   },
   {
-   "at": 102,
+   "at": 122,
    "do": "quit"
   }
  ]

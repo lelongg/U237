@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://46bsjx1iucij"
-path.s3tc="res://.godot/imported/detail_cloth_nor.jpg-a7c73f21439e025f700f8376876ef32c.s3tc.ctex"
-path.etc2="res://.godot/imported/detail_cloth_nor.jpg-a7c73f21439e025f700f8376876ef32c.etc2.ctex"
+uid="uid://ck3x2rhfjibag"
+path.s3tc="res://.godot/imported/detail_cloth_nor.png-a7b9392de7364270d79091e4bdfa9f3e.s3tc.ctex"
+path.etc2="res://.godot/imported/detail_cloth_nor.png-a7b9392de7364270d79091e4bdfa9f3e.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/detail_cloth_nor.jpg"
-dest_files=["res://.godot/imported/detail_cloth_nor.jpg-a7c73f21439e025f700f8376876ef32c.s3tc.ctex", "res://.godot/imported/detail_cloth_nor.jpg-a7c73f21439e025f700f8376876ef32c.etc2.ctex"]
+source_file="res://assets/textures/detail_cloth_nor.png"
+dest_files=["res://.godot/imported/detail_cloth_nor.png-a7b9392de7364270d79091e4bdfa9f3e.s3tc.ctex", "res://.godot/imported/detail_cloth_nor.png-a7b9392de7364270d79091e4bdfa9f3e.etc2.ctex"]
 
 [params]
 

@@ -66,15 +66,22 @@
   normales, ORM (rugosité, métal). Le corps et les cheveux gardent les textures Quaternius, partagées et réduites à 1024², teintées par
   facteur de couleur glTF. Lancement : `python3 tools/blender/hero.py -- game/assets chasseur` (~2 min par personnage, hors `make_assets.py`).
   Les textures personnage s'importent compressées en VRAM avec mipmaps (`compress/mode=2`, `normal_map=1` pour les normales).
-  Grain du tissu : une normale de détail qui se répète (`textures/detail_cloth_nor.jpg`, UV2 en projection boîte de 12 cm),
-  posée à l'import par `character/outfit_import.gd` (script d'import du `.gltf`) et masquée par `<clé>_outfit_mask.png`
-  (1 tissu, 0,5 cuir, 0 métal et bois, cuit avec la tenue).
-  Arme tenue : les bras de `Idle`/`Walk`/`Jog_Fwd`/`Sprint`/`Crouch` prennent une pose fixe à deux mains, mélange de
-  `Pistol_Aim_Down` et `Pistol_Idle` de la UAL (`hold_pose`), et l'arme est épinglée à la main droite. Aucune arbalète CC0
-  de qualité trouvée (OpenGameArt, Poly Haven, Quaternius) : elle est modelée d'après une arbalète de chasse du XVe siècle.
-  Les jupes ont des poids dédiés (`skirt_weights` : hanches + cuisse du côté, plus fort vers l'ourlet) pour suivre les
-  jambes sans se déchirer.
-  Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, jour et nuit, marche ; `AssetGallery.show_member`).
+  Grain du tissu : à l'import, `character/outfit_import.gd` (script d'import du `.gltf`) remplace le matériau de la tenue par
+  `character/outfit.gdshader` : trame albédo et normale qui se répètent (`textures/detail_cloth_{alb,nor}.png`, UV2 en projection
+  boîte de 12 cm) ajoutées aux plis cuits (le détail de `StandardMaterial3D` remplace la normale au lieu de l'ajouter), reflet de
+  tissu (rim), masquées par `<clé>_outfit_mask.png` (1 tissu, 0,5 cuir, 0 métal et bois). Tissus simple face, rendus des deux côtés.
+  Arme tenue : les bras de `Idle`/`Walk`/`Crouch` prennent une pose fixe à deux mains calculée par IK (`ik_hold` : main droite
+  orientée comme sur la poignée d'un pistolet de la UAL, main gauche refermée sous le fût), `Jog_Fwd`/`Sprint` une seconde pose
+  où l'arme est relevée en travers de la poitrine ; l'arme est épinglée à la main droite. Aucune arbalète CC0 de qualité trouvée
+  (OpenGameArt, Poly Haven, Quaternius) : elle est modelée d'après une arbalète de chasse du XVe siècle.
+  Une seule couche drapée par personnage. Les pans (`"skirt"`) sont pesés sur des chaînes d'os `Skirt<i>_<j>` ajoutées au
+  squelette (`skirt_rig`) et animés en jeu par `SpringBoneSimulator3D` avec des capsules sur cuisses et tibias
+  (`HumanVisual._add_springs`).
+  Contrôle des pénétrations : `HERO_REPORT=<dossier> python3 tools/blender/hero.py ...` mesure à chaque 3e image de `Idle`, `Walk`,
+  `Jog_Fwd` et `Death01` les sommets de tenue entrés dans le corps (peau visible traversée, accessoire enfoncé, pièce lâche
+  qui traverse le pantalon) et écrit `clip_<clé>.json` (pires images et sommets) et `clip_<clé>.blend`. En jeu, `hero_springs.json`
+  mesure à chaque image la distance entre les pans et les capsules des jambes (`AssetGallery.clearance`).
+  Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.
