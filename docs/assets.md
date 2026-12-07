@@ -45,8 +45,12 @@
   Un mur n'est prolongé au-delà de son arête qu'à un angle saillant (sinon il dépasse dans le passage).
   Sous terre, `PhaseLighting.set_underground` passe l'éclairage local à la nuit quelle que soit la phase.
   Scénarios : `underground.json`, `tunnel_stairs.json` (descente des trois escaliers).
-  Le beffroi (`buildings.py` `belfry()`) a une salle basse ouverte au nord (corde de la cloche, échelle, banc) ;
-  `district.gd` `_build_belfry()` en pose les murs et une grille de nuit réservée au Sonneur. Scénario : `belfry_room.json`.
+  Le beffroi (5 m de côté, `tools/level/belfry.py`, appelé par `village.py`, clé `belfry` de `village_layout.json`) est creux
+  jusqu'à la chambre des cloches (10,4 m) : escalier de 7 volées le long des murs, paliers d'angle, garde-corps
+  (pentes à 36,6°, sous la limite de 45° du `CharacterBody3D`), trémie dans le plancher du haut, garde-corps entre les piliers
+  et collision de la cloche. `buildings.py` `belfry()` et `district.gd` `_build_belfry()` lisent les mêmes boîtes ;
+  `District.at_belfry_top()` dit si un personnage est dans la chambre des cloches (guet et cloche du Sonneur).
+  Grille de nuit réservée au Sonneur à la porte. Scénarios : `belfry_room.json`, `belfry_climb.json`.
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - Les personnages jouables (`tools/blender/survivors.py`, lancé par `make_assets.py`) partagent le squelette et les
   animations de la Universal Animation Library de Quaternius (CC0, `tools/blender/third_party/quaternius_ual/`) :
