@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://atmosphere/weathering_profile.gd" id="1"]
+[ext_resource type="Script" path="res://atmosphere/weathering.gd" id="2"]
+
+[sub_resource type="Resource" id="walls"]
+script = ExtResource("1")
+materials = PackedStringArray("stone", "plaster")
+grime = 0.85
+grime_height = 1.4
+streaks = 0.18
+porosity = 0.5
+wet_roughness = 0.25
+
+[sub_resource type="Resource" id="wood"]
+script = ExtResource("1")
+materials = PackedStringArray("timber", "wood", "wood_dark")
+grime = 0.6
+grime_height = 1.2
+streaks = 0.1
+porosity = 0.4
+wet_roughness = 0.3
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("1")
+materials = PackedStringArray("cobble", "rock")
+untinted_gain = 1.6
+grime = 0.0
+grime_height = 1.0
+streaks = 0.0
+porosity = 0.9
+wet_roughness = 0.12
+
+[sub_resource type="Resource" id="roofs"]
+script = ExtResource("1")
+materials = PackedStringArray("slate", "tiles")
+grime = 0.0
+grime_height = 1.0
+streaks = 0.1
+porosity = 0.7
+wet_roughness = 0.2
+
+[node name="Weathering" type="Node"]
+script = ExtResource("2")
+profiles = Array[ExtResource("1")]([SubResource("walls"), SubResource("wood"), SubResource("ground"), SubResource("roofs")])

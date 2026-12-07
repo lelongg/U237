@@ -18,3 +18,4 @@ ssao = false
 glow = false
 volumetric_fog = false
 atmosphere_density = 0.5
+reflection_probes = false

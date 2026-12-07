@@ -22,3 +22,4 @@ mist_color = Color(0.55, 0.44, 0.4, 1)
 mist_opacity = 0.3
 dust = 0.6
 exposure = 1.2
+wetness = 0.55

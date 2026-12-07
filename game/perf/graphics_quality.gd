@@ -35,6 +35,8 @@ func set_level(value: Level) -> void:
 		environment.ssao_enabled = preset.ssao
 		environment.glow_enabled = preset.glow
 		environment.volumetric_fog_enabled = preset.volumetric_fog
+		for probe in phase_lighting.reflection_probes:
+			probe.visible = preset.reflection_probes
 		if phase_lighting.atmosphere:
 			phase_lighting.atmosphere.set_density(preset.atmosphere_density)
 	if sun:

@@ -1,5 +1,6 @@
 [
   {"name": "apothecary_powers", "ci_seconds": 327, "run": ["run_scenario.sh", "apothecary_powers.json"]},
+  {"name": "atmosphere_look", "ci_seconds": 200, "run": ["run_scenario.sh", "atmosphere_look.json", "--renderer", "gl_compatibility"]},
   {"name": "art_direction", "ci_seconds": 67, "run": ["run_scenario.sh", "art_direction.json"]},
   {"name": "asset_gallery", "ci_seconds": 60, "run": ["run_scenario.sh", "asset_gallery.json"]},
   {"name": "belfry_climb", "ci_seconds": 638, "run": ["run_scenario.sh", "belfry_climb.json"]},

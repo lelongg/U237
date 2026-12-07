@@ -2,7 +2,6 @@ class_name Atmosphere
 extends Node3D
 
 const LAYOUT: JSON = preload("res://district/village_layout.json")
-const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const MIST_SHADER := preload("res://atmosphere/mist.gdshader")
 const SMOKE_SCENE := preload("res://atmosphere/chimney_smoke.tscn")
 
@@ -117,17 +116,8 @@ func _build_mist(layout: Dictionary) -> void:
 
 
 func _build_smoke(layout: Dictionary) -> void:
-	for house: Dictionary in layout["houses"]:
-		var models: Array = HOUSE_MODELS.data[house["type"]]
-		var model: Dictionary = models[int(house["variant"]) % models.size()]
-		var chimney: Variant = model.get("chimney")
-		if not chimney is Array:
-			continue
-		var scale_by := Vector3(house.get("sx", 1.0), 1.0, house.get("sz", 1.0))
-		var local := Vector3(chimney[0], chimney[1], chimney[2]) * scale_by
+	for chimney: Array in layout.get("chimneys", []):
 		var smoke: Node3D = SMOKE_SCENE.instantiate()
-		smoke.position = (
-			Vector3(house["x"], 0, house["z"]) + Basis(Vector3.UP, house["facing"]) * local
-		)
+		smoke.position = Vector3(chimney[0], chimney[1], chimney[2])
 		add_child(smoke)
 		_smoke.append(smoke)
