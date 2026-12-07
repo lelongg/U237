@@ -23,6 +23,17 @@
   que des collisions, les visuels peuvent déborder un peu (encorbellements, avant-toits).
   Les LOD sont générés à l'import par Godot (`meshes/generate_lods`).
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
+- Les personnages jouables (`tools/blender/survivors.py`, lancé par `make_assets.py`) partagent le squelette et les
+  animations de la Universal Animation Library de Quaternius (CC0, `tools/blender/third_party/quaternius_ual/`) :
+  pas d'animation faite à la main. Chaque rôle est habillé sur le mannequin de la bibliothèque (vêtements tirés de
+  sa surface, têtes et accessoires modelés), les poids viennent du mannequin par transfert de données, les objets
+  rigides (arbalète, bâton, queue) sont épinglés à un os. Les tissus utilisent `linen_grey` / `wool_grey`
+  (textures Poly Haven passées en gris hors Blender) teintés par la couleur de sommet, pour que chaque rôle ait sa
+  couleur dominante. Le matériau `PlayerColor` (brassards) prend la couleur du joueur en jeu. Sorties :
+  `char_voyante`, `char_chasseur`, `char_petite_fille`, `char_sonneur`, et `char_villageois` pour les autres rôles.
+  Godot retire le suffixe `_Loop` des animations et les met en boucle (`Idle`, `Walk`, `Jog_Fwd`, `Death01`...).
+  `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
+  Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.

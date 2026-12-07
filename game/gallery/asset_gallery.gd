@@ -13,6 +13,14 @@ const PROPS := [
 	["prop_cart", Vector3(4.2, 0, 0.4)],
 	["prop_pyre", Vector3(7.6, 0, -1.2)],
 ]
+const CAST := ["Villageois", "Voyante", "Chasseur", "Petite Fille", "Sonneur"]
+const CAST_COLORS := [
+	Color(0.85, 0.25, 0.2),
+	Color(0.2, 0.45, 0.85),
+	Color(0.9, 0.75, 0.2),
+	Color(0.3, 0.7, 0.3),
+	Color(0.7, 0.3, 0.75)
+]
 const LIGHTS := {
 	"prop_brazier": [Vector3(0, 1.3, 0), "torch"],
 	"prop_lantern_post": [Vector3(0, 2.1, 0.55), "torch"],
@@ -24,10 +32,16 @@ const SHOTS := {
 	"centre": [Vector3(1.0, 2.0, 4.6), Vector3(1.0, 1.1, 0.0), 55.0],
 	"right": [Vector3(6.2, 2.4, 5.6), Vector3(6.2, 1.0, -0.6), 55.0],
 	"rongeur": [Vector3(-2.2, 1.6, 6.4), Vector3(-0.6, 0.9, 3.2), 50.0],
+	"cast": [Vector3(0.0, 1.5, 12.2), Vector3(0.0, 0.85, 8.0), 45.0],
+	"cast_back": [Vector3(0.0, 1.5, 3.8), Vector3(0.0, 0.85, 8.0), 45.0],
+	"cast_close": [Vector3(-1.6, 1.3, 10.0), Vector3(-1.0, 0.8, 8.0), 40.0],
 }
+
+var cast_animation := "Idle"
 
 var _view := ""
 var _instanced := 0
+var _cast: Array[HumanVisual] = []
 
 @onready var _environment: Environment = $WorldEnvironment.environment
 @onready var _sun: DirectionalLight3D = $Sun
@@ -60,6 +74,16 @@ func _ready() -> void:
 			light.position = LIGHTS[id][0]
 			light.add_to_group(LIGHTS[id][1])
 			prop.add_child(light)
+	for i in CAST.size():
+		var member := HumanVisual.new()
+		member.name = "Cast%d" % i
+		member.position = Vector3(-2.8 + i * 1.4, 0.9, 8.0)
+		member.rotation.y = PI
+		add_child(member)
+		member.show_role(CAST[i])
+		member.set_color(CAST_COLORS[i])
+		member.set_process(false)
+		_cast.append(member)
 	show_view("night", "wide")
 
 
@@ -100,5 +124,19 @@ func show_view(lighting: String, shot: String) -> void:
 	_camera.look_at(framing[1])
 
 
+func pose_cast(animation: String, at_seconds: float) -> void:
+	cast_animation = animation
+	for member in _cast:
+		var player: AnimationPlayer = member.model.find_child("AnimationPlayer", true, false)
+		player.play(animation)
+		player.seek(at_seconds, true)
+		player.pause()
+
+
 func dump_state() -> Dictionary:
-	return {"view": _view, "props": _instanced}
+	return {
+		"view": _view,
+		"props": _instanced,
+		"cast": _cast.map(func(m: HumanVisual) -> String: return m.model_title),
+		"cast_animation": cast_animation,
+	}

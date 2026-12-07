@@ -1,0 +1,4 @@
+Universal Animation Library (Standard) by Quaternius, CC0 1.0 (see License.txt).
+https://opengameart.org/content/universal-animation-library
+https://quaternius.com
+File: Godot/AnimationLibrary_Godot_Standard.glb from universal_animation_librarystandard.zip, unchanged.

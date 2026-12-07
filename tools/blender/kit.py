@@ -51,6 +51,10 @@ def _image(path: Path, non_color=False):
 
 def reset(seed: int = 237) -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    materials(seed)
+
+
+def materials(seed: int = 237) -> None:
     _mats.clear()
     _tiles.clear()
     _tints.clear()
