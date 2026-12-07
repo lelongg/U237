@@ -14,3 +14,7 @@ static func contains(pos: Vector3) -> bool:
 		and pos.y > data["shaft_top"] - MARGIN
 		and pos.y < data["stage_top"]
 	)
+
+
+static func floor_height() -> float:
+	return LAYOUT.data["belfry"]["shaft_top"]

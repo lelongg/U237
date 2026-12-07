@@ -17,7 +17,8 @@ const DEFAULT_FOLLOW_LEVEL := 2
 @export var outdoor_distance := 4.0
 @export var indoor_distance := 1.8
 @export var distance_speed := 4.0
-@export var lookout_distance := 0.0
+@export var lookout_radius := 3.3
+@export var lookout_height := 2.4
 @export var lookout_min_pitch := -0.8
 @export var lookout_max_pitch := 0.35
 @export var body_hide_distance := 0.6
@@ -53,7 +54,6 @@ var _last_usec := 0
 var _last_origin := Vector3.ZERO
 var _speeds: Array[float] = []
 var _areas := {}
-var _camera_mask := 1
 var _since_look := INF
 var _moving_for := 0.0
 var _follow_blend := 0.0
@@ -64,6 +64,7 @@ var _latched_stairwell := false
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
 @onready var stair_pcam: PhantomCamera3D = $StairwellCamera
+@onready var lookout_pcam: PhantomCamera3D = $LookoutCamera
 @onready var camera: Camera3D = $Camera3D
 
 
@@ -71,6 +72,7 @@ func _ready() -> void:
 	if not is_multiplayer_authority():
 		pcam.queue_free()
 		stair_pcam.queue_free()
+		lookout_pcam.queue_free()
 		camera.queue_free()
 		set_process(false)
 		set_process_unhandled_input(false)
@@ -80,7 +82,6 @@ func _ready() -> void:
 	($StairwellRail as Path3D).curve = BelfryStairwell.rail()
 	stair_pcam.follow_target = character
 	stair_pcam.look_at_target = character
-	_camera_mask = pcam.collision_mask
 	camera.make_current()
 	if not Harness.is_running():
 		var config := ConfigFile.new()
@@ -91,13 +92,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_set_lookout(BelfryTop.contains(character.global_position))
 	_set_stairwell(not lookout and BelfryStairwell.contains(character.global_position))
-	var view_pitch := clampf(pitch, lookout_min_pitch, lookout_max_pitch) if lookout else pitch
-	pcam.set_third_person_rotation(Vector3(view_pitch, yaw, 0))
+	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
 	var distance := indoor_distance if indoor else outdoor_distance
-	if lookout:
-		distance = lookout_distance
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
 	character.set_first_person(pcam.spring_length < body_hide_distance)
+	if lookout:
+		_place_lookout()
 	_measure_smoothness()
 
 
@@ -105,9 +105,16 @@ func _set_lookout(value: bool) -> void:
 	if value == lookout:
 		return
 	lookout = value
-	pcam.collision_mask = 0 if value else _camera_mask
-	if value:
-		pcam.spring_length = lookout_distance
+	lookout_pcam.priority = pcam.priority + 2 if value else 0
+
+
+func _place_lookout() -> void:
+	var forward := Basis(Vector3.UP, yaw) * Vector3.FORWARD
+	var eye := Vector3(0, BelfryTop.floor_height() + lookout_height, 0)
+	var reach := lookout_radius / maxf(absf(forward.x), absf(forward.z))
+	lookout_pcam.global_position = eye + forward * reach
+	var view_pitch := clampf(pitch, lookout_min_pitch, lookout_max_pitch)
+	lookout_pcam.global_rotation = Vector3(view_pitch, yaw, 0)
 
 
 func _set_stairwell(value: bool) -> void:

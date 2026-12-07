@@ -1,6 +1,6 @@
 {
   "name": "belfry_climb",
-  "description": "Le Sonneur entre dans le beffroi et monte l'escalier en tenant simplement « droite » : dans la cage, une caméra Phantom Camera sur un rail au centre du puits le regarde de loin à chaque palier (jamais collée à la tête). En haut, la vue de guet passe à hauteur d'yeux et il fait le tour de la ville du regard.",
+  "description": "Le Sonneur entre dans le beffroi et monte l'escalier en tenant simplement « droite » : dans la cage, une caméra Phantom Camera sur un rail au centre du puits le regarde de loin à chaque palier (jamais collée à la tête). En haut, la vue de guet panoramique place la caméra juste devant l'arcade vers laquelle il regarde, hors de la tour : aucun pilier ne masque la ville quand il en fait le tour du regard.",
   "steps": [
     {
       "at": 2,
@@ -256,8 +256,14 @@
     {
       "at": 540,
       "do": "assert",
-      "key": "Player.camera.distance_to_head",
-      "lt": 0.5
+      "key": "Player.camera.position.1",
+      "gt": 12.0
+    },
+    {
+      "at": 540,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
     },
     {
       "at": 545,
@@ -271,10 +277,36 @@
     {
       "at": 615,
       "do": "screenshot",
-      "name": "11_view_north"
+      "name": "11_view_south"
+    },
+    {
+      "at": 615,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
     },
     {
       "at": 625,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.785
+      ]
+    },
+    {
+      "at": 695,
+      "do": "screenshot",
+      "name": "12_view_southwest"
+    },
+    {
+      "at": 695,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
+    },
+    {
+      "at": 705,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
@@ -283,12 +315,18 @@
       ]
     },
     {
-      "at": 695,
+      "at": 775,
       "do": "screenshot",
-      "name": "12_view_west"
+      "name": "13_view_west"
     },
     {
-      "at": 705,
+      "at": 775,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
+    },
+    {
+      "at": 785,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
@@ -297,12 +335,18 @@
       ]
     },
     {
-      "at": 775,
+      "at": 855,
       "do": "screenshot",
-      "name": "13_view_south"
+      "name": "14_view_north"
     },
     {
-      "at": 785,
+      "at": 855,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
+    },
+    {
+      "at": 865,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
@@ -311,12 +355,18 @@
       ]
     },
     {
-      "at": 855,
+      "at": 935,
       "do": "screenshot",
-      "name": "14_view_east"
+      "name": "15_view_east"
     },
     {
-      "at": 870,
+      "at": 935,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
+    },
+    {
+      "at": 950,
       "do": "quit"
     }
   ]
