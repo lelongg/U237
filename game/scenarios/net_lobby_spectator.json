@@ -19,31 +19,31 @@
       "timeout_s": 60
     },
     {
-      "at": 30,
+      "at": 4,
       "do": "assert",
       "key": "Lobby.spectating",
       "equals": true
     },
     {
-      "at": 30,
+      "at": 4,
       "do": "assert",
       "key": "Lobby.panel_visible",
       "equals": false
     },
     {
-      "at": 30,
+      "at": 4,
       "do": "assert",
       "key": "Match.humans",
       "equals": 2
     },
     {
-      "at": 30,
+      "at": 4,
       "do": "assert",
       "key": "Match.local.has_role",
       "equals": false
     },
     {
-      "at": 30,
+      "at": 4,
       "do": "screenshot",
       "name": "00_spectating"
     },

@@ -126,8 +126,15 @@ func _push_remote_huds(delta: float) -> void:
 	_hud_push_left = HUD_PUSH_SECONDS
 	for c in game_match.humans():
 		var peer := game_match.human_peer(c)
-		if c != game_match.player and peer in multiplayer.get_peers():
+		if c != game_match.player and _is_open(peer):
 			_receive_hud.rpc_id(peer, hud_state(c))
+
+
+func _is_open(peer: int) -> bool:
+	if peer not in multiplayer.get_peers():
+		return false
+	var socket := multiplayer.multiplayer_peer as WebSocketMultiplayerPeer
+	return socket == null or socket.get_peer(peer).get_ready_state() == WebSocketPeer.STATE_OPEN
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")

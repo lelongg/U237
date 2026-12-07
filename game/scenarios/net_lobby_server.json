@@ -19,7 +19,7 @@
     {
       "at": 3,
       "do": "wait",
-      "seconds": 30
+      "seconds": 45
     },
     {
       "at": 4,

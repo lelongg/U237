@@ -50,25 +50,32 @@
       "timeout_s": 60
     },
     {
-      "at": 90,
+      "at": 52,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "equals": 2,
+      "timeout_s": 60
+    },
+    {
+      "at": 56,
       "do": "assert",
       "key": "Match.humans",
       "equals": 2
     },
     {
-      "at": 90,
+      "at": 56,
       "do": "assert",
       "key": "Match.characters",
       "equals": 4
     },
     {
-      "at": 90,
+      "at": 56,
       "do": "assert",
       "key": "Lobby.panel_visible",
       "equals": false
     },
     {
-      "at": 90,
+      "at": 56,
       "do": "assert",
       "key": "Lobby.spectating",
       "equals": false
