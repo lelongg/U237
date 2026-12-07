@@ -782,6 +782,11 @@ def bake_outfit(key, lows, extra_ao=()):
         images[kind] = img
     for o in lows:
         o.hide_render = True
+    for m in bpy.data.materials:
+        if m.node_tree:
+            for node in m.node_tree.nodes:
+                if node.type == "BSDF_PRINCIPLED":
+                    node.inputs["Metallic"].default_value = 0.0
     bake = scene.render.bake
     bake.cage_extrusion = 0.025
     bake.max_ray_distance = 0.06
