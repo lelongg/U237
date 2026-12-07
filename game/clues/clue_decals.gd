@@ -65,10 +65,6 @@ func _stamp_kind(kind: String, heading: float) -> void:
 		ClueBoard.POISON:
 			_floor(&"bile_pool", Vector2.ZERO, 1.3)
 			_floor(&"bile_pool", _scatter(0.6, 0.9), 0.55)
-		ClueBoard.FORCED:
-			_floor(&"claw_scratches", Vector2.ZERO, 1.1)
-			_floor(&"mud_smear_a", _scatter(0.4, 0.8), 0.9)
-			_floor(&"paw_front", _scatter(0.7, 1.0), 0.55)
 
 
 func _body() -> void:

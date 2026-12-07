@@ -93,7 +93,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_set_lookout(BelfryTop.contains(character.global_position))
+	_set_lookout(_bellringer() and BelfryTop.contains(character.global_position))
 	_set_stairwell(not lookout and BelfryStairwell.contains(character.global_position))
 	_set_shaft(Ladder.viewing(character))
 	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
@@ -104,6 +104,10 @@ func _process(delta: float) -> void:
 	if lookout:
 		_place_lookout()
 	_measure_smoothness()
+
+
+func _bellringer() -> bool:
+	return character.role_title == Match.ROLES["bellringer"]["title"]
 
 
 func _set_lookout(value: bool) -> void:
@@ -392,6 +396,25 @@ func _step_task(station_id: String) -> void:
 	var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
 	if board:
 		board.step(character, station_id)
+
+
+func choose_upgrade(id: String) -> void:
+	if multiplayer.is_server():
+		_choose_upgrade(id)
+	else:
+		_request_upgrade.rpc_id(1, id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_upgrade(id: String) -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_choose_upgrade(id)
+
+
+func _choose_upgrade(id: String) -> void:
+	var board := get_tree().get_first_node_in_group(UpgradeBoard.GROUP) as UpgradeBoard
+	if board:
+		board.choose(character, StringName(id))
 
 
 @rpc("any_peer", "call_remote", "reliable")

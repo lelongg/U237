@@ -39,7 +39,9 @@ func set_level(value: Level) -> void:
 		for probe in phase_lighting.reflection_probes:
 			probe.visible = preset.reflection_probes
 		if phase_lighting.atmosphere:
-			phase_lighting.atmosphere.set_density(preset.atmosphere_density)
+			phase_lighting.atmosphere.set_density(
+				preset.atmosphere_density, preset.atmosphere_particles
+			)
 	if sun:
 		sun.directional_shadow_mode = preset.sun_shadow_mode
 		sun.directional_shadow_max_distance = preset.sun_shadow_distance

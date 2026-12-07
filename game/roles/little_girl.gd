@@ -1,12 +1,14 @@
 class_name LittleGirl
 extends Role
 
-signal discovered(by: Character)
-
 const PROP_LAYER := 4
 
 @export var hide_reach := 1.6
-@export var discover_radius := 1.8
+@export var hide_seconds := 30.0
+@export var rehide_delay := 20.0
+
+var hidden_left := 0.0
+var rest_left := 0.0
 
 
 func power_label() -> String:
@@ -19,7 +21,7 @@ func can_use_power() -> bool:
 	var carrier := character.get_node_or_null("Carrier") as Carrier
 	if carrier and carrier.state != Carrier.State.HUMAN:
 		return false
-	return charged and night and character.alive and _near_prop()
+	return charged and night and character.alive and rest_left <= 0.0 and _near_prop()
 
 
 func use_power() -> bool:
@@ -35,21 +37,16 @@ func set_night(value: bool) -> void:
 		_set_hiding(false)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	rest_left = maxf(rest_left - delta, 0.0)
 	if not character.hiding:
 		return
+	hidden_left -= delta
 	if not character.alive:
 		_set_hiding(false)
-		return
-	for node in character.get_tree().get_nodes_in_group(Carrier.GROUP):
-		var carrier := node as Carrier
-		if carrier.character.form != Character.Form.MONSTER or carrier.character == character:
-			continue
-		var monster := carrier.character
-		if monster.global_position.distance_to(character.global_position) <= discover_radius:
-			_set_hiding(false)
-			discovered.emit(monster)
-			return
+	elif hidden_left <= 0.0:
+		_set_hiding(false)
+		revealed.emit("Vous ne tenez plus en place : vous sortez de votre cachette.")
 
 
 func dump_extra() -> Dictionary:
@@ -57,10 +54,22 @@ func dump_extra() -> Dictionary:
 	for node in character.get_tree().get_nodes_in_group(Character.GROUP):
 		if (node as Character).can_see(character, 30.0):
 			seen_by += 1
-	return {"little_girl": {"hiding": character.hiding, "seen_by": seen_by}}
+	return {
+		"little_girl":
+		{
+			"hiding": character.hiding,
+			"seen_by": seen_by,
+			"hidden_left": snappedf(maxf(hidden_left, 0.0), 0.1),
+			"rest_left": snappedf(rest_left, 0.1),
+		}
+	}
 
 
 func _set_hiding(value: bool) -> void:
+	if value:
+		hidden_left = hide_seconds
+	elif character.hiding:
+		rest_left = rehide_delay
 	character.hiding = value
 	character.frozen = value
 

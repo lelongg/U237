@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal task_step(station_id: String)
 signal mic_toggled(muted: bool)
+signal upgrade_chosen(id: String)
 
 const PHASE_LABELS := {
 	DayNightCycle.Phase.DAY: "Jour",
@@ -35,6 +36,7 @@ const MUTED_LABEL := "Muet"
 @export var notice_seconds := 4.0
 
 var minigame: TaskMinigamePanel
+var upgrade_panel: UpgradePanel
 
 var _notice_tween: Tween
 var _minigame_station := ""
@@ -74,6 +76,10 @@ func _ready() -> void:
 	minigame.name = "TaskMinigame"
 	add_child(minigame)
 	minigame.step_done.connect(task_step.emit)
+	upgrade_panel = UpgradePanel.new()
+	upgrade_panel.name = "UpgradePanel"
+	add_child(upgrade_panel)
+	upgrade_panel.chosen.connect(upgrade_chosen.emit)
 	work_button.pressed.connect(open_minigame)
 	role_button.pressed.connect(role_card.show)
 	role_button.hide()
@@ -163,6 +169,10 @@ func show_voice(available: bool, mic: String, muted: bool) -> void:
 	mic_button.disabled = mic != "on"
 	mic_button.set_pressed_no_signal(muted)
 	mic_button.text = MUTED_LABEL if muted and mic == "on" else MIC_LABELS.get(mic, "Micro")
+
+
+func show_upgrades(state: Dictionary) -> void:
+	upgrade_panel.sync(state)
 
 
 func show_role_card(card: Dictionary) -> void:
