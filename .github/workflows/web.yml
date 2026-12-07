@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: web-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   GODOT_VERSION: 4.7.1-stable
@@ -50,6 +50,12 @@ jobs:
           ~/godot/godot --headless --path game --export-release Web ../build/web/index.html 2>&1 | tee export.log
           test -f build/web/index.wasm
           ! grep -E "^ERROR" export.log
+          size=$(stat -c %s build/web/index.pck)
+          echo "index.pck : $((size / 1048576)) Mo" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$size" -gt $((150 * 1048576)) ]; then
+            echo "::error::index.pck dépasse 150 Mo (itch.io refuse tout fichier de plus de 200 Mo)"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:

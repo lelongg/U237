@@ -11,6 +11,7 @@ const FORCE_REACH := 1.3
 
 @export var allowed_role := ""
 @export var size := Vector3(1.8, 2.4, 0.12)
+@export var lying := false
 
 var night := false
 var broken := false
@@ -25,12 +26,25 @@ func _ready() -> void:
 	add_to_group("dumpable")
 	collision_layer = 1
 	collision_mask = 0
-	var box := BoxShape3D.new()
-	box.size = size
 	_shape = CollisionShape3D.new()
-	_shape.shape = box
-	_shape.position.y = size.y / 2
+	_shape.shape = BoxShape3D.new()
 	add_child(_shape)
+	_build()
+
+
+func lie_flat(length: float) -> void:
+	lying = true
+	size.y = length
+	rotation.x = PI / 2
+	position.y = -size.z / 2
+	if is_node_ready():
+		_bars.free()
+		_build()
+
+
+func _build() -> void:
+	(_shape.shape as BoxShape3D).size = size
+	_shape.position.y = size.y / 2
 	_build_bars()
 	_apply()
 
@@ -68,6 +82,13 @@ func dump_state() -> Dictionary:
 
 func _touches(c: Character) -> bool:
 	var local := to_local(c.global_position)
+	if lying:
+		return (
+			absf(local.x) <= size.x / 2 + 0.3
+			and local.y > -0.5
+			and local.y < size.y + 0.5
+			and local.z > -FORCE_REACH * 2
+		)
 	return absf(local.x) <= size.x / 2 + 0.3 and absf(local.z) <= FORCE_REACH
 
 
@@ -88,8 +109,11 @@ func _mirror_broken() -> void:
 func _apply() -> void:
 	var closed := night and not broken
 	_shape.set_deferred("disabled", not closed)
-	_bars.visible = night
-	_bars.rotation = Vector3(-1.3, 0, 0) if broken else Vector3.ZERO
+	_bars.visible = night or lying
+	if lying:
+		_bars.rotation = Vector3.ZERO if closed else Vector3(-PI / 2 if not broken else -1.2, 0, 0)
+	else:
+		_bars.rotation = Vector3(-1.3, 0, 0) if broken else Vector3.ZERO
 
 
 func _build_bars() -> void:
@@ -107,7 +131,10 @@ func _build_bars() -> void:
 		bar.mesh = mesh
 		bar.position = Vector3(-size.x / 2 + i * size.x / count, size.y / 2, 0)
 		_bars.add_child(bar)
-	for y in [0.15, size.y - 0.15]:
+	var rails := [0.15, size.y - 0.15]
+	if lying:
+		rails.append(size.y / 2)
+	for y: float in rails:
 		var rail := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(size.x, 0.08, 0.08)
