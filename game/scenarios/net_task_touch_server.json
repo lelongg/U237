@@ -1,0 +1,14 @@
+{
+  "name": "net_task_touch_server",
+  "description": "Serveur dédié du test « bloqué après une tâche » en ligne : attend le client, le fait porteur (pour que le conseil ne finisse pas la partie), passe au jour 2 pour lui distribuer ses tâches, le place à son poste, puis attend qu'il parte.",
+  "steps": [
+    {"at": 1, "do": "wait_until", "key": "Network.peers", "gt": 0.5, "timeout_s": 90},
+    {"at": 39, "do": "call", "node": "Match", "method": "force_carrier_on_human"},
+    {"at": 40, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 41, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 42, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 60, "do": "call", "node": "TaskBoard", "method": "move_human_to_task", "args": [0]},
+    {"at": 61, "do": "wait_until", "key": "Network.peers", "lt": 0.5, "timeout_s": 240},
+    {"at": 62, "do": "quit"}
+  ]
+}

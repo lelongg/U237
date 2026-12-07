@@ -132,7 +132,12 @@ func dump_extra() -> Dictionary:
 			"yaw_jump": snappedf(_yaw_jump, 0.001),
 		},
 		"motion": motion_stats(),
+		"input": input_state(),
 	}
+
+
+func input_state() -> Dictionary:
+	return {"working": working, "move": snappedf(direction.length(), 0.01)}
 
 
 func _orbit(delta: Vector2) -> void:
