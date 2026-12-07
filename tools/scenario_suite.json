@@ -71,6 +71,7 @@
   {"name": "underground", "ci_seconds": 46, "run": ["run_scenario.sh", "underground.json"]},
   {"name": "walk_back_to_wall", "ci_seconds": 33, "run": ["run_scenario.sh", "walk_back_to_wall.json"]},
   {"name": "net_fallback", "ci_seconds": 24, "run": ["run_scenario.sh", "net_fallback.json", "--join", "ws://127.0.0.1:8999"]},
+  {"name": "net_cancel_join", "ci_seconds": 25, "run": ["run_scenario.sh", "net_cancel_join.json", "--online-menu", "ws://127.0.0.1:8999"]},
   {"name": "net_mover_watcher", "ci_seconds": 133, "run": ["run_net_scenario.sh", "net_mover.json", "net_watcher.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_online_menu", "ci_seconds": 56, "run": ["run_net_scenario.sh", "net_online_menu.json"]},
   {"name": "net_invite_link", "ci_seconds": 40, "run": ["run_net_scenario.sh", "net_invite_link.json"]},
