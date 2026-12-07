@@ -2,6 +2,7 @@ extends Node3D
 
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
+const LEVEL_GROUP := &"level"
 
 var _remote_hud := {}
 var _hud_push_left := 0.0
@@ -18,9 +19,11 @@ var _hud_push_left := 0.0
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
+@onready var spectator_camera: Camera3D = $SpectatorCamera
 
 
 func _ready() -> void:
+	add_to_group(LEVEL_GROUP)
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
@@ -30,12 +33,20 @@ func _ready() -> void:
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
+	if not multiplayer.is_server():
+		return
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		await get_tree().process_frame
+	game_match.begin()
+	cycle.start()
 
 
 func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
+	elif not spectator_camera.current:
+		spectator_camera.make_current()
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)

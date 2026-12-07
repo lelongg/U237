@@ -2,7 +2,7 @@
 
 ## Layout
 - `game/` : projet Godot 4.7 (GDScript). `scripts/harness.gd` est un autoload qui rejoue un scénario.
-- `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré), `game/cycle/` (phases Jour / Nuit / Conseil, réglages et éclairage en `.tres`), `game/hud/`, `game/bot/` (cerveau de bot sur `NavigationAgent3D`), `game/match/` (peuple la partie via `MultiplayerSpawner`, tire le porteur), `game/roles/` (pouvoirs : `Carrier` pour la Mue, `Role` et ses rôles `Seer`, `Hunter` ; rôles publics distribués par `Match.ROLES`, le porteur garde un rôle de couverture), `game/council/` (conseil au beffroi : débat, vote, bûcher ; `Roster` et `GameRules` dans `match/` tiennent vivants, camps et victoire), `game/gallery/` (galerie d'assets jour/nuit), `game/tasks/` (`TaskBoard` : postes de tâches de jour, une tâche de rôle et une tâche à deux par personnage, qui chargent le pouvoir de nuit ; touche T), `game/clues/` (`ClueBoard` : indices physiques laissés par le Rongeur, corps, empreintes boueuses, poussière de Lueur où il a mué ; ils disent où et quand, jamais qui, et se découvrent en s'approchant hors de la nuit), `game/net/` (autoload `Network` : solo, hôte, serveur dédié ou client WebSocket). `scenes/main.gd` relie les signaux.
+- `game/character/` (corps commun à tous les personnages), `game/player/` (entrées + caméra orbitale), `game/district/` (quartier greybox généré), `game/cycle/` (phases Jour / Nuit / Conseil, réglages et éclairage en `.tres`), `game/hud/`, `game/bot/` (cerveau de bot sur `NavigationAgent3D`), `game/match/` (peuple la partie via `MultiplayerSpawner`, tire le porteur), `game/roles/` (pouvoirs : `Carrier` pour la Mue, `Role` et ses rôles `Seer`, `Hunter` ; rôles publics distribués par `Match.ROLES`, le porteur garde un rôle de couverture), `game/council/` (conseil au beffroi : débat, vote, bûcher ; `Roster` et `GameRules` dans `match/` tiennent vivants, camps et victoire), `game/gallery/` (galerie d'assets jour/nuit), `game/tasks/` (`TaskBoard` : postes de tâches de jour, une tâche de rôle et une tâche à deux par personnage, qui chargent le pouvoir de nuit ; touche T), `game/clues/` (`ClueBoard` : indices physiques laissés par le Rongeur, corps, empreintes boueuses, poussière de Lueur où il a mué ; ils disent où et quand, jamais qui, et se découvrent en s'approchant hors de la nuit), `game/net/` (autoload `Network` : solo, hôte, serveur dédié ou client WebSocket), `game/lobby/` (salle d'attente, voir Multijoueur). Scène principale `scenes/game.tscn` : `Lobby` + conteneur `Level` où la partie (`scenes/main.tscn`) est ajoutée à chaque lancement ; `scenes/main.gd` relie les signaux.
 - `game/addons/phantom_camera/` : addon Phantom Camera v0.12 (MIT), caméra troisième personne. Code tiers : ne pas le modifier, exclu de `tools/lint.sh`.
 - `game/addons/netfox/`, `game/addons/netfox.internals/` : addon netfox v1.49 (MIT), prédiction côté client, rollback et interpolation en ligne. Code tiers : ne pas le modifier.
 - Calques de collision : 1 = décor qui bloque la caméra (maisons, murs, sol), 2 = personnages, 3 (valeur 4) = props (étals, tonneaux, caisses) qui bloquent les personnages et la vue mais pas la caméra.
@@ -57,6 +57,8 @@ Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build
 {"at": 90, "do": "quit"}
 ```
 Une clé racine `"scene": "res://...tscn"` lance le scénario sur cette scène au lieu de la scène principale.
+Par défaut `run_scenario.sh` passe `--autostart=1` : la partie solo démarre sans salle d'attente (5 bots) et reste sur l'écran de fin, comme une partie unique. `"lobby": true` garde la salle d'attente
+(`lobby_solo.json`). Les chemins `node` d'un `call` partent de la partie en cours (`Main`), ou d'un chemin absolu (`/root/Game/Lobby`).
 `at` est un numéro de frame (60 fps fixes, simulation déterministe via `--fixed-fps`).
 Un nœud apparaît dans les dumps s'il est dans le groupe `dumpable` et expose `dump_state() -> Dictionary`.
 Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé` (index numérique pour un tableau : `Player.position.2`).
@@ -100,12 +102,20 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   (`ServerSync`), les annonces qui les concernent (`Match.tell()` → RPC au pair), l'état de leur HUD toutes les 0,2 s
   (`main.gd` `hud_state()` → `_receive_hud` : boutons Muer/Attaquer/Pouvoir/Travailler, tâches, indices trouvés) et les marques
   d'indices (`ClueBoard._place_remote`). Les actions d'un client (muer, attaquer, pouvoir) partent au serveur par RPC
-  (`PlayerInput._request_action`), « travailler » est une entrée netfox (`PlayerInput:working`). Un joueur qui arrive en cours
-  de partie reçoit un rôle libre ; ses tâches arrivent le matin suivant.
+  (`PlayerInput._request_action`), « travailler » est une entrée netfox (`PlayerInput:working`).
   Conseil : il ne tourne que sur le serveur ; le client reçoit les étapes, les bulletins (sans leur cible), le verdict et le bûcher
   (`Council._mirror_*`), la liste publique des joueurs (`Roster._apply_snapshot` : nom, vivant, rôle, jamais le camp) et vote par
   RPC (`Council.request_vote`). La fin de partie est envoyée avec les camps révélés (`main.gd` `_show_game_over`).
   Scénario : `net_vote_client.json` + `net_vote_server.json`.
+- Salle d'attente (`lobby/lobby.gd`, sur le serveur, état recopié aux clients par `_apply_snapshot`) : nom choisi (mémorisé dans
+  `user://profile.cfg`), prêt, l'hôte (premier arrivé) lance ou tous prêts → compte à rebours, bots jusqu'à `min_characters`
+  (`lobby_settings.tres`), graine `base_seed + n° de partie`. La partie est une scène ajoutée sous `Level` et répliquée par `LevelSpawner`
+  (schéma de la démo officielle `scene_replication`) ; fin de partie → retour en salle après `return_delay`, sans recharger.
+  Un joueur qui arrive en cours de partie regarde en spectateur (caméra `SpectatorCamera`) et joue la suivante.
+  Un RPC part tout de suite alors que l'apparition d'un nœud par `MultiplayerSpawner` part au prochain `poll()` : le serveur attend
+  donc une image avant `Match.begin()` et `DayNightCycle.start()` (`main.gd`), sinon les RPC visent une partie que le client n'a pas.
+  `run_net_scenario.sh` lance le serveur avec `--autostart=N` (N clients sans `"lobby"` ni `"join_delay_s"`) ; `"lobby": true` sur un client
+  désactive le démarrage auto, `"join_delay_s"` retarde un client (`net_lobby_a/b/spectator.json` + `net_lobby_server.json`).
 - `run_net_scenario.sh --server-scenario s.json` fait aussi jouer un scénario au serveur dédié (sans captures). Étapes
   `{"do": "wait_until", "key": ..., "equals"/"gt"/"lt": ..., "timeout_s": N}` (attend une condition, horloge réelle) et
   `{"do": "wait", "seconds": N}` pour synchroniser serveur et client (`net_sync_client.json` + `net_sync_server.json`).

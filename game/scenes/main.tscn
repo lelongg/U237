@@ -115,3 +115,7 @@ script = ExtResource("21")
 [node name="ClueBoard" type="Node3D" parent="." node_paths=PackedStringArray("cycle")]
 script = ExtResource("22")
 cycle = NodePath("../DayNightCycle")
+
+[node name="SpectatorCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 28, 28)
+fov = 60.0

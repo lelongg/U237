@@ -60,7 +60,8 @@ func _run_step(step: Dictionary) -> void:
 		"release":
 			Input.action_release(step["action"])
 		"call":
-			var node := get_tree().current_scene.get_node(step["node"])
+			var base: Node = get_tree().get_first_node_in_group(&"level")
+			var node := (base if base else get_tree().current_scene).get_node(step["node"])
 			node.callv(step["method"], step.get("args", []))
 		"touch":
 			var touch := InputEventScreenTouch.new()
