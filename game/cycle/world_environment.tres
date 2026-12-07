@@ -1,0 +1,42 @@
+[gd_resource type="Environment" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://cycle/phase_sky.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("1")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+radiance_size = 1
+
+[resource]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.1
+ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 2.5
+ssao_detail = 0.6
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.04
+glow_blend_mode = 1
+glow_hdr_threshold = 0.9
+fog_enabled = true
+fog_light_color = Color(0.42, 0.45, 0.42, 1)
+fog_density = 0.012
+fog_aerial_perspective = 0.3
+fog_sky_affect = 0.3
+fog_height = 0.6
+fog_height_density = 0.08
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.01
+volumetric_fog_length = 40.0
+volumetric_fog_ambient_inject = 0.4
+volumetric_fog_anisotropy = 0.5
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 0.85

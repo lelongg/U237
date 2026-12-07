@@ -2,6 +2,7 @@ extends Node3D
 
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
+const LEVEL_GROUP := &"level"
 const OBJECTIVE_TASKS := "Faites vos tâches et cherchez des indices."
 const OBJECTIVE_CLUES := "Cherchez des indices et surveillez les autres."
 const OBJECTIVE_NIGHT := "Rentrez près d'un feu et restez groupés."
@@ -19,39 +20,75 @@ var _hud_push_left := 0.0
 @onready var game_match: Match = $Match
 @onready var council: Council = $Council
 @onready var council_panel: CouncilPanel = $CouncilPanel
+@onready var council_chat: CouncilChat = $CouncilChat
 @onready var rules: GameRules = $GameRules
 @onready var roster: Roster = $Roster
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
+@onready var soundscape: Soundscape = $Soundscape
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
+@onready var spectator_camera: Camera3D = $SpectatorCamera
 
 
 func _ready() -> void:
+	add_to_group(LEVEL_GROUP)
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
 	game_match.watch_shown.connect(hud.show_watch)
 	council.finished.connect(_on_council_finished)
-	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
+	council.alarm_started.connect(_on_alarm_started)
+	council.alarm_raised.connect(_on_alarm_raised)
+	council_panel.bind(
+		council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"", council_chat
+	)
 	council_panel.vote_requested.connect(_on_vote_requested)
+	council_panel.accuse_requested.connect(council_chat.accuse)
+	council_panel.message_submitted.connect(council_chat.submit)
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
+	if not multiplayer.is_server():
+		return
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		await get_tree().process_frame
+	game_match.begin()
+	_apply_party(game_match.party)
+	cycle.start()
+
+
+func _apply_party(party: PartySize) -> void:
+	var timing := cycle.settings.duplicate() as CycleSettings
+	timing.day_seconds = party.day_seconds
+	timing.night_seconds = party.night_seconds
+	timing.day_count = party.day_count
+	cycle.settings = timing
+	var debate := council.settings.duplicate() as CouncilSettings
+	debate.debate_seconds = party.debate_seconds
+	debate.vote_seconds = party.vote_seconds
+	council.settings = debate
+	clue_board.mud_spacing = party.mud_spacing
 
 
 func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
+		var input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
+		lighting.set_underground(input != null and input.underground)
+		council_chat.local_id = game_match.player.name
+	elif not spectator_camera.current:
+		spectator_camera.make_current()
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
 	hud.show_power(state.get("power", ""))
+	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
 	hud.show_work(state.get("work", false))
 	hud.show_objective(state.get("objective", ""))
@@ -77,6 +114,7 @@ func hud_state(character: Character) -> Dictionary:
 	var role := character.get_node_or_null("Role") as Role
 	if role and role.can_use_power():
 		state["power"] = role.power_label()
+	state["alarm"] = council.alarm_label(character)
 	var tasks := task_board.summary(character)
 	var clues := clue_board.summary(character)
 	state["clues"] = clue_board.found_count(character)
@@ -108,8 +146,15 @@ func _push_remote_huds(delta: float) -> void:
 	_hud_push_left = HUD_PUSH_SECONDS
 	for c in game_match.humans():
 		var peer := game_match.human_peer(c)
-		if c != game_match.player and peer in multiplayer.get_peers():
+		if c != game_match.player and _is_open(peer):
 			_receive_hud.rpc_id(peer, hud_state(c))
+
+
+func _is_open(peer: int) -> bool:
+	if peer not in multiplayer.get_peers():
+		return false
+	var socket := multiplayer.multiplayer_peer as WebSocketMultiplayerPeer
+	return socket == null or socket.get_peer(peer).get_ready_state() == WebSocketPeer.STATE_OPEN
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
@@ -119,6 +164,8 @@ func _receive_hud(state: Dictionary) -> void:
 
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
+	soundscape.show_phase(phase)
+	get_tree().call_group(NightGate.GROUP, "set_night", phase == DayNightCycle.Phase.NIGHT)
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)
@@ -136,10 +183,26 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 
 
 func _on_vote_requested(target: StringName) -> void:
+	Sfx.play(&"ui_vote")
 	if multiplayer.is_server():
 		council.cast_vote(game_match.player.name if game_match.player else LOCAL_PLAYER, target)
 	else:
 		council.request_vote(target)
+
+
+func _on_alarm_started(summons: String) -> void:
+	var delay := ceili(council.settings.alarm_seconds)
+	game_match.tell_everyone("%s Le conseil se réunit dans %d s." % [summons, delay])
+	for carrier in game_match.carriers:
+		if carrier.state != Carrier.State.HUMAN:
+			game_match.tell(
+				carrier.character, "Vous redevenez humain dans %d s : cachez-vous !" % delay
+			)
+
+
+func _on_alarm_raised(_caller: StringName) -> void:
+	if not rules.over:
+		cycle.call_council()
 
 
 func _on_council_finished() -> void:

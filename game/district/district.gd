@@ -5,9 +5,12 @@ const LAYOUT: JSON = preload("res://district/village_layout.json")
 const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
 const PROP_LAYER := 4
+const DETAIL_GROUP := &"detail"
+const SCENERY_GROUP := &"scenery"
 const INDOOR_GROUP := &"indoor"
+const STAIR_GATE_WIDTH := 1.8
+const MINE_GATE_WIDTH := 3.4
 const CHARACTER_LAYER := 2
-const BELFRY_SIZE := Vector3(4, 14, 4)
 const GROUND_EXTENT := Rect2(-46, -40, 78, 84)
 const BOUNDARY_HEIGHT := 6.0
 const CLIFF_DEPTH := 8.0
@@ -22,17 +25,16 @@ const GARDEN_WALL_SIZE := Vector2(2.3, 0.45)
 const BRIDGE_LENGTH := 7.0
 const BRIDGE_WIDTH := 4.4
 const MINE_ROOF := 3.7
-const SEWER_LIGHT := Color(1, 0.62, 0.3)
-const MINE_LIGHT := Color(0.45, 0.68, 1)
-const UNDERGROUND_LIGHT_RANGE := 7.0
-const UNDERGROUND_LIGHT_ENERGY := 1.2
+const LUEUR_LIGHT := Color(0.45, 0.68, 1)
+const UNDERGROUND_LIGHT_RANGE := 6.0
+const UNDERGROUND_LIGHT_ENERGY := 0.6
 
 const GROUND_SCENE := preload("res://assets/env_ground.gltf")
 const BELFRY_SCENE := preload("res://assets/env_belfry.gltf")
 const CLIFF_SCENE := preload("res://assets/env_cliff.gltf")
 const RIVER_SCENE := preload("res://assets/env_river.gltf")
 const RUINS_SCENE := preload("res://assets/env_ruins.gltf")
-const SEWERS_SCENE := preload("res://assets/env_sewers.gltf")
+const TUNNELS_SCENE := preload("res://assets/env_tunnels.gltf")
 const MINE_SCENE := preload("res://assets/env_mine.gltf")
 const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
 const WALL_SCENES := [
@@ -46,6 +48,7 @@ const BARREL_SCENE := preload("res://assets/prop_barrel.gltf")
 const CRATE_SCENE := preload("res://assets/prop_crate.gltf")
 const BRAZIER_SCENE := preload("res://assets/prop_brazier.gltf")
 const WELL_SCENE := preload("res://assets/prop_well.gltf")
+const FIRE_SCENE := preload("res://district/fire.tscn")
 const WELL_POSITION := Vector3(-19.5, 0, 12.5)
 const CRATE_SIZE := 0.9
 
@@ -69,17 +72,24 @@ var waypoints: Array[Vector3] = []
 
 func _ready() -> void:
 	var layout: Dictionary = LAYOUT.data
-	var sewers: Dictionary = layout["sewers"]
+	var tunnels: Dictionary = layout["tunnels"]
 	var mine: Dictionary = layout["mine"]
-	for box: Array in sewers["ground"]:
+	for box: Array in tunnels["ground"]:
 		_layout_box("Ground", box)
-	_build_underground(sewers, SEWER_LIGHT)
-	_build_underground(mine, MINE_LIGHT)
+	_build_underground(tunnels)
+	_build_underground(mine)
+	_build_night_gates(tunnels.get("stairs", {}), layout.get("mine_portal", []))
 	for scene: PackedScene in [
-		GROUND_SCENE, SKYLINE_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE, SEWERS_SCENE, MINE_SCENE
+		GROUND_SCENE,
+		SKYLINE_SCENE,
+		CLIFF_SCENE,
+		RIVER_SCENE,
+		RUINS_SCENE,
+		TUNNELS_SCENE,
+		MINE_SCENE
 	]:
 		_visual(scene, Vector3.ZERO)
-	_solid("Belfry", Vector3(0, BELFRY_SIZE.y / 2, 0), BELFRY_SIZE)
+	_build_belfry()
 	_visual(BELFRY_SCENE, Vector3.ZERO)
 	_build_cliff(layout["cliff"], mine["cut"])
 	_build_river(layout["river_x"], layout["bridge_z"])
@@ -109,22 +119,30 @@ func _ready() -> void:
 func _house(house: Dictionary) -> void:
 	var models: Array = HOUSE_MODELS.data[house["type"]]
 	var model: Dictionary = models[int(house["variant"]) % models.size()]
+	var scale_by := Vector3(house.get("sx", 1.0), 1.0, house.get("sz", 1.0))
 	var walls := _house_body(house, 1)
 	for box: Array in model["solids"]:
-		_add_box(walls, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+		_add_box(walls, _box_offset(box) * scale_by, _box_size(box) * scale_by)
 	var furniture := _house_body(house, PROP_LAYER)
 	for box: Array in model["furniture"]:
-		_add_box(furniture, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+		_add_box(furniture, _box_offset(box) * scale_by, _box_size(box) * scale_by)
 	var room: Array = model["room"]
 	_indoor_area(
-		walls.position,
-		walls.rotation.y,
-		Vector3(room[0], room[1], room[2]),
-		Vector3(room[3], room[4], room[5])
+		walls.position, walls.rotation.y, _box_offset(room) * scale_by, _box_size(room) * scale_by
 	)
 
 
-func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -> void:
+func _box_offset(box: Array) -> Vector3:
+	return Vector3(box[0], box[1], box[2])
+
+
+func _box_size(box: Array) -> Vector3:
+	return Vector3(box[3], box[4], box[5])
+
+
+func _indoor_area(
+	pos: Vector3, facing: float, offset: Vector3, size: Vector3, underground := false
+) -> void:
 	var indoor := Area3D.new()
 	indoor.name = "Indoor"
 	indoor.add_to_group(INDOOR_GROUP)
@@ -138,15 +156,15 @@ func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -
 	collision.shape = shape
 	collision.position = offset
 	indoor.add_child(collision)
-	indoor.body_entered.connect(_set_indoor.bind(true))
-	indoor.body_exited.connect(_set_indoor.bind(false))
+	indoor.body_entered.connect(_set_indoor.bind(indoor, true, underground))
+	indoor.body_exited.connect(_set_indoor.bind(indoor, false, underground))
 	add_child(indoor, true)
 
 
-func _set_indoor(body: Node3D, value: bool) -> void:
+func _set_indoor(body: Node3D, area: Area3D, inside: bool, underground: bool) -> void:
 	var input := body.get_node_or_null("PlayerInput") as PlayerInput
 	if input:
-		input.indoor = value
+		input.set_area(area, inside, underground)
 
 
 func _house_body(house: Dictionary, layer: int) -> StaticBody3D:
@@ -200,7 +218,28 @@ func _cliff_piece(a: Vector2, b: Vector2, bottom: float, top: float) -> void:
 	)
 
 
-func _build_underground(data: Dictionary, light_color: Color) -> void:
+func _build_belfry() -> void:
+	var data: Dictionary = LAYOUT.data["belfry"]
+	var body := StaticBody3D.new()
+	body.name = "Belfry"
+	var boxes: Array = data["walls"] + data["ramps"] + data["landings"] + data["rails"]
+	boxes += data["slab"] + data["stage"] + [data["leaf"]]
+	for box: Array in boxes:
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(box[3], box[4], box[5])
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		collision.position = Vector3(box[0], box[1], box[2])
+		collision.rotation = Vector3(box[7], box[6], 0)
+		body.add_child(collision)
+	add_child(body, true)
+	var room: Array = data["indoor"]
+	_indoor_area(Vector3.ZERO, 0.0, Vector3(0, room[1], 0), Vector3(room[3], room[4], room[5]))
+	var gate: Array = data["gate"]
+	add_night_gate("BelfryGate", Vector3(gate[0], 0, gate[1]), 0.0, gate[2], "bellringer")
+
+
+func _build_underground(data: Dictionary) -> void:
 	for box: Array in data["solids"]:
 		_layout_box("Underground", box)
 	for box: Array in data["indoor"]:
@@ -208,16 +247,41 @@ func _build_underground(data: Dictionary, light_color: Color) -> void:
 			Vector3(box[0], 0, box[2]),
 			box[6],
 			Vector3(0, box[1], 0),
-			Vector3(box[3], box[4], box[5])
+			Vector3(box[3], box[4], box[5]),
+			true
 		)
 	for p: Array in data["lights"]:
 		var light := OmniLight3D.new()
 		light.name = "UndergroundLight"
-		light.light_color = light_color
+		light.light_color = LUEUR_LIGHT
 		light.omni_range = UNDERGROUND_LIGHT_RANGE
 		light.light_energy = UNDERGROUND_LIGHT_ENERGY
 		light.position = Vector3(p[0], p[1], p[2])
 		add_child(light, true)
+
+
+func _build_night_gates(stairs: Dictionary, mine_portal: Array) -> void:
+	for id: String in stairs:
+		var top: Array = stairs[id]["top"]
+		var dir: Array = stairs[id]["dir"]
+		add_night_gate(
+			"TunnelGate_" + id, Vector3(top[0], 0, top[1]), atan2(dir[0], dir[1]), STAIR_GATE_WIDTH
+		)
+	if not mine_portal.is_empty():
+		add_night_gate("MineGate", Vector3(mine_portal[0], 0, mine_portal[1]), PI, MINE_GATE_WIDTH)
+
+
+func add_night_gate(
+	gate_name: String, pos: Vector3, facing: float, width: float, role_id := "miner"
+) -> NightGate:
+	var gate := NightGate.new()
+	gate.name = gate_name
+	gate.allowed_role = role_id
+	gate.size.x = width
+	gate.position = pos
+	gate.rotation.y = facing
+	add_child(gate, true)
+	return gate
 
 
 func _layout_box(node_name: String, box: Array) -> void:
@@ -301,12 +365,11 @@ func _crate(pos: Vector3, facing := 0.0) -> void:
 
 func _brazier(pos: Vector3) -> void:
 	_cylinder_prop("Brazier", pos, BRAZIER_SCENE, 0.3, 0.9)
-	var light := OmniLight3D.new()
+	var light: OmniLight3D = FIRE_SCENE.instantiate()
 	light.name = "Torch"
 	light.light_color = TORCH_COLOR
 	light.omni_range = TORCH_RANGE
 	light.position = pos + Vector3(0, 1.8, 0)
-	light.add_to_group(&"torch")
 	add_child(light, true)
 
 
@@ -328,7 +391,9 @@ func _prop_body(node_name: String, pos: Vector3, scene: PackedScene) -> StaticBo
 	body.name = node_name
 	body.collision_layer = PROP_LAYER
 	body.position = pos
-	body.add_child(scene.instantiate())
+	var visual := scene.instantiate()
+	visual.add_to_group(DETAIL_GROUP)
+	body.add_child(visual)
 	add_child(body, true)
 	return body
 
@@ -365,4 +430,5 @@ func _visual(scene: PackedScene, pos: Vector3, facing := 0.0, scale_by := Vector
 	node.position = pos
 	node.rotation.y = facing
 	node.scale = scale_by
+	node.add_to_group(SCENERY_GROUP)
 	add_child(node, true)

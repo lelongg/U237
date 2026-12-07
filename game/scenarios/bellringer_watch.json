@@ -1,6 +1,6 @@
 {
   "name": "bellringer_watch",
-  "description": "Le joueur est le Sonneur (tâches validées d'office). La nuit, loin du beffroi, il ne peut pas guetter ; au pied du beffroi il guette et voit 3 torches sur la carte : les villageois humains dehors, ni Bastien descendu aux égouts, ni le Rongeur (Agnès, mutée).",
+  "description": "Le joueur est le Sonneur (tâches validées d'office). La nuit, loin du beffroi, il ne peut pas guetter ; en haut du beffroi il guette et voit 3 torches sur la carte : les villageois humains dehors, ni Bastien descendu aux tunnels, ni le Rongeur (Agnès, mutée).",
   "steps": [
     {
       "at": 2,
@@ -76,9 +76,9 @@
       "node": "Characters/Player",
       "method": "teleport",
       "args": [
-        0,
-        1,
-        4.5
+        1.2,
+        11.4,
+        -1.2
       ]
     },
     {

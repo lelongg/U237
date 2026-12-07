@@ -1,0 +1,13 @@
+{
+  "name": "net_chat_reader",
+  "description": "À lancer avec net_chat_sender.json et --server-scenario net_chat_server.json. Ce client reçoit le message de l'autre client dans le panneau du conseil.",
+  "steps": [
+    {"at": 1, "do": "wait_until", "key": "Network.connected", "equals": true, "timeout_s": 60},
+    {"at": 2, "do": "wait_until", "key": "CouncilChat.heard.Le Rongeur est parmi nous", "equals": 1, "timeout_s": 240},
+    {"at": 3, "do": "assert", "key": "CouncilChat.heard.Le Rongeur est parmi nous", "equals": 1},
+    {"at": 4, "do": "wait", "seconds": 8},
+    {"at": 5, "do": "screenshot", "name": "01_reader"},
+    {"at": 5, "do": "dump", "name": "01_reader"},
+    {"at": 6, "do": "quit"}
+  ]
+}

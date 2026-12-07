@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 
 
 func can_mutate() -> bool:
-	return night and character.alive and state == State.HUMAN
+	return night and character.alive and not character.hiding and state == State.HUMAN
 
 
 func start_mutation() -> void:
@@ -103,7 +103,12 @@ func observers() -> Array[Character]:
 	var seen_by: Array[Character] = []
 	for other in character.get_tree().get_nodes_in_group(Character.GROUP):
 		var c := other as Character
-		if c != character and c.alive and c.can_see(character, witness_range):
+		if (
+			c != character
+			and c.alive
+			and not c.has_node(^"Carrier")
+			and c.can_see(character, witness_range)
+		):
 			seen_by.append(c)
 	return seen_by
 
@@ -115,7 +120,7 @@ func nearest_prey() -> Character:
 	var best_distance := attack_range
 	for other in character.get_tree().get_nodes_in_group(Character.GROUP):
 		var c := other as Character
-		if c == character or not c.alive:
+		if c == character or not c.alive or c.hiding or c.has_node(^"Carrier"):
 			continue
 		var d := c.global_position.distance_to(character.global_position)
 		if d <= best_distance:

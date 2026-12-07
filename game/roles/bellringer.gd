@@ -3,8 +3,6 @@ extends Role
 
 signal watched(torches: Array[Vector2])
 
-@export var belfry_radius := 6.0
-
 var last_count := -1
 
 
@@ -22,7 +20,9 @@ func use_power() -> bool:
 	var torches: Array[Vector2] = []
 	for node in character.get_tree().get_nodes_in_group(Character.GROUP):
 		var c := node as Character
-		if c != character and c.alive and c.form == Character.Form.HUMAN and _outdoors(c):
+		if c == character or not c.alive or c.hiding or c.form != Character.Form.HUMAN:
+			continue
+		if _outdoors(c):
 			torches.append(Vector2(c.global_position.x, c.global_position.z))
 	last_count = torches.size()
 	watched.emit(torches)
@@ -42,5 +42,4 @@ func _outdoors(c: Character) -> bool:
 
 
 func _at_belfry() -> bool:
-	var pos := character.global_position
-	return Vector2(pos.x, pos.z).length() <= belfry_radius
+	return BelfryTop.contains(character.global_position)

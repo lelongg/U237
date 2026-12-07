@@ -20,22 +20,18 @@
 [ext_resource type="PackedScene" path="res://hud/game_over_panel.tscn" id="20"]
 [ext_resource type="Script" path="res://tasks/task_board.gd" id="21"]
 [ext_resource type="Script" path="res://clues/clue_board.gd" id="22"]
+[ext_resource type="Script" path="res://audio/soundscape.gd" id="sound_script"]
+[ext_resource type="Resource" path="res://audio/audio_settings.tres" id="sound_settings"]
+
 [ext_resource type="Script" path="res://debug/debug_commands.gd" id="23"]
 [ext_resource type="PackedScene" path="res://debug/debug_panel.tscn" id="24"]
-
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
-[sub_resource type="Environment" id="env"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 2
-tonemap_mode = 2
-fog_enabled = true
-fog_light_color = Color(0.62, 0.64, 0.62, 1)
-fog_density = 0.008
+[ext_resource type="Environment" path="res://cycle/world_environment.tres" id="world_env"]
+[ext_resource type="Script" path="res://perf/render_stats.gd" id="perf23"]
+[ext_resource type="Script" path="res://perf/graphics_quality.gd" id="perf24"]
+[ext_resource type="Resource" path="res://perf/quality_low.tres" id="perf25"]
+[ext_resource type="Resource" path="res://perf/quality_high.tres" id="perf26"]
+[ext_resource type="Script" path="res://council/council_chat.gd" id="chat23"]
+[ext_resource type="Script" path="res://council/bot_chatter.gd" id="chat24"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -47,7 +43,7 @@ agent_max_climb = 0.25
 script = ExtResource("5")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
+environment = ExtResource("world_env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
@@ -83,22 +79,38 @@ roster = NodePath("../Roster")
 script = ExtResource("6")
 settings = ExtResource("7")
 
-[node name="PhaseLighting" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment")]
+[node name="PhaseLighting" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment", "glow_root")]
 script = ExtResource("8")
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
+glow_root = NodePath("../NavigationRegion3D/District")
 day = ExtResource("9")
 night = ExtResource("10")
 council = ExtResource("11")
+underground = ExtResource("10")
 
-[node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters")]
+[node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters", "cycle")]
 script = ExtResource("16")
 settings = ExtResource("17")
 roster = NodePath("../Roster")
 characters = NodePath("../Characters")
+cycle = NodePath("../DayNightCycle")
 
 [node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster")]
 script = ExtResource("18")
+council = NodePath("../Council")
+roster = NodePath("../Roster")
+
+[node name="CouncilChat" type="Node" parent="." node_paths=PackedStringArray("council", "roster", "characters")]
+script = ExtResource("chat23")
+settings = ExtResource("17")
+council = NodePath("../Council")
+roster = NodePath("../Roster")
+characters = NodePath("../Characters")
+
+[node name="BotChatter" type="Node" parent="." node_paths=PackedStringArray("chat", "council", "roster")]
+script = ExtResource("chat24")
+chat = NodePath("../CouncilChat")
 council = NodePath("../Council")
 roster = NodePath("../Roster")
 
@@ -118,9 +130,36 @@ script = ExtResource("21")
 script = ExtResource("22")
 cycle = NodePath("../DayNightCycle")
 
+[node name="SpectatorCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 28, 28)
+fov = 60.0
+
+[node name="Soundscape" type="Node" parent="."]
+script = ExtResource("sound_script")
+settings = ExtResource("sound_settings")
+
+[node name="AmbienceA" type="AudioStreamPlayer" parent="Soundscape"]
+bus = &"Ambiance"
+
+[node name="AmbienceB" type="AudioStreamPlayer" parent="Soundscape"]
+bus = &"Ambiance"
+
+[node name="StingerTimer" type="Timer" parent="Soundscape"]
+one_shot = true
+
 [node name="DebugCommands" type="Node" parent="." node_paths=PackedStringArray("cycle", "game_match")]
 script = ExtResource("23")
 cycle = NodePath("../DayNightCycle")
 game_match = NodePath("../Match")
 
 [node name="DebugPanel" parent="." instance=ExtResource("24")]
+
+[node name="Perf" type="Node" parent="."]
+script = ExtResource("perf23")
+
+[node name="GraphicsQuality" type="Node" parent="." node_paths=PackedStringArray("sun", "phase_lighting")]
+script = ExtResource("perf24")
+sun = NodePath("../Sun")
+phase_lighting = NodePath("../PhaseLighting")
+low = ExtResource("perf25")
+high = ExtResource("perf26")

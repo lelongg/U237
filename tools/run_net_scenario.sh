@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <client_scenario.json>... [--server-scenario server.json] [--renderer forward_plus|gl_compatibility] [--video] [--fps N] [--latency ONE_WAY_MS[:JITTER_MS]]" >&2; exit 2; }
+usage() { echo "usage: $0 <client_scenario.json>... [--server-scenario server.json] [--renderer forward_plus|gl_compatibility] [--video] [--fps N] [--touch-ui] [--latency ONE_WAY_MS[:JITTER_MS]]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,17 +21,24 @@ while [ $# -gt 0 ]; do
       SERVER_SCENARIO=(--scenario="$(realpath "$2")" --out="$ROOT/out/$SERVER_NAME")
       shift ;;
     --fps) OPTS+=(--fps "$2"); shift ;;
+    --touch-ui) OPTS+=(--touch-ui) ;;
     *.json) SCENARIOS+=("$1") ;;
     *) usage ;;
   esac
   shift
 done
 
+AUTOSTART="$(python3 -c '
+import json, sys
+specs = [json.load(open(p)) for p in sys.argv[1:]]
+print(0 if any(s.get("lobby") for s in specs) else sum(1 for s in specs if not s.get("join_delay_s")))
+' "${SCENARIOS[@]}")"
+
 mkdir -p "$ROOT/out"
 godot --headless --path "$ROOT/game" --import >/dev/null 2>&1
 touch "$ROOT/game/.godot"
 SERVER_LOG="$ROOT/out/net_server.log"
-godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" "${SERVER_SCENARIO[@]}" >"$SERVER_LOG" 2>&1 &
+godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" --autostart="$AUTOSTART" "${SERVER_SCENARIO[@]}" >"$SERVER_LOG" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 for _ in $(seq 50); do
@@ -58,10 +65,11 @@ fi
 PIDS=()
 for s in "${SCENARIOS[@]}"; do
   HOW="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("net_client", "join"))' "$s")"
+  DELAY="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("join_delay_s", 0))' "$s")"
   if [ "$HOW" = menu ]; then
-    "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --online-menu "ws://127.0.0.1:$CLIENT_PORT" &
+    (sleep "$DELAY"; "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --online-menu "ws://127.0.0.1:$CLIENT_PORT") &
   else
-    "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --join "ws://127.0.0.1:$CLIENT_PORT" &
+    (sleep "$DELAY"; "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --join "ws://127.0.0.1:$CLIENT_PORT") &
   fi
   PIDS+=($!)
 done

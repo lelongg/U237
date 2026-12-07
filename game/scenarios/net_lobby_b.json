@@ -1,0 +1,166 @@
+{
+  "name": "net_lobby_b",
+  "lobby": true,
+  "description": "Client Bruno : rejoint la salle d'attente du serveur dédié avec un autre joueur, demande à lancer (seul l'hôte est écouté), joue, revient en salle après la fin forcée par net_lobby_server.json, retrouve le spectateur arrivé en cours de partie, se dit prêt et enchaîne une seconde partie à trois.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_player_name",
+      "args": [
+        "Bruno"
+      ]
+    },
+    {
+      "at": 40,
+      "do": "dump",
+      "name": "00_lobby"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.matches",
+      "equals": 0
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.name",
+      "equals": "Bruno"
+    },
+    {
+      "at": 50,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "start"
+    },
+    {
+      "at": 51,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 60
+    },
+    {
+      "at": 52,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "equals": 2,
+      "timeout_s": 60
+    },
+    {
+      "at": 56,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 2
+    },
+    {
+      "at": 56,
+      "do": "assert",
+      "key": "Match.characters",
+      "equals": 4
+    },
+    {
+      "at": 56,
+      "do": "assert",
+      "key": "Lobby.panel_visible",
+      "equals": false
+    },
+    {
+      "at": 56,
+      "do": "assert",
+      "key": "Lobby.spectating",
+      "equals": false
+    },
+    {
+      "at": 91,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "waiting",
+      "timeout_s": 180
+    },
+    {
+      "at": 100,
+      "do": "assert",
+      "key": "Lobby.matches",
+      "equals": 1
+    },
+    {
+      "at": 100,
+      "do": "assert",
+      "key": "Lobby.last_result",
+      "equals": "Le village l'emporte"
+    },
+    {
+      "at": 100,
+      "do": "assert",
+      "key": "Lobby.players",
+      "equals": 3
+    },
+    {
+      "at": 110,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_ready",
+      "args": [
+        true
+      ]
+    },
+    {
+      "at": 111,
+      "do": "wait_until",
+      "key": "Lobby.matches",
+      "equals": 2,
+      "timeout_s": 60
+    },
+    {
+      "at": 112,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "equals": 3,
+      "timeout_s": 30
+    },
+    {
+      "at": 150,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 3
+    },
+    {
+      "at": 150,
+      "do": "assert",
+      "key": "Match.characters",
+      "equals": 4
+    },
+    {
+      "at": 150,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "playing"
+    },
+    {
+      "at": 150,
+      "do": "dump",
+      "name": "03_second_match"
+    },
+    {
+      "at": 200,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 201,
+      "do": "quit"
+    }
+  ]
+}

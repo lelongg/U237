@@ -4,6 +4,10 @@ extends Node3D
 const HEAD_OFFSET := Vector3(0, 0.6, 0)
 const BIG_JUMP := 1.0
 const MOTION_WARMUP := 10
+const LOCAL_GROUP := &"local_camera"
+const PREFS_PATH := "user://settings.cfg"
+const FOLLOW_LEVELS := [["non", 0.0], ["douce", 1.2], ["normale", 2.5], ["rapide", 5.0]]
+const DEFAULT_FOLLOW_LEVEL := 2
 
 @export var key_turn_speed := 2.5
 @export var mouse_sensitivity := 0.005
@@ -13,6 +17,16 @@ const MOTION_WARMUP := 10
 @export var outdoor_distance := 4.0
 @export var indoor_distance := 1.8
 @export var distance_speed := 4.0
+@export var lookout_distance := 0.0
+@export var lookout_min_pitch := -0.8
+@export var lookout_max_pitch := 0.35
+@export var body_hide_distance := 0.6
+@export var look_delay := 0.8
+@export var move_delay := 0.3
+@export var follow_ramp := 0.4
+@export var backpedal_angle := 2.2
+@export var backpedal_fade := 0.4
+@export var relatch_angle := 0.35
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
@@ -20,6 +34,11 @@ var working := false
 var yaw := 0.0
 var pitch := -0.47
 var indoor := false
+var underground := false
+var lookout := false
+var follow_level := DEFAULT_FOLLOW_LEVEL
+var follow_rate := 0.0
+var follow_gap := 0.0
 
 var _camera_touches := {}
 var _screen_history: Array[Vector2] = []
@@ -32,6 +51,13 @@ var _last_distance := -1.0
 var _last_usec := 0
 var _last_origin := Vector3.ZERO
 var _speeds: Array[float] = []
+var _areas := {}
+var _camera_mask := 1
+var _since_look := INF
+var _moving_for := 0.0
+var _follow_blend := 0.0
+var _move_yaw := 0.0
+var _latched_input := Vector2.ZERO
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -45,15 +71,42 @@ func _ready() -> void:
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
+	add_to_group(LOCAL_GROUP)
 	pcam.follow_target = character
+	_camera_mask = pcam.collision_mask
 	camera.make_current()
+	if not Harness.is_running():
+		var config := ConfigFile.new()
+		if config.load(PREFS_PATH) == OK:
+			set_follow_level(config.get_value("camera", "follow_level", follow_level))
 
 
 func _process(delta: float) -> void:
-	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
+	_set_lookout(BelfryTop.contains(character.global_position))
+	var view_pitch := clampf(pitch, lookout_min_pitch, lookout_max_pitch) if lookout else pitch
+	pcam.set_third_person_rotation(Vector3(view_pitch, yaw, 0))
 	var distance := indoor_distance if indoor else outdoor_distance
+	if lookout:
+		distance = lookout_distance
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
+	character.set_first_person(pcam.spring_length < body_hide_distance)
 	_measure_smoothness()
+
+
+func _set_lookout(value: bool) -> void:
+	if value == lookout:
+		return
+	lookout = value
+	pcam.collision_mask = 0 if value else _camera_mask
+
+
+func set_area(area: Node, inside: bool, is_underground: bool) -> void:
+	if inside:
+		_areas[area] = is_underground
+	else:
+		_areas.erase(area)
+	indoor = not _areas.is_empty()
+	underground = _areas.values().has(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -102,6 +155,23 @@ func set_yaw(value: float) -> void:
 	yaw = value
 
 
+func set_follow_level(level: int) -> void:
+	follow_level = clampi(level, 0, FOLLOW_LEVELS.size() - 1)
+
+
+func save_follow_level() -> void:
+	if Harness.is_running():
+		return
+	var config := ConfigFile.new()
+	config.load(PREFS_PATH)
+	config.set_value("camera", "follow_level", follow_level)
+	config.save(PREFS_PATH)
+
+
+func follow_label() -> String:
+	return FOLLOW_LEVELS[follow_level][0]
+
+
 func dump_extra() -> Dictionary:
 	if not is_multiplayer_authority():
 		return {}
@@ -121,6 +191,8 @@ func dump_extra() -> Dictionary:
 			"position": Character.vec_to_array(camera.global_position),
 			"yaw": snappedf(yaw, 0.01),
 			"indoor": indoor,
+			"underground": underground,
+			"lookout": lookout,
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
 			"inside_geometry": not inside.is_empty(),
@@ -130,12 +202,30 @@ func dump_extra() -> Dictionary:
 			"distance_jump": snappedf(_distance_jump, 0.01),
 			"big_jumps": _big_jumps,
 			"yaw_jump": snappedf(_yaw_jump, 0.001),
+			"follow_level": follow_level,
+			"follow_rate": snappedf(follow_rate, 0.01),
+			"follow_gap": snappedf(follow_gap, 0.01),
 		},
 		"motion": motion_stats(),
+		"input": input_state(),
 	}
 
 
+func camera_state() -> Dictionary:
+	return {
+		"yaw": snappedf(yaw, 0.01),
+		"follow_level": follow_level,
+		"follow_rate": snappedf(follow_rate, 0.01),
+		"follow_gap": snappedf(follow_gap, 0.01),
+	}
+
+
+func input_state() -> Dictionary:
+	return {"working": working, "move": snappedf(direction.length(), 0.01)}
+
+
 func _orbit(delta: Vector2) -> void:
+	_hold_follow()
 	yaw -= delta.x
 	pitch = clampf(pitch - delta.y, min_pitch, max_pitch)
 
@@ -191,17 +281,50 @@ func motion_stats() -> Dictionary:
 func _read_input(delta: float) -> void:
 	var turn := Input.get_axis("camera_left", "camera_right")
 	if turn != 0.0:
+		_hold_follow()
 		yaw -= turn * key_turn_speed * delta
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var view := Basis(Vector3.UP, yaw)
-	direction = view * Vector3(input.x, 0, input.y)
-	gaze = view * Vector3.FORWARD
-	for action: StringName in [&"mutate", &"attack", &"power"]:
+	if (
+		_latched_input == Vector2.ZERO
+		or _since_look == 0.0
+		or absf(input.angle_to(_latched_input)) > relatch_angle
+	):
+		_move_yaw = yaw
+		_latched_input = input
+	_follow(input, delta)
+	direction = Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
+	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
+	for action: StringName in [&"mutate", &"attack", &"power", &"alarm"]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
 	working = Input.is_action_pressed("work")
 	if working:
 		direction = Vector3.ZERO
+
+
+func _follow(input: Vector2, delta: float) -> void:
+	_since_look += delta
+	if not _camera_touches.is_empty():
+		_hold_follow()
+	var moving := input != Vector2.ZERO and character.alive and not character.frozen
+	_moving_for = _moving_for + delta if moving else 0.0
+	var waited := _since_look >= look_delay and _moving_for >= move_delay
+	_follow_blend = move_toward(_follow_blend, 1.0 if waited else 0.0, delta / follow_ramp)
+	follow_rate = 0.0
+	var flat := Vector2(character.velocity.x, character.velocity.z)
+	if flat.length() < character.speed * 0.25:
+		return
+	var gap := angle_difference(yaw, atan2(-flat.x, -flat.y))
+	follow_gap = gap
+	var forwardness := clampf((backpedal_angle - absf(gap)) / backpedal_fade, 0.0, 1.0)
+	var gain: float = FOLLOW_LEVELS[follow_level][1] * forwardness * _follow_blend
+	follow_rate = gap * gain
+	yaw += gap * (1.0 - exp(-gain * delta))
+
+
+func _hold_follow() -> void:
+	_since_look = 0.0
+	_follow_blend = 0.0
 
 
 func _act(action: StringName) -> void:
@@ -230,3 +353,5 @@ func _perform(action: StringName) -> void:
 		&"power":
 			if role:
 				role.use_power()
+		&"alarm":
+			get_tree().call_group(&"council", &"raise_alarm", character)

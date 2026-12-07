@@ -56,6 +56,12 @@ var role_title := "":
 		if is_node_ready():
 			_update_label()
 			human_visual.show_role(role_title)
+var hiding := false:
+	set(value):
+		hiding = value
+		if is_node_ready():
+			_show_form()
+var first_person := false
 var lantern := false:
 	set(value):
 		lantern = value
@@ -189,6 +195,8 @@ func can_see(target: Character, max_range: float) -> bool:
 
 
 func visibility_from(from: Vector3) -> float:
+	if hiding:
+		return 0.0
 	var space := get_world_3d().direct_space_state
 	var seen := 0
 	for h in BODY_SAMPLES:
@@ -254,10 +262,18 @@ func _setup_netcode() -> void:
 	add_child(interpolator)
 
 
+func set_first_person(value: bool) -> void:
+	if value == first_person:
+		return
+	first_person = value
+	_show_form()
+
+
 func _show_form() -> void:
+	visual.visible = not hiding and not first_person
 	human_visual.visible = form == Form.HUMAN
 	monster_visual.visible = form == Form.MONSTER
-	name_label.visible = form == Form.HUMAN
+	name_label.visible = form == Form.HUMAN and not hiding and not first_person
 
 
 func _show_corpse() -> void:

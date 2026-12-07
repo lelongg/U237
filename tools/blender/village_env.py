@@ -26,7 +26,7 @@ CLIFF_TOP = 13.0
 WATER_Y = -1.6
 FAR_BANK_X = 47.0
 CHUNK = 20.0
-SEWERS_BUDGET = 9000
+TUNNELS_BUDGET = 9000
 MINE_BUDGET = 9000
 GARDEN_WALL_MODULE = 2.0
 GARDEN_WALL_PATTERN = [0, 0, 0, 2, 0, 0, 1, 0, 0, 2]
@@ -337,7 +337,7 @@ def ground():
             a = j * (nx + 1) + i
             faces.append((a, a + nx + 1, a + nx + 2, a + 1))
     ground_obj = kit.poly("env_ground", [tuple(v) for v in verts], faces, "cobble")
-    for hole in LAYOUT["sewers"]["holes"]:
+    for hole in LAYOUT["tunnels"]["holes"]:
         cutter = kit.poly("cutter", [], [], "cobble")
         bm = bmesh.new()
         top = [bm.verts.new(g2b(x, z, 1.0)) for x, z in hole]
@@ -388,28 +388,28 @@ def _along(a, b):
     return length, ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
 
 
-def sewers():
+def tunnels():
     kit.reset(seed=900)
     rnd = random.Random(900)
     b = Builder(rnd)
-    data = LAYOUT["sewers"]
+    data = LAYOUT["tunnels"]
     floor_y = -3.0
     ceiling = floor_y + 2.4
     for box in data["ceilings"]:
-        _godot_box(b, box, "stone")
+        _godot_box(b, box, "rock", jitter=0.03)
     for box in data["floors"]:
-        _godot_box(b, box, "cobble")
+        _godot_box(b, box, "rock", jitter=0.01)
     ramps = {tuple(r) for r in map(tuple, data["ramps"])}
     for box in data["solids"]:
         if tuple(box) in ramps or box in data["floors"] or box in data["ceilings"]:
             continue
-        _godot_box(b, box, "stone", jitter=0.01)
+        _godot_box(b, box, "rock", jitter=0.04)
     for box in data["parapets"]:
         top = list(box)
         top[1] = box[1] + box[4] / 2 + 0.06
         top[4] = 0.12
         top[5] = box[5] + 0.1
-        _godot_box(b, top, "stone", jitter=0.01)
+        _godot_box(b, top, "timber", jitter=0.01)
     for name, st in data["stairs"].items():
         (tx, tz), (bx, bz), (dx, dz) = st["top"], st["bottom"], st["dir"]
         steps = 15
@@ -419,37 +419,52 @@ def sewers():
             y_top = -(k + 1) * (0.0 - floor_y) / steps
             cx, cz = tx + dx * run * (k + 0.5), tz + dz * run * (k + 0.5)
             depth = y_top - floor_y + 0.05
-            _godot_box(b, [cx, floor_y + depth / 2 - 0.05, cz, 1.4, depth, run + 0.02, yaw, 0.0], "stone", jitter=0.006)
+            _godot_box(b, [cx, floor_y + depth / 2 - 0.05, cz, 1.4, depth, run + 0.02, yaw, 0.0], "rock", jitter=0.01)
+            _godot_box(b, [cx - dx * (run / 2 - 0.06), y_top + 0.02, cz - dz * (run / 2 - 0.06), 1.36, 0.08, 0.12, yaw, 0.0], "timber", jitter=0.005)
+        for k in range(3):
+            t = (k + 0.5) / 3
+            px, pz = tx + (bx - tx) * t, tz + (bz - tz) * t
+            y = -(0.0 - floor_y) * t
+            for side in (-1, 1):
+                ox, oz = -dz * side * 0.74, dx * side * 0.74
+                _godot_box(b, [px + ox, y + 1.1, pz + oz, 0.18, 2.2, 0.18, yaw, 0.0], "timber", jitter=0.01)
+            _godot_box(b, [px, y + 2.25, pz, 1.6, 0.2, 0.2, yaw + math.pi / 2, 0.0], "timber", jitter=0.01)
     for line in data["lines"]:
         for a, c in zip(line, line[1:]):
             length, (ux, uz) = _along(a, c)
             yaw = math.atan2(-uz, ux)
-            _godot_box(b, [(a[0] + c[0]) / 2, floor_y + 0.01, (a[1] + c[1]) / 2, length + 0.7, 0.04, 0.7, yaw, 0.0], "water")
-            for side in (-1, 1):
-                ox, oz = -uz * side * 0.42, ux * side * 0.42
-                _godot_box(b, [(a[0] + c[0]) / 2 + ox, floor_y + 0.05, (a[1] + c[1]) / 2 + oz, length + 0.7, 0.1, 0.14, yaw, 0.0], "stone")
-            n = int(length / 3.0)
+            mx, mz = (a[0] + c[0]) / 2, (a[1] + c[1]) / 2
+            for side in (-0.45, 0.45):
+                ox, oz = -uz * side, ux * side
+                _godot_box(b, [mx + ox, floor_y + 0.05, mz + oz, length + 0.4, 0.07, 0.07, yaw, 0.0], "iron")
+            for k in range(int(length / 0.9)):
+                t = (k + 0.5) / int(length / 0.9)
+                _godot_box(b, [a[0] + (c[0] - a[0]) * t, floor_y + 0.015, a[1] + (c[1] - a[1]) * t, 0.16, 0.05, 1.3, yaw, 0.0], "wood_dark", jitter=0.01)
+            n = int(length / 2.4)
             for k in range(1, n + 1):
                 t = k / (n + 1)
                 px, pz = a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t
-                _godot_box(b, [px, ceiling - 0.14, pz, 0.3, 0.28, 2.6, yaw, 0.0], "stone", jitter=0.01)
                 for side in (-1, 1):
-                    ox, oz = -uz * side * 1.2, ux * side * 1.2
-                    _godot_box(b, [px + ox, floor_y + 1.2, pz + oz, 0.32, 2.4, 0.2, yaw, 0.0], "stone", jitter=0.01)
-                if rnd.random() < 0.35:
+                    ox, oz = -uz * side * 1.15, ux * side * 1.15
+                    _godot_box(b, [px + ox, floor_y + 1.15, pz + oz, 0.22, 2.3, 0.22, yaw + rnd.uniform(-0.05, 0.05), 0.0], "timber", jitter=0.015)
+                    if rnd.random() < 0.5:
+                        rock(g2b(px + ox * 1.02 + rnd.uniform(-0.6, 0.6) * ux, pz + oz * 1.02 + rnd.uniform(-0.6, 0.6) * uz, floor_y + rnd.uniform(0.2, 1.9)), rnd.uniform(0.25, 0.45), "rock", subdiv=1, squash=0.8)
+                _godot_box(b, [px, ceiling - 0.13, pz, 0.26, 0.26, 2.6, yaw, 0.0], "timber", jitter=0.015)
+                if rnd.random() < 0.3:
                     side = rnd.choice((-1, 1))
-                    ox, oz = -uz * side * 1.22, ux * side * 1.22
+                    ox, oz = -uz * side * 1.25, ux * side * 1.25
                     for i in range(4):
                         p = g2b(px + ox + rnd.uniform(-0.6, 0.6), pz + oz, floor_y + 0.3 + rnd.uniform(0, 1.6))
                         segment(p, p + Vector((rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1), rnd.uniform(0.1, 0.3))), 0.05, "lueur", r1=0.0, verts=5)
     (ox0, oz0), (ox1, oz1) = data["outlet"]
-    for k in range(9):
-        z = oz1 - 1.2 + k * 0.3
-        b.beam(g2b(ox1 - 0.1, z, floor_y), g2b(ox1 - 0.1, z, ceiling), Vector((1, 0, 0)), 0.05, 0.05, "iron")
-    for y in (floor_y + 0.8, floor_y + 1.8):
-        b.beam(g2b(ox1 - 0.1, oz1 - 1.3, y), g2b(ox1 - 0.1, oz1 + 1.3, y), Vector((0, 0, 1)), 0.08, 0.08, "iron")
-    b.build("env_sewers")
-    finish_building("env_sewers", "env_sewers.gltf", SEWERS_BUDGET, ground_dark=0.3, height=2.0)
+    for i in range(14):
+        h = rnd.uniform(0.0, 1.0)
+        rock(g2b(ox1 - 1.6 - (1.0 - h) * 0.4, oz1 + rnd.uniform(-1.2, 1.2), floor_y + 0.2 + h * 2.0), rnd.uniform(0.3, 0.55), "rock", subdiv=1, squash=0.7)
+    for k in range(3):
+        z = oz1 + rnd.uniform(-1.0, 1.0)
+        b.beam(g2b(ox1 - 1.7, z, floor_y + rnd.uniform(1.2, 2.2)), g2b(ox1 - 2.1, z + rnd.uniform(-0.6, 0.6), floor_y + 0.1), Vector((0, 0, 1)), 0.2, 0.2, "timber", jitter=0.02)
+    b.build("env_tunnels")
+    finish_building("env_tunnels", "env_tunnels.gltf", TUNNELS_BUDGET, ground_dark=0.4, height=2.0)
 
 
 def mine():
@@ -534,7 +549,7 @@ def village():
         model = models[h["type"]][h["variant"] % len(models[h["type"]])]
         mesh = _load(out_dir / Path(model["model"]).name)
         key = (math.floor(h["x"] / CHUNK), math.floor(h["z"] / CHUNK))
-        chunks.setdefault(key, []).append(_place(mesh, h["x"], h["z"], h["facing"]))
+        chunks.setdefault(key, []).append(_place(mesh, h["x"], h["z"], h["facing"], (h.get("sx", 1.0), h.get("sz", 1.0), 1.0)))
     rnd = random.Random(401)
     walls = [_load(out_dir / f"env_garden_wall_{i}.gltf") for i in range(3)]
     for x0, z0, x1, z1 in LAYOUT["walls"]:
@@ -547,9 +562,10 @@ def village():
             t = GARDEN_WALL_MODULE * stretch * (i + 0.5)
             x, z = x0 + dx * t, z0 + dz * t
             key = (math.floor(x / CHUNK), math.floor(z / CHUNK))
-            mesh = walls[rnd.choice(GARDEN_WALL_PATTERN)]
+            variant = rnd.choice(GARDEN_WALL_PATTERN)
+            mesh = walls[variant if length >= 1.6 else 0]
             chunks.setdefault(key, []).append(_place(mesh, x, z, facing, (stretch, 1.0, 1.0)))
-    for old in out_dir.glob("env_village_*"):
+    for old in [*out_dir.glob("env_village_*.gltf"), *out_dir.glob("env_village_*.bin")]:
         old.unlink()
     names = []
     for i, key in enumerate(sorted(chunks)):
@@ -581,5 +597,5 @@ def village():
 
 
 if __name__ == "__main__":
-    for build in (well, lambda: garden_wall(0), lambda: garden_wall(1), lambda: garden_wall(2), cliff, river, ruins, skyline, ground, sewers, mine, village):
+    for build in (well, lambda: garden_wall(0), lambda: garden_wall(1), lambda: garden_wall(2), cliff, river, ruins, skyline, ground, tunnels, mine, village):
         build()

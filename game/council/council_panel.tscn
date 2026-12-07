@@ -42,3 +42,56 @@ layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 alignment = 1
+
+[node name="Chat" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = 96.0
+offset_right = -8.0
+offset_bottom = -198.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Root/Chat"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Input" type="HBoxContainer" parent="Root/Chat/VBox"]
+layout_mode = 2
+
+[node name="MessageEdit" type="LineEdit" parent="Root/Chat/VBox/Input"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+placeholder_text = "Écrire au conseil..."
+max_length = 120
+
+[node name="SendButton" type="Button" parent="Root/Chat/VBox/Input"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Dire"
+
+[node name="EmoteRow" type="HFlowContainer" parent="Root/Chat/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="Log" type="RichTextLabel" parent="Root/Chat/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
+scroll_following = true

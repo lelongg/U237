@@ -1,0 +1,205 @@
+{
+  "name": "belfry_room",
+  "description": "Le jour, le joueur entre au pied de la cage d'escalier du beffroi (caméra rapprochée) et la regarde. La nuit, la grille de la porte arrête la Voyante et laisse passer le Sonneur.",
+  "steps": [
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -5
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.142
+      ]
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "00_door"
+    },
+    {
+      "at": 21,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 90,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 110,
+      "do": "screenshot",
+      "name": "01_inside"
+    },
+    {
+      "at": 110,
+      "do": "dump",
+      "name": "01_inside"
+    },
+    {
+      "at": 110,
+      "do": "assert",
+      "key": "Player.position.2",
+      "gt": -1.2
+    },
+    {
+      "at": 110,
+      "do": "assert",
+      "key": "Player.camera.indoor",
+      "equals": true
+    },
+    {
+      "at": 111,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "at": 150,
+      "do": "screenshot",
+      "name": "02_inside_door"
+    },
+    {
+      "at": 151,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        2.2
+      ]
+    },
+    {
+      "at": 190,
+      "do": "screenshot",
+      "name": "03_inside_stairs"
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 202,
+      "do": "assert",
+      "key": "BelfryGate.closed",
+      "equals": true
+    },
+    {
+      "at": 205,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "seer"
+      ]
+    },
+    {
+      "at": 206,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -5
+      ]
+    },
+    {
+      "at": 207,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.142
+      ]
+    },
+    {
+      "at": 210,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 280,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 290,
+      "do": "screenshot",
+      "name": "04_night_blocked"
+    },
+    {
+      "at": 290,
+      "do": "dump",
+      "name": "04_night_blocked"
+    },
+    {
+      "at": 290,
+      "do": "assert",
+      "key": "Player.position.2",
+      "lt": -2.0
+    },
+    {
+      "at": 295,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "bellringer"
+      ]
+    },
+    {
+      "at": 296,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -5
+      ]
+    },
+    {
+      "at": 300,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 370,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 380,
+      "do": "screenshot",
+      "name": "05_night_bellringer"
+    },
+    {
+      "at": 380,
+      "do": "assert",
+      "key": "Player.position.2",
+      "gt": -1.2
+    },
+    {
+      "at": 381,
+      "do": "quit"
+    }
+  ]
+}

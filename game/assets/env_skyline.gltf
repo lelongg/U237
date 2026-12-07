@@ -85,36 +85,31 @@
 		},
 		{
 			"doubleSided":true,
-			"emissiveFactor":[
-				0.7650000011920923,
-				0.3779999781847003,
-				0.12599999719858168
-			],
+			"emissiveTexture":{
+				"index":12
+			},
 			"name":"window_lit",
 			"pbrMetallicRoughness":{
-				"baseColorFactor":[
-					0.8500000238418579,
-					0.41999998688697815,
-					0.14000000059604645,
-					1
-				],
+				"baseColorTexture":{
+					"index":13
+				},
 				"metallicFactor":0,
-				"roughnessFactor":0.5
+				"roughnessFactor":0.4000000059604645
 			}
 		},
 		{
 			"doubleSided":true,
 			"name":"slate",
 			"normalTexture":{
-				"index":12
+				"index":14
 			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":13
+					"index":15
 				},
 				"metallicFactor":0,
 				"metallicRoughnessTexture":{
-					"index":14
+					"index":16
 				}
 			}
 		}
@@ -241,28 +236,36 @@
 		},
 		{
 			"sampler":0,
+			"source":12
+		},
+		{
+			"sampler":0,
 			"source":13
 		},
 		{
 			"sampler":0,
 			"source":14
+		},
+		{
+			"sampler":0,
+			"source":15
 		}
 	],
 	"images":[
 		{
 			"mimeType":"image/jpeg",
-			"name":"medieval_wall_01_nor",
-			"uri":"textures/medieval_wall_01_nor.jpg"
+			"name":"damaged_plaster_nor",
+			"uri":"textures/damaged_plaster_nor.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
-			"name":"medieval_wall_01_diff",
-			"uri":"textures/medieval_wall_01_diff.jpg"
+			"name":"damaged_plaster_diff",
+			"uri":"textures/damaged_plaster_diff.jpg"
 		},
 		{
 			"mimeType":"image/png",
-			"name":"medieval_wall_01_rough",
-			"uri":"textures/medieval_wall_01_rough.png"
+			"name":"damaged_plaster_rough",
+			"uri":"textures/damaged_plaster_rough.png"
 		},
 		{
 			"mimeType":"image/jpeg",
@@ -296,33 +299,38 @@
 		},
 		{
 			"mimeType":"image/jpeg",
-			"name":"clay_roof_tiles_02_nor",
-			"uri":"textures/clay_roof_tiles_02_nor.jpg"
+			"name":"ceramic_roof_01_nor",
+			"uri":"textures/ceramic_roof_01_nor.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
-			"name":"clay_roof_tiles_02_diff",
-			"uri":"textures/clay_roof_tiles_02_diff.jpg"
+			"name":"ceramic_roof_01_diff",
+			"uri":"textures/ceramic_roof_01_diff.jpg"
 		},
 		{
 			"mimeType":"image/png",
-			"name":"clay_roof_tiles_02_rough",
-			"uri":"textures/clay_roof_tiles_02_rough.png"
-		},
-		{
-			"mimeType":"image/jpeg",
-			"name":"roof_slates_02_nor",
-			"uri":"textures/roof_slates_02_nor.jpg"
-		},
-		{
-			"mimeType":"image/jpeg",
-			"name":"roof_slates_02_diff",
-			"uri":"textures/roof_slates_02_diff.jpg"
+			"name":"ceramic_roof_01_rough",
+			"uri":"textures/ceramic_roof_01_rough.png"
 		},
 		{
 			"mimeType":"image/png",
-			"name":"roof_slates_02_rough",
-			"uri":"textures/roof_slates_02_rough.png"
+			"name":"window_lit",
+			"uri":"textures/window_lit.png"
+		},
+		{
+			"mimeType":"image/jpeg",
+			"name":"grey_roof_tiles_02_nor",
+			"uri":"textures/grey_roof_tiles_02_nor.jpg"
+		},
+		{
+			"mimeType":"image/jpeg",
+			"name":"grey_roof_tiles_02_diff",
+			"uri":"textures/grey_roof_tiles_02_diff.jpg"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"grey_roof_tiles_02_rough",
+			"uri":"textures/grey_roof_tiles_02_rough.png"
 		}
 	],
 	"accessors":[
@@ -452,7 +460,7 @@
 		{
 			"bufferView":15,
 			"componentType":5126,
-			"count":705,
+			"count":706,
 			"max":[
 				80.06533813476562,
 				26.786041259765625,
@@ -468,19 +476,19 @@
 		{
 			"bufferView":16,
 			"componentType":5126,
-			"count":705,
+			"count":706,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":17,
 			"componentType":5126,
-			"count":705,
+			"count":706,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":18,
 			"componentType":5123,
-			"count":705,
+			"count":706,
 			"normalized":true,
 			"type":"VEC4"
 		},
@@ -666,92 +674,92 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":8460,
+			"byteLength":8472,
 			"byteOffset":354744,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":8460,
-			"byteOffset":363204,
+			"byteLength":8472,
+			"byteOffset":363216,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5640,
-			"byteOffset":371664,
+			"byteLength":5648,
+			"byteOffset":371688,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5640,
-			"byteOffset":377304,
+			"byteLength":5648,
+			"byteOffset":377336,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":2244,
-			"byteOffset":382944,
+			"byteOffset":382984,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":13536,
-			"byteOffset":385188,
+			"byteOffset":385228,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":13536,
-			"byteOffset":398724,
+			"byteOffset":398764,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":9024,
-			"byteOffset":412260,
+			"byteOffset":412300,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":9024,
-			"byteOffset":421284,
+			"byteOffset":421324,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":3384,
-			"byteOffset":430308,
+			"byteOffset":430348,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":21984,
-			"byteOffset":433692,
+			"byteOffset":433732,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":21984,
-			"byteOffset":455676,
+			"byteOffset":455716,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":14656,
-			"byteOffset":477660,
+			"byteOffset":477700,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":14656,
-			"byteOffset":492316,
+			"byteOffset":492356,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":5820,
-			"byteOffset":506972,
+			"byteOffset":507012,
 			"target":34963
 		}
 	],
@@ -763,7 +771,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":512792,
+			"byteLength":512832,
 			"uri":"env_skyline.bin"
 		}
 	]

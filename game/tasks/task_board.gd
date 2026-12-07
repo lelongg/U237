@@ -9,7 +9,7 @@ const STATIONS := {
 	"hunter": ["Graisser l'arbalète", Vector3(28.5, 0, -12), 1],
 	"little_girl": ["Écouter aux portes", Vector3(-12, 0, 21.5), 1],
 	"apothecary": ["Distiller la Lueur", Vector3(22, 0, 14), 1],
-	"bellringer": ["Huiler la cloche", Vector3(0, 0, -3.5), 1],
+	"bellringer": ["Huiler la cloche", Vector3(2.6, 0, -3.4), 1],
 	"guard": ["Faire la ronde", Vector3(14, 0, 30), 1],
 	"miner": ["Trier le minerai", Vector3(-13, 0, -37), 1],
 	"villager": ["Balayer la place", Vector3(-5, 0, 0), 1],
@@ -131,8 +131,8 @@ func station_position(id: String) -> Vector3:
 
 
 func partner_of(character: Character, id: String) -> Character:
-	for other: Character in _tasks:
-		if other != character and _tasks[other].has(id):
+	for other: Variant in _tasks:
+		if is_instance_valid(other) and other != character and _tasks[other].has(id):
 			return other
 	return null
 
@@ -179,6 +179,13 @@ func move_to_task(character_name: String, index: int, with_partner := false) -> 
 		var partner := partner_of(character, id)
 		if with_partner and partner:
 			partner.teleport(spot.x - 2, spot.y, spot.z)
+
+
+func move_human_to_task(index: int) -> void:
+	for character: Character in _tasks:
+		if character.has_node("PlayerInput"):
+			move_to_task(String(character.name), index)
+			return
 
 
 func dump_state() -> Dictionary:
