@@ -24,18 +24,22 @@ var _hud_push_left := 0.0
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
+@onready var debug_commands: DebugCommands = $DebugCommands
+@onready var debug_panel: DebugPanel = $DebugPanel
 
 
 func _ready() -> void:
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
+	game_match.watch_shown.connect(hud.show_watch)
 	council.finished.connect(_on_council_finished)
 	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
 	council_panel.vote_requested.connect(_on_vote_requested)
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
+	debug_panel.command_requested.connect(debug_commands.request)
 
 
 func _process(delta: float) -> void:
@@ -115,6 +119,7 @@ func _receive_hud(state: Dictionary) -> void:
 
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
+	get_tree().call_group(NightGate.GROUP, "set_night", phase == DayNightCycle.Phase.NIGHT)
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)

@@ -7,6 +7,9 @@ const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
 const PROP_LAYER := 4
 const DETAIL_GROUP := &"detail"
 const SCENERY_GROUP := &"scenery"
+const INDOOR_GROUP := &"indoor"
+const STAIR_GATE_WIDTH := 1.8
+const MINE_GATE_WIDTH := 3.4
 const CHARACTER_LAYER := 2
 const BELFRY_SIZE := Vector3(4, 14, 4)
 const GROUND_EXTENT := Rect2(-46, -40, 78, 84)
@@ -76,6 +79,7 @@ func _ready() -> void:
 		_layout_box("Ground", box)
 	_build_underground(sewers, SEWER_LIGHT)
 	_build_underground(mine, MINE_LIGHT)
+	_build_night_gates(sewers.get("stairs", {}), layout.get("mine_portal", []))
 	for scene: PackedScene in [
 		GROUND_SCENE, SKYLINE_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE, SEWERS_SCENE, MINE_SCENE
 	]:
@@ -128,6 +132,7 @@ func _house(house: Dictionary) -> void:
 func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -> void:
 	var indoor := Area3D.new()
 	indoor.name = "Indoor"
+	indoor.add_to_group(INDOOR_GROUP)
 	indoor.collision_layer = 0
 	indoor.collision_mask = CHARACTER_LAYER
 	indoor.position = pos
@@ -218,6 +223,30 @@ func _build_underground(data: Dictionary, light_color: Color) -> void:
 		light.light_energy = UNDERGROUND_LIGHT_ENERGY
 		light.position = Vector3(p[0], p[1], p[2])
 		add_child(light, true)
+
+
+func _build_night_gates(stairs: Dictionary, mine_portal: Array) -> void:
+	for id: String in stairs:
+		var top: Array = stairs[id]["top"]
+		var dir: Array = stairs[id]["dir"]
+		add_night_gate(
+			"TunnelGate_" + id, Vector3(top[0], 0, top[1]), atan2(dir[0], dir[1]), STAIR_GATE_WIDTH
+		)
+	if not mine_portal.is_empty():
+		add_night_gate("MineGate", Vector3(mine_portal[0], 0, mine_portal[1]), PI, MINE_GATE_WIDTH)
+
+
+func add_night_gate(
+	gate_name: String, pos: Vector3, facing: float, width: float, role_id := "miner"
+) -> NightGate:
+	var gate := NightGate.new()
+	gate.name = gate_name
+	gate.allowed_role = role_id
+	gate.size.x = width
+	gate.position = pos
+	gate.rotation.y = facing
+	add_child(gate, true)
+	return gate
 
 
 func _layout_box(node_name: String, box: Array) -> void:

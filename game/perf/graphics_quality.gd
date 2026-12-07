@@ -35,7 +35,9 @@ func set_level(value: Level) -> void:
 		sun.directional_shadow_mode = preset.sun_shadow_mode
 		sun.directional_shadow_max_distance = preset.sun_shadow_distance
 	for node in get_tree().get_nodes_in_group(DETAIL_GROUP):
-		for geometry: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
+		for geometry: GeometryInstance3D in node.find_children(
+			"*", "GeometryInstance3D", true, false
+		):
 			geometry.visibility_range_end = preset.detail_visibility_end
 	var scenery_shadow := (
 		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -43,7 +45,9 @@ func set_level(value: Level) -> void:
 		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	)
 	for node in get_tree().get_nodes_in_group(SCENERY_GROUP):
-		for geometry: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
+		for geometry: GeometryInstance3D in node.find_children(
+			"*", "GeometryInstance3D", true, false
+		):
 			geometry.cast_shadow = scenery_shadow
 	for light: Light3D in get_tree().get_nodes_in_group(FADING_LIGHT_GROUP):
 		light.distance_fade_enabled = preset.light_fade_begin > 0.0

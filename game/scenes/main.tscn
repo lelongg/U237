@@ -20,10 +20,12 @@
 [ext_resource type="PackedScene" path="res://hud/game_over_panel.tscn" id="20"]
 [ext_resource type="Script" path="res://tasks/task_board.gd" id="21"]
 [ext_resource type="Script" path="res://clues/clue_board.gd" id="22"]
-[ext_resource type="Script" path="res://perf/render_stats.gd" id="23"]
-[ext_resource type="Script" path="res://perf/graphics_quality.gd" id="24"]
-[ext_resource type="Resource" path="res://perf/quality_low.tres" id="25"]
-[ext_resource type="Resource" path="res://perf/quality_high.tres" id="26"]
+[ext_resource type="Script" path="res://debug/debug_commands.gd" id="23"]
+[ext_resource type="PackedScene" path="res://debug/debug_panel.tscn" id="24"]
+[ext_resource type="Script" path="res://perf/render_stats.gd" id="perf23"]
+[ext_resource type="Script" path="res://perf/graphics_quality.gd" id="perf24"]
+[ext_resource type="Resource" path="res://perf/quality_low.tres" id="perf25"]
+[ext_resource type="Resource" path="res://perf/quality_high.tres" id="perf26"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -120,12 +122,19 @@ script = ExtResource("21")
 script = ExtResource("22")
 cycle = NodePath("../DayNightCycle")
 
-[node name="Perf" type="Node" parent="."]
+[node name="DebugCommands" type="Node" parent="." node_paths=PackedStringArray("cycle", "game_match")]
 script = ExtResource("23")
+cycle = NodePath("../DayNightCycle")
+game_match = NodePath("../Match")
+
+[node name="DebugPanel" parent="." instance=ExtResource("24")]
+
+[node name="Perf" type="Node" parent="."]
+script = ExtResource("perf23")
 
 [node name="GraphicsQuality" type="Node" parent="." node_paths=PackedStringArray("sun", "phase_lighting")]
-script = ExtResource("24")
+script = ExtResource("perf24")
 sun = NodePath("../Sun")
 phase_lighting = NodePath("../PhaseLighting")
-low = ExtResource("25")
-high = ExtResource("26")
+low = ExtResource("perf25")
+high = ExtResource("perf26")
