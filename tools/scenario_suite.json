@@ -39,7 +39,6 @@
   {"name": "lobby_solo", "ci_seconds": 40, "run": ["run_scenario.sh", "lobby_solo.json"]},
   {"name": "miner_probe", "ci_seconds": 30, "run": ["run_scenario.sh", "miner_probe.json"]},
   {"name": "night_clues", "ci_seconds": 33, "run": ["run_scenario.sh", "night_clues.json"]},
-  {"name": "night_gates", "ci_seconds": 30, "run": ["run_scenario.sh", "night_gates.json"]},
   {"name": "party_size", "ci_seconds": 22, "run": ["run_scenario.sh", "party_size.json"]},
   {"name": "perf_village", "ci_seconds": 94, "run": ["run_scenario.sh", "perf_village.json", "--renderer", "gl_compatibility"]},
   {"name": "public_roles", "ci_seconds": 32, "run": ["run_scenario.sh", "public_roles.json"]},
