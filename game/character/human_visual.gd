@@ -6,6 +6,10 @@ const MODELS := {
 	"Chasseur": preload("res://assets/char_chasseur.gltf"),
 	"Petite Fille": preload("res://assets/char_petite_fille.gltf"),
 	"Sonneur": preload("res://assets/char_sonneur.gltf"),
+	"Mage": preload("res://assets/char_mage.gltf"),
+	"Apothicaire": preload("res://assets/char_apothicaire.gltf"),
+	"Garde": preload("res://assets/char_garde.gltf"),
+	"Mineur": preload("res://assets/char_mineur.gltf"),
 }
 const DEFAULT_MODEL := preload("res://assets/char_villageois.gltf")
 const FOOT_OFFSET := -0.9

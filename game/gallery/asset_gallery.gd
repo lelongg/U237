@@ -13,13 +13,27 @@ const PROPS := [
 	["prop_cart", Vector3(4.2, 0, 0.4)],
 	["prop_pyre", Vector3(7.6, 0, -1.2)],
 ]
-const CAST := ["Villageois", "Voyante", "Chasseur", "Petite Fille", "Sonneur"]
+const CAST := [
+	"Villageois",
+	"Voyante",
+	"Chasseur",
+	"Petite Fille",
+	"Sonneur",
+	"Mage",
+	"Apothicaire",
+	"Garde",
+	"Mineur",
+]
 const CAST_COLORS := [
 	Color(0.85, 0.25, 0.2),
 	Color(0.2, 0.45, 0.85),
 	Color(0.9, 0.75, 0.2),
 	Color(0.3, 0.7, 0.3),
-	Color(0.7, 0.3, 0.75)
+	Color(0.7, 0.3, 0.75),
+	Color(0.95, 0.55, 0.15),
+	Color(0.2, 0.75, 0.75),
+	Color(0.9, 0.9, 0.9),
+	Color(0.55, 0.35, 0.2),
 ]
 const LIGHTS := {
 	"prop_brazier": [Vector3(0, 1.3, 0), "torch"],
@@ -33,9 +47,10 @@ const SHOTS := {
 	"right": [Vector3(6.2, 2.4, 5.6), Vector3(6.2, 1.0, -0.6), 55.0],
 	"rongeur": [Vector3(-2.2, 1.6, 6.4), Vector3(-0.6, 0.9, 3.2), 50.0],
 	"rongeur_side": [Vector3(4.6, 1.2, 3.0), Vector3(0.2, 0.8, 3.0), 50.0],
-	"cast": [Vector3(0.0, 1.5, 12.2), Vector3(0.0, 0.85, 8.0), 45.0],
-	"cast_back": [Vector3(0.0, 1.5, 3.8), Vector3(0.0, 0.85, 8.0), 45.0],
+	"cast": [Vector3(0.0, 1.6, 14.5), Vector3(0.0, 0.85, 8.0), 62.0],
+	"cast_back": [Vector3(0.0, 1.5, 4.6), Vector3(0.0, 0.85, 8.0), 80.0],
 	"cast_close": [Vector3(-1.6, 1.3, 10.0), Vector3(-1.0, 0.8, 8.0), 40.0],
+	"cast_close_right": [Vector3(3.6, 1.3, 10.6), Vector3(3.6, 0.8, 8.0), 50.0],
 }
 
 var cast_animation := "Idle"
@@ -79,7 +94,7 @@ func _ready() -> void:
 	for i in CAST.size():
 		var member := HumanVisual.new()
 		member.name = "Cast%d" % i
-		member.position = Vector3(-2.8 + i * 1.4, 0.9, 8.0)
+		member.position = Vector3(-4.8 + i * 1.2, 0.9, 8.0)
 		member.rotation.y = PI
 		add_child(member)
 		member.show_role(CAST[i])

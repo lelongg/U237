@@ -64,7 +64,22 @@
    "name": "day_cast_close"
   },
   {
-   "at": 58,
+   "at": 56,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cast_close_right"
+   ]
+  },
+  {
+   "at": 62,
+   "do": "screenshot",
+   "name": "day_cast_close_right"
+  },
+  {
+   "at": 68,
    "do": "call",
    "node": ".",
    "method": "pose_cast",
@@ -74,7 +89,7 @@
    ]
   },
   {
-   "at": 66,
+   "at": 76,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -84,12 +99,12 @@
    ]
   },
   {
-   "at": 74,
+   "at": 84,
    "do": "screenshot",
    "name": "day_cast_walk"
   },
   {
-   "at": 78,
+   "at": 88,
    "do": "call",
    "node": ".",
    "method": "pose_cast",
@@ -99,7 +114,7 @@
    ]
   },
   {
-   "at": 86,
+   "at": 96,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -109,12 +124,12 @@
    ]
   },
   {
-   "at": 94,
+   "at": 104,
    "do": "screenshot",
    "name": "day_cast_jog"
   },
   {
-   "at": 98,
+   "at": 108,
    "do": "call",
    "node": ".",
    "method": "pose_cast",
@@ -124,7 +139,7 @@
    ]
   },
   {
-   "at": 106,
+   "at": 116,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -134,29 +149,29 @@
    ]
   },
   {
-   "at": 114,
+   "at": 124,
    "do": "screenshot",
    "name": "day_cast_death01"
   },
   {
-   "at": 118,
+   "at": 128,
    "do": "dump",
    "name": "cast"
   },
   {
-   "at": 118,
+   "at": 128,
    "do": "assert",
    "key": "AssetGallery.cast.4",
    "equals": "Sonneur"
   },
   {
-   "at": 118,
+   "at": 128,
    "do": "assert",
    "key": "AssetGallery.cast.0",
    "equals": "Villageois"
   },
   {
-   "at": 120,
+   "at": 130,
    "do": "call",
    "node": ".",
    "method": "pose_rongeur",
@@ -166,7 +181,7 @@
    ]
   },
   {
-   "at": 120,
+   "at": 130,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -176,12 +191,12 @@
    ]
   },
   {
-   "at": 128,
+   "at": 138,
    "do": "screenshot",
    "name": "rongeur_run_0"
   },
   {
-   "at": 132,
+   "at": 142,
    "do": "call",
    "node": ".",
    "method": "pose_rongeur",
@@ -191,7 +206,7 @@
    ]
   },
   {
-   "at": 132,
+   "at": 142,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -201,12 +216,12 @@
    ]
   },
   {
-   "at": 140,
+   "at": 150,
    "do": "screenshot",
    "name": "rongeur_run_1"
   },
   {
-   "at": 144,
+   "at": 154,
    "do": "call",
    "node": ".",
    "method": "pose_rongeur",
@@ -216,7 +231,7 @@
    ]
   },
   {
-   "at": 144,
+   "at": 154,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -226,12 +241,12 @@
    ]
   },
   {
-   "at": 152,
+   "at": 162,
    "do": "screenshot",
    "name": "rongeur_run_2"
   },
   {
-   "at": 156,
+   "at": 166,
    "do": "call",
    "node": ".",
    "method": "pose_rongeur",
@@ -241,7 +256,7 @@
    ]
   },
   {
-   "at": 156,
+   "at": 166,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -251,18 +266,24 @@
    ]
   },
   {
-   "at": 164,
+   "at": 174,
    "do": "screenshot",
    "name": "rongeur_run_3"
   },
   {
-   "at": 168,
+   "at": 178,
    "do": "assert",
    "key": "AssetGallery.rongeur_animation",
    "equals": "run"
   },
   {
-   "at": 170,
+   "at": 178,
+   "do": "assert",
+   "key": "AssetGallery.cast.8",
+   "equals": "Mineur"
+  },
+  {
+   "at": 180,
    "do": "quit"
   }
  ]
