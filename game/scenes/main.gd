@@ -191,7 +191,6 @@ func _receive_hud(state: Dictionary) -> void:
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
 	soundscape.show_phase(phase)
-	get_tree().call_group(NightGate.GROUP, "set_night", phase == DayNightCycle.Phase.NIGHT)
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)
