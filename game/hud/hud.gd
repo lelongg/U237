@@ -7,6 +7,15 @@ const PHASE_LABELS := {
 	DayNightCycle.Phase.COUNCIL: "Conseil",
 }
 
+const HINTS := {
+	"work": "Maintenez Travailler près du poste jusqu'au bout : vos tâches chargent votre pouvoir.",
+	"night":
+	"La nuit tombe, le Rongeur rôde. Qui s'isole est une proie, qui disparaît est suspect.",
+	"council": "Le conseil : débattez, puis votez. Le plus désigné monte au bûcher.",
+	"clue":
+	"Indice trouvé : il dit où et quand le Rongeur est passé, jamais qui. Recoupez les alibis.",
+}
+
 @export var notice_seconds := 4.0
 
 var _notice_tween: Tween
@@ -22,6 +31,9 @@ var _notice_tween: Tween
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var role_button: Button = %RoleButton
 @onready var role_card: RoleCard = %RoleCard
+@onready var help_button: Button = %HelpButton
+@onready var how_to_play: HowToPlay = %HowToPlay
+@onready var hint_panel: HintPanel = %HintPanel
 
 
 func _ready() -> void:
@@ -34,6 +46,8 @@ func _ready() -> void:
 	work_button.button_up.connect(Input.action_release.bind(&"work"))
 	role_button.pressed.connect(role_card.show)
 	role_button.hide()
+	help_button.pressed.connect(how_to_play.open)
+	role_card.how_to_play_requested.connect(how_to_play.open)
 	show_work(false)
 	show_power("")
 	show_actions("", false)
@@ -41,6 +55,10 @@ func _ready() -> void:
 
 func show_phase(phase: DayNightCycle.Phase, day: int) -> void:
 	phase_label.text = "%s %d" % [PHASE_LABELS[phase], day]
+	if phase == DayNightCycle.Phase.NIGHT:
+		hint_panel.offer("night", HINTS["night"])
+	elif phase == DayNightCycle.Phase.COUNCIL:
+		hint_panel.offer("council", HINTS["council"])
 
 
 func show_time(seconds: float) -> void:
@@ -75,6 +93,13 @@ func show_tasks(text: String) -> void:
 
 func show_work(can_work: bool) -> void:
 	work_button.visible = can_work
+	if can_work:
+		hint_panel.offer("work", HINTS["work"])
+
+
+func show_clues_found(count: int) -> void:
+	if count > 0:
+		hint_panel.offer("clue", HINTS["clue"])
 
 
 func show_objective(text: String) -> void:
@@ -102,7 +127,9 @@ func dump_state() -> Dictionary:
 
 func _smallest_visible_button_side() -> float:
 	var smallest := 0.0
-	for button: Button in [mutate_button, attack_button, power_button, work_button, role_button]:
+	for button: Button in [
+		mutate_button, attack_button, power_button, work_button, role_button, help_button
+	]:
 		if button.is_visible_in_tree():
 			var side := minf(button.size.x, button.size.y)
 			smallest = side if smallest == 0.0 else minf(smallest, side)

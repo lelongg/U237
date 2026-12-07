@@ -72,10 +72,21 @@ theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="CloseButton" type="Button" parent="Panel/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="HowToPlayButton" type="Button" parent="Panel/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 52)
+layout_mode = 2
+focus_mode = 0
+text = "Comment jouer"
+
+[node name="CloseButton" type="Button" parent="Panel/VBox/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 52)
 layout_mode = 2
-size_flags_horizontal = 4
 focus_mode = 0
 text = "Compris"

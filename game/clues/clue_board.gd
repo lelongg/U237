@@ -73,6 +73,10 @@ func summary(character: Character) -> String:
 	return "\n".join(lines)
 
 
+func found_count(character: Character) -> int:
+	return _clues.filter(func(c: Dictionary) -> bool: return character in c["found_by"]).size()
+
+
 func dump_state() -> Dictionary:
 	var state := {"total": _clues.size(), "found": 0, BODY: 0, MUD: 0, GLOW: 0, POISON: 0}
 	for clue in _clues:

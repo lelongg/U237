@@ -52,6 +52,7 @@ func _process(delta: float) -> void:
 	hud.show_work(state.get("work", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
+	hud.show_clues_found(state.get("clues", 0))
 	var pending: Array[String] = []
 	pending.assign(state.get("pending", []))
 	task_board.highlighted = pending
@@ -74,6 +75,7 @@ func hud_state(character: Character) -> Dictionary:
 		state["power"] = role.power_label()
 	var tasks := task_board.summary(character)
 	var clues := clue_board.summary(character)
+	state["clues"] = clue_board.found_count(character)
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
 	state["work"] = not task_board.station_in_reach(character).is_empty()
 	state["pending"] = task_board.pending(character)
