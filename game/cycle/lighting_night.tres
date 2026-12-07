@@ -6,6 +6,7 @@
 script = ExtResource("1")
 sun_color = Color(0.55, 0.62, 0.85, 1)
 sun_energy = 0.12
+sun_shadows = false
 sun_pitch_degrees = -60.0
 ambient_color = Color(0.22, 0.27, 0.4, 1)
 ambient_energy = 0.7
