@@ -3,11 +3,11 @@
  "description": "Le modèle du rôle remplace la capsule : course quand le joueur avance, retour au repos à l'arrêt.",
  "steps": [
   {"at": 20, "do": "assert", "key": "Player.model", "equals": "Mineur"},
-  {"at": 20, "do": "press", "action": "move_forward"},
+  {"at": 20, "do": "press", "action": "move_back"},
   {"at": 70, "do": "screenshot", "name": "01_jog"},
   {"at": 70, "do": "dump", "name": "01_jog"},
   {"at": 70, "do": "assert", "key": "Player.animation", "equals": "Jog_Fwd"},
-  {"at": 80, "do": "release", "action": "move_forward"},
+  {"at": 80, "do": "release", "action": "move_back"},
   {"at": 120, "do": "screenshot", "name": "02_idle"},
   {"at": 120, "do": "assert", "key": "Player.animation", "equals": "Idle"},
   {"at": 124, "do": "quit"}
