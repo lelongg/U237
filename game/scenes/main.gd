@@ -24,6 +24,8 @@ var _hud_push_left := 0.0
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
+@onready var debug_commands: DebugCommands = $DebugCommands
+@onready var debug_panel: DebugPanel = $DebugPanel
 
 
 func _ready() -> void:
@@ -36,6 +38,7 @@ func _ready() -> void:
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
+	debug_panel.command_requested.connect(debug_commands.request)
 
 
 func _process(delta: float) -> void:
