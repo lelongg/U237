@@ -20,6 +20,6 @@ volumetric_fog_density = 0.025
 torch_energy = 2.5
 window_glow = 1.0
 mist_color = Color(0.26, 0.31, 0.42, 1)
-mist_opacity = 0.35
+mist_opacity = 0.45
 exposure = 1.35
 wetness = 0.75

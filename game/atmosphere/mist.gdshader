@@ -4,7 +4,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform vec4 tint : source_color = vec4(0.5, 0.52, 0.55, 1.0);
 uniform float opacity = 0.2;
-uniform float near_fade = 3.5;
+uniform float near_fade = 1.5;
 uniform float far_fade = 55.0;
 
 varying float fade;
