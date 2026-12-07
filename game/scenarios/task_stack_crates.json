@@ -1,0 +1,331 @@
+{
+ "name": "task_stack_crates",
+ "description": "Mini-jeu « Décharger la charrette » (tâche à deux, lancer avec --touch-ui) : avec quelqu'un au poste, glisser chaque caisse de la charrette sur la pile ; posée de travers, elle revient. Cinq caisses empilées terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "cart"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.station",
+   "equals": "cart"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_to_task",
+   "args": [
+    "Player",
+    0,
+    true
+   ]
+  },
+  {
+   "at": 70,
+   "do": "touch",
+   "x": 259,
+   "y": 328,
+   "pressed": true
+  },
+  {
+   "at": 72,
+   "do": "drag",
+   "x": 279,
+   "y": 328,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 74,
+   "do": "drag",
+   "x": 560,
+   "y": 440,
+   "dx": 281,
+   "dy": 112
+  },
+  {
+   "at": 75,
+   "do": "drag",
+   "x": 560,
+   "y": 442,
+   "dx": 0,
+   "dy": 2
+  },
+  {
+   "at": 76,
+   "do": "touch",
+   "x": 560,
+   "y": 440,
+   "pressed": false
+  },
+  {
+   "at": 82,
+   "do": "assert",
+   "key": "TaskMinigame.game.dropped",
+   "equals": 1
+  },
+  {
+   "at": 94,
+   "do": "touch",
+   "x": 259,
+   "y": 328,
+   "pressed": true
+  },
+  {
+   "at": 96,
+   "do": "drag",
+   "x": 279,
+   "y": 328,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 98,
+   "do": "drag",
+   "x": 677,
+   "y": 448,
+   "dx": 398,
+   "dy": 120
+  },
+  {
+   "at": 99,
+   "do": "drag",
+   "x": 677,
+   "y": 450,
+   "dx": 0,
+   "dy": 2
+  },
+  {
+   "at": 100,
+   "do": "touch",
+   "x": 677,
+   "y": 448,
+   "pressed": false
+  },
+  {
+   "at": 118,
+   "do": "touch",
+   "x": 259,
+   "y": 328,
+   "pressed": true
+  },
+  {
+   "at": 120,
+   "do": "drag",
+   "x": 279,
+   "y": 328,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 122,
+   "do": "drag",
+   "x": 677,
+   "y": 388,
+   "dx": 398,
+   "dy": 60
+  },
+  {
+   "at": 123,
+   "do": "drag",
+   "x": 677,
+   "y": 390,
+   "dx": 0,
+   "dy": 2
+  },
+  {
+   "at": 124,
+   "do": "touch",
+   "x": 677,
+   "y": 388,
+   "pressed": false
+  },
+  {
+   "at": 142,
+   "do": "touch",
+   "x": 259,
+   "y": 328,
+   "pressed": true
+  },
+  {
+   "at": 144,
+   "do": "drag",
+   "x": 279,
+   "y": 328,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 146,
+   "do": "drag",
+   "x": 677,
+   "y": 328,
+   "dx": 398,
+   "dy": 0
+  },
+  {
+   "at": 147,
+   "do": "drag",
+   "x": 677,
+   "y": 330,
+   "dx": 0,
+   "dy": 2
+  },
+  {
+   "at": 148,
+   "do": "touch",
+   "x": 677,
+   "y": 328,
+   "pressed": false
+  },
+  {
+   "at": 162,
+   "do": "screenshot",
+   "name": "01_stack"
+  },
+  {
+   "at": 166,
+   "do": "touch",
+   "x": 259,
+   "y": 328,
+   "pressed": true
+  },
+  {
+   "at": 168,
+   "do": "drag",
+   "x": 279,
+   "y": 328,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 170,
+   "do": "drag",
+   "x": 677,
+   "y": 268,
+   "dx": 398,
+   "dy": -60
+  },
+  {
+   "at": 171,
+   "do": "drag",
+   "x": 677,
+   "y": 270,
+   "dx": 0,
+   "dy": 2
+  },
+  {
+   "at": 172,
+   "do": "touch",
+   "x": 677,
+   "y": 268,
+   "pressed": false
+  },
+  {
+   "at": 190,
+   "do": "touch",
+   "x": 259,
+   "y": 328,
+   "pressed": true
+  },
+  {
+   "at": 192,
+   "do": "drag",
+   "x": 279,
+   "y": 328,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 194,
+   "do": "drag",
+   "x": 677,
+   "y": 208,
+   "dx": 398,
+   "dy": -120
+  },
+  {
+   "at": 195,
+   "do": "drag",
+   "x": 677,
+   "y": 210,
+   "dx": 0,
+   "dy": 2
+  },
+  {
+   "at": 196,
+   "do": "touch",
+   "x": 677,
+   "y": 208,
+   "pressed": false
+  },
+  {
+   "at": 254,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 254,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 254,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 254,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 259,
+   "do": "quit"
+  }
+ ]
+}

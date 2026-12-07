@@ -31,7 +31,6 @@ const DEFAULT_FOLLOW_LEVEL := 2
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
-var working := false
 var yaw := 0.0
 var pitch := -0.47
 var indoor := false
@@ -171,10 +170,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if is_multiplayer_authority():
 		_read_input(delta)
-	if working and multiplayer.is_server():
-		var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
-		if board:
-			board.work(character)
 	character.move_direction = direction
 	character.gaze = gaze
 
@@ -263,7 +258,7 @@ func camera_state() -> Dictionary:
 
 
 func input_state() -> Dictionary:
-	return {"working": working, "move": snappedf(direction.length(), 0.01)}
+	return {"move": snappedf(direction.length(), 0.01)}
 
 
 func _orbit(delta: Vector2) -> void:
@@ -346,9 +341,6 @@ func _read_input(delta: float) -> void:
 	for action: StringName in [&"mutate", &"attack", &"power", &"alarm"]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
-	working = Input.is_action_pressed("work")
-	if working:
-		direction = Vector3.ZERO
 
 
 func _follow(input: Vector2, delta: float) -> void:

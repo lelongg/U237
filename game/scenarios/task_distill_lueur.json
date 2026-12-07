@@ -1,0 +1,630 @@
+{
+ "name": "task_distill_lueur",
+ "description": "Mini-jeu « Distiller la Lueur » (Apothicaire, lancer avec --touch-ui) : au poste, toucher Travailler ouvre l'alambic ; maintenir le doigt chauffe, relâcher refroidit. Trop chauffer fait bouillir la fiole (une goutte perdue) ; garder l'aiguille dans le bleu distille six gouttes et termine la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "apothecary"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "touch",
+   "x": 845,
+   "y": 470,
+   "pressed": true
+  },
+  {
+   "at": 44,
+   "do": "touch",
+   "x": 845,
+   "y": 470,
+   "pressed": false
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.station",
+   "equals": "apothecary"
+  },
+  {
+   "at": 60,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "01_overheating"
+  },
+  {
+   "at": 205,
+   "do": "assert",
+   "key": "TaskMinigame.game.boils",
+   "equals": 1
+  },
+  {
+   "at": 206,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 215,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 221,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 229,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 235,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 244,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 250,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 258,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 264,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 273,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 279,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 287,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 293,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 302,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 308,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 316,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 322,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 331,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 337,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 345,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 351,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 360,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 366,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 374,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 375,
+   "do": "screenshot",
+   "name": "02_in_band"
+  },
+  {
+   "at": 375,
+   "do": "dump",
+   "name": "02_in_band"
+  },
+  {
+   "at": 375,
+   "do": "assert",
+   "key": "TaskMinigame.game.heat",
+   "gt": 0.54
+  },
+  {
+   "at": 375,
+   "do": "assert",
+   "key": "TaskMinigame.game.heat",
+   "lt": 0.79
+  },
+  {
+   "at": 380,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 389,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 395,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 403,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 409,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 418,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 424,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 432,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 438,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 447,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 453,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 461,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 467,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 476,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 482,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 490,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 496,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 505,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 511,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 519,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 525,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 534,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 540,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 548,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 554,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 563,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 569,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 577,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 583,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 592,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 598,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 606,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 612,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 621,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 627,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 635,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 641,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 650,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 656,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 664,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 670,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 679,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 685,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 693,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 699,
+   "do": "touch",
+   "x": 400,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 738,
+   "do": "screenshot",
+   "name": "03_done"
+  },
+  {
+   "at": 738,
+   "do": "dump",
+   "name": "03_done"
+  },
+  {
+   "at": 738,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 738,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 738,
+   "do": "assert",
+   "key": "TaskBoard.Player.lueur",
+   "equals": true
+  },
+  {
+   "at": 738,
+   "do": "assert",
+   "key": "TaskBoard.Player.charged",
+   "equals": true
+  },
+  {
+   "at": 743,
+   "do": "quit"
+  }
+ ]
+}

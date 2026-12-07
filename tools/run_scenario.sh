@@ -65,7 +65,18 @@ else
   xvfb-run -a -s "-screen 0 1280x720x24" \
     godot --path "$ROOT/game" --audio-driver Dummy --rendering-method "$RENDERER" "${DRIVER[@]}" \
     --fixed-fps "$FPS" --resolution 960x540 "${MOVIE[@]}" "${SCENE[@]}" \
-    -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1
+    -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1 &
+  GODOT=$!
+  while kill -0 "$GODOT" 2>/dev/null && ! grep -q "^harness: done" "$OUT/godot.log"; do sleep 1; done
+  for _ in $(seq "${EXIT_GRACE_S:-10}"); do kill -0 "$GODOT" 2>/dev/null || break; sleep 1; done
+  if kill -0 "$GODOT" 2>/dev/null; then
+    echo "== $NAME: le moteur ne quitte pas après la fin du scénario, arrêté (résultat lu dans report.json)"
+    pkill -KILL -P "$GODOT" 2>/dev/null; kill -KILL "$GODOT" 2>/dev/null
+    wait "$GODOT" 2>/dev/null
+    python3 -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1]))["passed"] else 1)' "$OUT/report.json"
+  else
+    wait "$GODOT"
+  fi
 fi
 CODE=$?
 END=$(date +%s.%N)

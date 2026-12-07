@@ -109,6 +109,7 @@ func _process(delta: float) -> void:
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
 	hud.show_work(state.get("work", false), state.get("station", ""), state.get("steps", []))
+	hud.minigame.set_alone(state.get("alone", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
 	hud.show_clues_found(state.get("clues", 0))
@@ -137,13 +138,8 @@ func hud_state(character: Character) -> Dictionary:
 	var clues := clue_board.summary(character)
 	state["clues"] = clue_board.found_count(character)
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
-	var station := task_board.station_in_reach(character)
-	state["work"] = not station.is_empty()
-	if task_board.has_minigame(station):
-		state["station"] = station
-		state["steps"] = [
-			task_board.steps_done(character, station), TaskBoard.MINIGAME_STEPS[station]
-		]
+	state["work"] = not task_board.station_in_reach(character).is_empty()
+	state.merge(task_board.minigame_state(character))
 	state["pending"] = task_board.pending(character)
 	state["role_card"] = game_match.role_card(character)
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())

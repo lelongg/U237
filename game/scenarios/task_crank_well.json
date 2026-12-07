@@ -1,0 +1,680 @@
+{
+ "name": "task_crank_well",
+ "description": "Mini-jeu « Remonter le puits » (tâche à deux, lancer avec --touch-ui) : seul au poste, le mini-jeu attend qu'on vienne ; un autre personnage arrivé, on tourne la manivelle au doigt, chaque tour remonte le seau. Quatre tours terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "well"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.station",
+   "equals": "well"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.alone",
+   "equals": true
+  },
+  {
+   "at": 46,
+   "do": "screenshot",
+   "name": "01_alone"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_to_task",
+   "args": [
+    "Player",
+    0,
+    true
+   ]
+  },
+  {
+   "at": 70,
+   "do": "assert",
+   "key": "TaskMinigame.alone",
+   "equals": false
+  },
+  {
+   "at": 80,
+   "do": "touch",
+   "x": 728,
+   "y": 320,
+   "pressed": true
+  },
+  {
+   "at": 81,
+   "do": "drag",
+   "x": 721,
+   "y": 354,
+   "dx": -7,
+   "dy": 34
+  },
+  {
+   "at": 82,
+   "do": "drag",
+   "x": 702,
+   "y": 384,
+   "dx": -19,
+   "dy": 30
+  },
+  {
+   "at": 83,
+   "do": "drag",
+   "x": 672,
+   "y": 403,
+   "dx": -30,
+   "dy": 19
+  },
+  {
+   "at": 84,
+   "do": "drag",
+   "x": 638,
+   "y": 410,
+   "dx": -34,
+   "dy": 7
+  },
+  {
+   "at": 85,
+   "do": "drag",
+   "x": 604,
+   "y": 403,
+   "dx": -34,
+   "dy": -7
+  },
+  {
+   "at": 86,
+   "do": "drag",
+   "x": 574,
+   "y": 384,
+   "dx": -30,
+   "dy": -19
+  },
+  {
+   "at": 87,
+   "do": "drag",
+   "x": 555,
+   "y": 354,
+   "dx": -19,
+   "dy": -30
+  },
+  {
+   "at": 88,
+   "do": "drag",
+   "x": 548,
+   "y": 320,
+   "dx": -7,
+   "dy": -34
+  },
+  {
+   "at": 89,
+   "do": "drag",
+   "x": 555,
+   "y": 286,
+   "dx": 7,
+   "dy": -34
+  },
+  {
+   "at": 90,
+   "do": "drag",
+   "x": 574,
+   "y": 256,
+   "dx": 19,
+   "dy": -30
+  },
+  {
+   "at": 91,
+   "do": "drag",
+   "x": 604,
+   "y": 237,
+   "dx": 30,
+   "dy": -19
+  },
+  {
+   "at": 92,
+   "do": "drag",
+   "x": 638,
+   "y": 230,
+   "dx": 34,
+   "dy": -7
+  },
+  {
+   "at": 93,
+   "do": "drag",
+   "x": 672,
+   "y": 237,
+   "dx": 34,
+   "dy": 7
+  },
+  {
+   "at": 94,
+   "do": "drag",
+   "x": 702,
+   "y": 256,
+   "dx": 30,
+   "dy": 19
+  },
+  {
+   "at": 95,
+   "do": "drag",
+   "x": 721,
+   "y": 286,
+   "dx": 19,
+   "dy": 30
+  },
+  {
+   "at": 96,
+   "do": "drag",
+   "x": 728,
+   "y": 320,
+   "dx": 7,
+   "dy": 34
+  },
+  {
+   "at": 97,
+   "do": "drag",
+   "x": 721,
+   "y": 354,
+   "dx": -7,
+   "dy": 34
+  },
+  {
+   "at": 98,
+   "do": "drag",
+   "x": 702,
+   "y": 384,
+   "dx": -19,
+   "dy": 30
+  },
+  {
+   "at": 99,
+   "do": "drag",
+   "x": 672,
+   "y": 403,
+   "dx": -30,
+   "dy": 19
+  },
+  {
+   "at": 100,
+   "do": "drag",
+   "x": 638,
+   "y": 410,
+   "dx": -34,
+   "dy": 7
+  },
+  {
+   "at": 101,
+   "do": "drag",
+   "x": 604,
+   "y": 403,
+   "dx": -34,
+   "dy": -7
+  },
+  {
+   "at": 102,
+   "do": "drag",
+   "x": 574,
+   "y": 384,
+   "dx": -30,
+   "dy": -19
+  },
+  {
+   "at": 103,
+   "do": "drag",
+   "x": 555,
+   "y": 354,
+   "dx": -19,
+   "dy": -30
+  },
+  {
+   "at": 104,
+   "do": "drag",
+   "x": 548,
+   "y": 320,
+   "dx": -7,
+   "dy": -34
+  },
+  {
+   "at": 105,
+   "do": "drag",
+   "x": 555,
+   "y": 286,
+   "dx": 7,
+   "dy": -34
+  },
+  {
+   "at": 106,
+   "do": "drag",
+   "x": 574,
+   "y": 256,
+   "dx": 19,
+   "dy": -30
+  },
+  {
+   "at": 107,
+   "do": "drag",
+   "x": 604,
+   "y": 237,
+   "dx": 30,
+   "dy": -19
+  },
+  {
+   "at": 108,
+   "do": "drag",
+   "x": 638,
+   "y": 230,
+   "dx": 34,
+   "dy": -7
+  },
+  {
+   "at": 109,
+   "do": "drag",
+   "x": 672,
+   "y": 237,
+   "dx": 34,
+   "dy": 7
+  },
+  {
+   "at": 110,
+   "do": "drag",
+   "x": 702,
+   "y": 256,
+   "dx": 30,
+   "dy": 19
+  },
+  {
+   "at": 111,
+   "do": "drag",
+   "x": 721,
+   "y": 286,
+   "dx": 19,
+   "dy": 30
+  },
+  {
+   "at": 112,
+   "do": "drag",
+   "x": 728,
+   "y": 320,
+   "dx": 7,
+   "dy": 34
+  },
+  {
+   "at": 113,
+   "do": "drag",
+   "x": 721,
+   "y": 354,
+   "dx": -7,
+   "dy": 34
+  },
+  {
+   "at": 114,
+   "do": "drag",
+   "x": 702,
+   "y": 384,
+   "dx": -19,
+   "dy": 30
+  },
+  {
+   "at": 115,
+   "do": "drag",
+   "x": 673,
+   "y": 403,
+   "dx": -29,
+   "dy": 19
+  },
+  {
+   "at": 116,
+   "do": "drag",
+   "x": 638,
+   "y": 410,
+   "dx": -35,
+   "dy": 7
+  },
+  {
+   "at": 117,
+   "do": "drag",
+   "x": 604,
+   "y": 403,
+   "dx": -34,
+   "dy": -7
+  },
+  {
+   "at": 118,
+   "do": "drag",
+   "x": 574,
+   "y": 384,
+   "dx": -30,
+   "dy": -19
+  },
+  {
+   "at": 119,
+   "do": "drag",
+   "x": 555,
+   "y": 355,
+   "dx": -19,
+   "dy": -29
+  },
+  {
+   "at": 120,
+   "do": "drag",
+   "x": 548,
+   "y": 320,
+   "dx": -7,
+   "dy": -35
+  },
+  {
+   "at": 120,
+   "do": "screenshot",
+   "name": "02_cranking"
+  },
+  {
+   "at": 121,
+   "do": "drag",
+   "x": 555,
+   "y": 286,
+   "dx": 7,
+   "dy": -34
+  },
+  {
+   "at": 122,
+   "do": "drag",
+   "x": 574,
+   "y": 256,
+   "dx": 19,
+   "dy": -30
+  },
+  {
+   "at": 123,
+   "do": "drag",
+   "x": 603,
+   "y": 237,
+   "dx": 29,
+   "dy": -19
+  },
+  {
+   "at": 124,
+   "do": "drag",
+   "x": 638,
+   "y": 230,
+   "dx": 35,
+   "dy": -7
+  },
+  {
+   "at": 125,
+   "do": "drag",
+   "x": 672,
+   "y": 237,
+   "dx": 34,
+   "dy": 7
+  },
+  {
+   "at": 126,
+   "do": "drag",
+   "x": 702,
+   "y": 256,
+   "dx": 30,
+   "dy": 19
+  },
+  {
+   "at": 127,
+   "do": "drag",
+   "x": 721,
+   "y": 285,
+   "dx": 19,
+   "dy": 29
+  },
+  {
+   "at": 128,
+   "do": "drag",
+   "x": 728,
+   "y": 320,
+   "dx": 7,
+   "dy": 35
+  },
+  {
+   "at": 129,
+   "do": "drag",
+   "x": 721,
+   "y": 354,
+   "dx": -7,
+   "dy": 34
+  },
+  {
+   "at": 130,
+   "do": "drag",
+   "x": 702,
+   "y": 384,
+   "dx": -19,
+   "dy": 30
+  },
+  {
+   "at": 131,
+   "do": "drag",
+   "x": 673,
+   "y": 403,
+   "dx": -29,
+   "dy": 19
+  },
+  {
+   "at": 132,
+   "do": "drag",
+   "x": 638,
+   "y": 410,
+   "dx": -35,
+   "dy": 7
+  },
+  {
+   "at": 133,
+   "do": "drag",
+   "x": 604,
+   "y": 403,
+   "dx": -34,
+   "dy": -7
+  },
+  {
+   "at": 134,
+   "do": "drag",
+   "x": 574,
+   "y": 384,
+   "dx": -30,
+   "dy": -19
+  },
+  {
+   "at": 135,
+   "do": "drag",
+   "x": 555,
+   "y": 355,
+   "dx": -19,
+   "dy": -29
+  },
+  {
+   "at": 136,
+   "do": "drag",
+   "x": 548,
+   "y": 320,
+   "dx": -7,
+   "dy": -35
+  },
+  {
+   "at": 137,
+   "do": "drag",
+   "x": 555,
+   "y": 286,
+   "dx": 7,
+   "dy": -34
+  },
+  {
+   "at": 138,
+   "do": "drag",
+   "x": 574,
+   "y": 256,
+   "dx": 19,
+   "dy": -30
+  },
+  {
+   "at": 139,
+   "do": "drag",
+   "x": 603,
+   "y": 237,
+   "dx": 29,
+   "dy": -19
+  },
+  {
+   "at": 140,
+   "do": "drag",
+   "x": 638,
+   "y": 230,
+   "dx": 35,
+   "dy": -7
+  },
+  {
+   "at": 141,
+   "do": "drag",
+   "x": 672,
+   "y": 237,
+   "dx": 34,
+   "dy": 7
+  },
+  {
+   "at": 142,
+   "do": "drag",
+   "x": 702,
+   "y": 256,
+   "dx": 30,
+   "dy": 19
+  },
+  {
+   "at": 143,
+   "do": "drag",
+   "x": 721,
+   "y": 285,
+   "dx": 19,
+   "dy": 29
+  },
+  {
+   "at": 144,
+   "do": "drag",
+   "x": 728,
+   "y": 320,
+   "dx": 7,
+   "dy": 35
+  },
+  {
+   "at": 145,
+   "do": "drag",
+   "x": 721,
+   "y": 354,
+   "dx": -7,
+   "dy": 34
+  },
+  {
+   "at": 146,
+   "do": "drag",
+   "x": 702,
+   "y": 384,
+   "dx": -19,
+   "dy": 30
+  },
+  {
+   "at": 147,
+   "do": "drag",
+   "x": 673,
+   "y": 403,
+   "dx": -29,
+   "dy": 19
+  },
+  {
+   "at": 148,
+   "do": "drag",
+   "x": 638,
+   "y": 410,
+   "dx": -35,
+   "dy": 7
+  },
+  {
+   "at": 149,
+   "do": "drag",
+   "x": 604,
+   "y": 403,
+   "dx": -34,
+   "dy": -7
+  },
+  {
+   "at": 150,
+   "do": "touch",
+   "x": 604,
+   "y": 403,
+   "pressed": false
+  },
+  {
+   "at": 190,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 190,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 190,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 190,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 195,
+   "do": "quit"
+  }
+ ]
+}

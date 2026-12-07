@@ -19,7 +19,19 @@ const STATIONS := {
 }
 const SHARED_STATIONS := ["cart", "well", "woodpile"]
 const LUEUR_STATIONS := ["miner", "apothecary", "cart"]
-const MINIGAME_STEPS := {"miner": 6}
+const MINIGAME_STEPS := {
+	"miner": 6,
+	"apothecary": 6,
+	"villager": 5,
+	"seer": 3,
+	"little_girl": 3,
+	"guard": 5,
+	"bellringer": 4,
+	"hunter": 3,
+	"well": 4,
+	"woodpile": 4,
+	"cart": 5,
+}
 
 @export var work_seconds := 6.0
 @export var shared_work_seconds := 5.0
@@ -36,6 +48,7 @@ var _working := {}
 var _lueur: Array[Character] = []
 var _last_step := {}
 var _step_tokens := {}
+var _crews := {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -55,18 +68,28 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	for gone in _tasks.keys().filter(func(c: Variant) -> bool: return not is_instance_valid(c)):
 		_tasks.erase(gone)
+	for character: Character in _tasks:
+		var waiting := station_in_reach(character)
+		if (
+			waiting in SHARED_STATIONS
+			and has_minigame(waiting)
+			and character.has_node("PlayerInput")
+		):
+			_working[character] = waiting
 	var by_station := {}
 	for character: Character in _working:
 		var id: String = _working[character]
 		by_station[id] = by_station.get(id, []) + [character]
 	_working.clear()
+	_crews = by_station
 	for id: String in by_station:
 		var station: TaskStation = _stations[id]
 		var workers: Array = by_station[id]
 		if workers.size() < station.workers_needed:
 			continue
 		for character: Character in workers:
-			_advance(character, id, delta)
+			if id in pending(character) and not _plays_minigame(character, id):
+				_advance(character, id, delta)
 	_refresh_highlights()
 
 
@@ -81,16 +104,8 @@ func deal(characters: Array[Character], seed_value: int) -> void:
 		_tasks[c] = {own: 0.0}
 		if role:
 			role.charged = false
-	var shuffled := living.duplicate()
-	for i in range(shuffled.size() - 1, 0, -1):
-		var j := _rng.randi_range(0, i)
-		var swap: Character = shuffled[i]
-		shuffled[i] = shuffled[j]
-		shuffled[j] = swap
-	for pair in shuffled.size() / 2:
-		var shared: String = SHARED_STATIONS[pair % SHARED_STATIONS.size()]
-		_tasks[shuffled[pair * 2]][shared] = 0.0
-		_tasks[shuffled[pair * 2 + 1]][shared] = 0.0
+	for c: Character in living:
+		_tasks[c][SHARED_STATIONS[_rng.randi() % SHARED_STATIONS.size()]] = 0.0
 
 
 func set_day(value: bool) -> void:
@@ -100,7 +115,9 @@ func set_day(value: bool) -> void:
 
 func work(character: Character) -> bool:
 	var id := station_in_reach(character)
-	if id.is_empty() or (has_minigame(id) and character.has_node("PlayerInput")):
+	if id.is_empty():
+		id = shared_in_reach(character)
+	if id.is_empty() or _plays_minigame(character, id):
 		return false
 	_working[character] = id
 	return true
@@ -110,6 +127,8 @@ func step(character: Character, id: String) -> bool:
 	if not has_minigame(id) or not _in_reach(character, id) or id not in pending(character):
 		return false
 	var now := Time.get_ticks_msec() / 1000.0
+	if _stations[id].workers_needed > 1 and not _has_partner(character, id):
+		return false
 	var since: float = now - _last_step.get(character, -INF)
 	var tokens := minf(
 		step_burst, _step_tokens.get(character, step_burst) + since / min_step_seconds
@@ -127,10 +146,15 @@ func has_minigame(id: String) -> bool:
 	return MINIGAME_STEPS.has(id)
 
 
-func steps_done(character: Character, id: String) -> int:
+func minigame_state(character: Character) -> Dictionary:
+	var id := station_in_reach(character)
 	if not has_minigame(id):
-		return 0
-	return mini(floori(progress(character, id) * MINIGAME_STEPS[id] + 0.01), MINIGAME_STEPS[id])
+		return {}
+	return {
+		"station": id,
+		"steps": [_steps_done(character, id), MINIGAME_STEPS[id]],
+		"alone": _stations[id].workers_needed > 1 and not _has_partner(character, id),
+	}
 
 
 func has_lueur(character: Character) -> bool:
@@ -142,6 +166,23 @@ func station_in_reach(character: Character) -> String:
 		return ""
 	for id in pending(character):
 		if _in_reach(character, id):
+			return id
+	return ""
+
+
+func shared_in_reach(character: Character) -> String:
+	for id: String in SHARED_STATIONS:
+		if _in_reach(character, id):
+			return id
+	return ""
+
+
+func help_wanted(helper: Character) -> String:
+	for id: String in _crews:
+		var others: Array = _crews[id].filter(func(c: Character) -> bool: return c != helper)
+		if others.is_empty() or others.size() >= _stations[id].workers_needed:
+			continue
+		if others.any(func(c: Character) -> bool: return id in pending(c)):
 			return id
 	return ""
 
@@ -159,13 +200,6 @@ func station_position(id: String) -> Vector3:
 	return (_stations[id] as TaskStation).global_position
 
 
-func partner_of(character: Character, id: String) -> Character:
-	for other: Variant in _tasks:
-		if is_instance_valid(other) and other != character and _tasks[other].has(id):
-			return other
-	return null
-
-
 func progress(character: Character, id: String) -> float:
 	return clampf(_tasks.get(character, {}).get(id, 0.0) / _duration(id), 0.0, 1.0)
 
@@ -178,9 +212,8 @@ func summary(character: Character) -> String:
 	for id: String in tasks:
 		var done: bool = tasks[id] >= _duration(id)
 		var line := "%s %s" % ["✓" if done else "○", _stations[id].title]
-		var partner := partner_of(character, id)
-		if partner:
-			line += " (avec %s)" % partner.display_name
+		if _stations[id].workers_needed > 1:
+			line += " (à deux)"
 		if not done and tasks[id] > 0.0:
 			line += " %d %%" % roundi(progress(character, id) * 100)
 		lines.append(line)
@@ -205,7 +238,7 @@ func move_to_task(character_name: String, index: int, with_partner := false) -> 
 		var id: String = _tasks[character].keys()[index]
 		var spot := station_position(id) + Vector3(1, 1, 0)
 		character.teleport(spot.x, spot.y, spot.z)
-		var partner := partner_of(character, id)
+		var partner := _helper_for(character)
 		if with_partner and partner:
 			partner.teleport(spot.x - 2, spot.y, spot.z)
 
@@ -259,6 +292,28 @@ func _advance(character: Character, id: String, delta: float) -> void:
 	character_notice.emit(character, "Tâche terminée : %s" % _stations[id].title)
 	if pending(character).is_empty():
 		_charge(character)
+
+
+func _steps_done(character: Character, id: String) -> int:
+	return mini(floori(progress(character, id) * MINIGAME_STEPS[id] + 0.01), MINIGAME_STEPS[id])
+
+
+func _plays_minigame(character: Character, id: String) -> bool:
+	return has_minigame(id) and character.has_node("PlayerInput")
+
+
+func _has_partner(character: Character, id: String) -> bool:
+	for other in get_tree().get_nodes_in_group(Character.GROUP):
+		if other != character and _in_reach(other as Character, id):
+			return true
+	return false
+
+
+func _helper_for(character: Character) -> Character:
+	for other: Variant in _tasks:
+		if is_instance_valid(other) and other != character and other.alive:
+			return other
+	return null
 
 
 func _in_reach(character: Character, id: String) -> bool:
