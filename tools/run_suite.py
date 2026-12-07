@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCENARIOS = ROOT / "game" / "scenarios"
+SUITE = ROOT / "tools" / "scenario_suite.json"
+DEFAULT_SECONDS = 300
+SERVER_SUFFIX = "_server"
+CI = os.environ.get("GITHUB_ACTIONS") == "true"
+
+
+def load_suite():
+    suite = json.loads(SUITE.read_text())
+    listed = {arg for entry in suite for arg in entry["run"] if arg.endswith(".json")}
+    for path in sorted(SCENARIOS.glob("*.json")):
+        if path.name not in listed and not path.stem.endswith(SERVER_SUFFIX):
+            suite.append({"name": path.stem, "run": ["run_scenario.sh", path.name]})
+    return suite
+
+
+def check_coverage(suite):
+    listed = {arg for entry in suite for arg in entry["run"] if arg.endswith(".json")}
+    orphans = sorted(p.name for p in SCENARIOS.glob(f"*{SERVER_SUFFIX}.json") if p.name not in listed)
+    unknown = sorted(name for name in listed if not (SCENARIOS / name).exists())
+    for name in orphans:
+        print(f"scénario serveur lancé par aucune entrée de tools/scenario_suite.json : {name}", file=sys.stderr)
+    for name in unknown:
+        print(f"scénario introuvable dans game/scenarios : {name}", file=sys.stderr)
+    return not orphans and not unknown
+
+
+def shard(suite, k, n):
+    loads = [0] * n
+    parts = [[] for _ in range(n)]
+    for entry in sorted(suite, key=lambda e: -e.get("ci_seconds", DEFAULT_SECONDS)):
+        i = loads.index(min(loads))
+        parts[i].append(entry["name"])
+        loads[i] += entry.get("ci_seconds", DEFAULT_SECONDS)
+    return [e for e in suite if e["name"] in parts[k - 1]]
+
+
+def command(entry, video):
+    tool, *args = entry["run"]
+    args = [str(SCENARIOS / a) if a.endswith(".json") else a for a in args]
+    if video:
+        args.append("--video")
+    return [str(ROOT / "tools" / tool), *args]
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Lance la batterie de scénarios de tools/scenario_suite.json.")
+    parser.add_argument("names", nargs="*", help="entrées à lancer (toutes par défaut)")
+    parser.add_argument("--shard", help="K/N : ne lance que la K-ième part sur N")
+    parser.add_argument("--video", action="store_true")
+    parser.add_argument("--check", action="store_true", help="vérifie seulement la liste (fichiers présents, scénarios serveur lancés)")
+    parser.add_argument("--list", action="store_true")
+    opts = parser.parse_args()
+
+    suite = load_suite()
+    if not check_coverage(suite):
+        return 1
+    if opts.check:
+        return 0
+    if opts.names:
+        known = {e["name"] for e in suite}
+        bad = [n for n in opts.names if n not in known]
+        if bad:
+            print(f"entrées inconnues : {', '.join(bad)}", file=sys.stderr)
+            return 2
+        suite = [e for e in suite if e["name"] in opts.names]
+    if opts.shard:
+        k, n = (int(x) for x in opts.shard.split("/"))
+        suite = shard(suite, k, n)
+    if opts.list:
+        for entry in suite:
+            print(entry["name"])
+        return 0
+
+    results = []
+    for entry in suite:
+        if CI:
+            print(f"::group::{entry['name']}", flush=True)
+        start = time.monotonic()
+        code = subprocess.call(command(entry, opts.video), cwd=ROOT)
+        seconds = round(time.monotonic() - start, 1)
+        if CI:
+            print("::endgroup::", flush=True)
+        results.append({"name": entry["name"], "passed": code == 0, "seconds": seconds})
+        print(f"{'OK  ' if code == 0 else 'FAIL'} {entry['name']} ({seconds} s)", flush=True)
+        out = ROOT / "out"
+        out.mkdir(exist_ok=True)
+        (out / "suite_summary.json").write_text(json.dumps(results, indent=2))
+
+    failed = [r["name"] for r in results if not r["passed"]]
+    print(f"== {len(results) - len(failed)}/{len(results)} entrées passées")
+    if failed:
+        print(f"== échecs : {', '.join(failed)}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
