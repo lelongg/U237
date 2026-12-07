@@ -25,6 +25,7 @@ const MINIGAME_STEPS := {"miner": 6}
 @export var shared_work_seconds := 5.0
 @export var work_radius := 1.8
 @export var min_step_seconds := 0.2
+@export var step_burst := 3.0
 
 var day := false
 var highlighted: Array[String] = []
@@ -34,6 +35,7 @@ var _tasks := {}
 var _working := {}
 var _lueur: Array[Character] = []
 var _last_step := {}
+var _step_tokens := {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -108,9 +110,15 @@ func step(character: Character, id: String) -> bool:
 	if not has_minigame(id) or not _in_reach(character, id) or id not in pending(character):
 		return false
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - _last_step.get(character, -INF) < min_step_seconds:
-		return false
+	var since: float = now - _last_step.get(character, -INF)
+	var tokens := minf(
+		step_burst, _step_tokens.get(character, step_burst) + since / min_step_seconds
+	)
 	_last_step[character] = now
+	if tokens < 1.0:
+		_step_tokens[character] = tokens
+		return false
+	_step_tokens[character] = tokens - 1.0
 	_advance(character, id, _duration(id) / MINIGAME_STEPS[id] + 0.001)
 	return true
 
