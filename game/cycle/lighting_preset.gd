@@ -15,3 +15,7 @@ extends Resource
 @export var volumetric_fog_density := 0.0
 @export var torch_energy := 0.0
 @export var window_glow := 0.0
+@export var mist_color := Color(0.5, 0.52, 0.55)
+@export_range(0.0, 1.0) var mist_opacity := 0.0
+@export_range(0.0, 1.0) var dust := 0.0
+@export var exposure := 1.1

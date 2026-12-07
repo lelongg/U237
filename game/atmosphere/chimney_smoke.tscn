@@ -1,0 +1,55 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="Gradient" id="puff_gradient"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff_texture"]
+gradient = SubResource("puff_gradient")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="puff_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("puff_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="puff_quad"]
+material = SubResource("puff_material")
+
+[sub_resource type="Curve" id="puff_scale"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="puff_colors"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.32, 0.31, 0.3, 0, 0.36, 0.35, 0.34, 0.35, 0.45, 0.45, 0.46, 0)
+
+[node name="ChimneySmoke" type="CPUParticles3D"]
+amount = 8
+lifetime = 6.0
+preprocess = 6.0
+randomness = 0.5
+mesh = SubResource("puff_quad")
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(0.3, 1, 0)
+spread = 10.0
+gravity = Vector3(0.25, 0.12, 0.1)
+initial_velocity_min = 0.35
+initial_velocity_max = 0.6
+angular_velocity_min = -20.0
+angular_velocity_max = 20.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("puff_scale")
+color_ramp = SubResource("puff_colors")

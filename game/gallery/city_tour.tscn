@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://atmosphere/atmosphere.tscn" id="atmo1"]
+[ext_resource type="PackedScene" path="res://atmosphere/film.tscn" id="atmo2"]
 [ext_resource type="Script" path="res://gallery/city_tour.gd" id="1"]
 [ext_resource type="Script" path="res://district/district.gd" id="2"]
 [ext_resource type="Script" path="res://cycle/phase_lighting.gd" id="3"]
@@ -19,13 +21,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
 shadow_enabled = true
 directional_shadow_max_distance = 60.0
 
+[node name="Atmosphere" parent="." instance=ExtResource("atmo1")]
+
+[node name="Film" parent="." instance=ExtResource("atmo2")]
+
 [node name="District" type="Node3D" parent="."]
 script = ExtResource("2")
 
-[node name="PhaseLighting" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment", "glow_root")]
+[node name="PhaseLighting" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment", "glow_root", "atmosphere")]
 script = ExtResource("3")
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
+atmosphere = NodePath("../Atmosphere")
 glow_root = NodePath("../District")
 day = ExtResource("4")
 night = ExtResource("5")
