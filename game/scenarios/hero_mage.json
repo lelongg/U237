@@ -1,0 +1,321 @@
+{
+ "name": "hero_mage",
+ "description": "Mage modernisé (elfe, corps Quaternius UBC, robe bleu nuit cuite en atlas avec sceau doré au dos, une seule jupe drapée sur ressorts, grimoire à la hanche) : cinq faces, visage, jour et nuit, et en marche.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 8,
+   "do": "call",
+   "node": ".",
+   "method": "solo",
+   "args": [
+    "Mage"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    0,
+    4.6
+   ]
+  },
+  {
+   "at": 16,
+   "do": "screenshot",
+   "name": "day_mage_front"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 26,
+   "do": "screenshot",
+   "name": "day_mage_q34"
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    90,
+    4.6
+   ]
+  },
+  {
+   "at": 36,
+   "do": "screenshot",
+   "name": "day_mage_side"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    180,
+    4.6
+   ]
+  },
+  {
+   "at": 46,
+   "do": "screenshot",
+   "name": "day_mage_back"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    270,
+    4.6
+   ]
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "day_mage_side_l"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    25,
+    1.5
+   ]
+  },
+  {
+   "at": 66,
+   "do": "screenshot",
+   "name": "day_mage_face"
+  },
+  {
+   "at": 70,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mage",
+    0,
+    4.6
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "night_mage_front"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mage",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "night_mage_q34"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mage",
+    90,
+    4.6
+   ]
+  },
+  {
+   "at": 96,
+   "do": "screenshot",
+   "name": "night_mage_side"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mage",
+    180,
+    4.6
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "night_mage_back"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mage",
+    270,
+    4.6
+   ]
+  },
+  {
+   "at": 116,
+   "do": "screenshot",
+   "name": "night_mage_side_l"
+  },
+  {
+   "at": 120,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mage",
+    25,
+    1.5
+   ]
+  },
+  {
+   "at": 126,
+   "do": "screenshot",
+   "name": "night_mage_face"
+  },
+  {
+   "at": 130,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Walk",
+    0.4
+   ]
+  },
+  {
+   "at": 132,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 138,
+   "do": "screenshot",
+   "name": "day_mage_walk"
+  },
+  {
+   "at": 142,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    90,
+    4.6
+   ]
+  },
+  {
+   "at": 148,
+   "do": "screenshot",
+   "name": "day_mage_walk_side"
+  },
+  {
+   "at": 152,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    15,
+    1.1,
+    0.2
+   ]
+  },
+  {
+   "at": 158,
+   "do": "screenshot",
+   "name": "day_mage_hands"
+  },
+  {
+   "at": 162,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mage",
+    150,
+    1.0,
+    0.3
+   ]
+  },
+  {
+   "at": 168,
+   "do": "screenshot",
+   "name": "day_mage_cloth"
+  },
+  {
+   "at": 172,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 172,
+   "do": "assert",
+   "key": "AssetGallery.cast_animation",
+   "equals": "Walk"
+  },
+  {
+   "at": 172,
+   "do": "assert",
+   "key": "AssetGallery.detail.Mage",
+   "equals": true
+  },
+  {
+   "at": 174,
+   "do": "quit"
+  }
+ ]
+}
