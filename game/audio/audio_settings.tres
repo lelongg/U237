@@ -1,0 +1,208 @@
+[gd_resource type="Resource" script_class="AudioSettings" format=3]
+
+[ext_resource type="Script" path="res://audio/audio_settings.gd" id="1"]
+[ext_resource type="Script" path="res://audio/sound_cue.gd" id="cue"]
+[ext_resource type="AudioStream" path="res://assets/sounds/amb_council.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/amb_day.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/sounds/amb_night.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_attack.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_bell.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_crow_1.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_crow_2.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_growl_1.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_growl_2.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_growl_3.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_ignite.ogg" id="ignite"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_scream.ogg" id="scream"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_mue.ogg" id="12"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_rat_1.ogg" id="13"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_rat_2.ogg" id="14"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_rat_3.ogg" id="15"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_shot.ogg" id="16"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_step_1.ogg" id="17"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_step_2.ogg" id="18"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_step_3.ogg" id="19"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_step_4.ogg" id="20"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_step_5.ogg" id="21"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_step_6.ogg" id="22"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ui_click.ogg" id="23"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ui_notice.ogg" id="24"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ui_vote.ogg" id="25"]
+
+[sub_resource type="Resource" id="step"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22")])
+bus = &"Effets"
+volume_db = -12.0
+pitch = 1.0
+pitch_jitter = 0.08
+unit_size = 4.0
+max_distance = 25.0
+
+[sub_resource type="Resource" id="monster_step"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22")])
+bus = &"Effets"
+volume_db = -6.0
+pitch = 0.6
+pitch_jitter = 0.05
+unit_size = 6.0
+max_distance = 35.0
+
+[sub_resource type="Resource" id="mue"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("12")])
+bus = &"Effets"
+volume_db = -5.0
+pitch = 1.0
+pitch_jitter = 0.0
+unit_size = 8.0
+max_distance = 35.0
+
+[sub_resource type="Resource" id="growl"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bus = &"Effets"
+volume_db = -3.0
+pitch = 0.9
+pitch_jitter = 0.1
+unit_size = 8.0
+max_distance = 35.0
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("5")])
+bus = &"Effets"
+volume_db = -2.0
+pitch = 1.0
+pitch_jitter = 0.05
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("16")])
+bus = &"Effets"
+volume_db = 0.0
+pitch = 1.0
+pitch_jitter = 0.0
+unit_size = 15.0
+max_distance = 60.0
+
+[sub_resource type="Resource" id="ignite"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("ignite")])
+bus = &"Effets"
+volume_db = -2.0
+pitch = 1.0
+pitch_jitter = 0.0
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="scream"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("scream")])
+bus = &"Effets"
+volume_db = -7.0
+pitch = 1.0
+pitch_jitter = 0.05
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="bell"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("6")])
+bus = &"Effets"
+volume_db = -8.0
+pitch = 1.0
+pitch_jitter = 0.0
+unit_size = 15.0
+max_distance = 0.0
+
+[sub_resource type="Resource" id="crow"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("7"), ExtResource("8")])
+bus = &"Ambiance"
+volume_db = -12.0
+pitch = 1.0
+pitch_jitter = 0.1
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="rat"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("13"), ExtResource("14"), ExtResource("15")])
+bus = &"Ambiance"
+volume_db = -16.0
+pitch = 1.0
+pitch_jitter = 0.15
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="ui_click"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("23")])
+bus = &"Effets"
+volume_db = -6.0
+pitch = 1.0
+pitch_jitter = 0.05
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="ui_vote"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("25")])
+bus = &"Effets"
+volume_db = -6.0
+pitch = 1.0
+pitch_jitter = 0.0
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="ui_notice"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("24")])
+bus = &"Effets"
+volume_db = -8.0
+pitch = 1.0
+pitch_jitter = 0.0
+unit_size = 10.0
+max_distance = 40.0
+
+[resource]
+script = ExtResource("1")
+bus_volumes_db = Dictionary[StringName, float]({
+&"Ambiance": -4.0,
+&"Effets": -3.0,
+&"Master": 0.0,
+&"Musique": 0.0
+})
+cues = Dictionary[StringName, ExtResource("cue")]({
+&"step": SubResource("step"),
+&"monster_step": SubResource("monster_step"),
+&"mue": SubResource("mue"),
+&"growl": SubResource("growl"),
+&"attack": SubResource("attack"),
+&"shot": SubResource("shot"),
+&"bell": SubResource("bell"),
+&"scream": SubResource("scream"),
+&"ignite": SubResource("ignite"),
+&"crow": SubResource("crow"),
+&"rat": SubResource("rat"),
+&"ui_click": SubResource("ui_click"),
+&"ui_vote": SubResource("ui_vote"),
+&"ui_notice": SubResource("ui_notice")
+})
+ambiences = Dictionary[StringName, AudioStream]({
+&"day": ExtResource("3"),
+&"night": ExtResource("4"),
+&"council": ExtResource("2")
+})
+ambience_volume_db = -6.0
+crossfade_seconds = 3.0
+stingers = Dictionary[StringName, StringName]({
+&"day": &"crow",
+&"night": &"rat"
+})
+stinger_min_seconds = 6.0
+stinger_max_seconds = 16.0
