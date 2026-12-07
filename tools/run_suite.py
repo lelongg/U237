@@ -91,14 +91,21 @@ def main():
         seconds = round(time.monotonic() - start, 1)
         if CI:
             print("::endgroup::", flush=True)
-        results.append({"name": entry["name"], "passed": code == 0, "seconds": seconds})
-        print(f"{'OK  ' if code == 0 else 'FAIL'} {entry['name']} ({seconds} s)", flush=True)
+        result = {"name": entry["name"], "passed": code == 0, "seconds": seconds}
+        if "quarantine" in entry:
+            result["quarantine"] = entry["quarantine"]
+        results.append(result)
+        label = "OK  " if code == 0 else ("QUAR" if "quarantine" in entry else "FAIL")
+        print(f"{label} {entry['name']} ({seconds} s)", flush=True)
         out = ROOT / "out"
         out.mkdir(exist_ok=True)
         (out / "suite_summary.json").write_text(json.dumps(results, indent=2))
 
-    failed = [r["name"] for r in results if not r["passed"]]
-    print(f"== {len(results) - len(failed)}/{len(results)} entrées passées")
+    failed = [r["name"] for r in results if not r["passed"] and "quarantine" not in r]
+    quarantined = [f"{r['name']} ({r['quarantine']})" for r in results if not r["passed"] and "quarantine" in r]
+    print(f"== {sum(r['passed'] for r in results)}/{len(results)} entrées passées")
+    if quarantined:
+        print(f"== échecs en quarantaine, non bloquants : {', '.join(quarantined)}")
     if failed:
         print(f"== échecs : {', '.join(failed)}")
     return 1 if failed else 0
