@@ -4,9 +4,9 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.affinity import rotate, translate
 from shapely.ops import unary_union
 
-SEWER_FLOOR = -3.0
-SEWER_HEIGHT = 2.4
-SEWER_WIDTH = 2.6
+TUNNEL_FLOOR = -3.0
+TUNNEL_HEIGHT = 2.4
+TUNNEL_WIDTH = 2.6
 STAIR_WIDTH = 1.4
 STAIR_RUN = 5.0
 PARAPET = 0.9
@@ -20,12 +20,12 @@ STAIRS = {
     "rue_de_la_mine": ((-11.1, -20.8), (-0.4, -0.916)),
     "quai": ((29.0, -4.0), (0.0, -1.0)),
 }
-SEWER_LINES = [
+TUNNEL_LINES = [
     ["rue_de_la_mine", (-13.6, -26.5), (-21.0, -14.0), (-21.0, 5.7), (-17.5, 5.7), "rue_basse"],
     [(-21.0, 5.7), (-21.0, 10.5), (8.0, 10.5), (25.0, -9.5), (29.0, -9.5), "quai"],
 ]
 OUTLET = ((29.0, -9.5), (31.2, -9.5))
-SEWER_LIGHTS = [(-21.0, -2.0), (-5.0, 10.5), (17.0, 0.0), (-17.5, -20.0)]
+TUNNEL_LIGHTS = [(-21.0, -2.0), (-5.0, 10.5), (17.0, 0.0), (-17.5, -20.0)]
 
 MINE_PORTAL_WIDTH = 3.2
 MINE_HEIGHT = 3.2
@@ -56,8 +56,8 @@ def stair_shaft(name):
     return _rect(top, bottom, STAIR_WIDTH)
 
 
-def sewer_lines():
-    return [[stair(p)[1] if isinstance(p, str) else p for p in raw] for raw in SEWER_LINES]
+def tunnel_lines():
+    return [[stair(p)[1] if isinstance(p, str) else p for p in raw] for raw in TUNNEL_LINES]
 
 
 def _bottoms():
@@ -68,20 +68,27 @@ def _is_bottom(p):
     return any(math.hypot(p[0] - b[0], p[1] - b[1]) < 0.01 for b in _bottoms())
 
 
-def sewer_floor_plan():
+def _into_shaft(p, other):
+    if not _is_bottom(p):
+        return p
+    length = math.hypot(p[0] - other[0], p[1] - other[1])
+    return (p[0] + (p[0] - other[0]) / length * 0.5, p[1] + (p[1] - other[1]) / length * 0.5)
+
+
+def tunnel_floor_plan():
     parts = []
-    for pts in sewer_lines():
+    for pts in tunnel_lines():
         for a, b in zip(pts, pts[1:]):
-            parts.append(_rect(a, b, SEWER_WIDTH))
+            parts.append(_rect(_into_shaft(a, b), _into_shaft(b, a), TUNNEL_WIDTH))
         for p in pts:
             if not _is_bottom(p):
-                parts.append(Point(p).buffer(SEWER_WIDTH / 2, cap_style="square"))
-    parts.append(_rect(OUTLET[0], OUTLET[1], SEWER_WIDTH))
+                parts.append(Point(p).buffer(TUNNEL_WIDTH / 2, cap_style="square"))
+    parts.append(_rect(OUTLET[0], OUTLET[1], TUNNEL_WIDTH))
     corridor = unary_union(parts)
     shafts = unary_union([stair_shaft(n) for n in STAIRS])
     for n in STAIRS:
         top, bottom, d = stair(n)
-        corridor = corridor.difference(_rect(top, (bottom[0] - d[0] * 0.01, bottom[1] - d[1] * 0.01), SEWER_WIDTH + 1.0))
+        corridor = corridor.difference(_rect(top, (bottom[0] - d[0] * 0.5, bottom[1] - d[1] * 0.5), TUNNEL_WIDTH + 1.0))
     return corridor, shafts
 
 
@@ -121,58 +128,58 @@ def _square(p, size, y0, y1):
     return [round(p[0], 3), round((y0 + y1) / 2, 3), round(p[1], 3), size, round(y1 - y0, 3), size, 0.0, 0.0]
 
 
-def sewers():
-    corridor, shafts = sewer_floor_plan()
+def tunnels():
+    corridor, shafts = tunnel_floor_plan()
     plan = unary_union([corridor, shafts])
-    ceiling = SEWER_FLOOR + SEWER_HEIGHT
+    ceiling = TUNNEL_FLOOR + TUNNEL_HEIGHT
     solids, floors, ceilings, parapets, ramps, indoor = [], [], [], [], [], []
     for a, b in _edges(plan):
         mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         on_shaft = shafts.boundary.distance(mid) < 0.02
         top_edge = any(Point(stair(n)[0]).distance(mid) < 0.05 for n in STAIRS)
         if top_edge:
-            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_TOP - 0.02))
+            solids.append(_wall(a, b, plan, TUNNEL_FLOOR - 0.5, GROUND_TOP - 0.02))
         elif on_shaft:
-            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_TOP + PARAPET, 0.25))
+            solids.append(_wall(a, b, plan, TUNNEL_FLOOR - 0.5, GROUND_TOP + PARAPET, 0.25))
             parapets.append(solids[-1])
         else:
-            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_BOTTOM))
-    for pts in sewer_lines():
+            solids.append(_wall(a, b, plan, TUNNEL_FLOOR - 0.5, GROUND_BOTTOM))
+    for pts in tunnel_lines():
         for a, b in zip(pts, pts[1:]):
-            floors.append(_flat(a, b, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
-            ceilings.append(_flat(a, b, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
-            indoor.append(_flat(a, b, SEWER_WIDTH, SEWER_FLOOR, ceiling))
+            floors.append(_flat(_into_shaft(a, b), _into_shaft(b, a), TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
+            ceilings.append(_flat(a, b, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
+            indoor.append(_flat(a, b, TUNNEL_WIDTH, TUNNEL_FLOOR, ceiling))
         for p in pts:
             if not _is_bottom(p):
-                floors.append(_square(p, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
-                ceilings.append(_square(p, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
-    floors.append(_flat(*OUTLET, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
-    ceilings.append(_flat(*OUTLET, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
+                floors.append(_square(p, TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
+                ceilings.append(_square(p, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
+    floors.append(_flat(*OUTLET, TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
+    ceilings.append(_flat(*OUTLET, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
     for n in STAIRS:
         top, bottom, d = stair(n)
-        drop = GROUND_TOP - SEWER_FLOOR
+        drop = GROUND_TOP - TUNNEL_FLOOR
         slope = math.hypot(STAIR_RUN, drop)
         pitch = math.atan2(drop, STAIR_RUN)
         t = 0.3
         nx, ny = math.sin(pitch), math.cos(pitch)
         cx = (top[0] + bottom[0]) / 2 - d[0] * nx * t / 2
         cz = (top[1] + bottom[1]) / 2 - d[1] * nx * t / 2
-        cy = (GROUND_TOP + SEWER_FLOOR) / 2 - ny * t / 2
+        cy = (GROUND_TOP + TUNNEL_FLOOR) / 2 - ny * t / 2
         yaw = math.atan2(-d[0], -d[1])
         ramps.append([round(cx, 3), round(cy, 3), round(cz, 3), STAIR_WIDTH, t, round(slope + 0.2, 3), round(yaw, 4), round(-pitch, 4)])
-    outlet_grate = [OUTLET[1][0] - 0.1, SEWER_FLOOR + SEWER_HEIGHT / 2, OUTLET[1][1], 0.2, SEWER_HEIGHT, SEWER_WIDTH, 0.0, 0.0]
+    rubble = [OUTLET[1][0] - 0.8, TUNNEL_FLOOR + TUNNEL_HEIGHT / 2, OUTLET[1][1], 1.6, TUNNEL_HEIGHT, TUNNEL_WIDTH, 0.0, 0.0]
     return {
         "ground": ground_boxes(),
-        "solids": solids + floors + ceilings + ramps + [outlet_grate],
+        "solids": solids + floors + ceilings + ramps + [rubble],
         "parapets": parapets,
         "ramps": ramps,
         "floors": floors,
         "ceilings": ceilings,
         "indoor": indoor,
         "holes": [[[round(x, 3), round(z, 3)] for x, z in stair_shaft(n).exterior.coords[:4]] for n in STAIRS],
-        "lights": [[x, SEWER_FLOOR + 2.0, z] for x, z in SEWER_LIGHTS],
+        "lights": [[x, TUNNEL_FLOOR + 2.0, z] for x, z in TUNNEL_LIGHTS],
         "stairs": {n: {"top": stair(n)[0], "bottom": stair(n)[1], "dir": stair(n)[2]} for n in STAIRS},
-        "lines": sewer_lines(),
+        "lines": tunnel_lines(),
         "outlet": OUTLET,
     }
 

@@ -20,6 +20,7 @@ var working := false
 var yaw := 0.0
 var pitch := -0.47
 var indoor := false
+var underground := false
 
 var _camera_touches := {}
 var _screen_history: Array[Vector2] = []
@@ -32,6 +33,7 @@ var _last_distance := -1.0
 var _last_usec := 0
 var _last_origin := Vector3.ZERO
 var _speeds: Array[float] = []
+var _areas := {}
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -54,6 +56,15 @@ func _process(delta: float) -> void:
 	var distance := indoor_distance if indoor else outdoor_distance
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
 	_measure_smoothness()
+
+
+func set_area(area: Node, inside: bool, is_underground: bool) -> void:
+	if inside:
+		_areas[area] = is_underground
+	else:
+		_areas.erase(area)
+	indoor = not _areas.is_empty()
+	underground = _areas.values().has(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -121,6 +132,7 @@ func dump_extra() -> Dictionary:
 			"position": Character.vec_to_array(camera.global_position),
 			"yaw": snappedf(yaw, 0.01),
 			"indoor": indoor,
+			"underground": underground,
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
 			"inside_geometry": not inside.is_empty(),

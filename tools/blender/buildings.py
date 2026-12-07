@@ -432,8 +432,9 @@ def finish_building(name, file_name, budget, ground_dark=0.45, height=2.5):
     export(out_dir, file_name, budget)
 
 
-def arch_window(b, f, s, z, w, h, mat="glass", depth=0.02, trim="stone"):
-    b.box(f.at(s, z + h / 2, depth), _sized(f, w, h, 0.04), mat)
+def arch_window(b, f, s, z, w, h, mat="glass", depth=0.02, trim="stone", panel=True):
+    if panel:
+        b.box(f.at(s, z + h / 2, depth), _sized(f, w, h, 0.04), mat)
     r = w / 2 + 0.12
     steps = 7
     for i in range(steps):
@@ -451,6 +452,11 @@ def arch_window(b, f, s, z, w, h, mat="glass", depth=0.02, trim="stone"):
             b.box(f.at(s + math.cos(a) * (w / 2) * 0.98, z + h + math.sin(a) * (w / 2) * 0.88, depth), _sized(f, w / steps * 1.4, 0.2, 0.04), mat)
 
 
+BELFRY_ROOM = 4.2
+BELFRY_WALL = 0.5
+BELFRY_DOOR = (1.3, 2.5)
+
+
 def belfry():
     kit.reset(seed=11)
     rnd = random.Random(11)
@@ -458,8 +464,42 @@ def belfry():
     s = 4.0
     shaft_top = 10.4
     stage_top = 13.6
-    b.box((0, 0, 0.35), (s + 0.5, s + 0.5, 0.7), "stone", jitter=0.01)
-    b.box((0, 0, shaft_top / 2), (s, s, shaft_top), "stone")
+    room = BELFRY_ROOM
+    wall = BELFRY_WALL
+    door_w, door_h = BELFRY_DOOR
+    half = s / 2
+    jamb = (s - door_w) / 2
+    for sx in (-1, 1):
+        b.box((sx * (half + 0.25 - (jamb + 0.25) / 2), half - (wall - 0.25) / 2, 0.35), (jamb + 0.25, wall + 0.25, 0.7), "stone", jitter=0.01)
+    b.box((0, -half + (wall - 0.25) / 2, 0.35), (s + 0.5, wall + 0.25, 0.7), "stone", jitter=0.01)
+    for sx in (-1, 1):
+        b.box((sx * (half - (wall - 0.25) / 2), 0, 0.35), (wall + 0.25, s - 2 * wall, 0.7), "stone", jitter=0.01)
+    b.box((0, 0, (room + shaft_top) / 2), (s, s, shaft_top - room), "stone")
+    b.box((0, -half + wall / 2, room / 2), (s, wall, room), "stone")
+    for sx in (-1, 1):
+        b.box((sx * (half - wall / 2), 0, room / 2), (wall, s - 2 * wall, room), "stone")
+        b.box((sx * (half - jamb / 2), half - wall / 2, room / 2), (jamb, wall, room), "stone")
+    b.box((0, half - wall / 2, (door_h + room) / 2), (door_w, wall, room - door_h), "stone")
+    inner = half - wall
+    b.box((0, 0, 0.03), (2 * inner, 2 * inner, 0.06), "wood_dark", jitter=0.004)
+    for x in (-0.8, 0.8):
+        b.beam((x, -inner, room - 0.15), (x, inner, room - 0.15), Z, 0.22, 0.22, "timber", jitter=0.01)
+    b.box((-door_w / 2 - door_w / 2, inner - 0.04, door_h / 2), (door_w, 0.06, door_h), "wood_dark", jitter=0.004)
+    for z in (0.5, 1.4, 2.1):
+        b.box((-door_w, inner - 0.08, z), (door_w - 0.1, 0.03, 0.06), "iron")
+    for x in (-0.32, 0.32):
+        b.beam((x, -inner + 0.08, 0.0), (x, -inner + 0.02, room), Y, 0.07, 0.05, "timber", jitter=0.004)
+    for k in range(1, 14):
+        z = k * 0.3
+        b.beam((-0.32, -inner + 0.08 - z * 0.015, z), (0.32, -inner + 0.08 - z * 0.015, z), Z, 0.04, 0.04, "timber")
+    b.box((0, -inner + 0.4, room - 0.02), (0.9, 0.8, 0.06), "wood_dark", jitter=0.004)
+    b.beam((0, 0.3, room - 0.3), (0, 0.3, 0.9), Y, 0.03, 0.03, "rope")
+    b.beam((0, 0.3, 1.7), (0, 0.3, 1.2), Y, 0.07, 0.07, "cloth_ochre", jitter=0.004)
+    b.box((inner - 0.22, 0, 0.45), (0.42, 1.6, 0.07), "wood_dark", jitter=0.004)
+    for dy in (-0.65, 0.65):
+        b.box((inner - 0.22, dy, 0.21), (0.36, 0.08, 0.42), "wood_dark", jitter=0.004)
+    b.box((-inner + 0.06, 0.6, 2.2), (0.12, 0.12, 0.12), "iron")
+    b.box((-inner + 0.16, 0.6, 1.98), (0.16, 0.16, 0.24), "glass_warm")
     for sx in (-1, 1):
         for sy in (-1, 1):
             for k, (z0, z1, d) in enumerate(((0.7, 4.2, 0.55), (4.2, 7.6, 0.4), (7.6, 9.8, 0.25))):
@@ -475,10 +515,7 @@ def belfry():
         Facade((-s / 2, -s / 2, 0), Y, -X),
     ]
     front = faces[0]
-    b.box(front.at(s / 2, 1.25, 0.02), _sized(front, 1.3, 2.5, 0.06), "wood_dark", jitter=0.004)
-    for z in (0.7, 1.6, 2.2):
-        b.box(front.at(s / 2, z, 0.06), _sized(front, 1.2, 0.06, 0.03), "iron")
-    arch_window(b, front, s / 2, 0.0, 1.3, 2.5, mat="wood_dark", depth=0.02)
+    arch_window(b, front, s / 2, 0.0, door_w, door_h, panel=False)
     for i, f in enumerate(faces):
         arch_window(b, f, s / 2, 5.0, 0.35, 1.3, mat="window_lit" if i == 0 else "glass")
         if i > 0:

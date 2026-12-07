@@ -46,6 +46,8 @@ func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
+		var input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
+		lighting.set_underground(input != null and input.underground)
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
