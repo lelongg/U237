@@ -8,6 +8,8 @@
 - Calques de collision : 1 = décor qui bloque la caméra (maisons, murs, sol), 2 = personnages, 3 (valeur 4) = props (étals, tonneaux, caisses) qui bloquent les personnages et la vue mais pas la caméra.
 - `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
 - `tools/blender/*.py` : assets générés par script Blender (bpy), exportés en `.glb` dans `game/assets/`.
+  Personnages jouables : `survivors.py` sur le squelette et les animations Quaternius UAL (CC0, `tools/blender/third_party/`),
+  affichés par `character/human_visual.gd` selon `role_title` (voir `docs/assets.md`).
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
 - `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
@@ -67,7 +69,9 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   (`MultiplayerSpawner` pour les personnages) et l'addon **netfox** (`game/addons/netfox*`, MIT, code tiers à ne pas modifier) :
   en ligne, `Character._setup_netcode()` ajoute un `RollbackSynchronizer` (état `position`, `velocity`, `facing` ; entrées
   `PlayerInput:direction` et `gaze`) et un `TickInterpolator`. Le client prédit son propre personnage et se recale sur le
-  serveur (rollback), les autres personnages sont interpolés entre deux ticks (30 Hz). Les bots n'ont pas de rollback :
+  serveur (rollback), les autres personnages sont interpolés entre deux ticks (20 Hz, `netfox/time/tickrate`). Le lissage de netfox suppose
+  au moins une image par tick : sous la cadence réseau, il saute. Garder la cadence sous celle d'un téléphone lent (20 images/s),
+  scénario `net_smooth_move_low_fps.json` (`--fps 20`). Les bots n'ont pas de rollback :
   le serveur les simule dans `_physics_process` et un `StateSynchronizer` envoie `position` et `facing`. Le déplacement tourne alors dans
   `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique que `alive`, `frozen`, `form` et `role_title`.
   Une propriété d'état modifiée hors tick est écrasée par le rollback : passer par une méthode qui l'applique dans `_rollback_tick`
@@ -84,7 +88,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
 - Serveur en ligne : `server/Dockerfile` (build en deux étapes : export release du preset `Server` de `game/export_presets.cfg`,
   serveur dédié sans les scénarios, modèle `linux_release.x86_64` récupéré seul par `tools/fetch_template.py` ; port lu dans `$PORT`) déployé sur Render (offre gratuite, `render.yaml`,
   région Francfort, `wss://u237-server.onrender.com`, s'endort après 15 min sans joueur). `.github/workflows/server.yml` construit l'image et la teste à chaque PR ;
-  `server-online.yml` (manuel ou PR réseau) réveille le serveur Render et y connecte deux clients. Le serveur dédié cale le moteur sur la cadence netfox (`Engine.max_fps` et physique à 30, `Network.host()`) pour tenir
+  `server-online.yml` (manuel ou PR réseau) réveille le serveur Render et y connecte deux clients. Le serveur dédié cale le moteur sur la cadence netfox (`Engine.max_fps` et physique à la cadence réseau, `Network.host()`) pour tenir
   sous le plafond de 0,1 CPU de l'offre gratuite (mesuré en local : ~4 % d'un cœur à vide, ~6,5 % avec 2 joueurs). Une requête HTTP simple
   sur le serveur répond 502 (il ne parle que WebSocket) : tester avec `curl --http1.1` et les en-têtes `Upgrade` (101 attendu).
   L'API Render (`https://api.render.com/v1/...`) répond depuis le cloud Claude : la clé est injectée par le proxy, sans en-tête à fournir.

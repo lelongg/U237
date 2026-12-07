@@ -51,15 +51,15 @@ var role_title := "":
 		role_title = value
 		if is_node_ready():
 			_update_label()
+			human_visual.show_role(role_title)
 
 var _pose_tick := -1
 var _pose_position := Vector3.ZERO
 var _pose_facing := 0.0
 
 @onready var visual: Node3D = $Visual
-@onready var human_visual: Node3D = $Visual/Human
+@onready var human_visual: HumanVisual = $Visual/Human
 @onready var monster_visual: Node3D = $Visual/Monster
-@onready var body_mesh: MeshInstance3D = $Visual/Human/Body
 @onready var name_label: Label3D = $NameLabel
 @onready var input: PlayerInput = get_node_or_null("PlayerInput")
 
@@ -68,6 +68,7 @@ func _ready() -> void:
 	add_to_group("dumpable")
 	add_to_group(GROUP)
 	_update_label()
+	human_visual.show_role(role_title)
 	_show_form()
 	if not alive:
 		_show_corpse()
@@ -177,6 +178,8 @@ func dump_state() -> Dictionary:
 		"facing": snappedf(wrapf(facing, -PI, PI), 0.01),
 		"alive": alive,
 		"form": "monster" if form == Form.MONSTER else "human",
+		"model": human_visual.model_title,
+		"animation": human_visual.current_animation(),
 	}
 	for child in get_children():
 		if child.has_method("dump_extra"):
@@ -229,15 +232,12 @@ func _show_form() -> void:
 func _show_corpse() -> void:
 	form = Form.HUMAN
 	set_color(CORPSE_COLOR)
-	visual.rotation.x = -PI / 2
-	visual.position.y = -0.5
+	human_visual.play_death()
 	collision_layer = 0
 
 
 func _apply_color() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	body_mesh.material_override = mat
+	human_visual.set_color(color)
 
 
 func _update_label() -> void:

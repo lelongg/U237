@@ -13,7 +13,10 @@
   `out/rongeur/rongeur_high.blend` et en fait un rendu Cycles ; puis
   `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit à ~12 k triangles,
   cuit couleur et normales en 1024², pose le squelette (poids automatiques par un proxy étanche) et les animations
-  `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Les deux étapes prennent une dizaine de minutes sans GPU,
+  `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Le galop (`run`) est posé par IK : des cibles de mains et de pieds
+  restent au sol pendant l'appui et reculent à `RUN_SPEED` (6,5 m/s, la vitesse du monstre), puis la pose est cuite en FK
+  (`nla.bake`). `MonsterVisual` règle la vitesse de lecture sur la vitesse mesurée, donc les appuis ne glissent pas.
+  Aucune bibliothèque libre n'a de course à quatre pattes en appui sur les poings (UAL 2 n'a qu'une marche de zombie). Les deux étapes prennent une dizaine de minutes sans GPU,
   elles ne sont pas dans `make_assets.py`.
 - Le plan du village vient de `tools/level/village.py` (Python + shapely, sans Blender) : rues en polylignes,
   placettes, limites (falaise et mine au nord, fleuve et pont à l'est, rempart et porte au sud, quartier brûlé
@@ -40,6 +43,20 @@
   et les lumières dans `village_layout.json` ; `village_env.py` construit `env_sewers` et `env_mine` à partir des
   mêmes boîtes et perce le sol et la falaise. Scénario : `underground.json`.
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
+- Les personnages jouables (`tools/blender/survivors.py`, lancé par `make_assets.py`) partagent le squelette et les
+  animations de la Universal Animation Library de Quaternius (CC0, `tools/blender/third_party/quaternius_ual/`) :
+  pas d'animation faite à la main. Chaque rôle est habillé sur le mannequin de la bibliothèque (vêtements tirés de
+  sa surface, têtes et accessoires modelés), les poids viennent du mannequin par transfert de données, les objets
+  rigides (arbalète, bâton, queue) sont épinglés à un os. Les tissus utilisent `linen_grey` / `wool_grey`
+  (textures Poly Haven passées en gris hors Blender) teintés par la couleur de sommet, pour que chaque rôle ait sa
+  couleur dominante. Le matériau `PlayerColor` (brassards) prend la couleur du joueur en jeu. Sorties :
+  `char_voyante`, `char_chasseur`, `char_petite_fille`, `char_sonneur`, `char_mage` (elfe, robe bleu nuit, grimoire),
+  `char_apothicaire` (gnome, gilet ocre, fioles), `char_garde` (demi-orc, armure acier, tabard bleu-gris, bouclier à la cloche),
+  `char_mineur` (nain trapu, barbe rousse, pioche, lanterne de Lueur) et `char_villageois` pour les rôles sans modèle.
+  Les races trapues gonflent le torse du mannequin (`base_body(bulk=...)`) au lieu d'une échelle non uniforme du squelette.
+  Godot retire le suffixe `_Loop` des animations et les met en boucle (`Idle`, `Walk`, `Jog_Fwd`, `Death01`...).
+  `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
+  Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.

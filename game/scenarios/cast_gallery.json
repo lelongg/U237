@@ -1,0 +1,290 @@
+{
+ "name": "cast_gallery",
+ "description": "Personnages jouables (squelette et animations Quaternius UAL) : face, dos, gros plan, marche, course et mort, jour et nuit. Galop du Rongeur vu de profil.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cast"
+   ]
+  },
+  {
+   "at": 18,
+   "do": "screenshot",
+   "name": "day_cast"
+  },
+  {
+   "at": 22,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "cast"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "screenshot",
+   "name": "night_cast"
+  },
+  {
+   "at": 34,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cast_back"
+   ]
+  },
+  {
+   "at": 42,
+   "do": "screenshot",
+   "name": "day_cast_back"
+  },
+  {
+   "at": 46,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cast_close"
+   ]
+  },
+  {
+   "at": 54,
+   "do": "screenshot",
+   "name": "day_cast_close"
+  },
+  {
+   "at": 56,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cast_close_right"
+   ]
+  },
+  {
+   "at": 62,
+   "do": "screenshot",
+   "name": "day_cast_close_right"
+  },
+  {
+   "at": 68,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Walk",
+    0.3
+   ]
+  },
+  {
+   "at": 76,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cast"
+   ]
+  },
+  {
+   "at": 84,
+   "do": "screenshot",
+   "name": "day_cast_walk"
+  },
+  {
+   "at": 88,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Jog_Fwd",
+    0.2
+   ]
+  },
+  {
+   "at": 96,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cast"
+   ]
+  },
+  {
+   "at": 104,
+   "do": "screenshot",
+   "name": "day_cast_jog"
+  },
+  {
+   "at": 108,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Death01",
+    3.0
+   ]
+  },
+  {
+   "at": 116,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "cast"
+   ]
+  },
+  {
+   "at": 124,
+   "do": "screenshot",
+   "name": "day_cast_death01"
+  },
+  {
+   "at": 128,
+   "do": "dump",
+   "name": "cast"
+  },
+  {
+   "at": 128,
+   "do": "assert",
+   "key": "AssetGallery.cast.4",
+   "equals": "Sonneur"
+  },
+  {
+   "at": 128,
+   "do": "assert",
+   "key": "AssetGallery.cast.0",
+   "equals": "Villageois"
+  },
+  {
+   "at": 130,
+   "do": "call",
+   "node": ".",
+   "method": "pose_rongeur",
+   "args": [
+    "run",
+    0.0
+   ]
+  },
+  {
+   "at": 130,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur_side"
+   ]
+  },
+  {
+   "at": 138,
+   "do": "screenshot",
+   "name": "rongeur_run_0"
+  },
+  {
+   "at": 142,
+   "do": "call",
+   "node": ".",
+   "method": "pose_rongeur",
+   "args": [
+    "run",
+    0.1
+   ]
+  },
+  {
+   "at": 142,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur_side"
+   ]
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "rongeur_run_1"
+  },
+  {
+   "at": 154,
+   "do": "call",
+   "node": ".",
+   "method": "pose_rongeur",
+   "args": [
+    "run",
+    0.2
+   ]
+  },
+  {
+   "at": 154,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur_side"
+   ]
+  },
+  {
+   "at": 162,
+   "do": "screenshot",
+   "name": "rongeur_run_2"
+  },
+  {
+   "at": 166,
+   "do": "call",
+   "node": ".",
+   "method": "pose_rongeur",
+   "args": [
+    "run",
+    0.3
+   ]
+  },
+  {
+   "at": 166,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur_side"
+   ]
+  },
+  {
+   "at": 174,
+   "do": "screenshot",
+   "name": "rongeur_run_3"
+  },
+  {
+   "at": 178,
+   "do": "assert",
+   "key": "AssetGallery.rongeur_animation",
+   "equals": "run"
+  },
+  {
+   "at": 178,
+   "do": "assert",
+   "key": "AssetGallery.cast.8",
+   "equals": "Mineur"
+  },
+  {
+   "at": 180,
+   "do": "quit"
+  }
+ ]
+}

@@ -70,7 +70,8 @@ def blockout():
     ellipsoid((0, 0.02, 1.50), (0.34, 0.40, 0.34))
     ellipsoid((0, 0.16, 1.76), (0.40, 0.30, 0.20), rot=(math.radians(-15), 0, 0))
     ellipsoid((0, -0.26, 1.30), (0.25, 0.26, 0.23), rot=(math.radians(35), 0, 0))
-    ellipsoid((0, -0.48, 1.10), (0.29, 0.24, 0.22))
+    ellipsoid((0, -0.46, 1.12), (0.21, 0.2, 0.25), rot=(math.radians(-25), 0, 0))
+    ellipsoid((0, -0.58, 1.2), (0.07, 0.1, 0.16), rot=(math.radians(-30), 0, 0))
     capsule((0, 0.34, 1.70), (0, 0.62, 1.58), 0.15, 0.12)
     ellipsoid((0, 0.68, 1.56), (0.13, 0.15, 0.12), rot=(math.radians(-15), 0, 0))
     ellipsoid((0, 0.86, 1.48), (0.08, 0.15, 0.065), rot=(math.radians(-12), 0, 0))
@@ -86,7 +87,7 @@ def blockout():
         capsule(j["elbow"], j["wrist"], 0.12, 0.07, bulge=0.03)
         wx, wy, _ = j["wrist"]
         ellipsoid((wx, wy + 0.06, 0.09), (0.09, 0.11, 0.05))
-        capsule(j["hip"], j["knee"], 0.18, 0.11, bulge=0.04)
+        capsule(j["hip"], j["knee"], 0.14, 0.11, bulge=0.03)
         capsule(j["knee"], j["ankle"], 0.10, 0.06, bulge=0.035)
         capsule(j["ankle"], j["heel"], 0.065, 0.06)
         hx, hy, _ = j["heel"]

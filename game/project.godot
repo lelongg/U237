@@ -82,6 +82,7 @@ move_right={
 
 [netfox]
 
+time/tickrate=20
 time/max_ticks_per_frame=16
 time/max_time_stretch=2.0
 

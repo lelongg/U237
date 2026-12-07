@@ -1,0 +1,65 @@
+{
+  "name": "net_smooth_move_low_fps",
+  "description": "Comme net_smooth_move, mais pour un téléphone lent : client en temps réel à 20 images/s, sous la cadence réseau d'origine (30 Hz) où le lissage de netfox sautait. Le personnage doit avancer à vitesse régulière. Lancer avec tools/run_net_scenario.sh game/scenarios/net_smooth_move_low_fps.json --latency 60:20 --fps 20.",
+  "realtime": true,
+  "steps": [
+    {
+      "at": 1,
+      "do": "call",
+      "node": "/root/InterpolationServer",
+      "method": "set_server_enabled",
+      "args": [
+        true
+      ]
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "Network.connected",
+      "equals": true
+    },
+    {
+      "at": 33,
+      "do": "press",
+      "action": "move_left"
+    },
+    {
+      "at": 73,
+      "do": "dump",
+      "name": "01_moved"
+    },
+    {
+      "at": 73,
+      "do": "release",
+      "action": "move_left"
+    },
+    {
+      "at": 73,
+      "do": "assert",
+      "key": "Match.local_motion.samples",
+      "gt": 20
+    },
+    {
+      "at": 73,
+      "do": "assert",
+      "key": "Match.local_motion.speed_mean",
+      "gt": 3.5
+    },
+    {
+      "at": 73,
+      "do": "assert",
+      "key": "Match.local_motion.speed_jitter",
+      "lt": 0.25
+    },
+    {
+      "at": 73,
+      "do": "assert",
+      "key": "Match.local_motion.stalls",
+      "equals": 0
+    },
+    {
+      "at": 77,
+      "do": "quit"
+    }
+  ]
+}
