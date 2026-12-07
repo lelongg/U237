@@ -422,7 +422,10 @@ def finish(key, title, rig, b, lows, glow, visible):
     saved = hero.SKIRT
     hero.SKIRT = SKIRT
     hero.skirt_rig(rig)
+    hero.twist_rig(rig)
+    hero.bake_twist()
     body = b["body"]
+    hero.twist_weights(body, rig)
     bands = armbands(body)
     ref = hero.copy_obj(body, "BodyRef")
     ref.hide_render = True
