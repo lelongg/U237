@@ -24,6 +24,11 @@
       "action": "move_left"
     },
     {
+      "at": 33,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
       "at": 73,
       "do": "dump",
       "name": "01_moved"
@@ -32,6 +37,11 @@
       "at": 73,
       "do": "release",
       "action": "move_left"
+    },
+    {
+      "at": 73,
+      "do": "release",
+      "action": "move_forward"
     },
     {
       "at": 73,
