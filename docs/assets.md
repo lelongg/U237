@@ -150,6 +150,13 @@
   le bras du bâton prend la pose `Idle_Torch` corrigée par IK pour tenir le poing sur le côté, l'autre bras garde l'animation ;
   le cœur de l'orbe reste hors atlas avec un matériau émissif, pour luire la nuit. Revue : scénario `hero_voyante.json`
   (face, 3/4, dos, visage, mains, pieds, orbe, tissu, jour et nuit, marche).
+  Garde (`hero_garde.py`, demi-orc de 1,95 m) : l'armure est faite de pièces rigides posées sur un seul os (`limb_loft` :
+  sections du membre mesurées sur le corps, en arc pour les lames d'épaulière ; cuirasse sur `DEF-spine.002`), car une coque
+  d'acier pesée comme la peau se plisse quand les bras descendent. Les matériaux d'acier gardent `Metallic` à 0 pendant la
+  cuisson (`flat_metal`) : la passe de couleur diffuse d'un métal sort noire, le métal passe par la carte ORM. Lanterne
+  `wooden_lantern_01` et bouclier `kite_shield` Poly Haven (CC0, `fetch_models.fetch`), le bouclier repeint en bleu-gris avec
+  l'emblème cloche et muraille. Pans du tabard devant et derrière seulement, ressorts élargis (`SKIRT` comme l'Apothicaire).
+  Revue : `hero_garde.json` (toutes les faces, visage, mains, nuit, course avec mesure des pans).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
