@@ -25,8 +25,8 @@
   renderer, serveur dédié, plusieurs clients) ; un scénario serveur (`*_server.json`) doit y être lancé par une entrée (`--check`).
   `ci_seconds` (durée mesurée en CI) sert à répartir les parts, les plus longs d'abord ; le mettre à jour quand un scénario change beaucoup.
 - `.github/workflows/scenarios.yml` : la batterie complète en CI, en 14 parts parallèles (matrice), Godot et l'import `.godot/` en cache,
-  résumé par part dans l'onglet du run, captures et rapports dans les artefacts `scenarios-<k>`. Lancement manuel seulement
-  (`workflow_dispatch`) : le dépôt est privé, une passe coûte ~340 minutes Actions et le quota est limité (choix du producteur, 2026-12-07).
+  résumé par part dans l'onglet du run, captures et rapports dans les artefacts `scenarios-<k>`. Tourne sur chaque PR sortie du brouillon
+  et à la main (`workflow_dispatch`) : le dépôt est public depuis le 2026-12-07, les minutes Actions y sont gratuites.
 - `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
 
 ## Studio
@@ -51,7 +51,7 @@ Avant de rendre la main après tout changement de gameplay, caméra, scène, ass
    `tools/run_scenario.sh game/scenarios/<nom>.json --video`, ou par nom d'entrée avec ses options :
    `python3 tools/run_suite.py explore_district net_sync --video`.
    Ne pas repasser toute la batterie en local (plus d'une heure). Les scénarios de la zone touchée sont le garde-fou avant fusion ;
-   la batterie complète en CI (workflow `Scenarios`) ne se lance qu'à la main.
+   la batterie complète en CI (workflow `Scenarios`) tourne quand la PR sort du brouillon.
 3. Lire `out/<nom>/report.json` : `passed` doit être `true`, et `run_meta.json` doit avoir `engine_errors: 0`.
 4. **Ouvrir et regarder** les PNG de `out/<nom>/` et `contact_sheet.png`. Décrire en une phrase ce qu'on voit.
    Une assertion verte ne suffit pas : vérifier cadrage, personnage visible, rien qui traverse un mur,
