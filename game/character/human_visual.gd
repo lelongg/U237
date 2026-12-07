@@ -17,6 +17,7 @@ const WALK_SPEED := 0.3
 const JOG_SPEED := 2.6
 const JOG_NATURAL_SPEED := 4.0
 const BLEND := 0.2
+const SPEED_WINDOW := 0.15
 const COLOR_SLOT := "PlayerColor"
 const SKIRT_BONE := "Skirt%d_%d"
 const LEG_COLLIDERS := {
@@ -29,11 +30,14 @@ const SKIRT_RADIUS := 0.04
 
 var model: Node3D
 var model_title := "-"
+var switches := 0
 
 var _animation: AnimationPlayer
 var _color_material := StandardMaterial3D.new()
 var _last_position := Vector3.ZERO
 var _dead := false
+var _window_distance := 0.0
+var _window_time := 0.0
 var _clearance := INF
 
 
@@ -96,7 +100,13 @@ func _process(delta: float) -> void:
 	_last_position = global_position
 	if _dead or delta <= 0.0 or _animation == null:
 		return
-	var speed := Vector2(moved.x, moved.z).length() / delta
+	_window_distance += Vector2(moved.x, moved.z).length()
+	_window_time += delta
+	if _window_time < SPEED_WINDOW:
+		return
+	var speed := _window_distance / _window_time
+	_window_distance = 0.0
+	_window_time = 0.0
 	var wanted := &"Idle"
 	_animation.speed_scale = 1.0
 	if speed > JOG_SPEED:
@@ -106,6 +116,7 @@ func _process(delta: float) -> void:
 		wanted = &"Walk"
 	if _animation.current_animation != wanted:
 		_animation.play(wanted, BLEND)
+		switches += 1
 
 
 func _skeleton() -> Skeleton3D:

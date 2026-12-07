@@ -1,0 +1,60 @@
+{
+ "name": "anim_steady",
+ "description": "La course ne relance pas son cycle à chaque image quand l'image et la physique ne tombent pas ensemble (écran 120 Hz : lancer aussi avec --fps 120). Au départ, au plus repos -> marche -> course ; l'ancien code basculait à chaque image (plus de 300 fois).",
+ "steps": [
+  {
+   "at": 30,
+   "do": "screenshot",
+   "name": "00_start"
+  },
+  {
+   "at": 40,
+   "do": "assert",
+   "key": "Player.anim_switches",
+   "equals": 0
+  },
+  {
+   "at": 40,
+   "do": "press",
+   "action": "move_left"
+  },
+  {
+   "at": 150,
+   "do": "dump",
+   "name": "01_run"
+  },
+  {
+   "at": 150,
+   "do": "assert",
+   "key": "Player.animation",
+   "equals": "Jog_Fwd"
+  },
+  {
+   "at": 150,
+   "do": "assert",
+   "key": "Player.anim_switches",
+   "lt": 3
+  },
+  {
+   "at": 160,
+   "do": "release",
+   "action": "move_left"
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "Player.animation",
+   "equals": "Idle"
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "Player.anim_switches",
+   "lt": 5
+  },
+  {
+   "at": 224,
+   "do": "quit"
+  }
+ ]
+}

@@ -5,10 +5,13 @@ const RUN_SPEED := 0.6
 const RUN_NATURAL_SPEED := 6.5
 const MIN_RUN_RATE := 0.4
 const BLEND := 0.2
+const SPEED_WINDOW := 0.15
 
 var _animation: AnimationPlayer
 var _last_position := Vector3.ZERO
 var _attacking := false
+var _window_distance := 0.0
+var _window_time := 0.0
 
 
 func _ready() -> void:
@@ -29,7 +32,13 @@ func _process(delta: float) -> void:
 	_last_position = global_position
 	if _attacking:
 		return
-	var speed := Vector2(moved.x, moved.z).length() / delta
+	_window_distance += Vector2(moved.x, moved.z).length()
+	_window_time += delta
+	if _window_time < SPEED_WINDOW:
+		return
+	var speed := _window_distance / _window_time
+	_window_distance = 0.0
+	_window_time = 0.0
 	var wanted := &"run" if speed > RUN_SPEED else &"idle"
 	_animation.speed_scale = (
 		maxf(MIN_RUN_RATE, speed / RUN_NATURAL_SPEED) if wanted == &"run" else 1.0
