@@ -25,7 +25,7 @@ func _ready() -> void:
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
 	council.finished.connect(_on_council_finished)
-	council_panel.bind(council, roster, LOCAL_PLAYER)
+	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
 	council_panel.vote_requested.connect(_on_vote_requested)
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
@@ -34,6 +34,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
+	if game_match.player:
+		council_panel.local_id = game_match.player.name
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
@@ -98,6 +100,8 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	hud.show_phase(phase, day)
 	var in_council := phase == DayNightCycle.Phase.COUNCIL
 	cycle.set_process(not in_council and not rules.over)
+	if not multiplayer.is_server():
+		return
 	if in_council:
 		council.start()
 	else:
@@ -105,7 +109,10 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 
 
 func _on_vote_requested(target: StringName) -> void:
-	council.cast_vote(LOCAL_PLAYER, target)
+	if multiplayer.is_server():
+		council.cast_vote(game_match.player.name if game_match.player else LOCAL_PLAYER, target)
+	else:
+		council.request_vote(target)
 
 
 func _on_council_finished() -> void:
@@ -115,5 +122,14 @@ func _on_council_finished() -> void:
 
 func _on_game_over(winner: Roster.Team, reason: String) -> void:
 	cycle.set_process(false)
-	council.abort()
+	if multiplayer.is_server():
+		council.abort()
+		if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+			_show_game_over.rpc(winner, reason, roster.teams())
 	game_over_panel.show_result(winner, reason, roster)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_game_over(winner: Roster.Team, reason: String, teams: Dictionary) -> void:
+	roster.reveal_teams(teams)
+	rules.show_end(winner, reason)

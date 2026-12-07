@@ -42,7 +42,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	time_left -= delta
-	if time_left <= 0.0:
+	if time_left <= 0.0 and multiplayer.is_server():
 		skip_stage()
 
 
@@ -81,15 +81,23 @@ func skip_stage() -> void:
 			finished.emit()
 
 
+func request_vote(target: StringName) -> void:
+	_request_vote.rpc_id(1, target)
+
+
 func can_vote(voter: StringName) -> bool:
 	return stage == Stage.VOTE and roster.is_alive(voter) and not ballots.has(voter)
 
 
 func cast_vote(voter: StringName, target: StringName) -> bool:
+	if not multiplayer.is_server():
+		return false
 	if not can_vote(voter) or target == voter or (target != NOBODY and not roster.is_alive(target)):
 		return false
 	ballots[voter] = target
 	ballot_cast.emit(voter)
+	if _online():
+		_mirror_ballot.rpc(voter)
 	if ballots.size() >= roster.alive_ids().size():
 		_resolve()
 	return true
@@ -115,6 +123,8 @@ func _enter(next: Stage) -> void:
 	time_left = _duration(next)
 	set_process(next != Stage.IDLE)
 	stage_changed.emit(next)
+	if _online():
+		_mirror_stage.rpc(next, time_left)
 
 
 func _resolve() -> void:
@@ -134,6 +144,9 @@ func _resolve() -> void:
 		_raise_pyre(condemned)
 	_enter(Stage.VERDICT)
 	verdict_reached.emit(condemned, tally.duplicate())
+	if _online():
+		var was_mue := condemned != NOBODY and roster.team_of(condemned) == Roster.Team.MUE
+		_mirror_verdict.rpc(condemned, tally.duplicate(), was_mue)
 
 
 func _seat_characters() -> void:
@@ -182,3 +195,55 @@ func _duration(s: Stage) -> float:
 		Stage.VERDICT:
 			return settings.verdict_seconds
 	return 0.0
+
+
+func _online() -> bool:
+	return multiplayer.is_server() and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+
+
+func _voter_for(peer: int) -> StringName:
+	for child in characters.get_children():
+		var input := child.get_node_or_null("PlayerInput")
+		if child is Character and input and input.get_multiplayer_authority() == peer:
+			return child.name
+	return NOBODY
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_vote(target: StringName) -> void:
+	var voter := _voter_for(multiplayer.get_remote_sender_id())
+	if voter != NOBODY:
+		cast_vote(voter, target)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _mirror_stage(next: Stage, remaining: float) -> void:
+	if next == Stage.GATHERING:
+		ballots.clear()
+		tally.clear()
+		condemned = NOBODY
+	if next == Stage.IDLE and _pyre:
+		_pyre.queue_free()
+		_pyre = null
+	stage = next
+	time_left = remaining
+	set_process(next != Stage.IDLE)
+	stage_changed.emit(next)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _mirror_ballot(voter: StringName) -> void:
+	ballots[voter] = NOBODY
+	ballot_cast.emit(voter)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _mirror_verdict(verdict: StringName, counts: Dictionary, was_mue: bool) -> void:
+	condemned = verdict
+	tally = counts
+	if verdict != NOBODY:
+		roster.reveal_teams({verdict: Roster.Team.MUE if was_mue else Roster.Team.VILLAGE})
+		_pyre = PYRE_SCENE.instantiate()
+		_pyre.position = seat_center + pyre_offset
+		characters.get_parent().add_child(_pyre)
+	verdict_reached.emit(condemned, tally.duplicate())

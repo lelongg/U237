@@ -12,10 +12,17 @@ var _players := {}
 
 func _ready() -> void:
 	add_to_group("dumpable")
+	if multiplayer.is_server():
+		return
+	if multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_request_snapshot.rpc_id(1)
+	else:
+		multiplayer.connected_to_server.connect(_request_snapshot.rpc_id.bind(1))
 
 
 func add_player(id: StringName, display_name: String, team: Team, is_bot: bool) -> void:
 	_players[id] = {"display_name": display_name, "team": team, "is_bot": is_bot, "alive": true}
+	_broadcast()
 
 
 func set_team(id: StringName, team: Team) -> void:
@@ -24,6 +31,20 @@ func set_team(id: StringName, team: Team) -> void:
 
 func set_role(id: StringName, role_title: String) -> void:
 	_players[id]["role"] = role_title
+	_broadcast()
+
+
+func reveal_teams(teams: Dictionary) -> void:
+	for id: StringName in teams:
+		if _players.has(id):
+			_players[id]["team"] = teams[id]
+
+
+func teams() -> Dictionary:
+	var result := {}
+	for id: StringName in _players:
+		result[id] = _players[id]["team"]
+	return result
 
 
 func role_of(id: StringName) -> String:
@@ -35,6 +56,7 @@ func eliminate(id: StringName, cause: StringName) -> void:
 		return
 	_players[id]["alive"] = false
 	player_eliminated.emit(id, cause)
+	_broadcast()
 
 
 func has_player(id: StringName) -> bool:
@@ -80,3 +102,33 @@ func dump_state() -> Dictionary:
 		var p: Dictionary = _players[id]
 		state[id] = {"team": TEAM_NAMES[p["team"]], "alive": p["alive"], "role": p.get("role", "")}
 	return state
+
+
+func _broadcast(peer := 0) -> void:
+	if not multiplayer.is_server() or multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		return
+	var public := {}
+	for id: StringName in _players:
+		var p: Dictionary = _players[id]
+		public[id] = {
+			"display_name": p["display_name"], "alive": p["alive"], "role": p.get("role", "")
+		}
+	if peer == 0:
+		_apply_snapshot.rpc(public)
+	else:
+		_apply_snapshot.rpc_id(peer, public)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_snapshot() -> void:
+	if multiplayer.is_server():
+		_broadcast(multiplayer.get_remote_sender_id())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _apply_snapshot(public: Dictionary) -> void:
+	for id: StringName in public:
+		var team: Team = _players[id]["team"] if _players.has(id) else Team.VILLAGE
+		_players[id] = public[id].duplicate()
+		_players[id]["team"] = team
+		_players[id]["is_bot"] = false
