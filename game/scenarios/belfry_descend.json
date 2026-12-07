@@ -1,0 +1,309 @@
+{
+  "name": "belfry_descend",
+  "description": "Le Sonneur redescend du haut du beffroi : il passe la trappe, tient « gauche » pour descendre les sept volées avec la caméra de cage d'escalier (à distance, corps visible à chaque palier), puis sort par la porte et retrouve la caméra derrière lui.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "bellringer"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -1.6,
+        11.4,
+        -1.2
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.142
+      ]
+    },
+    {
+      "at": 15,
+      "do": "screenshot",
+      "name": "00_top"
+    },
+    {
+      "at": 20,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 82,
+      "do": "screenshot",
+      "name": "01_hatch_landing"
+    },
+    {
+      "at": 82,
+      "do": "dump",
+      "name": "01_hatch_landing"
+    },
+    {
+      "at": 82,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 82,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 82,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 90,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 95,
+      "do": "press",
+      "action": "move_left"
+    },
+    {
+      "at": 122,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 122,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 122,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 162,
+      "do": "screenshot",
+      "name": "02_flight_east"
+    },
+    {
+      "at": 162,
+      "do": "dump",
+      "name": "02_flight_east"
+    },
+    {
+      "at": 162,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 162,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 162,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 202,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 202,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 202,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 242,
+      "do": "screenshot",
+      "name": "03_flight_west"
+    },
+    {
+      "at": 242,
+      "do": "dump",
+      "name": "03_flight_west"
+    },
+    {
+      "at": 242,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 242,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 242,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 282,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 282,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 282,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 322,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 322,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 322,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 362,
+      "do": "screenshot",
+      "name": "04_ground_flight"
+    },
+    {
+      "at": 362,
+      "do": "dump",
+      "name": "04_ground_flight"
+    },
+    {
+      "at": 362,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 362,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 362,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 392,
+      "do": "release",
+      "action": "move_left"
+    },
+    {
+      "at": 397,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 400,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": 1.0
+    },
+    {
+      "at": 402,
+      "do": "screenshot",
+      "name": "05_door"
+    },
+    {
+      "at": 402,
+      "do": "dump",
+      "name": "05_door"
+    },
+    {
+      "at": 480,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 500,
+      "do": "dump",
+      "name": "outside"
+    },
+    {
+      "at": 500,
+      "do": "screenshot",
+      "name": "06_outside"
+    },
+    {
+      "at": 500,
+      "do": "assert",
+      "key": "Player.position.2",
+      "lt": -6.0
+    },
+    {
+      "at": 500,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": false
+    },
+    {
+      "at": 500,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
+    },
+    {
+      "at": 500,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 3.0
+    },
+    {
+      "at": 505,
+      "do": "quit"
+    }
+  ]
+}

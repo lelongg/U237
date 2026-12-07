@@ -36,6 +36,7 @@ var pitch := -0.47
 var indoor := false
 var underground := false
 var lookout := false
+var stairwell := false
 var follow_level := DEFAULT_FOLLOW_LEVEL
 var follow_rate := 0.0
 var follow_gap := 0.0
@@ -58,21 +59,27 @@ var _moving_for := 0.0
 var _follow_blend := 0.0
 var _move_yaw := 0.0
 var _latched_input := Vector2.ZERO
+var _latched_stairwell := false
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
+@onready var stair_pcam: PhantomCamera3D = $StairwellCamera
 @onready var camera: Camera3D = $Camera3D
 
 
 func _ready() -> void:
 	if not is_multiplayer_authority():
 		pcam.queue_free()
+		stair_pcam.queue_free()
 		camera.queue_free()
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
 	add_to_group(LOCAL_GROUP)
 	pcam.follow_target = character
+	($StairwellRail as Path3D).curve = BelfryStairwell.rail()
+	stair_pcam.follow_target = character
+	stair_pcam.look_at_target = character
 	_camera_mask = pcam.collision_mask
 	camera.make_current()
 	if not Harness.is_running():
@@ -83,6 +90,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_set_lookout(BelfryTop.contains(character.global_position))
+	_set_stairwell(not lookout and BelfryStairwell.contains(character.global_position))
 	var view_pitch := clampf(pitch, lookout_min_pitch, lookout_max_pitch) if lookout else pitch
 	pcam.set_third_person_rotation(Vector3(view_pitch, yaw, 0))
 	var distance := indoor_distance if indoor else outdoor_distance
@@ -98,6 +106,15 @@ func _set_lookout(value: bool) -> void:
 		return
 	lookout = value
 	pcam.collision_mask = 0 if value else _camera_mask
+	if value:
+		pcam.spring_length = lookout_distance
+
+
+func _set_stairwell(value: bool) -> void:
+	if value == stairwell:
+		return
+	stairwell = value
+	stair_pcam.priority = pcam.priority + 1 if value else 0
 
 
 func set_area(area: Node, inside: bool, is_underground: bool) -> void:
@@ -177,13 +194,14 @@ func dump_extra() -> Dictionary:
 		return {}
 	var head := character.global_position + HEAD_OFFSET
 	var space := get_world_3d().direct_space_state
-	var ray := PhysicsRayQueryParameters3D.create(
-		head, camera.global_position, 0xFFFFFFFF, [character.get_rid()]
-	)
+	var exclude: Array[RID] = [character.get_rid()]
+	for clip in get_tree().get_nodes_in_group(BelfryStairwell.CLIP_GROUP):
+		exclude.append((clip as CollisionObject3D).get_rid())
+	var ray := PhysicsRayQueryParameters3D.create(head, camera.global_position, 0xFFFFFFFF, exclude)
 	var hit := space.intersect_ray(ray)
 	var point := PhysicsPointQueryParameters3D.new()
 	point.position = camera.global_position
-	point.exclude = [character.get_rid()]
+	point.exclude = exclude
 	var inside := space.intersect_point(point)
 	return {
 		"camera":
@@ -193,6 +211,7 @@ func dump_extra() -> Dictionary:
 			"indoor": indoor,
 			"underground": underground,
 			"lookout": lookout,
+			"stairwell": stairwell,
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
 			"inside_geometry": not inside.is_empty(),
@@ -283,6 +302,8 @@ func _read_input(delta: float) -> void:
 	if turn != 0.0:
 		_hold_follow()
 		yaw -= turn * key_turn_speed * delta
+	if stairwell:
+		yaw = atan2(-character.global_position.x, -character.global_position.z)
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if (
 		_latched_input == Vector2.ZERO
@@ -291,8 +312,11 @@ func _read_input(delta: float) -> void:
 	):
 		_move_yaw = yaw
 		_latched_input = input
+		_latched_stairwell = stairwell
 	if input == Vector2.ZERO:
 		_latched_input = Vector2.ZERO
+	if stairwell and _latched_stairwell:
+		_move_yaw = yaw
 	_follow(input, delta)
 	direction = Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
 	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
