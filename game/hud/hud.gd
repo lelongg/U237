@@ -1,6 +1,8 @@
 class_name Hud
 extends CanvasLayer
 
+signal mic_toggled(muted: bool)
+
 const PHASE_LABELS := {
 	DayNightCycle.Phase.DAY: "Jour",
 	DayNightCycle.Phase.NIGHT: "Nuit",
@@ -15,6 +17,14 @@ const HINTS := {
 	"clue":
 	"Indice trouvé : il dit où et quand le Rongeur est passé, jamais qui. Recoupez les alibis.",
 }
+
+const MIC_LABELS := {
+	"on": "Micro",
+	"asking": "Micro...",
+	"denied": "Micro refusé",
+	"unsupported": "Sans micro",
+}
+const MUTED_LABEL := "Muet"
 
 @export var notice_seconds := 4.0
 
@@ -36,6 +46,7 @@ var _notice_tween: Tween
 @onready var how_to_play: HowToPlay = %HowToPlay
 @onready var hint_panel: HintPanel = %HintPanel
 @onready var watch_map: WatchMap = %WatchMap
+@onready var mic_button: Button = %MicButton
 
 
 func _ready() -> void:
@@ -51,6 +62,7 @@ func _ready() -> void:
 	role_button.pressed.connect(role_card.show)
 	role_button.hide()
 	help_button.pressed.connect(how_to_play.open)
+	mic_button.toggled.connect(mic_toggled.emit)
 	role_card.how_to_play_requested.connect(how_to_play.open)
 	show_work(false)
 	show_power("")
@@ -121,6 +133,13 @@ func show_objective(text: String) -> void:
 	objective_label.text = text
 
 
+func show_voice(available: bool, mic: String, muted: bool) -> void:
+	mic_button.visible = available
+	mic_button.disabled = mic != "on"
+	mic_button.set_pressed_no_signal(muted)
+	mic_button.text = MUTED_LABEL if muted and mic == "on" else MIC_LABELS.get(mic, "Micro")
+
+
 func show_role_card(card: Dictionary) -> void:
 	role_card.set_card(card)
 	role_button.visible = role_card.has_card()
@@ -139,13 +158,20 @@ func dump_state() -> Dictionary:
 		"objective": objective_label.text,
 		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
 		"min_button_px": _smallest_visible_button_side(),
+		"mic_button": mic_button.text if mic_button.visible else "",
 	}
 
 
 func _smallest_visible_button_side() -> float:
 	var smallest := 0.0
 	for button: Button in [
-		mutate_button, attack_button, power_button, work_button, role_button, help_button
+		mutate_button,
+		attack_button,
+		power_button,
+		work_button,
+		role_button,
+		help_button,
+		mic_button
 	]:
 		if button.is_visible_in_tree():
 			var side := minf(button.size.x, button.size.y)

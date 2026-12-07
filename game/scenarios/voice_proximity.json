@@ -1,0 +1,236 @@
+{
+  "name": "voice_proximity",
+  "description": "Vocal de proximité : le volume de chaque voix suit la distance (plein à 3 m, muet à 16 m), un mort n'est entendu que des morts, le Rongeur muté est muet et n'émet plus, tout le monde s'entend au conseil.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot2"
+      ]
+    },
+    {
+      "at": 30,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 30,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        7.5
+      ]
+    },
+    {
+      "at": 30,
+      "do": "call",
+      "node": "Characters/Bot3",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        15
+      ]
+    },
+    {
+      "at": 30,
+      "do": "call",
+      "node": "Characters/Bot4",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        30
+      ]
+    },
+    {
+      "at": 30,
+      "do": "call",
+      "node": "Characters/Bot5",
+      "method": "teleport",
+      "args": [
+        4,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 33,
+      "do": "dump",
+      "name": "01_distance"
+    },
+    {
+      "at": 33,
+      "do": "screenshot",
+      "name": "01_distance"
+    },
+    {
+      "at": 33,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot1.gain",
+      "equals": 1.0
+    },
+    {
+      "at": 33,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot3.gain",
+      "gt": 0.05
+    },
+    {
+      "at": 33,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot3.gain",
+      "lt": 0.95
+    },
+    {
+      "at": 33,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot4.gain",
+      "equals": 0.0
+    },
+    {
+      "at": 33,
+      "do": "assert",
+      "key": "Voice.transmitting",
+      "equals": true
+    },
+    {
+      "at": 40,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "die"
+    },
+    {
+      "at": 40,
+      "do": "call",
+      "node": "Characters/Bot5",
+      "method": "set_form",
+      "args": [
+        1
+      ]
+    },
+    {
+      "at": 42,
+      "do": "dump",
+      "name": "02_dead_and_monster"
+    },
+    {
+      "at": 42,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot1.gain",
+      "equals": 0.0
+    },
+    {
+      "at": 42,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot5.gain",
+      "equals": 0.0
+    },
+    {
+      "at": 50,
+      "do": "call",
+      "node": "Characters/Bot5",
+      "method": "set_form",
+      "args": [
+        0
+      ]
+    },
+    {
+      "at": 50,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "call_council"
+    },
+    {
+      "at": 120,
+      "do": "dump",
+      "name": "03_council"
+    },
+    {
+      "at": 120,
+      "do": "screenshot",
+      "name": "03_council"
+    },
+    {
+      "at": 120,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot4.gain",
+      "equals": 1.0
+    },
+    {
+      "at": 120,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot3.gain",
+      "equals": 1.0
+    },
+    {
+      "at": 120,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot1.gain",
+      "equals": 0.0
+    },
+    {
+      "at": 130,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "set_form",
+      "args": [
+        1
+      ]
+    },
+    {
+      "at": 132,
+      "do": "assert",
+      "key": "Voice.transmitting",
+      "equals": false
+    },
+    {
+      "at": 134,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "set_form",
+      "args": [
+        0
+      ]
+    },
+    {
+      "at": 140,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "die"
+    },
+    {
+      "at": 144,
+      "do": "dump",
+      "name": "04_dead_listener"
+    },
+    {
+      "at": 144,
+      "do": "assert",
+      "key": "VoiceMixer.gains.Bot1.gain",
+      "equals": 1.0
+    },
+    {
+      "at": 144,
+      "do": "assert",
+      "key": "Voice.transmitting",
+      "equals": true
+    },
+    {
+      "at": 150,
+      "do": "quit"
+    }
+  ]
+}
