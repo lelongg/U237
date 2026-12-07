@@ -1,0 +1,217 @@
+{
+ "name": "city_tour",
+ "description": "Visite de la ville : place et beffroi, rues, fa\u00e7ades \u00e0 colombages, porte mur\u00e9e, chemin de ronde, vue a\u00e9rienne et silhouette de la ville au-del\u00e0 du rempart, de jour et de nuit, avec des survivants de 1,80 m pour l'\u00e9chelle.",
+ "scene": "res://gallery/city_tour.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "square"
+   ]
+  },
+  {
+   "at": 22,
+   "do": "screenshot",
+   "name": "day_square"
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "street"
+   ]
+  },
+  {
+   "at": 38,
+   "do": "screenshot",
+   "name": "day_street"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "facades"
+   ]
+  },
+  {
+   "at": 54,
+   "do": "screenshot",
+   "name": "day_facades"
+  },
+  {
+   "at": 58,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "gate"
+   ]
+  },
+  {
+   "at": 70,
+   "do": "screenshot",
+   "name": "day_gate"
+  },
+  {
+   "at": 74,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "wall_lane"
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "day_wall_lane"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "aerial"
+   ]
+  },
+  {
+   "at": 102,
+   "do": "screenshot",
+   "name": "day_aerial"
+  },
+  {
+   "at": 106,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "skyline"
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "day_skyline"
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "square"
+   ]
+  },
+  {
+   "at": 134,
+   "do": "screenshot",
+   "name": "night_square"
+  },
+  {
+   "at": 138,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "street"
+   ]
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "night_street"
+  },
+  {
+   "at": 154,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "facades"
+   ]
+  },
+  {
+   "at": 166,
+   "do": "screenshot",
+   "name": "night_facades"
+  },
+  {
+   "at": 170,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "gate"
+   ]
+  },
+  {
+   "at": 182,
+   "do": "screenshot",
+   "name": "night_gate"
+  },
+  {
+   "at": 186,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "wall_lane"
+   ]
+  },
+  {
+   "at": 198,
+   "do": "screenshot",
+   "name": "night_wall_lane"
+  },
+  {
+   "at": 202,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "skyline"
+   ]
+  },
+  {
+   "at": 214,
+   "do": "screenshot",
+   "name": "night_skyline"
+  },
+  {
+   "at": 218,
+   "do": "dump",
+   "name": "tour"
+  },
+  {
+   "at": 218,
+   "do": "assert",
+   "key": "CityTour.children",
+   "gt": 100
+  },
+  {
+   "at": 220,
+   "do": "quit"
+  }
+ ]
+}

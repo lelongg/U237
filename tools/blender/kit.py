@@ -25,8 +25,16 @@ PALETTE = {
     "flame": ((1.0, 0.50, 0.14), 0.5, 0.0, None, 1.0),
     "ember": ((0.9, 0.30, 0.06), 0.8, 0.0, None, 1.0),
     "lueur": ((0.30, 0.62, 1.0), 0.3, 0.0, None, 1.0),
+    "plaster": ((0.70, 0.70, 0.64), 0.95, 0.0, "medieval_wall_01", 2.0),
+    "stone": ((0.78, 0.76, 0.72), 0.9, 0.0, "castle_wall_slates", 2.4),
+    "slate": ((0.62, 0.64, 0.68), 0.8, 0.0, "roof_slates_02", 1.6),
+    "tiles": ((0.44, 0.37, 0.34), 0.85, 0.0, "clay_roof_tiles_02", 1.6),
+    "cobble": ((0.68, 0.66, 0.62), 0.9, 0.0, "cobblestone_floor_08", 2.2),
+    "bronze": ((0.50, 0.42, 0.30), 0.45, 0.8, "rusty_metal_02", 0.8),
+    "glass": ((0.05, 0.06, 0.07), 0.25, 0.0, None, 1.0),
+    "window_lit": ((0.85, 0.42, 0.14), 0.5, 0.0, None, 1.0),
 }
-EMISSIVE = {"glass_warm": 3.0, "flame": 4.0, "ember": 2.0, "lueur": 1.6}
+EMISSIVE = {"glass_warm": 3.0, "flame": 4.0, "ember": 2.0, "lueur": 1.6, "window_lit": 0.9}
 
 _mats: dict = {}
 _tiles: dict = {}
