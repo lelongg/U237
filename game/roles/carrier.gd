@@ -24,6 +24,7 @@ const STATE_NAMES := {
 static var traces_visible := false
 
 @export var mutation_seconds := 4.0
+@export var fast_mutation_factor := 0.5
 @export var witness_range := 12.0
 @export var attack_range := 2.0
 @export var attack_cooldown := 20.0
@@ -59,8 +60,14 @@ func _physics_process(delta: float) -> void:
 			witnessed.emit(witness)
 	_progress += delta
 	character.visual.scale = Vector3.ONE * (1.0 + 0.12 * sin(_progress * 25.0))
-	if _progress >= mutation_seconds:
+	if _progress >= mutation_duration():
 		_finish_transition()
+
+
+func mutation_duration() -> float:
+	if character.has_upgrade(&"mue_fast"):
+		return mutation_seconds * fast_mutation_factor
+	return mutation_seconds
 
 
 func can_mutate() -> bool:
@@ -151,6 +158,7 @@ func dump_extra() -> Dictionary:
 		"carrier":
 		{
 			"state": STATE_NAMES[state],
+			"mutation_seconds": mutation_duration(),
 			"unmasked": is_unmasked(),
 			"witnesses": witnesses.map(func(c: Character) -> String: return String(c.name)),
 			"kills": kills,

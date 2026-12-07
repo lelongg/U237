@@ -5,3 +5,4 @@ extends Resource
 @export var tree: StringName
 @export var title := ""
 @export_multiline var text := ""
+@export var implemented := false
