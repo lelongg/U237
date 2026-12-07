@@ -142,11 +142,11 @@ func show_view(lighting: String, shot: String) -> void:
 
 
 func show_member(
-	lighting: String, title: String, angle_degrees: float, distance: float, lift := -1.0
+	lighting: String, title: String, angle_degrees: float, distance: float, lift := NAN
 ) -> void:
 	show_view(lighting, "cast")
 	var member: HumanVisual = _cast[CAST.find(title)]
-	if lift < 0.0:
+	if is_nan(lift):
 		lift = 0.0 if distance > 2.5 else 0.55
 	var target := member.global_position + Vector3(0.0, lift, 0.0)
 	var angle := deg_to_rad(angle_degrees)
@@ -198,6 +198,7 @@ func dump_state() -> Dictionary:
 		"rongeur_animation": rongeur_animation,
 		"detailed":
 		_cast.filter(_has_detail).map(func(m: HumanVisual) -> String: return m.model_title),
+		"shown_detailed": _shown_detailed(),
 	}
 
 
@@ -206,6 +207,14 @@ func _clearance() -> float:
 	for member in _cast:
 		best = minf(best, member.spring_clearance())
 	return snappedf(best, 0.001)
+
+
+func _shown_detailed() -> Array:
+	var titles := []
+	for member in _cast:
+		if member.visible and _has_detail(member):
+			titles.append(member.model_title)
+	return titles
 
 
 func _has_detail(member: HumanVisual) -> bool:
