@@ -30,10 +30,10 @@ STOCKY = {
     "DEF-thigh.R": 1.12,
     "DEF-shin.L": 1.1,
     "DEF-shin.R": 1.1,
-    "DEF-upper_arm.L": 1.08,
-    "DEF-upper_arm.R": 1.08,
-    "DEF-forearm.L": 1.08,
-    "DEF-forearm.R": 1.08,
+    "DEF-upper_arm.L": 1.15,
+    "DEF-upper_arm.R": 1.15,
+    "DEF-forearm.L": 1.12,
+    "DEF-forearm.R": 1.12,
 }
 
 
@@ -62,8 +62,17 @@ def _z_inv(z):
     return NECK + (z - _z(NECK)) / HEAD_K
 
 
-def _head_s(z):
-    return 1.0 + (HEAD_K - 1.0) * _smooth(NECK - 0.05, NECK + 0.05, z)
+def _limb(x):
+    return _smooth(0.17, 0.23, abs(x))
+
+
+def _head_s(z, x=0.0):
+    return 1.0 + (HEAD_K - 1.0) * _smooth(NECK - 0.05, NECK + 0.05, z) * (1.0 - _limb(x))
+
+
+def _z_arm(z, x):
+    g = _limb(x) if z > HIP else 0.0
+    return (1.0 - g) * _z(z) + g * (_z(HIP) + (z - HIP) * TORSO_K)
 
 
 def _arm_w(z):
@@ -76,13 +85,15 @@ def warp(p):
     ax = abs(x)
     if ax > ARM_X:
         x = math.copysign(ARM_X + (ax - ARM_X) * (1.0 - w + w * ARM_K), x)
-    s = _head_s(z)
-    return Vector((PIVOT.x + (x - PIVOT.x) * s, PIVOT.y + (y - PIVOT.y) * s, _z(z)))
+    s = _head_s(z, p[0])
+    return Vector((PIVOT.x + (x - PIVOT.x) * s, PIVOT.y + (y - PIVOT.y) * s, _z_arm(z, p[0])))
 
 
 def unwarp(p):
     z = _z_inv(p.z)
-    s = _head_s(z)
+    if _limb(p.x) > 0.0 and z > NECK:
+        z = HIP + (p.z - _z(HIP)) / TORSO_K
+    s = _head_s(z, p.x)
     x = PIVOT.x + (p.x - PIVOT.x) / s
     y = PIVOT.y + (p.y - PIVOT.y) / s
     w = _arm_w(z)
@@ -275,11 +286,70 @@ def quilt(obj, step=0.045, depth=0.006):
     folds(obj, 0.004, 14, 0.6, seed=21.0)
 
 
+def arm_axis(rig, side, x):
+    suffix = ".L" if side > 0 else ".R"
+    bones = rig.data.bones
+    pts = [rig.matrix_world @ bones["DEF-upper_arm" + suffix].head_local, rig.matrix_world @ bones["DEF-forearm" + suffix].head_local, rig.matrix_world @ bones["DEF-hand" + suffix].head_local]
+    for p, q in zip(pts, pts[1:]):
+        if x <= q.x * side or q is pts[-1]:
+            t = (x - p.x * side) / (q.x * side - p.x * side)
+            return p.lerp(q, t)
+
+
+def arm_tube(name, body, rig, side, x0, x1, offset, seg=24, step=0.02):
+    tree = BVHTree.FromPolygons([v.co for v in body.data.vertices], [p.vertices[:] for p in body.data.polygons])
+    n = max(2, round((x1 - x0) / step) + 1)
+    rings = []
+    for i in range(n):
+        x = x0 + (x1 - x0) * i / (n - 1)
+        c = arm_axis(rig, side, x)
+        radius = []
+        for k in range(seg):
+            a = math.tau * (k + 0.5) / seg
+            d = Vector((0.0, math.cos(a), math.sin(a)))
+            hit = tree.ray_cast(c, d, 0.25)[0]
+            radius.append((hit - c).length if hit is not None else 0.0)
+        for _ in range(seg):
+            for k in range(seg):
+                if radius[k] == 0.0:
+                    radius[k] = max(radius[k - 1], radius[(k + 1) % seg])
+        smooth = [(radius[k - 1] + 2.0 * radius[k] + radius[(k + 1) % seg]) / 4.0 for k in range(seg)]
+        rings.append([(x * side, c.y + math.cos(math.tau * (k + 0.5) / seg) * (r + offset), c.z + math.sin(math.tau * (k + 0.5) / seg) * (r + offset)) for k, r in enumerate(smooth)])
+    verts = [v for ring_ in rings for v in ring_]
+    faces = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(len(rings) - 1) for j in range(seg)]
+    if side < 0:
+        faces = [tuple(reversed(f)) for f in faces]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.validate()
+    mesh.uv_layers.new(name="UVMap")
+    return hero.link(bpy.data.objects.new(name, mesh))
+
+
+def armbands(body, rig):
+    band = bpy.data.materials.new("PlayerColor")
+    band.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.8
+    sides = [arm_tube("Armbands", body, rig, s, 0.3, 0.36, 0.024, seg=20, step=0.03) for s in (-1, 1)]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in sides:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = sides[0]
+    bpy.ops.object.join()
+    obj = bpy.context.active_object
+    solidify(obj, 0.006)
+    obj.data.materials.clear()
+    obj.data.materials.append(band)
+    return obj
+
+
 def finish(key, title, rig, b, lows, visible, body_ratio=0.42, hair_ratio=0.65):
     if any(o.get("skirt") for o in lows):
         hero.skirt_rig(rig)
+    hero.twist_rig(rig)
+    hero.bake_twist()
     body = b["body"]
-    bands = hero.armbands(body)
+    hero.twist_weights(body, rig)
+    bands = armbands(body, rig)
     ref = hero.copy_obj(body, "BodyRef")
     ref.hide_render = True
     hero.hide_body(body, visible)
@@ -329,16 +399,20 @@ def apothicaire():
     lows = []
 
     legs(body, lows, trouser_m, dark_leather)
-    shirt = shell(body, "Shirt", lambda c: 0.92 < c.z < 1.56 and abs(c.x) < 0.62 and abs(c.x) > 0.21, lambda co: 0.014, cuts=(((0.6, 0, 0), (-1, 0, 0)), ((-0.6, 0, 0), (1, 0, 0))), smooth_iter=20)
-    standoff(shirt, body, 0.01)
+    for side in (-1, 1):
+        sleeve = arm_tube("Sleeve", body, rig, side, 0.17, 0.6, 0.016)
+        standoff(sleeve, body, 0.012)
+        lows.append(make_part(sleeve, lambda o: folds(o, 0.006, 12, 1.0, seed=3.0), shirt_m, decimate=0.25))
+        lows[-1]["smooth"] = True
     collar = shell(body, "Collar", lambda c: 1.41 < c.z < 1.53 and abs(c.x) < 0.16, lambda co: 0.016, cuts=(((0, 0, 1.425), (0, 0, 1)), ((0, 0, 1.51), (0, 0, -1))), smooth_iter=10)
     solidify(collar, 0.006)
     lows.append(make_part(collar, lambda o: folds(o, 0.006, 16, 1.0, seed=5.0), shirt_m, decimate=0.3))
-    lows.append(make_part(shirt, lambda o: folds(o, 0.012, 10, 0.4, seed=3.0), shirt_m, decimate=0.25))
+    lows[-1]["smooth"] = True
     vest = hull_loft("Vest", body, [0.975 + i * 0.035 for i in range(15)], 0.04)
     hero.relax(vest, 6, 0.5)
     standoff(vest, body, 0.034)
     lows.append(make_part(vest, quilt, vest_m, decimate=0.25, subdiv=0))
+    lows[-1]["smooth"] = True
     hero.SKIRT.update(JACKET)
     skirt = hero.draped_skirt("VestSkirt", [(0, 0.012, 0.985, 0.205, 0.165), (0, 0.02, 0.86, 0.26, 0.21), (0, 0.03, 0.68, 0.31, 0.25), (0, 0.03, 0.52, 0.33, 0.265)], 0.64, [body], seed=7.0, opening=0.15, clearance=0.045)
     lows.append(make_part(skirt, lambda o: folds(o, 0.01, 8, 0.3, seed=8.0), vest_m, decimate=0.18, subdiv=0))
