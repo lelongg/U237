@@ -15,10 +15,10 @@ THIN = {
     "DEF-spine.001": 0.8,
     "DEF-spine.002": 0.78,
     "DEF-spine.003": 0.8,
-    "DEF-upper_arm.L": 0.62,
-    "DEF-upper_arm.R": 0.62,
-    "DEF-forearm.L": 0.7,
-    "DEF-forearm.R": 0.7,
+    "DEF-upper_arm.L": 0.82,
+    "DEF-upper_arm.R": 0.82,
+    "DEF-forearm.L": 0.86,
+    "DEF-forearm.R": 0.86,
     "DEF-thigh.L": 0.7,
     "DEF-thigh.R": 0.7,
     "DEF-shin.L": 0.72,
@@ -187,7 +187,7 @@ def orb_staff(mats, hand, side):
         a = math.tau * k / 3 + 0.4
         at = center + Vector((math.cos(a) * 0.06, math.sin(a) * 0.06, -0.12))
         parts.append((hero.rod("Chain", center + Vector((math.cos(a) * 0.07, math.sin(a) * 0.07, -0.05)), at + Vector((0, 0, 0.03)), 0.002, verts=4), bronze_m, 0))
-        for i, p in enumerate(hero.bell("Bell", at, height=0.04, radius=0.02)):
+        for i, p in enumerate(bell("Bell", at, height=0.04, radius=0.02)):
             if i == 0:
                 hero.decimate(p, 0.15)
             parts.append((p, bronze_m, 0))
@@ -242,8 +242,7 @@ def welded_shell(body, name, keep, offset, smooth_iter, cuts=()):
 
 
 HOOD = (
-    (0.0, 0.01, -0.18, 0.2, 0.17),
-    (0.0, 0.0, -0.11, 0.17, 0.155),
+    (0.0, 0.0, -0.13, 0.18, 0.16),
     (0.0, 0.0, -0.03, 0.165, 0.165),
     (0.0, 0.01, 0.06, 0.17, 0.18),
     (0.0, 0.025, 0.15, 0.16, 0.175),
@@ -301,10 +300,23 @@ def hood(body, head):
 
 
 def mantle(body, head):
-    obj = welded_shell(body, "Mantle", lambda c: 1.33 < c.z < 1.52 and abs(c.x) < 0.23 and (c - head).z < -0.08, lambda co: 0.035 + 0.01 * max(0.0, co.y) / 0.1, 12)
-    hero.ragged_hem(obj, 1.36, depth=0.03, amount=0.45, seed=3.0, freq=14.0)
+    obj = welded_shell(body, "Mantle", lambda c: 1.36 < c.z < 1.52 and abs(c.x) < 0.21 and (abs(c.x) < 0.15 or c.z > 1.44) and (c - head).z < -0.08, lambda co: 0.035 + 0.01 * max(0.0, co.y) / 0.1, 12)
+    hero.ragged_hem(obj, 1.39, depth=0.03, amount=0.45, seed=3.0, freq=14.0)
     hero.solidify(obj, 0.008)
     return obj
+
+
+def bell(name, center, height, radius):
+    rings = []
+    for i in range(9):
+        t = i / 8
+        r = radius * (0.38 + 0.25 * t + 0.4 * t**4)
+        rings.append((center.x, center.y, center.z + height / 2 - height * t, r, r))
+    body = hero.loft(name, [(center.x, center.y, center.z + height / 2 + 0.004, 0.001, 0.001)] + rings, seg=20)
+    hero.solidify(body, 0.006)
+    hanger = hero.rod("BellLoop", center + Vector((0, 0, height / 2)), center + Vector((0, 0, height / 2 + 0.03)), 0.01, 0.006, verts=8)
+    clapper = hero.rod("Clapper", center, center - Vector((0, 0, height * 0.55)), 0.006, 0.016, verts=8)
+    return [body, hanger, clapper]
 
 
 def beads(name, points, radius):
@@ -366,20 +378,22 @@ def voyante():
     glass_m = hero.fabric("Glass", (0.45, 0.32, 0.55), None, roughness=0.1, dirt=0.1)
     lows = []
 
-    robe = welded_shell(body, "Robe", lambda c: 0.9 < c.z < 1.5 and abs(c.x) < 0.47 and not (c.z > 1.42 and abs(c.x) < 0.09), lambda co: 0.022, 20, cuts=(((0.44, 0, 0), (-1, 0, 0)), ((-0.44, 0, 0), (1, 0, 0))))
+    robe = welded_shell(body, "Robe", lambda c: 0.96 < c.z < 1.5 and abs(c.x) < 0.38 and not (c.z > 1.42 and abs(c.x) < 0.09), lambda co: 0.022, 20, cuts=(((0.35, 0, 0), (-1, 0, 0)), ((-0.35, 0, 0), (1, 0, 0))))
     lows.append(hero.make_part(robe, lambda o: hero.folds(o, 0.014, 9, 0.4, seed=3.0), robe_m, decimate=0.3))
     skirt = hero.draped_skirt("Skirt", [(0, 0.012, 1.0, 0.18, 0.15), (0, 0.02, 0.82, 0.235, 0.19), (0, 0.03, 0.52, 0.28, 0.225), (0, 0.03, 0.2, 0.3, 0.24)], 0.55, [body], seed=7.0, slit=0.03)
     lows.append(hero.make_part(skirt, lambda o: hero.folds(o, 0.013, 8, 0.3, seed=7.0), skirt_m, decimate=0.18, subdiv=0))
     lows[-1]["skirt"] = True
 
     lows.append(hero.make_part(hood(body, head), lambda o: hero.folds(o, 0.01, 12, 0.8, seed=13.0), hood_m, decimate=0.5))
+    lows[-1]["tail"] = True
     lows.append(hero.make_part(mantle(body, head), lambda o: hero.folds(o, 0.012, 11, 0.6, seed=14.0), hood_m, decimate=0.45))
 
     for s in (-1, 1):
-        wrap = welded_shell(body, "Wraps", lambda c, s=s: 0.39 < c.x * s < 0.65 and c.z > 1.3, lambda co: 0.011, 4, cuts=(((s * 0.4, 0, 0), (s, 0, 0)), ((s * 0.645, 0, 0), (-s, 0, 0))))
+        wrap = welded_shell(body, "Wraps", lambda c, s=s: 0.48 < c.x * s < 0.65 and c.z > 1.3, lambda co: 0.011, 4, cuts=(((s * 0.49, 0, 0), (s, 0, 0)), ((s * 0.645, 0, 0), (-s, 0, 0))))
         lows.append(hero.make_part(wrap, lambda o: hero.twist(o, 160.0, 0.0025), wrap_m, decimate=0.6))
     legwrap = hero.shell(body, "LegWraps", lambda c: 0.07 < c.z < 0.44, lambda co: 0.01, cuts=(((0, 0, 0.43), (0, 0, -1)), ((0, 0, 0.08), (0, 0, 1))))
     lows.append(hero.make_part(legwrap, lambda o: hero.twist(o, 160.0, 0.004), wrap_m, decimate=0.4))
+    lows[-1]["legs"] = True
     for s in (-1, 1):
         sole = hero.box("Sole", (s * 0.089, -0.04, 0.008), (0.1, 0.27, 0.016), bevel=0.005)
         lows.append(hero.make_part(sole, None, leather_m, subdiv=0, bone=f"DEF-foot.{'L' if s > 0 else 'R'}"))
@@ -395,7 +409,7 @@ def voyante():
         lows.append(hero.make_part(hero.rod("Cork", at + Vector((0, 0, 0.02)), at, 0.01, verts=8), None, wood_m, subdiv=0, bone="DEF-hips"))
     for k, a in enumerate((0.15, -0.1, -0.35)):
         at = Vector((math.cos(a) * 0.235, math.sin(a) * 0.2, 0.92 - 0.02 * k))
-        for i, p in enumerate(hero.bell("Grelot", at, height=0.05, radius=0.024)):
+        for i, p in enumerate(bell("Grelot", at, height=0.05, radius=0.024)):
             lows.append(hero.make_part(p, None, bronze_m, subdiv=1, bone="DEF-hips", decimate=0.15 if i == 0 else None))
 
     for depth, lift, count, r in ((0.12, 0.045, 16, 0.009), (0.2, 0.05, 20, 0.008), (0.27, 0.055, 22, 0.01)):
@@ -425,7 +439,7 @@ def voyante():
 
 
 def visible(c):
-    return c.z > 1.47 or abs(c.x) > 0.63 or (0.42 < c.z < 0.92 and abs(c.x) < 0.3) or c.z < 0.075
+    return c.z > 1.47 or abs(c.x) > 0.63 or 0.33 < abs(c.x) < 0.51 or (0.42 < c.z < 0.92 and abs(c.x) < 0.3) or c.z < 0.075
 
 
 def pin_hand(rig, quats, side, build):
