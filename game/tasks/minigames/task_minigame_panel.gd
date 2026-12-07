@@ -3,7 +3,19 @@ extends Control
 
 signal step_done(station_id: String)
 
-const GAMES := {"miner": preload("res://tasks/minigames/sort_ore.gd")}
+const GAMES := {
+	"miner": preload("res://tasks/minigames/sort_ore.gd"),
+	"apothecary": preload("res://tasks/minigames/distill_lueur.gd"),
+	"villager": preload("res://tasks/minigames/sweep_square.gd"),
+	"seer": preload("res://tasks/minigames/read_ashes.gd"),
+	"little_girl": preload("res://tasks/minigames/listen_doors.gd"),
+	"hunter": preload("res://tasks/minigames/grease_crossbow.gd"),
+	"well": preload("res://tasks/minigames/crank_well.gd"),
+	"woodpile": preload("res://tasks/minigames/chop_wood.gd"),
+	"cart": preload("res://tasks/minigames/stack_crates.gd"),
+	"guard": preload("res://tasks/minigames/relight_lanterns.gd"),
+	"bellringer": preload("res://tasks/minigames/oil_bell.gd"),
+}
 const FRAME_SIZE := Vector2(820, 460)
 const BACKDROP := Color(0, 0, 0, 0.6)
 
@@ -18,6 +30,7 @@ var _title: Label
 var _instruction: Label
 var _bar: ProgressBar
 var _content: Control
+var _alone: Label
 
 
 func _ready() -> void:
@@ -61,6 +74,18 @@ func _ready() -> void:
 	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_content.clip_contents = true
 	column.add_child(_content)
+	_alone = Label.new()
+	_alone.text = "Il faut être deux : attendez que quelqu'un vienne au poste."
+	_alone.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_alone.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_alone.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_alone.mouse_filter = Control.MOUSE_FILTER_STOP
+	var veil := StyleBoxFlat.new()
+	veil.bg_color = BACKDROP
+	_alone.add_theme_stylebox_override("normal", veil)
+	_alone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_alone.hide()
+	_content.add_child(_alone)
 	hide()
 
 
@@ -104,6 +129,12 @@ func sync(id: String, steps: Array) -> void:
 		_refresh_bar()
 
 
+func set_alone(value: bool) -> void:
+	_alone.visible = value
+	if value:
+		_content.move_child(_alone, -1)
+
+
 func close() -> void:
 	if _game:
 		_game.queue_free()
@@ -118,6 +149,7 @@ func dump_state() -> Dictionary:
 		"station": station_id,
 		"done": _done,
 		"total": _total,
+		"alone": _alone.visible,
 		"game": _game.dump_state() if _game else {},
 	}
 

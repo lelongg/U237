@@ -1,0 +1,174 @@
+{
+ "name": "task_relight_lanterns",
+ "description": "Mini-jeu « Faire la ronde » (Garde, lancer avec --touch-ui) : une lanterne de la ronde s'éteint, il faut la toucher vite pour la rallumer ; trop lent, elle est manquée et une autre s'éteint. Cinq lanternes rallumées terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "guard"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.station",
+   "equals": "guard"
+  },
+  {
+   "at": 72,
+   "do": "screenshot",
+   "name": "01_dark"
+  },
+  {
+   "at": 72,
+   "do": "assert",
+   "key": "TaskMinigame.game.dark",
+   "equals": 2
+  },
+  {
+   "at": 75,
+   "do": "touch",
+   "x": 519,
+   "y": 237,
+   "pressed": true
+  },
+  {
+   "at": 77,
+   "do": "touch",
+   "x": 519,
+   "y": 237,
+   "pressed": false
+  },
+  {
+   "at": 110,
+   "do": "touch",
+   "x": 204,
+   "y": 254,
+   "pressed": true
+  },
+  {
+   "at": 112,
+   "do": "touch",
+   "x": 204,
+   "y": 254,
+   "pressed": false
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "TaskMinigame.game.dark",
+   "equals": 4
+  },
+  {
+   "at": 295,
+   "do": "assert",
+   "key": "TaskMinigame.game.missed",
+   "equals": 1
+  },
+  {
+   "at": 320,
+   "do": "touch",
+   "x": 385,
+   "y": 386,
+   "pressed": true
+  },
+  {
+   "at": 322,
+   "do": "touch",
+   "x": 385,
+   "y": 386,
+   "pressed": false
+  },
+  {
+   "at": 355,
+   "do": "touch",
+   "x": 677,
+   "y": 370,
+   "pressed": true
+  },
+  {
+   "at": 357,
+   "do": "touch",
+   "x": 677,
+   "y": 370,
+   "pressed": false
+  },
+  {
+   "at": 390,
+   "do": "touch",
+   "x": 519,
+   "y": 237,
+   "pressed": true
+  },
+  {
+   "at": 392,
+   "do": "touch",
+   "x": 519,
+   "y": 237,
+   "pressed": false
+  },
+  {
+   "at": 440,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 440,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 440,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 440,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 445,
+   "do": "quit"
+  }
+ ]
+}

@@ -6,6 +6,7 @@ extends Node
 @export var arrive_distance := 0.6
 @export var night_gather_radius := 2.0
 @export var task_patience := 10.0
+@export var help_radius := 15.0
 
 var waypoints: Array = []
 var night_waypoints: Array = []
@@ -90,6 +91,16 @@ func _think_about_tasks(delta: float) -> bool:
 	var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
 	if board == null or not board.day:
 		return false
+	var wanted := board.help_wanted(character)
+	if not wanted.is_empty():
+		var spot := board.station_position(wanted)
+		if spot.distance_to(character.global_position) <= help_radius:
+			if board.work(character):
+				character.move_direction = Vector3.ZERO
+				return true
+			agent.target_position = spot
+			_follow_path(delta)
+			return true
 	var todo := board.pending(character)
 	if todo.is_empty():
 		return false

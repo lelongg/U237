@@ -1,0 +1,213 @@
+{
+ "name": "task_chop_wood",
+ "description": "Mini-jeu « Fendre le bois » (tâche à deux, lancer avec --touch-ui) : avec quelqu'un au poste, glisser vite du haut vers le bas le long de la fente abat la hache ; un geste trop court ou de travers ne fend rien. Quatre bûches fendues terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "woodpile"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.station",
+   "equals": "woodpile"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_to_task",
+   "args": [
+    "Player",
+    0,
+    true
+   ]
+  },
+  {
+   "at": 70,
+   "do": "touch",
+   "x": 380,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 72,
+   "do": "drag",
+   "x": 560,
+   "y": 310,
+   "dx": 180,
+   "dy": 10
+  },
+  {
+   "at": 73,
+   "do": "touch",
+   "x": 560,
+   "y": 310,
+   "pressed": false
+  },
+  {
+   "at": 80,
+   "do": "assert",
+   "key": "TaskMinigame.game.weak",
+   "equals": 1
+  },
+  {
+   "at": 90,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 92,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 93,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 95,
+   "do": "screenshot",
+   "name": "01_split"
+  },
+  {
+   "at": 115,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 117,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 118,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 140,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 142,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 143,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 165,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 167,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 168,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 230,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 230,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 230,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 230,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 235,
+   "do": "quit"
+  }
+ ]
+}

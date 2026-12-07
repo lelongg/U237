@@ -248,9 +248,7 @@ func _setup_netcode() -> void:
 		rollback.root = self
 		rollback.enable_input_broadcast = false
 		rollback.state_properties = [":position", ":velocity", ":facing"]
-		rollback.input_properties = [
-			"PlayerInput:direction", "PlayerInput:gaze", "PlayerInput:working"
-		]
+		rollback.input_properties = ["PlayerInput:direction", "PlayerInput:gaze"]
 		add_child(rollback)
 	else:
 		var sync := StateSynchronizer.new()

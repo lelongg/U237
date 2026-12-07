@@ -1,0 +1,181 @@
+{
+ "name": "task_read_ashes",
+ "description": "Mini-jeu « Lire les cendres » (Voyante, lancer avec --touch-ui) : un signe luit un instant dans les cendres, puis il faut le toucher parmi trois. Une erreur montre un nouveau signe sans avancer ; trois signes retrouvés terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "seer"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "seer"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 70,
+   "do": "screenshot",
+   "name": "01_sign"
+  },
+  {
+   "at": 70,
+   "do": "assert",
+   "key": "TaskMinigame.game.showing",
+   "equals": true
+  },
+  {
+   "at": 135,
+   "do": "screenshot",
+   "name": "02_choices"
+  },
+  {
+   "at": 135,
+   "do": "dump",
+   "name": "02_choices"
+  },
+  {
+   "at": 135,
+   "do": "assert",
+   "key": "TaskMinigame.game.answer",
+   "equals": 0
+  },
+  {
+   "at": 140,
+   "do": "touch",
+   "x": 480,
+   "y": 412,
+   "pressed": true
+  },
+  {
+   "at": 143,
+   "do": "touch",
+   "x": 480,
+   "y": 412,
+   "pressed": false
+  },
+  {
+   "at": 150,
+   "do": "assert",
+   "key": "TaskMinigame.game.mistakes",
+   "equals": 1
+  },
+  {
+   "at": 228,
+   "do": "assert",
+   "key": "TaskMinigame.game.answer",
+   "equals": 2
+  },
+  {
+   "at": 230,
+   "do": "touch",
+   "x": 650,
+   "y": 412,
+   "pressed": true
+  },
+  {
+   "at": 233,
+   "do": "touch",
+   "x": 650,
+   "y": 412,
+   "pressed": false
+  },
+  {
+   "at": 330,
+   "do": "touch",
+   "x": 480,
+   "y": 412,
+   "pressed": true
+  },
+  {
+   "at": 333,
+   "do": "touch",
+   "x": 480,
+   "y": 412,
+   "pressed": false
+  },
+  {
+   "at": 420,
+   "do": "screenshot",
+   "name": "03_last_round"
+  },
+  {
+   "at": 428,
+   "do": "assert",
+   "key": "TaskMinigame.game.answer",
+   "equals": 0
+  },
+  {
+   "at": 430,
+   "do": "touch",
+   "x": 310,
+   "y": 412,
+   "pressed": true
+  },
+  {
+   "at": 433,
+   "do": "touch",
+   "x": 310,
+   "y": 412,
+   "pressed": false
+  },
+  {
+   "at": 490,
+   "do": "screenshot",
+   "name": "04_done"
+  },
+  {
+   "at": 490,
+   "do": "dump",
+   "name": "04_done"
+  },
+  {
+   "at": 490,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 490,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 495,
+   "do": "quit"
+  }
+ ]
+}

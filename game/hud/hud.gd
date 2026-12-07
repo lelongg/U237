@@ -11,7 +11,8 @@ const PHASE_LABELS := {
 }
 
 const HINTS := {
-	"work": "Maintenez Travailler près du poste jusqu'au bout : vos tâches chargent votre pouvoir.",
+	"work":
+	"Touchez Travailler près du poste et faites la tâche : vos tâches chargent votre pouvoir.",
 	"night":
 	"La nuit tombe, le Rongeur rôde. Qui s'isole est une proie, qui disparaît est suspect.",
 	"council": "Le conseil : votez en secret pendant le débat. Le plus désigné monte au bûcher.",
@@ -65,9 +66,7 @@ func _ready() -> void:
 	minigame.name = "TaskMinigame"
 	add_child(minigame)
 	minigame.step_done.connect(task_step.emit)
-	work_button.button_down.connect(_on_work_down)
-	work_button.button_up.connect(Input.action_release.bind(&"work"))
-	work_button.hidden.connect(Input.action_release.bind(&"work"))
+	work_button.pressed.connect(open_minigame)
 	role_button.pressed.connect(role_card.show)
 	role_button.hide()
 	help_button.pressed.connect(how_to_play.open)
@@ -199,13 +198,6 @@ func open_minigame() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("work") and not _minigame_station.is_empty():
-		open_minigame()
-
-
-func _on_work_down() -> void:
-	if _minigame_station.is_empty():
-		Input.action_press(&"work")
-	else:
 		open_minigame()
 
 
