@@ -6,6 +6,7 @@ signal arrested(target: Character)
 const SETTINGS := preload("res://roles/guard_settings.tres")
 
 var arrested_tonight := false
+var arrests_tonight := 0
 var last_arrest := ""
 
 
@@ -16,6 +17,7 @@ func power_label() -> String:
 func set_night(value: bool) -> void:
 	super(value)
 	arrested_tonight = false
+	arrests_tonight = 0
 
 
 func can_use_power() -> bool:
@@ -33,9 +35,10 @@ func use_power() -> bool:
 	if not can_use_power():
 		return false
 	var target := _target()
-	arrested_tonight = true
+	arrests_tonight += 1
+	arrested_tonight = arrests_tonight >= _arrests_per_night()
 	last_arrest = String(target.name)
-	target.chain(Character.Chain.ARRESTED, SETTINGS.arrest_seconds)
+	target.chain(Character.Chain.ARRESTED, arrest_duration())
 	Sfx.broadcast_at(&"chain", target.global_position)
 	arrested.emit(target)
 	return true
@@ -48,11 +51,37 @@ func think_as_bot() -> void:
 
 
 func dump_extra() -> Dictionary:
-	return {"guard": {"arrested_tonight": arrested_tonight, "last_arrest": last_arrest}}
+	return {
+		"guard":
+		{
+			"arrested_tonight": arrested_tonight,
+			"last_arrest": last_arrest,
+			"arrest_seconds": arrest_duration(),
+			"range": _reach(),
+		}
+	}
+
+
+func arrest_duration() -> float:
+	if character.has_upgrade(&"guard_two_arrests"):
+		return SETTINGS.short_arrest_seconds
+	if character.has_upgrade(&"guard_long_arrest"):
+		return SETTINGS.long_arrest_seconds
+	return SETTINGS.arrest_seconds
+
+
+func _arrests_per_night() -> int:
+	return 2 if character.has_upgrade(&"guard_two_arrests") else 1
+
+
+func _reach() -> float:
+	if character.has_upgrade(&"guard_reach"):
+		return SETTINGS.arrest_range * SETTINGS.reach_factor
+	return SETTINGS.arrest_range
 
 
 func _target() -> Character:
-	for c in targets_in_view(SETTINGS.arrest_range, SETTINGS.arrest_angle_degrees):
+	for c in targets_in_view(_reach(), SETTINGS.arrest_angle_degrees):
 		if c.chained == Character.Chain.NONE:
 			return c
 	return null

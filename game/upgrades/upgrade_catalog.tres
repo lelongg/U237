@@ -147,6 +147,7 @@ id = &"girl_long_hide"
 tree = &"little_girl"
 title = "Longue cachette"
 text = "Cachée 45 s au lieu de 30."
+implemented = true
 
 [sub_resource type="Resource" id="u19"]
 script = ExtResource("1")
@@ -154,6 +155,7 @@ id = &"girl_sharp_eyes"
 tree = &"little_girl"
 title = "Vue perçante"
 text = "Vision thermique à 40 m au lieu de 25."
+implemented = true
 
 [sub_resource type="Resource" id="u20"]
 script = ExtResource("1")
@@ -161,6 +163,7 @@ id = &"girl_agile"
 tree = &"little_girl"
 title = "Agile"
 text = "10 s avant de se recacher au lieu de 20."
+implemented = true
 
 [sub_resource type="Resource" id="u21"]
 script = ExtResource("1")
@@ -175,6 +178,7 @@ id = &"girl_small"
 tree = &"little_girl"
 title = "Petite taille"
 text = "Se cacher contre n'importe quel mur."
+implemented = true
 
 [sub_resource type="Resource" id="u23"]
 script = ExtResource("1")
@@ -189,6 +193,7 @@ id = &"guard_long_arrest"
 tree = &"guard"
 title = "Arrestation longue"
 text = "Arrêter 45 s au lieu de 30."
+implemented = true
 
 [sub_resource type="Resource" id="u25"]
 script = ExtResource("1")
@@ -196,6 +201,7 @@ id = &"guard_two_arrests"
 tree = &"guard"
 title = "Deux arrestations"
 text = "Deux arrestations de 20 s par nuit."
+implemented = true
 
 [sub_resource type="Resource" id="u26"]
 script = ExtResource("1")
@@ -203,6 +209,7 @@ id = &"guard_reach"
 tree = &"guard"
 title = "Longue portée"
 text = "Arrêter de deux fois plus loin."
+implemented = true
 
 [sub_resource type="Resource" id="u27"]
 script = ExtResource("1")
@@ -322,6 +329,7 @@ id = &"miner_two_traps"
 tree = &"miner"
 title = "Deux trappes"
 text = "Poser deux trappes par nuit."
+implemented = true
 
 [sub_resource type="Resource" id="u43"]
 script = ExtResource("1")
@@ -336,6 +344,7 @@ id = &"miner_strong_trap"
 tree = &"miner"
 title = "Trappe solide"
 text = "La trappe tient 12 s au lieu de 8."
+implemented = true
 
 [sub_resource type="Resource" id="u45"]
 script = ExtResource("1")
@@ -350,6 +359,7 @@ id = &"miner_loud_trap"
 tree = &"miner"
 title = "Trappe bruyante"
 text = "Une clochette sonne dans le quartier quand la trappe prend."
+implemented = true
 
 [sub_resource type="Resource" id="u47"]
 script = ExtResource("1")

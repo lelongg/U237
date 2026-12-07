@@ -2,10 +2,13 @@ class_name LittleGirl
 extends Role
 
 const PROP_LAYER := 4
+const WALL_LAYER := 1
 
 @export var hide_reach := 1.6
 @export var hide_seconds := 30.0
 @export var rehide_delay := 20.0
+@export var long_hide_seconds := 45.0
+@export var agile_rehide_delay := 10.0
 
 var hidden_left := 0.0
 var rest_left := 0.0
@@ -67,9 +70,11 @@ func dump_extra() -> Dictionary:
 
 func _set_hiding(value: bool) -> void:
 	if value:
-		hidden_left = hide_seconds
+		hidden_left = (
+			long_hide_seconds if character.has_upgrade(&"girl_long_hide") else hide_seconds
+		)
 	elif character.hiding:
-		rest_left = rehide_delay
+		rest_left = agile_rehide_delay if character.has_upgrade(&"girl_agile") else rehide_delay
 	character.hiding = value
 	character.frozen = value
 
@@ -81,4 +86,6 @@ func _near_prop() -> bool:
 	query.shape = shape
 	query.transform = Transform3D(Basis(), character.global_position)
 	query.collision_mask = PROP_LAYER
+	if character.has_upgrade(&"girl_small"):
+		query.collision_mask |= WALL_LAYER
 	return not character.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()

@@ -112,6 +112,7 @@ const PALETTE := [
 	Color(0.9, 0.5, 0.65),
 ]
 const SPAWN_RADIUS := 6.0
+const LOUD_TRAP_RANGE := 25.0
 const PLAYER_SPAWN := Vector3(0, 1, 6)
 const PLAYER_SPACING := 1.1
 const HOST_PEER := 1
@@ -623,7 +624,7 @@ func _on_carrier_killed(victim: Character, carrier: Carrier) -> void:
 
 
 func _on_arrested(target: Character, guard: Character) -> void:
-	var seconds := int(Guard.SETTINGS.arrest_seconds)
+	var seconds := int((guard.get_node("Role") as Guard).arrest_duration())
 	if target.form == Character.Form.MONSTER:
 		tell(guard, "Vous avez enchaîné le Rongeur pour %d s !" % seconds)
 	else:
@@ -635,20 +636,26 @@ func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
 	tell(miner, "Trappe posée. Vous seul la voyez.")
 	var peer := human_peer(miner)
 	if peer and peer != multiplayer.get_unique_id():
-		_show_trap.rpc_id(peer, trap.global_position)
+		_show_trap.rpc_id(peer, trap.global_position, miner.has_upgrade(&"miner_two_traps"))
 
 
-func _on_trap_sprung(_trap: MinerTrap, prey: Character, miner: Character) -> void:
+func _on_trap_sprung(trap: MinerTrap, prey: Character, miner: Character) -> void:
 	tell(miner, "Votre trappe a pris le Rongeur ! Il est retenu là-bas.")
-	tell(prey, "Une trappe ! Vous voilà pris pour 8 s.")
+	tell(prey, "Une trappe ! Vous voilà pris pour %d s." % int(trap.hold_seconds))
+	if miner.has_upgrade(&"miner_loud_trap"):
+		for c in living_characters():
+			var near := c.global_position.distance_to(trap.global_position) <= LOUD_TRAP_RANGE
+			if c != miner and c != prey and near:
+				tell(c, "Une clochette tinte tout près : une trappe a pris quelque chose.")
 	var peer := human_peer(miner)
 	if peer and peer != multiplayer.get_unique_id():
 		_spring_trap.rpc_id(peer)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _show_trap(at: Vector3) -> void:
-	_clear_trap_marks()
+func _show_trap(at: Vector3, keep: bool) -> void:
+	if not keep:
+		_clear_trap_marks()
 	var mark := MinerTrap.new()
 	mark.name = "MinerTrapMark"
 	mark.server_side = false

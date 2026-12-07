@@ -1,0 +1,384 @@
+{
+ "name": "upgrade_effects_roles",
+ "bots": 4,
+ "description": "Effets des améliorations du Garde (Longue portée, Arrestation longue), de la Petite Fille (Longue cachette, Vue perçante) et du Mineur (Deux trappes, Trappe solide).",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "little_girl"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "girl_long_hide"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "girl_sharp_eyes"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    -20,
+    1,
+    -20
+   ]
+  },
+  {
+   "at": 202,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    2.42,
+    1,
+    27.59
+   ]
+  },
+  {
+   "at": 203,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 204,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    22,
+    1,
+    12
+   ]
+  },
+  {
+   "at": 204,
+   "do": "call",
+   "node": "Characters/Bot3",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6
+   ]
+  },
+  {
+   "at": 210,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Se cacher (R)"
+  },
+  {
+   "at": 212,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 214,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "Player.little_girl.hiding",
+   "equals": true
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "Player.little_girl.hidden_left",
+   "gt": 40
+  },
+  {
+   "at": 222,
+   "do": "assert",
+   "key": "ThermalVision.shown.Bot2",
+   "equals": "warm"
+  },
+  {
+   "at": 222,
+   "do": "assert",
+   "key": "ThermalVision.shown.Bot3",
+   "equals": "warm"
+  },
+  {
+   "at": 222,
+   "do": "screenshot",
+   "name": "01_vue_percante"
+  },
+  {
+   "at": 222,
+   "do": "dump",
+   "name": "01_vue_percante"
+  },
+  {
+   "at": 230,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 232,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 240,
+   "do": "assert",
+   "key": "Player.little_girl.hiding",
+   "equals": false
+  },
+  {
+   "at": 250,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 252,
+   "do": "assert",
+   "key": "Player.guard.arrest_seconds",
+   "equals": 30.0
+  },
+  {
+   "at": 252,
+   "do": "assert",
+   "key": "Player.guard.range",
+   "equals": 2.5
+  },
+  {
+   "at": 253,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "guard_reach"
+   ]
+  },
+  {
+   "at": 253,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "guard_long_arrest"
+   ]
+  },
+  {
+   "at": 255,
+   "do": "assert",
+   "key": "Player.guard.arrest_seconds",
+   "equals": 45.0
+  },
+  {
+   "at": 255,
+   "do": "assert",
+   "key": "Player.guard.range",
+   "equals": 5.0
+  },
+  {
+   "at": 260,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "miner"
+   ]
+  },
+  {
+   "at": 261,
+   "do": "call",
+   "node": "Characters/Player/Role",
+   "method": "set",
+   "args": [
+    "charged",
+    true
+   ]
+  },
+  {
+   "at": 261,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "miner_two_traps"
+   ]
+  },
+  {
+   "at": 261,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "miner_strong_trap"
+   ]
+  },
+  {
+   "at": 262,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    9
+   ]
+  },
+  {
+   "at": 270,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Poser une trappe (R)"
+  },
+  {
+   "at": 272,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 274,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 280,
+   "do": "assert",
+   "key": "Player.miner.traps_tonight",
+   "equals": 1
+  },
+  {
+   "at": 280,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Poser une trappe (R)"
+  },
+  {
+   "at": 282,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    2.42,
+    1,
+    27.59
+   ]
+  },
+  {
+   "at": 290,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 292,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Player.miner.traps_tonight",
+   "equals": 2
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Player.miner.trapped_tonight",
+   "equals": true
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Match.traps.shown",
+   "equals": 2
+  },
+  {
+   "at": 300,
+   "do": "screenshot",
+   "name": "02_deux_trappes"
+  },
+  {
+   "at": 300,
+   "do": "dump",
+   "name": "02_deux_trappes"
+  },
+  {
+   "at": 310,
+   "do": "quit"
+  }
+ ]
+}
