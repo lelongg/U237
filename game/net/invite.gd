@@ -7,7 +7,9 @@ const LENGTH := 4
 const MAX_LENGTH := 8
 const TITLE := "U237"
 const TEXT_WITH_LINK := "Rejoins ma partie de U237 (salon %s) : %s"
-const TEXT_WITHOUT_LINK := "Rejoins ma partie de U237 (salon %s) : ouvre le jeu et touche « Jouer en ligne »."
+const TEXT_WITHOUT_LINK := (
+	"Rejoins ma partie de U237 (salon %s) : " + "ouvre le jeu et touche « Jouer en ligne »."
+)
 
 const PAGE_JS := """
 (function (fallback) {
@@ -39,7 +41,14 @@ const CODE_JS := """
 })(%s)
 """
 
-const LINK_JS := "(function () { var u = %s(%s); u.searchParams.set(%s, %s); u.hash = ''; return u.href; })()"
+const LINK_JS := """
+(function () {
+	var u = %s(%s);
+	u.searchParams.set(%s, %s);
+	u.hash = '';
+	return u.href;
+})()
+"""
 
 const SHARE_JS := """
 (function (title, text, url) {
