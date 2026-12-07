@@ -6,25 +6,29 @@ signal character_notice(character: Character, text: String)
 const GROUP := &"clue_board"
 const BODY := "body"
 const MUD := "mud"
-const GLOW := "glow"
 const POISON := "poison"
 const FORCED := "forced"
 const MOMENTS := ["en début de nuit", "au milieu de la nuit", "en fin de nuit"]
 const FLOOR_OFFSET := 0.88
+const ERASE_LABEL := "Effacer (G)"
 
 @export var cycle: DayNightCycle
 @export var mud_spacing := 4.0
 @export var inspect_radius := 2.5
 @export var nights_kept := 2
+@export var erase_radius := 2.5
+@export var erase_seconds := 3.0
 
 var night := 0
 var dark := false
+var erased := 0
 
 var _clues: Array[Dictionary] = []
 var _last_mud := {}
 var _poisoners: Array[Apothecary] = []
 var _gates: Array[NightGate] = []
 var _unbuilt: Array[Dictionary] = []
+var _erasing := {}
 
 
 func _ready() -> void:
@@ -32,13 +36,13 @@ func _ready() -> void:
 	add_to_group("dumpable")
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_tick_erasing(delta)
 	for node in get_tree().get_nodes_in_group(Carrier.GROUP):
 		var carrier := node as Carrier
 		if not _last_mud.has(carrier):
 			_last_mud[carrier] = Vector3.INF
 			carrier.killed.connect(_on_killed)
-			carrier.form_changed.connect(_on_form_changed.bind(carrier))
 		if carrier.state == Carrier.State.MONSTER:
 			_drop_mud(carrier)
 	for node in get_tree().get_nodes_in_group(Apothecary.GROUP):
@@ -95,12 +99,16 @@ func dump_state() -> Dictionary:
 		"found": 0,
 		BODY: 0,
 		MUD: 0,
-		GLOW: 0,
 		POISON: 0,
 		FORCED: 0,
 		"decals": 0,
+		"erased": erased,
+		"erasing": _erasing.size(),
 	}
+	state["mud_spots"] = []
 	for clue in _clues:
+		if clue["kind"] == MUD:
+			state["mud_spots"].append(Character.vec_to_array(clue["node"].global_position))
 		state["decals"] += 1 if clue["node"].has_node("Decals") else 0
 		state[clue["kind"]] += 1
 		state["found"] += clue["found_by"].size()
@@ -130,19 +138,6 @@ func _on_gate_forced(_by: Character, gate: NightGate) -> void:
 		FORCED,
 		gate.global_position + Vector3.UP * FLOOR_OFFSET,
 		"Une grille a été forcée ici, %s." % _moment()
-	)
-
-
-func _on_form_changed(form: Character.Form, carrier: Carrier) -> void:
-	if not carrier.night:
-		return
-	var what := (
-		"quelqu'un a mué ici"
-		if form == Character.Form.MONSTER
-		else "quelqu'un a repris forme humaine ici"
-	)
-	_add(
-		GLOW, carrier.character.global_position, "Poussière de Lueur : %s, %s." % [what, _moment()]
 	)
 
 
@@ -211,3 +206,88 @@ func _moment() -> String:
 		var elapsed := 1.0 - cycle.time_left / cycle.settings.night_seconds
 		when = MOMENTS[clampi(int(elapsed * MOMENTS.size()), 0, MOMENTS.size() - 1)]
 	return "nuit %d, %s" % [night, when] if when else "nuit %d" % night
+
+
+func erase_label(character: Character) -> String:
+	return ERASE_LABEL if _can_erase(character) else ""
+
+
+func start_erase(character: Character) -> void:
+	if not multiplayer.is_server() or not _can_erase(character):
+		return
+	_erasing[character] = erase_seconds
+	character.frozen = true
+	_show_crouch(character.name, true)
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		_show_crouch.rpc(character.name, true)
+
+
+func _can_erase(character: Character) -> bool:
+	if character == null or not character.alive or character.frozen or _erasing.has(character):
+		return false
+	var carrier := character.get_node_or_null("Carrier") as Carrier
+	if carrier == null or carrier.state != Carrier.State.HUMAN:
+		return false
+	return not _mud_near(character.global_position).is_empty()
+
+
+func _mud_near(pos: Vector3) -> Array[Dictionary]:
+	var near: Array[Dictionary] = []
+	for clue in _clues:
+		if clue["kind"] != MUD:
+			continue
+		var offset: Vector3 = clue["node"].global_position - pos
+		offset.y = 0
+		if offset.length() <= erase_radius:
+			near.append(clue)
+	return near
+
+
+func _tick_erasing(delta: float) -> void:
+	for character: Character in _erasing.keys():
+		var carrier := character.get_node_or_null("Carrier") as Carrier
+		var broken := (
+			not is_instance_valid(character)
+			or not character.alive
+			or not character.frozen
+			or carrier == null
+			or carrier.state != Carrier.State.HUMAN
+		)
+		_erasing[character] -= delta
+		if not broken and _erasing[character] > 0.0:
+			continue
+		_erasing.erase(character)
+		if not is_instance_valid(character):
+			continue
+		var online := not multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+		if not broken:
+			character.frozen = false
+			var count := _erase_at(character.global_position)
+			character_notice.emit(character, "Vous avez effacé %d empreintes de boue." % count)
+			if online:
+				_erase_remote.rpc(character.global_position)
+		_show_crouch(character.name, false)
+		if online:
+			_show_crouch.rpc(character.name, false)
+
+
+func _erase_at(pos: Vector3) -> int:
+	var gone := _mud_near(pos)
+	for clue in gone:
+		_clues.erase(clue)
+		clue["node"].queue_free()
+	erased += gone.size()
+	return gone.size()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _erase_remote(pos: Vector3) -> void:
+	_erase_at(pos)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_crouch(character_name: StringName, on: bool) -> void:
+	for node in get_tree().get_nodes_in_group(Character.GROUP):
+		var c := node as Character
+		if c.name == character_name:
+			c.human_visual.crouching = on

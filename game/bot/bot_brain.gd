@@ -7,6 +7,7 @@ extends Node
 @export var night_gather_radius := 2.0
 @export var task_patience := 10.0
 @export var help_radius := 15.0
+@export_range(0.0, 1.0) var bite_chance := 0.3
 
 var waypoints: Array = []
 var night_waypoints: Array = []
@@ -17,6 +18,7 @@ var carrier: Carrier
 
 var _pause := 0.0
 var _fed := false
+var _will_bite := false
 var _task_index := 0
 var _task_wait := 0.0
 
@@ -56,6 +58,7 @@ func _physics_process(delta: float) -> void:
 func set_night(value: bool) -> void:
 	night = value
 	_fed = false
+	_will_bite = value and rng.randf() < bite_chance
 	_pick_destination()
 
 
@@ -76,7 +79,7 @@ func _think_as_carrier() -> bool:
 				if carrier.observers().is_empty():
 					carrier.start_revert()
 				return false
-			if carrier.attack():
+			if (_will_bite and carrier.bite()) or carrier.attack():
 				_fed = true
 				_pick_destination()
 				return false

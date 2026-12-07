@@ -3,6 +3,7 @@ extends Node
 
 signal witnessed(witness: Character)
 signal killed(victim: Character)
+signal bit(victim: Character)
 signal repelled(target: Character)
 signal form_changed(form: Character.Form)
 
@@ -142,6 +143,24 @@ func attack() -> bool:
 	kills += 1
 	_cooldown = attack_cooldown
 	killed.emit(victim)
+	return true
+
+
+func can_bite() -> bool:
+	var marks := character.get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
+	return marks != null and marks.can_bite()
+
+
+func bite() -> bool:
+	if not can_bite():
+		return false
+	var victim := nearest_prey()
+	if victim == null:
+		return false
+	if character.monster_visual is MonsterVisual:
+		character.monster_visual.play_attack()
+	_cooldown = attack_cooldown
+	bit.emit(victim)
 	return true
 
 

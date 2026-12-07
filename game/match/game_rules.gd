@@ -28,6 +28,12 @@ func dump_state() -> Dictionary:
 
 
 func _on_player_eliminated(_id: StringName, _cause: StringName) -> void:
+	check_balance()
+
+
+func check_balance() -> void:
+	if not multiplayer.is_server():
+		return
 	if roster.count_alive(Roster.Team.MUE) == 0:
 		_end(Roster.Team.VILLAGE, "Tous les porteurs de la Mue ont été brûlés.")
 	elif roster.count_alive(Roster.Team.MUE) >= roster.count_alive(Roster.Team.VILLAGE):

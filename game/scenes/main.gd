@@ -40,6 +40,7 @@ func _ready() -> void:
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
 	game_match.watch_shown.connect(hud.show_watch)
+	game_match.mue_spread.connect(rules.check_balance)
 	council.finished.connect(_on_council_finished)
 	council.alarm_started.connect(_on_alarm_started)
 	council.alarm_raised.connect(_on_alarm_raised)
@@ -105,6 +106,7 @@ func _process(delta: float) -> void:
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
+	hud.show_mue_extras(state.get("bite", false), state.get("erase", ""))
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
@@ -126,6 +128,8 @@ func hud_state(character: Character) -> Dictionary:
 	if carrier:
 		var monster := carrier.state == Carrier.State.MONSTER
 		state["attack"] = monster
+		state["bite"] = monster and carrier.can_bite()
+		state["erase"] = clue_board.erase_label(character)
 		if carrier.can_mutate():
 			state["mutate"] = "Muer (F)"
 		elif monster:
@@ -208,12 +212,13 @@ func _on_task_step(station_id: String) -> void:
 		(input as PlayerInput).task_step(station_id)
 
 
-func _on_vote_requested(target: StringName) -> void:
+func _on_vote_requested(target: StringName, examine: bool) -> void:
 	Sfx.play(&"ui_vote")
 	if multiplayer.is_server():
-		council.cast_vote(game_match.player.name if game_match.player else LOCAL_PLAYER, target)
+		var voter := game_match.player.name if game_match.player else LOCAL_PLAYER
+		council.cast_vote(voter, target, examine)
 	else:
-		council.request_vote(target)
+		council.request_vote(target, examine)
 
 
 func _on_alarm_started(summons: String) -> void:

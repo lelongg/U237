@@ -16,17 +16,18 @@ const PAGES := [
 		"title": "La nuit",
 		"text":
 		(
-			"Le porteur de la Mue peut se changer en Rongeur à l'abri des regards et dévorer quelqu'un. "
-			+ "Restez près des feux et des autres. Les rôles à pouvoir agissent : "
-			+ "la Voyante sonde, le Chasseur tire."
+			"Le porteur de la Mue peut se changer en Rongeur à l'abri des regards et dévorer quelqu'un, "
+			+ "ou le mordre une fois par partie : le mordu porte sa marque et peut devenir porteur. "
+			+ "Les rôles à pouvoir agissent : la Voyante sonde, le Chasseur tire."
 		),
 	},
 	{
 		"title": "Le conseil",
 		"text":
 		(
-			"La cloche réunit tout le monde au beffroi. On débat, puis chacun vote : le plus désigné "
-			+ "monte au bûcher. Le village gagne en brûlant la Mue ou en tenant jusqu'à la dernière "
+			"La cloche réunit tout le monde au beffroi. On débat et chacun vote en secret, pour brûler "
+			+ "ou pour examiner : l'examen montre à tous si la cible porte une marque de morsure, "
+			+ "sans bûcher ce jour-là. Le village gagne en brûlant la Mue ou en tenant jusqu'à la dernière "
 			+ "aube ; la Mue gagne quand elle est aussi nombreuse que les vivants."
 		),
 	},

@@ -1,6 +1,6 @@
 {
  "name": "clue_decals",
- "description": "Décalques des indices au pied du beffroi : flaque de sang, éclaboussures, traînée et coulures sur le mur (corps), empreintes de pattes et traînées de boue (Rongeur), poussière de Lueur, bile (poison), griffures (grille forcée). Gros plans sous plusieurs angles, de jour et de nuit.",
+ "description": "Décalques des indices au pied du beffroi : flaque de sang, éclaboussures, traînée et coulures sur le mur (corps), empreintes de pattes et traînées de boue (Rongeur), bile (poison), griffures (grille forcée). Gros plans sous plusieurs angles, de jour et de nuit.",
  "scene": "res://gallery/clue_gallery.tscn",
  "steps": [
   {
@@ -130,21 +130,6 @@
    "name": "day_mud_close"
   },
   {
-   "at": 96,
-   "do": "call",
-   "node": ".",
-   "method": "show_view",
-   "args": [
-    "day",
-    "glow"
-   ]
-  },
-  {
-   "at": 104,
-   "do": "screenshot",
-   "name": "day_glow"
-  },
-  {
    "at": 108,
    "do": "call",
    "node": ".",
@@ -235,21 +220,6 @@
    "name": "night_mud_close"
   },
   {
-   "at": 180,
-   "do": "call",
-   "node": ".",
-   "method": "show_view",
-   "args": [
-    "night",
-    "glow"
-   ]
-  },
-  {
-   "at": 188,
-   "do": "screenshot",
-   "name": "night_glow"
-  },
-  {
    "at": 192,
    "do": "dump",
    "name": "clues"
@@ -258,13 +228,13 @@
    "at": 192,
    "do": "assert",
    "key": "ClueBoard.total",
-   "equals": 7
+   "equals": 6
   },
   {
    "at": 192,
    "do": "assert",
    "key": "ClueBoard.decals",
-   "equals": 7
+   "equals": 6
   },
   {
    "at": 194,

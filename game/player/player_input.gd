@@ -338,7 +338,7 @@ func _read_input(delta: float) -> void:
 	_follow(input, delta)
 	direction = Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
 	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
-	for action: StringName in [&"mutate", &"attack", &"power", &"alarm"]:
+	for action: StringName in [&"mutate", &"attack", &"bite", &"erase", &"power", &"alarm"]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
 
@@ -410,6 +410,11 @@ func _perform(action: StringName) -> void:
 		&"attack":
 			if carrier:
 				carrier.attack()
+		&"bite":
+			if carrier:
+				carrier.bite()
+		&"erase":
+			get_tree().call_group(ClueBoard.GROUP, &"start_erase", character)
 		&"power":
 			if role:
 				role.use_power()

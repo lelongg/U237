@@ -3,6 +3,7 @@ extends Node
 
 signal notice(text: String)
 signal watch_shown(torches: Array[Vector2])
+signal mue_spread
 
 const PLAYER_SCENE := preload("res://player/player.tscn")
 const BOT_SCENE := preload("res://bot/bot.tscn")
@@ -75,8 +76,20 @@ const CARRIER_INTRO := (
 	+ "La nuit, cachez-vous pour muer (F)."
 )
 const VILLAGER_POWER := "Aucun pouvoir : vos yeux et votre langue suffisent."
+const BITTEN_TEXT := (
+	"Le Rongeur vous a mordu ! Vous survivez, mais vous portez désormais sa marque. "
+	+ "À la prochaine tombée de la nuit, la Mue prendra peut-être."
+)
+const BITE_TEXT := "Vous avez mordu %s. La Mue prendra peut-être à la prochaine nuit."
+const BITE_CRY := "Un cri de Rongeur a retenti dans toute la ville."
+const TOOK_TEXT := "La Mue a pris : vous la portez désormais. %s"
+const SPARED_TEXT := "La Mue n'a pas pris : vous restez du village, mais la marque demeure."
+const JOINED_TEXT := "La Mue a pris chez %s : vous la portez ensemble désormais."
 const ALLIES_TEXT := "Vous la portez avec %s : épargnez-vous, gagnez ensemble."
-const CARRIER_POWER := "La nuit, hors de vue, muez (F) et attaquez (E). Redevenez humain à l'aube."
+const CARRIER_POWER := (
+	"La nuit, hors de vue, muez (F) et attaquez (E), ou mordez (V) une fois par partie. "
+	+ "En humain, accroupi, effacez vos empreintes de boue (G)."
+)
 const TEAM_TITLES := {Roster.Team.VILLAGE: "Village", Roster.Team.MUE: "Mue"}
 const TEAM_GOALS := {
 	Roster.Team.VILLAGE:
@@ -118,6 +131,7 @@ var rng := RandomNumberGenerator.new()
 var carriers: Array[Carrier] = []
 var party := PartySize.new()
 var player: Character
+var marks := BiteMarks.new()
 
 var _notices := 0
 var _spawn_points := {}
@@ -128,6 +142,9 @@ func _ready() -> void:
 	add_to_group("dumpable")
 	rng.seed = rng_seed
 	spawner.spawn_function = _spawn_character
+	marks.name = "BiteMarks"
+	marks.rng.seed = rng_seed + 1
+	add_child(marks)
 
 
 func begin() -> void:
@@ -203,6 +220,8 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 	if carriers.is_empty():
 		return
 	var night := phase == DayNightCycle.Phase.NIGHT
+	if night:
+		_spread_bites()
 	for carrier in carriers:
 		if night:
 			carrier.night = true
@@ -425,6 +444,7 @@ func transfer_carrier(from: Carrier, to: Character) -> void:
 	if carrier_of(to):
 		return
 	if from:
+		marks.unmark(from.character.name)
 		_remove_carrier(from)
 	_add_carrier(to)
 	carrier_of(to).night = from != null and from.night
@@ -447,6 +467,8 @@ func _add_carrier(character: Character) -> void:
 	carrier.witnessed.connect(_on_carrier_witnessed.bind(carrier))
 	carrier.killed.connect(_on_carrier_killed.bind(carrier))
 	carrier.repelled.connect(_on_carrier_repelled.bind(carrier))
+	carrier.bit.connect(_on_carrier_bit.bind(carrier))
+	marks.mark(character.name)
 
 
 func _remove_carrier(carrier: Carrier) -> void:
@@ -566,6 +588,33 @@ func _on_carrier_killed(victim: Character, carrier: Carrier) -> void:
 	Sfx.broadcast_at(&"attack", victim.global_position)
 	tell(carrier.character, "Vous avez tué %s." % victim.display_name)
 	tell(victim, "Le Rongeur vous a tué.")
+
+
+func _on_carrier_bit(victim: Character, carrier: Carrier) -> void:
+	marks.record_bite(victim.name)
+	Sfx.broadcast(&"scream")
+	tell(carrier.character, BITE_TEXT % victim.display_name)
+	for c in _humans():
+		if c != carrier.character:
+			tell(c, BITTEN_TEXT if c == victim else BITE_CRY)
+
+
+func _spread_bites() -> void:
+	var results := marks.resolve_nightfall()
+	for id: StringName in results:
+		var victim := characters.get_node_or_null(NodePath(id)) as Character
+		if victim == null or not victim.alive or carrier_of(victim):
+			continue
+		if not results[id]:
+			tell(victim, SPARED_TEXT)
+			continue
+		var allies := carriers.map(func(c: Carrier) -> String: return c.character.display_name)
+		for carrier in carriers:
+			tell(carrier.character, JOINED_TEXT % victim.display_name)
+		_add_carrier(victim)
+		var with_text := ALLIES_TEXT % ", ".join(allies) if not allies.is_empty() else ""
+		tell(victim, TOOK_TEXT % with_text)
+		mue_spread.emit()
 
 
 func _on_carrier_repelled(target: Character, carrier: Carrier) -> void:

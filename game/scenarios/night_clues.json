@@ -1,6 +1,6 @@
 {
   "name": "night_clues",
-  "description": "Le joueur porte la Mue : la nuit il mue (poussière de Lueur), court (empreintes boueuses), tue Agnès (corps) et redevient humain (poussière de Lueur). Le lendemain, en s'approchant, il trouve les indices, qui disent où et quand, jamais qui.",
+  "description": "Le joueur porte la Mue : la nuit il mue, court (empreintes boueuses), tue Agnès (corps) et redevient humain, sans laisser de poussière de Lueur. Le lendemain, en s'approchant, il trouve les indices, qui disent où et quand, jamais qui.",
   "steps": [
     {
       "at": 2,
@@ -77,12 +77,6 @@
       "do": "assert",
       "key": "ClueBoard.body",
       "equals": 1
-    },
-    {
-      "at": 680,
-      "do": "assert",
-      "key": "ClueBoard.glow",
-      "equals": 2
     },
     {
       "at": 680,

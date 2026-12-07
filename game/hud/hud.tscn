@@ -86,6 +86,20 @@ layout_mode = 2
 focus_mode = 0
 text = "Attaquer (E)"
 
+[node name="BiteButton" type="Button" parent="Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 80)
+layout_mode = 2
+focus_mode = 0
+text = "Mordre (V)"
+
+[node name="EraseButton" type="Button" parent="Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 80)
+layout_mode = 2
+focus_mode = 0
+text = "Effacer (G)"
+
 [node name="PowerButton" type="Button" parent="Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 80)
