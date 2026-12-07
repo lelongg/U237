@@ -110,7 +110,7 @@ func _nearest_prey() -> Character:
 	var best_distance := INF
 	for other in get_tree().get_nodes_in_group(Character.GROUP):
 		var c := other as Character
-		if c == character or not c.alive:
+		if c == character or not c.alive or c.hiding:
 			continue
 		var d := c.global_position.distance_to(character.global_position)
 		if d < best_distance:
