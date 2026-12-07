@@ -2,6 +2,7 @@ extends Node3D
 
 const STYLE: LookdevStyle = preload("res://art_direction/styles/gravure.tres")
 const REFERENCE := preload("res://assets/char_survivor_hooded.glb")
+const RONGEUR := preload("res://assets/char_rongeur.glb")
 const PROPS := [
 	["prop_barrel", Vector3(-6.4, 0, 0.6)],
 	["prop_crate", Vector3(-5.0, 0, 0.8)],
@@ -22,6 +23,7 @@ const SHOTS := {
 	"left": [Vector3(-4.2, 1.7, 4.4), Vector3(-4.2, 0.6, 0.6), 55.0],
 	"centre": [Vector3(1.0, 2.0, 4.6), Vector3(1.0, 1.1, 0.0), 55.0],
 	"right": [Vector3(6.2, 2.4, 5.6), Vector3(6.2, 1.0, -0.6), 55.0],
+	"rongeur": [Vector3(-2.2, 1.6, 6.4), Vector3(-0.6, 0.9, 3.2), 50.0],
 }
 
 var _view := ""
@@ -38,6 +40,14 @@ func _ready() -> void:
 	reference.name = "Reference"
 	reference.position = Vector3(-1.2, 0, 1.6)
 	add_child(reference)
+	var rongeur: Node3D = RONGEUR.instantiate()
+	rongeur.name = "Rongeur"
+	rongeur.position = Vector3(0.2, 0, 3.0)
+	rongeur.rotation.y = PI - 0.6
+	add_child(rongeur)
+	var animation: AnimationPlayer = rongeur.find_child("AnimationPlayer") as AnimationPlayer
+	animation.get_animation(&"idle").loop_mode = Animation.LOOP_LINEAR
+	animation.play(&"idle")
 	for entry: Array in PROPS:
 		var id: String = entry[0]
 		var prop: Node3D = load("res://assets/%s.gltf" % id).instantiate()

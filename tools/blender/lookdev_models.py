@@ -366,8 +366,8 @@ def survivor_doctor():
 def rongeur():
     reset()
     build_rongeur()
-    join_all("char_rongeur")
-    export("char_rongeur.glb")
+    join_all("lookdev_rongeur")
+    export("lookdev_rongeur.glb")
 
 
 def build_rongeur():

@@ -10,7 +10,7 @@ const CAST := {
 	"hooded": preload("res://assets/char_survivor_hooded.glb"),
 	"soldier": preload("res://assets/char_survivor_soldier.glb"),
 	"doctor": preload("res://assets/char_survivor_doctor.glb"),
-	"rongeur": preload("res://assets/char_rongeur.glb"),
+	"rongeur": preload("res://assets/lookdev_rongeur.glb"),
 }
 const EMISSIVE := ["window_lit", "flame", "lueur"]
 const SHOTS := {

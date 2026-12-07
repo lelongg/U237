@@ -123,6 +123,8 @@ func attack() -> bool:
 	if victim == null:
 		return false
 	victim.die()
+	if character.monster_visual is MonsterVisual:
+		character.monster_visual.play_attack()
 	kills += 1
 	_cooldown = attack_cooldown
 	killed.emit(victim)
