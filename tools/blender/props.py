@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import bpy  # noqa: E402
 import kit  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from kit import ball, box, export, grime, join_all, lathe, rng, rock, segment, sheet  # noqa: E402
@@ -12,6 +13,21 @@ out_dir = Path(sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "game
 
 PROP_BUDGET = 2000
 DECOR_BUDGET = 5000
+
+
+def street(name, location, rz=0.0, scale=1.0):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(out_dir / f"street_{name}.gltf"))
+    for o in set(bpy.data.objects) - before:
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+            continue
+        for slot in o.material_slots:
+            slot.material = kit._mats[slot.material.name.split(".")[0]]
+        o.location = location
+        o.rotation_euler = (0, 0, rz)
+        o.scale = (scale, scale, scale)
+        o["uv_done"] = True
 
 
 def finish(name, file_name, budget, ground_dark=0.45, height=0.5):
@@ -90,11 +106,11 @@ def stall():
         valance.append(((x0, -0.86, front_h + 0.02), (x0 + 0.27, -0.86, front_h + 0.02), (x0 + 0.135, -0.87, front_h - drop)))
     verts = [v for tri in valance for v in tri]
     kit.poly("valance", verts, [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(valance))], "cloth_ochre")
-    crate_body((-0.7, 0.05), 0.4, top, 0.3)
-    sack(0.0, 0.1, top, 0.35, 0.4)
-    sack(0.35, -0.1, top, 0.3, 1.2)
-    sack(0.7, 0.15, top, 0.32, 2.0)
-    barrel_body(1.45, 0.5, 0.7, 0.26)
+    street("chest", (-0.65, 0.1, top), 0.3, 0.8)
+    street("pot", (0.05, -0.05, top), 0.4, 0.75)
+    street("bucket", (0.5, 0.15, top), 1.2, 0.8)
+    street("pot", (0.85, -0.1, top), 2.0, 0.6)
+    street("sacks", (1.5, 0.45, 0), 1.9, 0.75)
     finish("prop_stall", "prop_stall.gltf", DECOR_BUDGET)
 
 
