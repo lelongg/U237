@@ -9,6 +9,7 @@ const SMOKE_SCENE := preload("res://atmosphere/chimney_smoke.tscn")
 @export var dust: CPUParticles3D
 
 var density := 1.0
+var particles := true
 
 var _mist := MultiMeshInstance3D.new()
 var _mist_material := ShaderMaterial.new()
@@ -49,16 +50,17 @@ func apply(preset: LightingPreset) -> void:
 	_mist_material.set_shader_parameter("opacity", preset.mist_opacity)
 	_mist.visible = preset.mist_opacity > 0.01
 	if dust:
-		dust.visible = preset.dust > 0.01 and density >= 1.0
+		dust.visible = preset.dust > 0.01 and particles
 		var dust_material := dust.mesh.surface_get_material(0) as StandardMaterial3D
 		if dust_material:
 			dust_material.albedo_color = Color(preset.sun_color, preset.dust)
 	for smoke in _smoke:
-		smoke.visible = density >= 1.0
+		smoke.visible = particles
 
 
-func set_density(value: float) -> void:
+func set_density(value: float, with_particles := true) -> void:
 	density = value
+	particles = with_particles
 	_mist.multimesh.visible_instance_count = int(_mist.multimesh.instance_count * value)
 	if _preset:
 		apply(_preset)
@@ -71,6 +73,7 @@ func dump_state() -> Dictionary:
 		"dust": dust != null and dust.visible,
 		"chimneys": _smoke.size(),
 		"density": density,
+		"particles": particles,
 	}
 
 
