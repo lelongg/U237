@@ -1,6 +1,6 @@
 {
  "name": "hero_voyante",
- "description": "Voyante modernis\u00e9e (gobeline, corps Quaternius UBC, tenue cuite en atlas, b\u00e2ton-orbe) : face, 3/4, profil, dos, visage, jour et nuit, marche, mains, orbe et tissu.",
+ "description": "Prêcheur modernisé (gobeline, corps Quaternius UBC, tenue cuite en atlas, b\u00e2ton-orbe) : face, 3/4, profil, dos, visage, jour et nuit, marche, mains, orbe et tissu.",
  "scene": "res://gallery/asset_gallery.tscn",
  "steps": [
   {
@@ -9,7 +9,7 @@
    "node": ".",
    "method": "solo",
    "args": [
-    "Voyante"
+    "Prêcheur"
    ]
   },
   {
@@ -19,7 +19,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     0,
     3.4,
     0.0
@@ -37,7 +37,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     40,
     3.4,
     0.0
@@ -55,7 +55,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     180,
     3.4,
     0.0
@@ -73,7 +73,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     -35,
     0.75,
     0.12
@@ -91,7 +91,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Voyante",
+    "Prêcheur",
     0,
     3.4,
     0.0
@@ -109,7 +109,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Voyante",
+    "Prêcheur",
     40,
     3.4,
     0.0
@@ -127,7 +127,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Voyante",
+    "Prêcheur",
     180,
     3.4,
     0.0
@@ -145,7 +145,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Voyante",
+    "Prêcheur",
     -35,
     0.75,
     0.12
@@ -173,7 +173,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     40,
     3.4,
     0.0
@@ -191,7 +191,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     -40,
     0.8,
     -0.15
@@ -209,7 +209,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     -35,
     1.5,
     0.5
@@ -227,7 +227,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     150,
     1.0,
     -0.0
@@ -245,7 +245,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     20,
     1.0,
     -0.7
@@ -263,7 +263,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     70,
     0.75,
     0.05
@@ -281,7 +281,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Voyante",
+    "Prêcheur",
     -70,
     0.75,
     0.05
@@ -306,7 +306,7 @@
   {
    "at": 188,
    "do": "assert",
-   "key": "AssetGallery.detail.Voyante",
+   "key": "AssetGallery.detail.Prêcheur",
    "equals": true
   },
   {

@@ -2,7 +2,7 @@ class_name HumanVisual
 extends Node3D
 
 const MODELS := {
-	"Voyante": preload("res://assets/char_voyante.gltf"),
+	"Prêcheur": preload("res://assets/char_voyante.gltf"),
 	"Chasseur": preload("res://assets/char_chasseur.gltf"),
 	"Roublard": preload("res://assets/char_petite_fille.gltf"),
 	"Sonneur": preload("res://assets/char_sonneur.gltf"),

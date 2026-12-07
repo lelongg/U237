@@ -15,7 +15,7 @@ const PROPS := [
 ]
 const CAST := [
 	"Villageois",
-	"Voyante",
+	"Prêcheur",
 	"Chasseur",
 	"Roublard",
 	"Sonneur",

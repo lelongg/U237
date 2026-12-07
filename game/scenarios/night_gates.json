@@ -1,6 +1,6 @@
 {
   "name": "night_gates",
-  "description": "La nuit, la grille couchée sur le puits du quai porte la Voyante, qui marche dessus sans descendre, mais laisse passer le Mineur, qui descend l'échelle. Le Rongeur (Agnès) la force en passant dessus : elle reste ouverte à tous jusqu'à l'aube et laisse un indice.",
+  "description": "La nuit, la grille couchée sur le puits du quai porte le Prêcheur, qui marche dessus sans descendre, mais laisse passer le Mineur, qui descend l'échelle. Le Rongeur (Agnès) la force en passant dessus : elle reste ouverte à tous jusqu'à l'aube et laisse un indice.",
   "steps": [
     {
       "at": 2,

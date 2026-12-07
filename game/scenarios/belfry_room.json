@@ -1,6 +1,6 @@
 {
   "name": "belfry_room",
-  "description": "Le jour, le joueur entre au pied de la cage d'escalier du beffroi (caméra de cage d'escalier au centre du puits). La nuit, la grille de la porte arrête la Voyante et laisse passer le Sonneur.",
+  "description": "Le jour, le joueur entre au pied de la cage d'escalier du beffroi (caméra de cage d'escalier au centre du puits). La nuit, la grille de la porte arrête le Prêcheur et laisse passer le Sonneur.",
   "steps": [
     {
       "at": 5,
