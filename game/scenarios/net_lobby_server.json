@@ -1,0 +1,76 @@
+{
+  "name": "net_lobby_server",
+  "description": "Serveur de net_lobby_a/b/spectator : attend la première partie et le spectateur, force la fin (victoire du village), puis attend la seconde partie et le départ des clients.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 120
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 3,
+      "timeout_s": 120
+    },
+    {
+      "at": 3,
+      "do": "wait",
+      "seconds": 45
+    },
+    {
+      "at": 4,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 2
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "GameRules",
+      "method": "show_end",
+      "args": [
+        0,
+        "Fin forcée par le scénario."
+      ]
+    },
+    {
+      "at": 6,
+      "do": "wait_until",
+      "key": "Lobby.matches",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 7,
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "at": 8,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 3
+    },
+    {
+      "at": 8,
+      "do": "assert",
+      "key": "Match.characters",
+      "equals": 4
+    },
+    {
+      "at": 9,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "lt": 0.5,
+      "timeout_s": 180
+    },
+    {
+      "at": 10,
+      "do": "quit"
+    }
+  ]
+}

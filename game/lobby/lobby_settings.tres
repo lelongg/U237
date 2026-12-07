@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LobbySettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://lobby/lobby_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+min_characters = 4
+countdown_seconds = 3.0
+return_delay = 12.0
+base_seed = 237
+max_name_length = 16

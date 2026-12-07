@@ -2,6 +2,7 @@ extends Node3D
 
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
+const LEVEL_GROUP := &"level"
 const OBJECTIVE_TASKS := "Faites vos tâches et cherchez des indices."
 const OBJECTIVE_CLUES := "Cherchez des indices et surveillez les autres."
 const OBJECTIVE_NIGHT := "Rentrez près d'un feu et restez groupés."
@@ -28,9 +29,11 @@ var _hud_push_left := 0.0
 @onready var soundscape: Soundscape = $Soundscape
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
+@onready var spectator_camera: Camera3D = $SpectatorCamera
 
 
 func _ready() -> void:
+	add_to_group(LEVEL_GROUP)
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
@@ -48,6 +51,12 @@ func _ready() -> void:
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
+	if not multiplayer.is_server():
+		return
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		await get_tree().process_frame
+	game_match.begin()
+	cycle.start()
 
 
 func _process(delta: float) -> void:
@@ -57,6 +66,8 @@ func _process(delta: float) -> void:
 		var input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
 		lighting.set_underground(input != null and input.underground)
 		council_chat.local_id = game_match.player.name
+	elif not spectator_camera.current:
+		spectator_camera.make_current()
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
@@ -121,8 +132,15 @@ func _push_remote_huds(delta: float) -> void:
 	_hud_push_left = HUD_PUSH_SECONDS
 	for c in game_match.humans():
 		var peer := game_match.human_peer(c)
-		if c != game_match.player and peer in multiplayer.get_peers():
+		if c != game_match.player and _is_open(peer):
 			_receive_hud.rpc_id(peer, hud_state(c))
+
+
+func _is_open(peer: int) -> bool:
+	if peer not in multiplayer.get_peers():
+		return false
+	var socket := multiplayer.multiplayer_peer as WebSocketMultiplayerPeer
+	return socket == null or socket.get_peer(peer).get_ready_state() == WebSocketPeer.STATE_OPEN
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")

@@ -111,12 +111,11 @@ const NIGHT_GATHER_POINTS := [Vector3(0, 0, 5), Vector3(-19, 0, 12), Vector3(22,
 @export var spawner: MultiplayerSpawner
 @export var roster: Roster
 
+var participants: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var carrier: Carrier
 var player: Character
 
-var _player_slots := {}
-var _dealt := false
 var _notices := 0
 var _spawn_points := {}
 
@@ -125,12 +124,14 @@ func _ready() -> void:
 	add_to_group("dumpable")
 	rng.seed = rng_seed
 	spawner.spawn_function = _spawn_character
-	if not multiplayer.is_server():
-		return
-	multiplayer.peer_connected.connect(_add_player)
+
+
+func begin() -> void:
 	multiplayer.peer_disconnected.connect(_remove_player)
-	if Network.has_local_player():
-		_add_player(HOST_PEER)
+	if participants.is_empty() and Network.has_local_player():
+		participants.append({"peer": HOST_PEER, "name": "Joueur 1", "slot": 0})
+	for p in participants:
+		_add_player(p)
 	for i in bot_count:
 		_add_bot(i)
 	var all := _characters()
@@ -142,7 +143,6 @@ func _ready() -> void:
 	_assign_carrier(all[rng.randi() % all.size()])
 	for c in _humans():
 		_announce_role(c)
-	_dealt = true
 
 
 func force_carrier(character_name: String) -> void:
@@ -293,37 +293,27 @@ func dump_state() -> Dictionary:
 	}
 
 
-func _add_player(peer: int) -> void:
-	if _player_slots.size() >= Network.SETTINGS.max_players:
-		push_warning("match: full, refusing peer %d" % peer)
-		multiplayer.multiplayer_peer.disconnect_peer(peer)
-		return
-	var slot := _free_slot()
-	_player_slots[peer] = slot
+func _add_player(participant: Dictionary) -> void:
+	var peer: int = participant["peer"]
+	var slot: int = participant["slot"]
 	var side := 1 if slot % 2 else -1
-	var pos := PLAYER_SPAWN + Vector3.RIGHT * side * ceili(slot / 2.0) * PLAYER_SPACING
-	var joined := (
-		(
-			spawner
-			. spawn(
-				{
-					"bot": false,
-					"name": "Player" if peer == HOST_PEER else "Player%d" % peer,
-					"peer": peer,
-					"label": "Joueur %d" % (slot + 1),
-					"color": PALETTE[slot % PALETTE.size()],
-					"position": pos,
-				}
-			)
+	(
+		spawner
+		. spawn(
+			{
+				"bot": false,
+				"name": "Player" if peer == HOST_PEER else "Player%d" % peer,
+				"peer": peer,
+				"label": participant["name"],
+				"color": PALETTE[slot % PALETTE.size()],
+				"position":
+				PLAYER_SPAWN + Vector3.RIGHT * side * ceili(slot / 2.0) * PLAYER_SPACING,
+			}
 		)
-		as Character
 	)
-	if _dealt:
-		_join_late(joined)
 
 
 func _remove_player(peer: int) -> void:
-	_player_slots.erase(peer)
 	var node := characters.get_node_or_null("Player%d" % peer) as Character
 	if node == null:
 		return
@@ -374,14 +364,6 @@ func _spawn_character(data: Dictionary) -> Node:
 	return character
 
 
-func _free_slot() -> int:
-	var taken := _player_slots.values()
-	var slot := 0
-	while slot in taken:
-		slot += 1
-	return slot
-
-
 func _assign_carrier(character: Character) -> void:
 	if carrier:
 		var old_brain := carrier.character.get_node_or_null("BotBrain") as BotBrain
@@ -419,18 +401,6 @@ func _deal_roles(all: Array[Character]) -> void:
 		_assign_role(seats.pop_at(rng.randi() % seats.size()), role_id)
 	for c: Character in seats:
 		_assign_role(c, VILLAGER_ROLE)
-
-
-func _join_late(character: Character) -> void:
-	roster.add_player(character.name, character.display_name, Roster.Team.VILLAGE, false)
-	character.died.connect(roster.eliminate.bind(character.name, &"attack"))
-	var taken := _characters().map(
-		func(c: Character) -> String:
-			return c.get_node("Role").role_id if c.has_node("Role") else ""
-	)
-	var free_roles: Array = ROLES.keys().filter(func(id: String) -> bool: return id not in taken)
-	_assign_role(character, free_roles[0] if not free_roles.is_empty() else VILLAGER_ROLE)
-	_announce_role(character)
 
 
 func _announce_role(character: Character) -> void:
