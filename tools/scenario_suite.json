@@ -45,7 +45,7 @@
   {"name": "role_card", "ci_seconds": 42, "run": ["run_scenario.sh", "role_card.json", "--touch-ui"]},
   {"name": "seer_probe", "ci_seconds": 24, "run": ["run_scenario.sh", "seer_probe.json"]},
   {"name": "shader_warmup", "ci_seconds": 82, "run": ["run_scenario.sh", "shader_warmup.json", "--renderer", "gl_compatibility", "--quality", "low"]},
-  {"name": "first_times", "ci_seconds": 600, "run": ["run_scenario.sh", "first_times.json", "--renderer", "gl_compatibility", "--quality", "low"]},
+  {"name": "first_times", "ci_seconds": 350, "run": ["run_scenario.sh", "first_times.json", "--renderer", "gl_compatibility", "--quality", "low"]},
   {"name": "sound_phases", "ci_seconds": 62, "run": ["run_scenario.sh", "sound_phases.json"]},
   {"name": "survivor_anims", "ci_seconds": 33, "run": ["run_scenario.sh", "survivor_anims.json"]},
   {"name": "task_touch_release", "ci_seconds": 24, "run": ["run_scenario.sh", "task_touch_release.json", "--touch-ui"]},

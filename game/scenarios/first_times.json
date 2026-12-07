@@ -305,5 +305,6 @@
    "at": 2151,
    "do": "quit"
   }
- ]
+ ],
+ "render_every_frame": true
 }
