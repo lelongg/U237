@@ -24,6 +24,7 @@
   {"name": "debug_panel", "ci_seconds": 238, "run": ["run_scenario.sh", "debug_panel.json"]},
   {"name": "explore_district", "ci_seconds": 265, "run": ["run_scenario.sh", "explore_district.json"]},
   {"name": "guard_lantern", "ci_seconds": 248, "run": ["run_scenario.sh", "guard_lantern.json"]},
+  {"name": "hero_sonneur", "ci_seconds": 150, "run": ["run_scenario.sh", "hero_sonneur.json"]},
   {"name": "house_gallery", "ci_seconds": 77, "run": ["run_scenario.sh", "house_gallery.json"]},
   {"name": "house_interior", "ci_seconds": 186, "run": ["run_scenario.sh", "house_interior.json"]},
   {"name": "how_to_play", "ci_seconds": 113, "run": ["run_scenario.sh", "how_to_play.json", "--touch-ui"]},
