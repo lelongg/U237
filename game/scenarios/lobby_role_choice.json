@@ -1,0 +1,231 @@
+{
+  "name": "lobby_role_choice",
+  "lobby": true,
+  "description": "Solo, au doigt : la salle d'attente propose « Au hasard » par défaut ; on touche Voyante puis Chasseur (la Voyante se libère), un rôle inconnu est refusé, et la partie démarre avec le joueur en Chasseur, les rôles restants aux villageois simulés et un porteur de la Mue tiré au sort. Retour en salle : le choix est gardé, on passe en Villageois pour la seconde partie.",
+  "steps": [
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": ""
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.panel_visible",
+      "equals": true
+    },
+    {
+      "at": 22,
+      "do": "screenshot",
+      "name": "00_lobby_au_hasard"
+    },
+    {
+      "at": 30,
+      "do": "touch",
+      "x": 859,
+      "y": 158,
+      "pressed": true
+    },
+    {
+      "at": 32,
+      "do": "touch",
+      "x": 859,
+      "y": 158,
+      "pressed": false
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": "seer"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.roles.seer",
+      "equals": "Joueur 1"
+    },
+    {
+      "at": 50,
+      "do": "touch",
+      "x": 565,
+      "y": 212,
+      "pressed": true
+    },
+    {
+      "at": 52,
+      "do": "touch",
+      "x": 565,
+      "y": 212,
+      "pressed": false
+    },
+    {
+      "at": 60,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": "hunter"
+    },
+    {
+      "at": 60,
+      "do": "assert",
+      "key": "Lobby.roles.seer",
+      "equals": null
+    },
+    {
+      "at": 60,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_role",
+      "args": [
+        "mage"
+      ]
+    },
+    {
+      "at": 64,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": "hunter"
+    },
+    {
+      "at": 64,
+      "do": "screenshot",
+      "name": "01_chasseur_choisi"
+    },
+    {
+      "at": 70,
+      "do": "touch",
+      "x": 480,
+      "y": 441,
+      "pressed": true
+    },
+    {
+      "at": 72,
+      "do": "touch",
+      "x": 480,
+      "y": 441,
+      "pressed": false
+    },
+    {
+      "at": 120,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "playing"
+    },
+    {
+      "at": 120,
+      "do": "assert",
+      "key": "Match.local.role",
+      "equals": "Chasseur"
+    },
+    {
+      "at": 120,
+      "do": "assert",
+      "key": "Match.roles_dealt",
+      "equals": 4
+    },
+    {
+      "at": 120,
+      "do": "assert",
+      "key": "Match.carrier_count",
+      "equals": 1
+    },
+    {
+      "at": 120,
+      "do": "dump",
+      "name": "02_partie"
+    },
+    {
+      "at": 120,
+      "do": "screenshot",
+      "name": "02_partie_chasseur"
+    },
+    {
+      "at": 130,
+      "do": "call",
+      "node": "GameRules",
+      "method": "show_end",
+      "args": [
+        0,
+        "Fin forcée par le scénario."
+      ]
+    },
+    {
+      "at": 880,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "waiting"
+    },
+    {
+      "at": 880,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": "hunter"
+    },
+    {
+      "at": 890,
+      "do": "touch",
+      "x": 712,
+      "y": 158,
+      "pressed": true
+    },
+    {
+      "at": 892,
+      "do": "touch",
+      "x": 712,
+      "y": 158,
+      "pressed": false
+    },
+    {
+      "at": 900,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": "villager"
+    },
+    {
+      "at": 900,
+      "do": "screenshot",
+      "name": "03_villageois_choisi"
+    },
+    {
+      "at": 910,
+      "do": "touch",
+      "x": 480,
+      "y": 441,
+      "pressed": true
+    },
+    {
+      "at": 912,
+      "do": "touch",
+      "x": 480,
+      "y": 441,
+      "pressed": false
+    },
+    {
+      "at": 960,
+      "do": "assert",
+      "key": "Match.local.role",
+      "equals": "Villageois"
+    },
+    {
+      "at": 960,
+      "do": "assert",
+      "key": "Match.roles_dealt",
+      "equals": 4
+    },
+    {
+      "at": 960,
+      "do": "dump",
+      "name": "04_seconde_partie"
+    },
+    {
+      "at": 960,
+      "do": "screenshot",
+      "name": "04_seconde_partie"
+    },
+    {
+      "at": 970,
+      "do": "quit"
+    }
+  ]
+}

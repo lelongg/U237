@@ -132,7 +132,8 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   RPC (`Council.request_vote`). La fin de partie est envoyée avec les camps révélés (`main.gd` `_show_game_over`).
   Scénario : `net_vote_client.json` + `net_vote_server.json`.
 - Salle d'attente (`lobby/lobby.gd`, sur le serveur, état recopié aux clients par `_apply_snapshot`) : nom choisi (mémorisé dans
-  `user://profile.cfg`), prêt, l'hôte (premier arrivé) lance ou tous prêts → compte à rebours, bots jusqu'à `min_characters`
+  `user://profile.cfg`), rôle choisi (« Au hasard » par défaut, Villageois ou un rôle spécial, chaque rôle spécial à un seul joueur ;
+  `Match._deal_roles` donne aux bots et aux « Au hasard » les rôles restants, la Mue est tirée parmi tous ; `lobby_role_choice.json`), prêt, l'hôte (premier arrivé) lance ou tous prêts → compte à rebours, bots jusqu'à `min_characters`
   (`lobby_settings.tres`), graine `base_seed + n° de partie`. La partie est une scène ajoutée sous `Level` et répliquée par `LevelSpawner`
   (schéma de la démo officielle `scene_replication`) ; fin de partie → retour en salle après `return_delay`, sans recharger.
   Un joueur qui arrive en cours de partie regarde en spectateur (caméra `SpectatorCamera`) et joue la suivante.

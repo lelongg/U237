@@ -13,6 +13,7 @@ const LEVEL_SCENE := preload("res://scenes/main.tscn")
 const PROFILE_PATH := "user://profile.cfg"
 const DEFAULT_NAME := "Joueur %d"
 const HOST_PEER := 1
+const RANDOM_ROLE := ""
 
 @export var level_root: Node
 
@@ -39,6 +40,7 @@ func _ready() -> void:
 	panel.name_submitted.connect(set_player_name)
 	panel.ready_toggled.connect(set_ready)
 	panel.start_pressed.connect(start)
+	panel.role_chosen.connect(set_role)
 	changed.connect(panel.refresh.bind(self))
 	if not multiplayer.is_server():
 		if (
@@ -85,6 +87,22 @@ func set_ready(value: bool) -> void:
 		_set_ready(multiplayer.get_unique_id(), value)
 	else:
 		_request_ready.rpc_id(1, value)
+
+
+func set_role(role_id: String) -> void:
+	if multiplayer.is_server():
+		_set_role(multiplayer.get_unique_id(), role_id)
+	else:
+		_request_role.rpc_id(1, role_id)
+
+
+func role_holder(role_id: String) -> int:
+	if not Match.ROLES.has(role_id):
+		return 0
+	for peer: int in players:
+		if players[peer].get("role", RANDOM_ROLE) == role_id:
+			return peer
+	return 0
 
 
 func start() -> void:
@@ -143,8 +161,19 @@ func dump_state() -> Dictionary:
 		"spectating": is_spectating(),
 		"panel_visible": panel.is_shown(),
 		"name": local_player().get("name", ""),
+		"role": local_player().get("role", RANDOM_ROLE),
+		"roles": _taken_roles(),
 		"last_result": last_result,
 	}
+
+
+func _taken_roles() -> Dictionary:
+	var taken := {}
+	for p: Dictionary in players.values():
+		var role_id: String = p.get("role", RANDOM_ROLE)
+		if Match.ROLES.has(role_id):
+			taken[role_id] = p["name"]
+	return taken
 
 
 func _on_peer_connected(peer: int) -> void:
@@ -174,6 +203,7 @@ func _add_player(peer: int, wanted: String) -> void:
 		"name": wanted if wanted else DEFAULT_NAME % (slot + 1),
 		"slot": slot,
 		"ready": false,
+		"role": RANDOM_ROLE,
 		"order": _next_order,
 		"spectator": state != State.WAITING,
 	}
@@ -216,6 +246,18 @@ func _set_ready(peer: int, value: bool) -> void:
 	_broadcast()
 
 
+func _set_role(peer: int, role_id: String) -> void:
+	if state != State.WAITING or not players.has(peer):
+		return
+	var known := role_id in [RANDOM_ROLE, Match.VILLAGER_ROLE] or Match.ROLES.has(role_id)
+	var holder := role_holder(role_id)
+	if not known or (holder != 0 and holder != peer):
+		_broadcast()
+		return
+	players[peer]["role"] = role_id
+	_broadcast()
+
+
 func _try_start(peer: int) -> void:
 	if state == State.WAITING and peer == host:
 		_begin_countdown()
@@ -252,8 +294,17 @@ func _launch(fill_with_bots := true) -> void:
 		var p: Dictionary = players[peer]
 		p["spectator"] = false
 		p["ready"] = false
-		participants.append(
-			{"peer": peer, "name": p["name"], "slot": p["slot"], "order": p["order"]}
+		(
+			participants
+			. append(
+				{
+					"peer": peer,
+					"name": p["name"],
+					"slot": p["slot"],
+					"order": p["order"],
+					"role": p.get("role", RANDOM_ROLE),
+				}
+			)
 		)
 	participants.sort_custom(
 		func(a: Dictionary, b: Dictionary) -> bool: return a["order"] < b["order"]
@@ -335,6 +386,12 @@ func _request_name(value: String) -> void:
 func _request_ready(value: bool) -> void:
 	if multiplayer.is_server():
 		_set_ready(multiplayer.get_remote_sender_id(), value)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_role(role_id: String) -> void:
+	if multiplayer.is_server():
+		_set_role(multiplayer.get_remote_sender_id(), role_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")

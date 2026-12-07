@@ -4,6 +4,7 @@ extends CanvasLayer
 signal name_submitted(value: String)
 signal ready_toggled(value: bool)
 signal start_pressed
+signal role_chosen(role_id: String)
 
 const CONNECTING_TEXT := "Connexion au serveur…"
 const SOLO_TEXT := "Partie solo : %d villageois simulés vous accompagnent."
@@ -15,6 +16,13 @@ const LAST_RESULT_TEXT := "Partie précédente : %s"
 const HOST_TAG := "  (hôte)"
 const READY_TAG := "  ✔ prêt"
 const YOU_TAG := "  ← vous"
+const RANDOM_TITLE := "Au hasard"
+const RANDOM_INTRO := "Un rôle encore libre vous est tiré au sort au lancement."
+const ROLE_TAG := "  · %s"
+const ROLE_BUTTON_SIZE := Vector2(0, 40)
+const ROLE_FONT_SIZE := 17
+
+var _role_buttons := {}
 
 @onready var backdrop: Control = %Backdrop
 @onready var name_edit: LineEdit = %NameEdit
@@ -24,6 +32,8 @@ const YOU_TAG := "  ← vous"
 @onready var ready_button: Button = %ReadyButton
 @onready var start_button: Button = %StartButton
 @onready var spectator_banner: Control = %SpectatorBanner
+@onready var role_grid: GridContainer = %RoleGrid
+@onready var role_intro: Label = %RoleIntro
 
 
 func _ready() -> void:
@@ -31,6 +41,18 @@ func _ready() -> void:
 	name_edit.focus_exited.connect(func() -> void: _submit_name(name_edit.text))
 	ready_button.toggled.connect(func(on: bool) -> void: ready_toggled.emit(on))
 	start_button.pressed.connect(func() -> void: start_pressed.emit())
+	var ids: Array = [Lobby.RANDOM_ROLE, Match.VILLAGER_ROLE] + Match.ROLES.keys()
+	for role_id: String in ids:
+		var button := Button.new()
+		button.name = "Role_" + (role_id if role_id else "random")
+		button.text = _role_title(role_id)
+		button.toggle_mode = true
+		button.custom_minimum_size = ROLE_BUTTON_SIZE
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", ROLE_FONT_SIZE)
+		button.pressed.connect(func() -> void: role_chosen.emit(role_id))
+		role_grid.add_child(button)
+		_role_buttons[role_id] = button
 
 
 func is_shown() -> bool:
@@ -56,6 +78,32 @@ func refresh(lobby: Lobby) -> void:
 	start_button.text = "Commencer" if solo else "Lancer la partie"
 	status_label.text = _status(lobby, me)
 	result_label.text = LAST_RESULT_TEXT % lobby.last_result if lobby.last_result else ""
+	_refresh_roles(lobby, me, waiting)
+
+
+func role_button(role_id: String) -> Button:
+	return _role_buttons.get(role_id) as Button
+
+
+func _refresh_roles(lobby: Lobby, me: Dictionary, waiting: bool) -> void:
+	var mine: String = me.get("role", Lobby.RANDOM_ROLE)
+	for role_id: String in _role_buttons:
+		var button := _role_buttons[role_id] as Button
+		var holder := lobby.role_holder(role_id)
+		button.set_pressed_no_signal(role_id == mine)
+		button.disabled = (
+			not waiting or me.is_empty() or (holder != 0 and holder != multiplayer.get_unique_id())
+		)
+	if mine == Lobby.RANDOM_ROLE:
+		role_intro.text = RANDOM_INTRO
+	else:
+		role_intro.text = Match.ROLES.get(mine, {}).get("intro", Match.VILLAGER_POWER)
+
+
+func _role_title(role_id: String) -> String:
+	if role_id == Lobby.RANDOM_ROLE:
+		return RANDOM_TITLE
+	return Match.ROLES.get(role_id, {}).get("title", Match.VILLAGER_TITLE)
 
 
 func _status(lobby: Lobby, me: Dictionary) -> String:
@@ -80,7 +128,7 @@ func _fill_list(lobby: Lobby) -> void:
 	)
 	while player_list.get_child_count() < peers.size():
 		var row := Label.new()
-		row.add_theme_font_size_override("font_size", 22)
+		row.add_theme_font_size_override("font_size", 20)
 		row.add_theme_constant_override("outline_size", 6)
 		row.add_theme_color_override("font_outline_color", Color.BLACK)
 		player_list.add_child(row)
@@ -94,6 +142,9 @@ func _fill_list(lobby: Lobby) -> void:
 		var text: String = "●  " + p["name"]
 		if peer == lobby.host:
 			text += HOST_TAG
+		var role_id: String = p.get("role", Lobby.RANDOM_ROLE)
+		if role_id != Lobby.RANDOM_ROLE:
+			text += ROLE_TAG % _role_title(role_id)
 		if p["ready"]:
 			text += READY_TAG
 		if peer == multiplayer.get_unique_id():

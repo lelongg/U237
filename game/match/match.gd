@@ -121,6 +121,7 @@ var player: Character
 
 var _notices := 0
 var _spawn_points := {}
+var _wanted_roles := {}
 
 
 func _ready() -> void:
@@ -336,12 +337,14 @@ func _add_player(participant: Dictionary) -> void:
 	var peer: int = participant["peer"]
 	var slot: int = participant["slot"]
 	var side := 1 if slot % 2 else -1
+	var node_name := "Player" if peer == HOST_PEER else "Player%d" % peer
+	_wanted_roles[node_name] = participant.get("role", "")
 	(
 		spawner
 		. spawn(
 			{
 				"bot": false,
-				"name": "Player" if peer == HOST_PEER else "Player%d" % peer,
+				"name": node_name,
 				"peer": peer,
 				"label": participant["name"],
 				"color": PALETTE[slot % PALETTE.size()],
@@ -448,16 +451,29 @@ func _remove_carrier(carrier: Carrier) -> void:
 
 
 func _deal_roles(all: Array[Character]) -> void:
+	var chosen := {}
+	var taken: Array[String] = []
+	for c in all:
+		var wanted: String = _wanted_roles.get(c.name, "")
+		if wanted == VILLAGER_ROLE or (ROLES.has(wanted) and wanted not in taken):
+			chosen[c] = wanted
+			if wanted != VILLAGER_ROLE:
+				taken.append(wanted)
 	var extra: Array = ROLES.keys().filter(
-		func(id: String) -> bool: return id not in GUARANTEED_ROLES
+		func(id: String) -> bool: return id not in GUARANTEED_ROLES and id not in taken
 	)
 	for i in range(extra.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
 		var swap: String = extra[i]
 		extra[i] = extra[j]
 		extra[j] = swap
-	var deck: Array = (GUARANTEED_ROLES + extra).slice(0, party.special_roles)
-	var seats := all.duplicate()
+	var guaranteed: Array = GUARANTEED_ROLES.filter(
+		func(id: String) -> bool: return id not in taken
+	)
+	var deck: Array = (guaranteed + extra).slice(0, maxi(party.special_roles - taken.size(), 0))
+	for c: Character in chosen:
+		_assign_role(c, chosen[c])
+	var seats := all.filter(func(c: Character) -> bool: return not chosen.has(c))
 	for role_id: String in deck:
 		if seats.is_empty():
 			break
