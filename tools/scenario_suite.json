@@ -14,6 +14,7 @@
   {"name": "carrier_seen_mutating", "ci_seconds": 598, "run": ["run_scenario.sh", "carrier_seen_mutating.json"]},
   {"name": "cast_gallery", "ci_seconds": 63, "run": ["run_scenario.sh", "cast_gallery.json"]},
   {"name": "city_tour", "ci_seconds": 121, "run": ["run_scenario.sh", "city_tour.json"]},
+  {"name": "clue_decals", "ci_seconds": 110, "run": ["run_scenario.sh", "clue_decals.json"]},
   {"name": "council_alarm", "ci_seconds": 1202, "run": ["run_scenario.sh", "council_alarm.json"]},
   {"name": "council_chat", "ci_seconds": 1872, "run": ["run_scenario.sh", "council_chat.json"]},
   {"name": "council_game_over", "ci_seconds": 372, "run": ["run_scenario.sh", "council_game_over.json"]},
