@@ -1,4 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_fire_loop.ogg" id="fire"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.3, 0.2, 0.12, 1)
@@ -46,3 +48,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.8)
 light_color = Color(1, 0.55, 0.2, 1)
 light_energy = 4.0
 omni_range = 9.0
+
+[node name="Fire" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+stream = ExtResource("fire")
+unit_size = 8.0
+max_distance = 40.0
+autoplay = true
+bus = &"Effets"

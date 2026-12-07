@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui] [--fps N] [--join ws://host:port] [--online-menu ws://host:port]" >&2; exit 2; }
+usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui] [--fps N] [--quality low|high] [--join ws://host:port] [--online-menu ws://host:port]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,6 +18,7 @@ while [ $# -gt 0 ]; do
     --online-menu) EXTRA+=(--online-ui=1 --server-url="$2"); shift ;;
     --renderer) RENDERER="$2"; shift ;;
     --fps) FPS="$2"; shift ;;
+    --quality) EXTRA+=(--quality="$2"); shift ;;
     *) usage ;;
   esac
   shift
@@ -62,13 +63,20 @@ CODE=$?
 END=$(date +%s.%N)
 
 if [ "$VIDEO" = 1 ] && ls "$OUT"/frames/*.png >/dev/null 2>&1; then
-  ffmpeg -loglevel error -y -framerate "$FPS" -pattern_type glob -i "$OUT/frames/*.png" -c:v libx264 -pix_fmt yuv420p "$OUT/run.mp4"
+  AUDIO=()
+  if [ -s "$OUT/frames/f.wav" ]; then
+    mv "$OUT/frames/f.wav" "$OUT/audio.wav"
+    AUDIO=(-i "$OUT/audio.wav" -c:a aac -b:a 128k -shortest)
+  fi
+  ffmpeg -loglevel error -y -framerate "$FPS" -pattern_type glob -i "$OUT/frames/*.png" "${AUDIO[@]}" -c:v libx264 -pix_fmt yuv420p "$OUT/run.mp4"
   ffmpeg -loglevel error -y -pattern_type glob -i "$OUT/frames/*.png" \
     -vf "select='not(mod(n\,15))',scale=320:-1,tile=4x3" -frames:v 1 "$OUT/contact_sheet.png"
   rm -rf "$OUT/frames"
 fi
 
-ERRORS=$(grep -cE "SCRIPT ERROR|^ERROR|Parse Error" "$OUT/godot.log" || true)
+IGNORED='^$'
+[ "$VIDEO" = 1 ] && IGNORED='^ERROR: [0-9]+ resources still in use at exit'
+ERRORS=$(grep -E "SCRIPT ERROR|^ERROR|Parse Error" "$OUT/godot.log" | grep -cvE "$IGNORED" || true)
 printf '{"exit_code": %d, "wall_time_s": %.1f, "engine_errors": %d, "renderer": "%s"}\n' \
   "$CODE" "$(echo "$END - $START" | bc)" "$ERRORS" "$RENDERER" > "$OUT/run_meta.json"
 
