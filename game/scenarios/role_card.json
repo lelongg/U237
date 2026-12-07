@@ -1,0 +1,25 @@
+{
+  "name": "role_card",
+  "description": "Accueil (lancer avec --touch-ui) : la carte de rôle s'ouvre au début de la partie avec le rôle, le camp et la condition de victoire ; « Compris » la ferme au doigt, le bouton Rôle la rouvre. L'objectif courant s'affiche sous le temps.",
+  "onboarding": true,
+  "steps": [
+    {"at": 3, "do": "call", "node": "Match", "method": "force_carrier", "args": ["Bot1"]},
+    {"at": 5, "do": "call", "node": "Match", "method": "force_role", "args": ["Player", "seer"]},
+    {"at": 30, "do": "screenshot", "name": "00_role_card"},
+    {"at": 30, "do": "dump", "name": "00_role_card"},
+    {"at": 30, "do": "assert", "key": "RoleCard.visible", "equals": true},
+    {"at": 30, "do": "assert", "key": "RoleCard.title", "equals": "Voyante"},
+    {"at": 30, "do": "assert", "key": "RoleCard.team", "equals": "Village"},
+    {"at": 40, "do": "touch", "x": 480, "y": 405, "pressed": true},
+    {"at": 42, "do": "touch", "x": 480, "y": 405, "pressed": false},
+    {"at": 50, "do": "screenshot", "name": "01_closed"},
+    {"at": 50, "do": "dump", "name": "01_closed"},
+    {"at": 50, "do": "assert", "key": "RoleCard.visible", "equals": false},
+    {"at": 50, "do": "assert", "key": "Hud.objective", "equals": "Faites vos tâches et cherchez des indices."},
+    {"at": 60, "do": "touch", "x": 70, "y": 36, "pressed": true},
+    {"at": 62, "do": "touch", "x": 70, "y": 36, "pressed": false},
+    {"at": 70, "do": "screenshot", "name": "02_reopened"},
+    {"at": 70, "do": "assert", "key": "RoleCard.visible", "equals": true},
+    {"at": 75, "do": "quit"}
+  ]
+}

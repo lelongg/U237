@@ -8,19 +8,22 @@ const PHASES := {
 }
 const SHOTS := {
 	"square": [Vector3(-6.5, 1.9, 7.5), Vector3(0, 4.5, 0), 65.0],
-	"street": [Vector3(10, 1.7, 1.2), Vector3(10, 3.5, 22), 65.0],
-	"facades": [Vector3(4.5, 2.2, -10.5), Vector3(15, 3.5, -17), 60.0],
-	"gate": [Vector3(3.1, 1.7, 12.5), Vector3(3.1, 4.5, 25), 65.0],
-	"wall_lane": [Vector3(-23, 1.7, -2), Vector3(-23, 4.0, 22), 60.0],
-	"aerial": [Vector3(8, 30, 40), Vector3(0, 0, 0), 55.0],
-	"skyline": [Vector3(9.5, 1.8, -9.5), Vector3(30, 14, -45), 65.0],
+	"grand_rue": [Vector3(0.5, 1.8, 10.5), Vector3(0.5, 3.5, 32), 65.0],
+	"mine": [Vector3(-11, 1.9, -21), Vector3(-13, 4, -33), 65.0],
+	"quay": [Vector3(29.5, 1.9, -9), Vector3(36, 0.5, 3), 65.0],
+	"ruins": [Vector3(-26.5, 1.9, 5), Vector3(-40, 2.5, 6), 65.0],
+	"lane": [Vector3(-1, 1.8, -20.5), Vector3(13, 3, -16), 62.0],
+	"well": [Vector3(-18, 1.9, 8), Vector3(-20, 1.2, 14), 62.0],
+	"aerial": [Vector3(-20, 42, 52), Vector3(0, 0, -4), 55.0],
 }
 const REFERENCE_SPOTS := [
 	Vector3(-4.5, 0, 4.5),
-	Vector3(10, 0, 6),
-	Vector3(6.5, 0, -11.5),
-	Vector3(3.6, 0, 18),
-	Vector3(-23, 0, 3),
+	Vector3(1.5, 0, 15),
+	Vector3(-10.5, 0, -19),
+	Vector3(28.5, 0, -2),
+	Vector3(-26, 0, 5.5),
+	Vector3(-18, 0, 13),
+	Vector3(4, 0, -20),
 ]
 
 var _view := ""
@@ -48,4 +51,10 @@ func show_view(phase: String, shot: String) -> void:
 
 
 func dump_state() -> Dictionary:
-	return {"view": _view, "children": $District.get_child_count()}
+	return {
+		"view": _view,
+		"children": $District.get_child_count(),
+		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+		"objects": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+	}

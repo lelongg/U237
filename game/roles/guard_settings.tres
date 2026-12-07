@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GuardSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://roles/guard_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+halo_radius = 4.0
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 3.0
+light_height = 1.1

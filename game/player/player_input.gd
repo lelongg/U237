@@ -10,12 +10,16 @@ const MOTION_WARMUP := 10
 @export var touch_sensitivity := 0.005
 @export var min_pitch := -1.1
 @export var max_pitch := 0.3
+@export var outdoor_distance := 4.0
+@export var indoor_distance := 1.8
+@export var distance_speed := 4.0
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
 var working := false
 var yaw := 0.0
 var pitch := -0.47
+var indoor := false
 
 var _camera_touches := {}
 var _screen_history: Array[Vector2] = []
@@ -45,8 +49,10 @@ func _ready() -> void:
 	camera.make_current()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
+	var distance := indoor_distance if indoor else outdoor_distance
+	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
 	_measure_smoothness()
 
 
@@ -114,6 +120,7 @@ func dump_extra() -> Dictionary:
 		{
 			"position": Character.vec_to_array(camera.global_position),
 			"yaw": snappedf(yaw, 0.01),
+			"indoor": indoor,
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
 			"inside_geometry": not inside.is_empty(),

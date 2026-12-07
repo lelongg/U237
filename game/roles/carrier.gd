@@ -3,6 +3,7 @@ extends Node
 
 signal witnessed(witness: Character)
 signal killed(victim: Character)
+signal repelled(target: Character)
 signal form_changed(form: Character.Form)
 
 enum State { HUMAN, MUTATING, MONSTER, REVERTING }
@@ -62,7 +63,7 @@ func _physics_process(delta: float) -> void:
 
 
 func can_mutate() -> bool:
-	return night and character.alive and state == State.HUMAN
+	return night and character.alive and not character.hiding and state == State.HUMAN
 
 
 func start_mutation() -> void:
@@ -107,14 +108,14 @@ func observers() -> Array[Character]:
 	return seen_by
 
 
-func attack_target() -> Character:
+func nearest_prey() -> Character:
 	if state != State.MONSTER or _cooldown > 0.0:
 		return null
 	var best: Character = null
 	var best_distance := attack_range
 	for other in character.get_tree().get_nodes_in_group(Character.GROUP):
 		var c := other as Character
-		if c == character or not c.alive:
+		if c == character or not c.alive or c.hiding:
 			continue
 		var d := c.global_position.distance_to(character.global_position)
 		if d <= best_distance:
@@ -124,10 +125,13 @@ func attack_target() -> Character:
 
 
 func attack() -> bool:
-	var victim := attack_target()
+	var victim := nearest_prey()
 	if victim == null:
 		return false
-	victim.die()
+	if Guard.shields(victim):
+		repelled.emit(victim)
+		return false
+	victim.die(&"rongeur")
 	if character.monster_visual is MonsterVisual:
 		character.monster_visual.play_attack()
 	kills += 1

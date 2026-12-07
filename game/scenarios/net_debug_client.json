@@ -1,0 +1,140 @@
+{
+  "name": "net_debug_client",
+  "description": "En ligne, le panneau debug d'un client envoie ses commandes au serveur : passage à la nuit, rôle de Chasseur, porteur de la Mue.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.local.has_role",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 3,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": true
+    },
+    {
+      "at": 20,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": false
+    },
+    {
+      "at": 21,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": true
+    },
+    {
+      "at": 33,
+      "do": "touch",
+      "x": 412,
+      "y": 171,
+      "pressed": true
+    },
+    {
+      "at": 43,
+      "do": "touch",
+      "x": 412,
+      "y": 171,
+      "pressed": false
+    },
+    {
+      "at": 53,
+      "do": "wait_until",
+      "key": "DayNightCycle.phase",
+      "equals": "night",
+      "timeout_s": 30
+    },
+    {
+      "at": 63,
+      "do": "touch",
+      "x": 640,
+      "y": 258,
+      "pressed": true
+    },
+    {
+      "at": 73,
+      "do": "touch",
+      "x": 640,
+      "y": 258,
+      "pressed": false
+    },
+    {
+      "at": 83,
+      "do": "wait_until",
+      "key": "Match.local.role",
+      "equals": "Chasseur",
+      "timeout_s": 30
+    },
+    {
+      "at": 93,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "night"
+    },
+    {
+      "at": 93,
+      "do": "assert",
+      "key": "Match.local.role",
+      "equals": "Chasseur"
+    },
+    {
+      "at": 93,
+      "do": "screenshot",
+      "name": "01_client_night_hunter"
+    },
+    {
+      "at": 103,
+      "do": "touch",
+      "x": 490,
+      "y": 435,
+      "pressed": true
+    },
+    {
+      "at": 113,
+      "do": "touch",
+      "x": 490,
+      "y": 435,
+      "pressed": false
+    },
+    {
+      "at": 123,
+      "do": "wait_until",
+      "key": "Hud.mutate_button",
+      "equals": true,
+      "timeout_s": 30
+    },
+    {
+      "at": 133,
+      "do": "assert",
+      "key": "Hud.mutate_button",
+      "equals": true
+    },
+    {
+      "at": 133,
+      "do": "screenshot",
+      "name": "02_client_carrier"
+    },
+    {
+      "at": 133,
+      "do": "dump",
+      "name": "02_client"
+    },
+    {
+      "at": 173,
+      "do": "quit"
+    }
+  ]
+}

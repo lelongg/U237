@@ -1,0 +1,228 @@
+import math
+
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.affinity import rotate, translate
+from shapely.ops import unary_union
+
+SEWER_FLOOR = -3.0
+SEWER_HEIGHT = 2.4
+SEWER_WIDTH = 2.6
+STAIR_WIDTH = 1.4
+STAIR_RUN = 5.0
+PARAPET = 0.9
+WALL_T = 0.4
+GROUND_TOP = 0.0
+GROUND_BOTTOM = -0.5
+GROUND_RECT = (-46.0, -40.0, 32.0, 44.0)
+
+STAIRS = {
+    "rue_basse": ((-12.0, 3.31), (-0.916, 0.4)),
+    "rue_de_la_mine": ((-11.1, -20.8), (-0.4, -0.916)),
+    "quai": ((29.0, -4.0), (0.0, -1.0)),
+}
+SEWER_LINES = [
+    ["rue_de_la_mine", (-13.6, -26.5), (-21.0, -14.0), (-21.0, 5.7), (-17.5, 5.7), "rue_basse"],
+    [(-21.0, 5.7), (-21.0, 10.5), (8.0, 10.5), (25.0, -9.5), (29.0, -9.5), "quai"],
+]
+OUTLET = ((29.0, -9.5), (31.2, -9.5))
+SEWER_LIGHTS = [(-21.0, -2.0), (-5.0, 10.5), (17.0, 0.0), (-17.5, -20.0)]
+
+MINE_PORTAL_WIDTH = 3.2
+MINE_HEIGHT = 3.2
+MINE_LINE = [(-13.0, -32.6), (-13.0, -41.0), (-10.0, -46.0)]
+MINE_CHAMBER = ((-10.0, -48.5), 7.0, 6.0)
+MINE_LIGHTS = [(-13.0, -38.0), (-10.0, -48.5)]
+
+
+def _unit(v):
+    n = math.hypot(*v)
+    return (v[0] / n, v[1] / n)
+
+
+def stair(name):
+    (cx, cz), d = STAIRS[name]
+    d = _unit(d)
+    top = (cx - d[0] * STAIR_RUN / 2, cz - d[1] * STAIR_RUN / 2)
+    bottom = (cx + d[0] * STAIR_RUN / 2, cz + d[1] * STAIR_RUN / 2)
+    return top, bottom, d
+
+
+def _rect(a, b, width):
+    return LineString([a, b]).buffer(width / 2, cap_style="flat")
+
+
+def stair_shaft(name):
+    top, bottom, _ = stair(name)
+    return _rect(top, bottom, STAIR_WIDTH)
+
+
+def sewer_lines():
+    return [[stair(p)[1] if isinstance(p, str) else p for p in raw] for raw in SEWER_LINES]
+
+
+def _bottoms():
+    return [stair(n)[1] for n in STAIRS]
+
+
+def _is_bottom(p):
+    return any(math.hypot(p[0] - b[0], p[1] - b[1]) < 0.01 for b in _bottoms())
+
+
+def sewer_floor_plan():
+    parts = []
+    for pts in sewer_lines():
+        for a, b in zip(pts, pts[1:]):
+            parts.append(_rect(a, b, SEWER_WIDTH))
+        for p in pts:
+            if not _is_bottom(p):
+                parts.append(Point(p).buffer(SEWER_WIDTH / 2, cap_style="square"))
+    parts.append(_rect(OUTLET[0], OUTLET[1], SEWER_WIDTH))
+    corridor = unary_union(parts)
+    shafts = unary_union([stair_shaft(n) for n in STAIRS])
+    for n in STAIRS:
+        top, bottom, d = stair(n)
+        corridor = corridor.difference(_rect(top, (bottom[0] - d[0] * 0.01, bottom[1] - d[1] * 0.01), SEWER_WIDTH + 1.0))
+    return corridor, shafts
+
+
+def _edges(poly):
+    rings = [poly.exterior] + list(poly.interiors)
+    for ring in rings:
+        c = list(ring.coords)
+        for a, b in zip(c, c[1:]):
+            if math.hypot(b[0] - a[0], b[1] - a[1]) > 0.05:
+                yield a, b
+
+
+def _wall(a, b, inside, y0, y1, t=WALL_T):
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    ux, uz = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+    nx, nz = -uz, ux
+    mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    if inside.contains(Point(mx + nx * 0.05, mz + nz * 0.05)):
+        nx, nz = -nx, -nz
+    cx, cz = mx + nx * t / 2, mz + nz * t / 2
+    return [round(cx, 3), round((y0 + y1) / 2, 3), round(cz, 3), round(length + t, 3), round(y1 - y0, 3), round(t, 3), round(math.atan2(-uz, ux), 4), 0.0]
+
+
+def _flat(a, b, width, y0, y1):
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    ux, uz = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+    return [round((a[0] + b[0]) / 2, 3), round((y0 + y1) / 2, 3), round((a[1] + b[1]) / 2, 3), round(length, 3), round(y1 - y0, 3), round(width, 3), round(math.atan2(-uz, ux), 4), 0.0]
+
+
+def _square(p, size, y0, y1):
+    return [round(p[0], 3), round((y0 + y1) / 2, 3), round(p[1], 3), size, round(y1 - y0, 3), size, 0.0, 0.0]
+
+
+def sewers():
+    corridor, shafts = sewer_floor_plan()
+    plan = unary_union([corridor, shafts])
+    ceiling = SEWER_FLOOR + SEWER_HEIGHT
+    solids, floors, ceilings, parapets, ramps, indoor = [], [], [], [], [], []
+    for a, b in _edges(plan):
+        mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        on_shaft = shafts.boundary.distance(mid) < 0.02
+        top_edge = any(Point(stair(n)[0]).distance(mid) < 0.05 for n in STAIRS)
+        if top_edge:
+            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_TOP - 0.02))
+        elif on_shaft:
+            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_TOP + PARAPET, 0.25))
+            parapets.append(solids[-1])
+        else:
+            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_BOTTOM))
+    for pts in sewer_lines():
+        for a, b in zip(pts, pts[1:]):
+            floors.append(_flat(a, b, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
+            ceilings.append(_flat(a, b, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
+            indoor.append(_flat(a, b, SEWER_WIDTH, SEWER_FLOOR, ceiling))
+        for p in pts:
+            if not _is_bottom(p):
+                floors.append(_square(p, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
+                ceilings.append(_square(p, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
+    floors.append(_flat(*OUTLET, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
+    ceilings.append(_flat(*OUTLET, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
+    for n in STAIRS:
+        top, bottom, d = stair(n)
+        drop = GROUND_TOP - SEWER_FLOOR
+        slope = math.hypot(STAIR_RUN, drop)
+        pitch = math.atan2(drop, STAIR_RUN)
+        t = 0.3
+        nx, ny = math.sin(pitch), math.cos(pitch)
+        cx = (top[0] + bottom[0]) / 2 - d[0] * nx * t / 2
+        cz = (top[1] + bottom[1]) / 2 - d[1] * nx * t / 2
+        cy = (GROUND_TOP + SEWER_FLOOR) / 2 - ny * t / 2
+        yaw = math.atan2(-d[0], -d[1])
+        ramps.append([round(cx, 3), round(cy, 3), round(cz, 3), STAIR_WIDTH, t, round(slope + 0.2, 3), round(yaw, 4), round(-pitch, 4)])
+    outlet_grate = [OUTLET[1][0] - 0.1, SEWER_FLOOR + SEWER_HEIGHT / 2, OUTLET[1][1], 0.2, SEWER_HEIGHT, SEWER_WIDTH, 0.0, 0.0]
+    return {
+        "ground": ground_boxes(),
+        "solids": solids + floors + ceilings + ramps + [outlet_grate],
+        "parapets": parapets,
+        "ramps": ramps,
+        "floors": floors,
+        "ceilings": ceilings,
+        "indoor": indoor,
+        "holes": [[[round(x, 3), round(z, 3)] for x, z in stair_shaft(n).exterior.coords[:4]] for n in STAIRS],
+        "lights": [[x, SEWER_FLOOR + 2.0, z] for x, z in SEWER_LIGHTS],
+        "stairs": {n: {"top": stair(n)[0], "bottom": stair(n)[1], "dir": stair(n)[2]} for n in STAIRS},
+        "lines": sewer_lines(),
+        "outlet": OUTLET,
+    }
+
+
+def mine():
+    parts = [_rect(a, b, MINE_PORTAL_WIDTH) for a, b in zip(MINE_LINE, MINE_LINE[1:])]
+    parts += [Point(p).buffer(MINE_PORTAL_WIDTH / 2, cap_style="square") for p in MINE_LINE[1:]]
+    (cx, cz), w, d = MINE_CHAMBER
+    parts.append(box(cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2))
+    plan = unary_union(parts)
+    mouth = MINE_LINE[0]
+    solids, indoor = [], []
+    for a, b in _edges(plan):
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        if abs(mid[1] - mouth[1]) < 0.05:
+            continue
+        solids.append(_wall(a, b, plan, -0.5, MINE_HEIGHT + 0.5, 0.6))
+    for a, b in zip(MINE_LINE, MINE_LINE[1:]):
+        solids.append(_flat(a, b, MINE_PORTAL_WIDTH + 0.4, -0.5, 0.0))
+        solids.append(_flat(a, b, MINE_PORTAL_WIDTH + 0.4, MINE_HEIGHT, MINE_HEIGHT + 0.5))
+        indoor.append(_flat(a, b, MINE_PORTAL_WIDTH, 0.0, MINE_HEIGHT))
+    for p in MINE_LINE[1:]:
+        solids.append(_square(p, MINE_PORTAL_WIDTH + 0.4, -0.5, 0.0))
+        solids.append(_square(p, MINE_PORTAL_WIDTH + 0.4, MINE_HEIGHT, MINE_HEIGHT + 0.5))
+    solids.append([cx, -0.25, cz, w + 0.4, 0.5, d + 0.4, 0.0, 0.0])
+    solids.append([cx, MINE_HEIGHT + 0.25, cz, w + 0.4, 0.5, d + 0.4, 0.0, 0.0])
+    indoor.append([cx, MINE_HEIGHT / 2, cz, w, MINE_HEIGHT, d, 0.0, 0.0])
+    return {
+        "solids": solids,
+        "indoor": indoor,
+        "plan": [list(plan.exterior.coords)],
+        "line": MINE_LINE,
+        "chamber": MINE_CHAMBER,
+        "lights": [[x, 2.4, z] for x, z in MINE_LIGHTS],
+        "cut": [mouth[0] - MINE_PORTAL_WIDTH / 2, mouth[0] + MINE_PORTAL_WIDTH / 2],
+    }
+
+
+def ground_boxes():
+    x0, z0, x1, z1 = GROUND_RECT
+    shafts = [stair_shaft(n) for n in STAIRS]
+    holes = sorted(sh.bounds for sh in shafts)
+    xs = sorted({x0, x1} | {h[0] for h in holes} | {h[2] for h in holes})
+    boxes = []
+    y = (GROUND_TOP + GROUND_BOTTOM) / 2
+    hy = GROUND_TOP - GROUND_BOTTOM
+    for a, b in zip(xs, xs[1:]):
+        cuts = sorted((h[1], h[3]) for h in holes if h[0] < (a + b) / 2 < h[2])
+        z = z0
+        for c0, c1 in cuts + [(z1, z1)]:
+            if c0 - z > 0.01:
+                boxes.append([round((a + b) / 2, 3), y, round((z + c0) / 2, 3), round(b - a, 3), hy, round(c0 - z, 3), 0.0, 0.0])
+            z = max(z, c1)
+    for sh in shafts:
+        c = list(sh.exterior.coords)
+        for a, b in zip(c, c[1:]):
+            length = math.hypot(b[0] - a[0], b[1] - a[1])
+            boxes.append(_wall(a, b, sh, GROUND_BOTTOM, GROUND_TOP, length / 2 + 0.1))
+    return boxes

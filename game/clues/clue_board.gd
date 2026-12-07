@@ -7,10 +7,14 @@ const GROUP := &"clue_board"
 const BODY := "body"
 const MUD := "mud"
 const GLOW := "glow"
+const POISON := "poison"
+const FORCED := "forced"
 const LOOKS := {
 	BODY: [Vector3(1.2, 0.02, 1.2), Color(0.45, 0.05, 0.04), false],
 	MUD: [Vector3(0.45, 0.02, 0.6), Color(0.22, 0.16, 0.1), false],
 	GLOW: [Vector3(1.0, 0.03, 1.0), Color(0.55, 0.8, 1.0), true],
+	POISON: [Vector3(1.2, 0.02, 1.2), Color(0.45, 0.6, 0.1), true],
+	FORCED: [Vector3(1.6, 0.02, 0.5), Color(0.4, 0.36, 0.3), false],
 }
 const MOMENTS := ["en début de nuit", "au milieu de la nuit", "en fin de nuit"]
 const FLOOR_OFFSET := 0.88
@@ -25,6 +29,8 @@ var dark := false
 
 var _clues: Array[Dictionary] = []
 var _last_mud := {}
+var _poisoners: Array[Apothecary] = []
+var _gates: Array[NightGate] = []
 
 
 func _ready() -> void:
@@ -41,6 +47,16 @@ func _physics_process(_delta: float) -> void:
 			carrier.form_changed.connect(_on_form_changed.bind(carrier))
 		if carrier.state == Carrier.State.MONSTER:
 			_drop_mud(carrier)
+	for node in get_tree().get_nodes_in_group(Apothecary.GROUP):
+		var apothecary := node as Apothecary
+		if apothecary not in _poisoners:
+			_poisoners.append(apothecary)
+			apothecary.poisoned.connect(_on_poisoned)
+	for node in get_tree().get_nodes_in_group(NightGate.GROUP):
+		var gate := node as NightGate
+		if gate not in _gates:
+			_gates.append(gate)
+			gate.forced.connect(_on_gate_forced.bind(gate))
 	_inspect()
 
 
@@ -67,7 +83,7 @@ func summary(character: Character) -> String:
 
 func reportable_body(character: Character) -> Dictionary:
 	for clue in _clues:
-		if clue["kind"] != BODY or clue.get("reported", true):
+		if not clue["kind"] in [BODY, POISON] or clue.get("reported", true):
 			continue
 		var offset: Vector3 = clue["node"].global_position - character.global_position
 		offset.y = 0
@@ -81,8 +97,21 @@ func mark_bodies_reported() -> void:
 		clue["reported"] = true
 
 
+func found_count(character: Character) -> int:
+	return _clues.filter(func(c: Dictionary) -> bool: return character in c["found_by"]).size()
+
+
 func dump_state() -> Dictionary:
-	var state := {"total": _clues.size(), "found": 0, "unreported": 0, BODY: 0, MUD: 0, GLOW: 0}
+	var state := {
+		"total": _clues.size(),
+		"found": 0,
+		"unreported": 0,
+		BODY: 0,
+		MUD: 0,
+		GLOW: 0,
+		POISON: 0,
+		FORCED: 0,
+	}
 	for clue in _clues:
 		state[clue["kind"]] += 1
 		if not clue.get("reported", true):
@@ -100,6 +129,25 @@ func _on_killed(victim: Character) -> void:
 	)
 	clue["victim"] = victim.display_name
 	clue["reported"] = false
+
+
+func _on_poisoned(victim: Character) -> void:
+	var title := victim.role_title if victim.role_title else "?"
+	var clue := _add(
+		POISON,
+		victim.global_position,
+		"%s (%s) est mort empoisonné ici, %s." % [victim.display_name, title, _moment()]
+	)
+	clue["victim"] = victim.display_name
+	clue["reported"] = false
+
+
+func _on_gate_forced(_by: Character, gate: NightGate) -> void:
+	_add(
+		FORCED,
+		gate.global_position + Vector3.UP * FLOOR_OFFSET,
+		"Une grille a été forcée ici, %s." % _moment()
+	)
 
 
 func _on_form_changed(form: Character.Form, carrier: Carrier) -> void:

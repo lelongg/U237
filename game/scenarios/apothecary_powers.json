@@ -1,0 +1,281 @@
+{
+  "name": "apothecary_powers",
+  "description": "Le joueur est l'Apothicaire (tâches validées d'office). La nuit, le Rongeur (Agnès, porteur forcé) tue Bastien ; le joueur le relève avec la potion. Puis il empoisonne Clémence, qui laisse un indice de poison.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "apothecary"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "complete_all",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -20,
+        1,
+        20
+      ]
+    },
+    {
+      "at": 201,
+      "do": "call",
+      "node": "Characters/Bot1/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 202,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        8,
+        1,
+        10
+      ]
+    },
+    {
+      "at": 450,
+      "do": "assert",
+      "key": "Bot1.form",
+      "equals": "monster"
+    },
+    {
+      "at": 452,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 452,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        4.8
+      ]
+    },
+    {
+      "at": 453,
+      "do": "call",
+      "node": "Characters/Bot1/Carrier",
+      "method": "attack"
+    },
+    {
+      "at": 455,
+      "do": "assert",
+      "key": "Bot2.alive",
+      "equals": false
+    },
+    {
+      "at": 456,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -20,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 458,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 459,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0
+      ]
+    },
+    {
+      "at": 478,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": "Soigner (R)"
+    },
+    {
+      "at": 478,
+      "do": "screenshot",
+      "name": "00_victim_down"
+    },
+    {
+      "at": 479,
+      "do": "press",
+      "action": "power"
+    },
+    {
+      "at": 481,
+      "do": "release",
+      "action": "power"
+    },
+    {
+      "at": 496,
+      "do": "screenshot",
+      "name": "01_saved"
+    },
+    {
+      "at": 496,
+      "do": "dump",
+      "name": "01_saved"
+    },
+    {
+      "at": 496,
+      "do": "assert",
+      "key": "Bot2.alive",
+      "equals": true
+    },
+    {
+      "at": 496,
+      "do": "assert",
+      "key": "Roster.Bot2.alive",
+      "equals": true
+    },
+    {
+      "at": 496,
+      "do": "assert",
+      "key": "Player.apothecary.has_potion",
+      "equals": false
+    },
+    {
+      "at": 496,
+      "do": "assert",
+      "key": "Hud.notice",
+      "equals": "Vous avez ramené Bastien à la vie."
+    },
+    {
+      "at": 498,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        6,
+        1,
+        12
+      ]
+    },
+    {
+      "at": 498,
+      "do": "call",
+      "node": "Characters/Bot3",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 499,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 502,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": "Empoisonner (R)"
+    },
+    {
+      "at": 503,
+      "do": "press",
+      "action": "power"
+    },
+    {
+      "at": 505,
+      "do": "release",
+      "action": "power"
+    },
+    {
+      "at": 516,
+      "do": "screenshot",
+      "name": "02_poisoned"
+    },
+    {
+      "at": 516,
+      "do": "dump",
+      "name": "02_poisoned"
+    },
+    {
+      "at": 516,
+      "do": "assert",
+      "key": "Bot3.alive",
+      "equals": false
+    },
+    {
+      "at": 516,
+      "do": "assert",
+      "key": "Player.apothecary.has_poison",
+      "equals": false
+    },
+    {
+      "at": 516,
+      "do": "assert",
+      "key": "ClueBoard.poison",
+      "equals": 1
+    },
+    {
+      "at": 516,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": ""
+    },
+    {
+      "at": 521,
+      "do": "quit"
+    }
+  ]
+}

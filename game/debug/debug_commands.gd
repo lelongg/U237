@@ -1,0 +1,72 @@
+class_name DebugCommands
+extends Node
+
+const PLAYTEST_FEATURE := "playtest"
+const PHASE_NEXT := "next"
+const MAX_PHASE_SKIPS := 3
+
+@export var cycle: DayNightCycle
+@export var game_match: Match
+
+
+static func enabled() -> bool:
+	return OS.is_debug_build() or OS.has_feature(PLAYTEST_FEATURE)
+
+
+func request(command: StringName, arg: String) -> void:
+	if not enabled():
+		return
+	if multiplayer.is_server():
+		_run(game_match.player, command, arg)
+	else:
+		_request.rpc_id(1, command, arg)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request(command: StringName, arg: String) -> void:
+	if not multiplayer.is_server() or not enabled():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	for c in game_match.humans():
+		if game_match.human_peer(c) == sender:
+			_run(c, command, arg)
+			return
+
+
+func _run(character: Character, command: StringName, arg: String) -> void:
+	match command:
+		&"phase":
+			_go_to_phase(arg)
+		&"role":
+			if character and (arg == Match.VILLAGER_ROLE or Match.ROLES.has(arg)):
+				game_match.force_role(character.name, arg)
+		&"carrier":
+			_toggle_carrier(character)
+
+
+func _go_to_phase(target: String) -> void:
+	if target == PHASE_NEXT:
+		cycle.skip_to_next_phase()
+		return
+	if target not in DayNightCycle.PHASE_NAMES.values():
+		return
+	for i in MAX_PHASE_SKIPS:
+		if cycle.phase_name() == target:
+			return
+		cycle.skip_to_next_phase()
+
+
+func _toggle_carrier(character: Character) -> void:
+	if character == null:
+		return
+	var current := game_match.carrier
+	if current and current.character == character:
+		var others := game_match.living_characters().filter(
+			func(c: Character) -> bool: return c != character
+		)
+		if others.is_empty():
+			return
+		game_match.force_carrier(others[0].name)
+	else:
+		game_match.force_carrier(character.name)
+	game_match.carrier.night = cycle.phase == DayNightCycle.Phase.NIGHT

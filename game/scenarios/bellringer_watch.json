@@ -1,0 +1,159 @@
+{
+  "name": "bellringer_watch",
+  "description": "Le joueur est le Sonneur (tâches validées d'office). La nuit, loin du beffroi, il ne peut pas guetter ; au pied du beffroi il guette et voit 3 torches sur la carte : les villageois humains dehors, ni Bastien descendu aux égouts, ni le Rongeur (Agnès, mutée).",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "bellringer"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "complete_all",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -20,
+        1,
+        20
+      ]
+    },
+    {
+      "at": 201,
+      "do": "call",
+      "node": "Characters/Bot1/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 202,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        14,
+        1,
+        0
+      ]
+    },
+    {
+      "at": 204,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": ""
+    },
+    {
+      "at": 450,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        4.5
+      ]
+    },
+    {
+      "at": 451,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.14
+      ]
+    },
+    {
+      "at": 452,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -6.5,
+        -2,
+        10.5
+      ]
+    },
+    {
+      "at": 455,
+      "do": "assert",
+      "key": "Bot1.form",
+      "equals": "monster"
+    },
+    {
+      "at": 455,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": "Guetter (R)"
+    },
+    {
+      "at": 456,
+      "do": "press",
+      "action": "power"
+    },
+    {
+      "at": 458,
+      "do": "release",
+      "action": "power"
+    },
+    {
+      "at": 465,
+      "do": "screenshot",
+      "name": "00_watch"
+    },
+    {
+      "at": 465,
+      "do": "dump",
+      "name": "00_watch"
+    },
+    {
+      "at": 465,
+      "do": "assert",
+      "key": "Player.bellringer.last_count",
+      "equals": 3
+    },
+    {
+      "at": 465,
+      "do": "assert",
+      "key": "Hud.watch_torches",
+      "equals": 3
+    },
+    {
+      "at": 465,
+      "do": "assert",
+      "key": "Hud.notice",
+      "equals": "Du haut du beffroi, vous comptez 3 torches dehors."
+    },
+    {
+      "at": 470,
+      "do": "quit"
+    }
+  ]
+}
