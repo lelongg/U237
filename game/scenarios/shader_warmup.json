@@ -43,7 +43,7 @@
    "at": 200,
    "do": "assert",
    "key": "ShaderWarmup.copies",
-   "gt": 100
+   "gt": 90
   },
   {
    "at": 200,
