@@ -14,7 +14,8 @@
 - `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
 - `tools/blender/*.py` : assets générés par script Blender (bpy), exportés en `.glb` dans `game/assets/`.
   Personnages jouables : `survivors.py` sur le squelette et les animations Quaternius UAL (CC0, `tools/blender/third_party/`),
-  affichés par `character/human_visual.gd` selon `role_title` (voir `docs/assets.md`).
+  affichés par `character/human_visual.gd` selon `role_title` (voir `docs/assets.md`). Version haute définition en cours, rôle par rôle :
+  `hero.py` (corps Quaternius UBC CC0 recalé par `ubc.py`, tenue cuite en atlas, ~2 min par personnage, lancé à part).
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
 - `tools/scenario_suite.json` : la batterie complète, une entrée par scénario avec ses options (`--touch-ui`, `--fps`, serveur...).

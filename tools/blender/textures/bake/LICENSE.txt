@@ -1,0 +1,7 @@
+Textures from Poly Haven (https://polyhaven.com), CC0 1.0 Universal (public domain).
+https://polyhaven.com/license
+
+1k JPG files, unchanged. Used only by tools/blender/hero.py to bake character atlases; never shipped in game/.
+- brown_leather  https://polyhaven.com/a/brown_leather
+- rough_linen    https://polyhaven.com/a/rough_linen
+- caban          https://polyhaven.com/a/caban
