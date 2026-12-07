@@ -180,6 +180,36 @@ pitch_jitter = 0.0
 unit_size = 10.0
 max_distance = 40.0
 
+[sub_resource type="Resource" id="task_hit"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22")])
+bus = &"Effets"
+volume_db = -4.0
+pitch = 0.75
+pitch_jitter = 0.1
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="task_miss"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("23")])
+bus = &"Effets"
+volume_db = -4.0
+pitch = 0.55
+pitch_jitter = 0.05
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="task_ring"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("6")])
+bus = &"Effets"
+volume_db = -16.0
+pitch = 1.6
+pitch_jitter = 0.03
+unit_size = 10.0
+max_distance = 40.0
+
 [resource]
 script = ExtResource("1")
 bus_volumes_db = Dictionary[StringName, float]({
@@ -203,7 +233,10 @@ cues = Dictionary[StringName, ExtResource("cue")]({
 &"rat": SubResource("rat"),
 &"ui_click": SubResource("ui_click"),
 &"ui_vote": SubResource("ui_vote"),
-&"ui_notice": SubResource("ui_notice")
+&"ui_notice": SubResource("ui_notice"),
+&"task_hit": SubResource("task_hit"),
+&"task_miss": SubResource("task_miss"),
+&"task_ring": SubResource("task_ring")
 })
 ambiences = Dictionary[StringName, AudioStream]({
 &"day": ExtResource("3"),

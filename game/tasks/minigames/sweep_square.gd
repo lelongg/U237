@@ -7,8 +7,6 @@ const SPOTS := [
 	Vector2(0.82, 0.62),
 	Vector2(0.1, 0.78),
 ]
-const COBBLE := Color(0.27, 0.25, 0.23)
-const JOINT := Color(0.15, 0.14, 0.13)
 const DIRT := Color(0.33, 0.24, 0.15)
 const STRAW := Color(0.7, 0.58, 0.3)
 const SPOT_RADIUS := 62.0
@@ -55,24 +53,22 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), JOINT)
-	var stone := Vector2(56, 40)
-	for row in ceili(size.y / stone.y) + 1:
-		var shift := 0.0 if row % 2 == 0 else stone.x / 2
-		for col in ceili(size.x / stone.x) + 1:
-			var at := Vector2(col * stone.x - shift, row * stone.y)
-			var tint := 0.04 * ((row * 7 + col * 3) % 4)
-			draw_rect(Rect2(at + Vector2(3, 3), stone - Vector2(6, 6)), COBBLE.lightened(tint))
+	MinigameArt.tile(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.7, 0.66, 0.6), 1.4
+	)
 	for pile in _piles:
 		var dirt: float = pile["dirt"]
 		if dirt <= 0.0:
 			continue
 		var center: Vector2 = pile["spot"] * size
+		draw_circle(center, SPOT_RADIUS * 0.8 * dirt, Color(0.15, 0.1, 0.05, 0.35 * dirt))
 		var count := ceili(pile["specks"].size() * dirt)
 		for k in count:
 			var speck: Array = pile["specks"][k]
 			var color := STRAW if speck[2] else DIRT
+			draw_circle(center + speck[0] + Vector2(2, 3), speck[1], Color(0, 0, 0, 0.35))
 			draw_circle(center + speck[0], speck[1], color)
+	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.35), size.x * 0.6)
 
 
 func dump_state() -> Dictionary:

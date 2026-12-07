@@ -7,8 +7,6 @@ const WORDS := [
 	"« ...la vieille Berthe tousse depuis hier... »",
 	"« ...ferme bien ta porte ce soir... »",
 ]
-const WALL := Color(0.3, 0.27, 0.22)
-const DOOR := Color(0.32, 0.2, 0.11)
 const WAVE := Color(0.95, 0.85, 0.6)
 
 @export var listen_seconds := 1.2
@@ -57,18 +55,28 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), WALL)
-	for row in 8:
-		draw_line(
-			Vector2(0, row * size.y / 8), Vector2(size.x, row * size.y / 8), WALL.darkened(0.3), 2.0
-		)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLASTER, Color(0.5, 0.44, 0.36))
+	var street := Rect2(0, size.y * 0.94, size.x, size.y * 0.06)
+	MinigameArt.tile(self, street, MinigameArt.COBBLES, Color(0.45, 0.4, 0.36))
 	for i in DOORS:
 		var rect := _door_rect(i)
-		draw_rect(rect, DOOR)
-		draw_rect(rect, DOOR.darkened(0.4), false, 4.0)
+		var frame := rect.grow_individual(10, 10, 10, 0)
+		MinigameArt.tile(self, frame, MinigameArt.WALL, Color(0.5, 0.46, 0.42))
+		draw_rect(rect.grow(3), MinigameArt.SHADOW)
+		MinigameArt.tile(self, rect, MinigameArt.PLANKS, Color(0.62, 0.42, 0.26))
+		for y in [0.18, 0.78]:
+			var band := Rect2(rect.position.x, rect.position.y + rect.size.y * y, rect.size.x, 10)
+			MinigameArt.tile(self, band, MinigameArt.IRON, Color(0.45, 0.42, 0.4))
 		draw_circle(
-			rect.position + Vector2(rect.size.x * 0.8, rect.size.y * 0.55), 6, Color(0.6, 0.55, 0.4)
+			rect.position + Vector2(rect.size.x * 0.8, rect.size.y * 0.55),
+			7,
+			Color(0.55, 0.45, 0.3)
 		)
+		var lit := i == (_round + 1) % DOORS
+		var window := Rect2(rect.get_center().x - 12, rect.position.y + rect.size.y * 0.3, 24, 18)
+		draw_rect(window, Color(MinigameArt.CANDLE, 0.7) if lit else MinigameArt.SHADOW)
+		if lit:
+			MinigameArt.glow(self, window.get_center(), 50, Color(MinigameArt.CANDLE, 0.3))
 		if i == _door and _result <= 0.0 and _left > 0:
 			var loud := 1.0 if i == _talking() else 0.25
 			for k in 3:
@@ -85,17 +93,9 @@ func _draw() -> void:
 				WAVE,
 				6.0
 			)
+	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.1), size.x * 0.55)
 	if _result > 0.0:
-		var font := get_theme_default_font()
-		draw_string(
-			font,
-			Vector2(0, size.y * 0.12),
-			_result_text,
-			HORIZONTAL_ALIGNMENT_CENTER,
-			size.x,
-			22,
-			WAVE
-		)
+		MinigameArt.caption(self, Vector2(0, size.y * 0.12), size.x, _result_text, 22)
 
 
 func dump_state() -> Dictionary:
