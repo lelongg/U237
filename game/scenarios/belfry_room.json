@@ -1,6 +1,6 @@
 {
   "name": "belfry_room",
-  "description": "Le jour, le joueur entre dans la salle basse du beffroi (caméra rapprochée) et la regarde. La nuit, la grille de la porte arrête la Voyante et laisse passer le Sonneur.",
+  "description": "Le jour, le joueur entre au pied de la cage d'escalier du beffroi (caméra rapprochée) et la regarde. La nuit, la grille de la porte arrête la Voyante et laisse passer le Sonneur.",
   "steps": [
     {
       "at": 5,
@@ -85,7 +85,7 @@
     {
       "at": 190,
       "do": "screenshot",
-      "name": "03_inside_ladder"
+      "name": "03_inside_stairs"
     },
     {
       "at": 200,
