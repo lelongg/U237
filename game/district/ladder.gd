@@ -26,6 +26,8 @@ func _ready() -> void:
 
 
 static func holding(character: Character) -> Ladder:
+	if not character.is_inside_tree():
+		return null
 	var feet := character.feet_position()
 	for node in character.get_tree().get_nodes_in_group(GROUP):
 		var ladder := node as Ladder
@@ -35,6 +37,8 @@ static func holding(character: Character) -> Ladder:
 
 
 static func around(character: Character) -> Ladder:
+	if not character.is_inside_tree():
+		return null
 	var feet := character.feet_position()
 	for node in character.get_tree().get_nodes_in_group(GROUP):
 		var ladder := node as Ladder
@@ -44,6 +48,8 @@ static func around(character: Character) -> Ladder:
 
 
 static func viewing(character: Character) -> Ladder:
+	if not character.is_inside_tree():
+		return null
 	var feet := character.feet_position()
 	for node in character.get_tree().get_nodes_in_group(GROUP):
 		var ladder := node as Ladder

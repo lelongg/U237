@@ -2,8 +2,12 @@ name: Server image
 
 on:
   pull_request:
-    paths: [game/**, server/**, tools/fetch_template.py, .github/workflows/server.yml]
+    paths: [game/net/**, game/lobby/**, game/project.godot, game/export_presets.cfg, server/**, tools/fetch_template.py, .github/workflows/server.yml]
   workflow_dispatch:
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   image:

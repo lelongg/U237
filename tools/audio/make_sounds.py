@@ -278,6 +278,16 @@ def build(out: pathlib.Path) -> None:
     shot = load(member("medieval", "Crossbow Shoot.wav"))
     write(to_peak(fade(cut(shot, 0.25, 1.25), 0.002, 0.2)), out, "sfx_shot")
 
+    latch = to_peak(load(member("rpg", "metalLatch.ogg")))
+    click = to_peak(load(member("rpg", "metalClick.ogg")), -4.0)
+    coins = to_peak(load(member("rpg", "handleCoins.ogg")), -2.0)
+    chain = np.zeros(int(1.6 * RATE))
+    for start, part in [(0.0, latch), (0.12, coins), (0.45, click), (0.62, coins), (0.95, click)]:
+        i = int(start * RATE)
+        n = min(len(part), len(chain) - i)
+        chain[i:i + n] += part[:n]
+    write(to_peak(fade(chain, 0.0, 0.3)), out, "sfx_chain")
+
     write(to_peak(fade(load(fetch("flame")), 0.0, 0.1)), out, "sfx_ignite")
     fire = load(fetch("fire"))
     write(to_rms(loop(cut(fire, 2.0, 16.0), 1.5), -18.0), out, "sfx_fire_loop", 2)

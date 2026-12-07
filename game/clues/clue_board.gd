@@ -209,6 +209,8 @@ func start_erase(character: Character) -> void:
 func _can_erase(character: Character) -> bool:
 	if character == null or not character.alive or character.frozen or _erasing.has(character):
 		return false
+	if character.chained != Character.Chain.NONE:
+		return false
 	var carrier := character.get_node_or_null("Carrier") as Carrier
 	if carrier == null or carrier.state != Carrier.State.HUMAN:
 		return false
