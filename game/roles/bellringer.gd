@@ -3,8 +3,6 @@ extends Role
 
 signal watched(torches: Array[Vector2])
 
-@export var belfry_radius := 6.0
-
 var last_count := -1
 
 
@@ -44,5 +42,4 @@ func _outdoors(c: Character) -> bool:
 
 
 func _at_belfry() -> bool:
-	var pos := character.global_position
-	return Vector2(pos.x, pos.z).length() <= belfry_radius
+	return District.at_belfry_top(character.global_position)

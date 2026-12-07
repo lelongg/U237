@@ -11,15 +11,7 @@ const INDOOR_GROUP := &"indoor"
 const STAIR_GATE_WIDTH := 1.8
 const MINE_GATE_WIDTH := 3.4
 const CHARACTER_LAYER := 2
-const BELFRY_SIZE := Vector3(4, 14, 4)
-const BELFRY_ROOM := 4.2
-const BELFRY_WALL := 0.5
-const BELFRY_DOOR := Vector2(1.3, 2.5)
-const BELFRY_FURNITURE := [
-	[0.0, 2.1, 1.375, 0.8, 4.2, 0.25],
-	[1.28, 0.25, 0.0, 0.45, 0.5, 1.6],
-	[-1.3, 1.25, -1.45, 1.3, 2.5, 0.1],
-]
+const BELFRY_TOP_MARGIN := 0.4
 const GROUND_EXTENT := Rect2(-46, -40, 78, 84)
 const BOUNDARY_HEIGHT := 6.0
 const CLIFF_DEPTH := 8.0
@@ -221,47 +213,35 @@ func _cliff_piece(a: Vector2, b: Vector2, bottom: float, top: float) -> void:
 
 
 func _build_belfry() -> void:
+	var data: Dictionary = LAYOUT.data["belfry"]
 	var body := StaticBody3D.new()
 	body.name = "Belfry"
-	var half := BELFRY_SIZE.x / 2
-	var inner := half - BELFRY_WALL
-	var jamb := (BELFRY_SIZE.x - BELFRY_DOOR.x) / 2
-	var upper := BELFRY_SIZE.y - BELFRY_ROOM
-	_add_box(
-		body, Vector3(0, BELFRY_ROOM + upper / 2, 0), Vector3(BELFRY_SIZE.x, upper, BELFRY_SIZE.z)
-	)
-	_add_box(
-		body,
-		Vector3(0, BELFRY_ROOM / 2, half - BELFRY_WALL / 2),
-		Vector3(BELFRY_SIZE.x, BELFRY_ROOM, BELFRY_WALL)
-	)
-	for side in [-1, 1]:
-		_add_box(
-			body,
-			Vector3(side * (half - BELFRY_WALL / 2), BELFRY_ROOM / 2, 0),
-			Vector3(BELFRY_WALL, BELFRY_ROOM, inner * 2)
-		)
-		_add_box(
-			body,
-			Vector3(side * (half - jamb / 2), BELFRY_ROOM / 2, -half + BELFRY_WALL / 2),
-			Vector3(jamb, BELFRY_ROOM, BELFRY_WALL)
-		)
-	_add_box(
-		body,
-		Vector3(0, (BELFRY_DOOR.y + BELFRY_ROOM) / 2, -half + BELFRY_WALL / 2),
-		Vector3(BELFRY_DOOR.x, BELFRY_ROOM - BELFRY_DOOR.y, BELFRY_WALL)
-	)
-	for box: Array in BELFRY_FURNITURE:
-		_add_box(body, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+	var boxes: Array = data["walls"] + data["ramps"] + data["landings"] + data["rails"]
+	boxes += data["slab"] + data["stage"] + [data["leaf"]]
+	for box: Array in boxes:
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(box[3], box[4], box[5])
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		collision.position = Vector3(box[0], box[1], box[2])
+		collision.rotation = Vector3(box[7], box[6], 0)
+		body.add_child(collision)
 	add_child(body, true)
-	_indoor_area(
-		Vector3.ZERO,
-		0.0,
-		Vector3(0, BELFRY_ROOM / 2, 0),
-		Vector3(inner * 2, BELFRY_ROOM, inner * 2)
-	)
-	add_night_gate(
-		"BelfryGate", Vector3(0, 0, -half + BELFRY_WALL / 2), 0.0, BELFRY_DOOR.x + 0.1, "bellringer"
+	var room: Array = data["indoor"]
+	_indoor_area(Vector3.ZERO, 0.0, Vector3(0, room[1], 0), Vector3(room[3], room[4], room[5]))
+	var gate: Array = data["gate"]
+	add_night_gate("BelfryGate", Vector3(gate[0], 0, gate[1]), 0.0, gate[2], "bellringer")
+
+
+static func at_belfry_top(pos: Vector3) -> bool:
+	var data: Dictionary = LAYOUT.data["belfry"]
+	var half: float = data["size"] / 2.0
+	var floor_y: float = data["shaft_top"]
+	return (
+		absf(pos.x) < half
+		and absf(pos.z) < half
+		and pos.y > floor_y - BELFRY_TOP_MARGIN
+		and pos.y < data["stage_top"]
 	)
 
 
