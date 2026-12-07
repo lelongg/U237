@@ -41,7 +41,9 @@ static func on_rails(feet: Vector3) -> bool:
 	return false
 
 
-static func ride_velocity(feet: Vector3, wanted: Vector3, current: Vector3, delta: float) -> Vector3:
+static func ride_velocity(
+	feet: Vector3, wanted: Vector3, current: Vector3, delta: float
+) -> Vector3:
 	_load()
 	var p := Vector2(feet.x, feet.z)
 	var want := Vector2(wanted.x, wanted.z)
@@ -79,7 +81,9 @@ static func ride_velocity(feet: Vector3, wanted: Vector3, current: Vector3, delt
 	return Vector3(velocity.x, 0, velocity.y)
 
 
-static func _advance(seg: Array, dir: Vector2, from: Vector2, reach: float, want: Vector2) -> Vector2:
+static func _advance(
+	seg: Array, dir: Vector2, from: Vector2, reach: float, want: Vector2
+) -> Vector2:
 	var at := from
 	var heading := dir
 	var current := seg
@@ -130,4 +134,3 @@ static func _closest(seg: Array, p: Vector2) -> Vector2:
 	var ab := b - a
 	var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 	return a + ab * t
-
