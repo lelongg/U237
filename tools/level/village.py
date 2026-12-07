@@ -246,10 +246,10 @@ def plan_png(layout, path):
 
     fig, ax = plt.subplots(figsize=(11, 11), dpi=110)
     ax.set_facecolor("#cfc8b8")
-    cliff = Polygon(CLIFF + [(44, -44), (-44, -44)])
+    cliff = Polygon(CLIFF + [(44, -54), (-44, -54)])
     ax.add_patch(MPoly(list(cliff.exterior.coords), color="#6d6458"))
-    ax.add_patch(MPoly([(RIVER_X, -44), (44, -44), (44, 44), (RIVER_X, 44)], color="#5f7d8c"))
-    ax.add_patch(MPoly([(-44, -44), (RUINS_X, -44), (RUINS_X, 44), (-44, 44)], color="#8a7f70", hatch="xx", fill=True))
+    ax.add_patch(MPoly([(RIVER_X, -54), (44, -54), (44, 44), (RIVER_X, 44)], color="#5f7d8c"))
+    ax.add_patch(MPoly([(-44, -54), (RUINS_X, -54), (RUINS_X, 44), (-44, 44)], color="#8a7f70", hatch="xx", fill=True))
     ax.plot([WALL_SPAN[0], WALL_SPAN[1]], [WALL_Z, WALL_Z], color="#3d3a36", lw=7)
     ax.plot([GATE_X - 2, GATE_X + 2], [WALL_Z, WALL_Z], color="#8a5a2b", lw=7)
     ax.plot([RIVER_X, RIVER_X + 6], [BRIDGE_Z, BRIDGE_Z], color="#8a5a2b", lw=9)
@@ -271,15 +271,21 @@ def plan_png(layout, path):
         ax.plot([x], [z], marker="s" if kind == "crate" else "o", color="#4a3020", ms=4)
     for p in layout["waypoints"]:
         ax.plot([p[0]], [p[1]], marker=".", color="#c0392b", ms=4)
+    corridor, shafts = underground.sewer_floor_plan()
+    for g in getattr(corridor, "geoms", [corridor]):
+        ax.add_patch(MPoly(list(g.exterior.coords), facecolor="#2f6f5e40", edgecolor="#2f6f5e", lw=1.2, ls="--"))
+    for g in getattr(shafts, "geoms", [shafts]):
+        ax.add_patch(MPoly(list(g.exterior.coords), color="#b03a2e"))
+    ax.add_patch(MPoly(layout["mine"]["plan"][0], facecolor="#7fb3ff80", edgecolor="#1f4e8c", lw=1.2))
     labels = {
         "Beffroi": (0, -3.5), "Mine de Lueur": (MINE_PORTAL[0], MINE_PORTAL[1] - 3), "Fleuve": (37, -10),
         "Pont effondré": (35, 5), "Mur de la peste": (12, WALL_Z + 2.5), "Porte murée": (0, WALL_Z + 2.5),
-        "Quartier brûlé": (-39, 0), "Falaise": (5, -38),
+        "Quartier brûlé": (-39, 0), "Falaise": (5, -38), "Égouts (sous terre)": (-8, 12.8), "Galerie de Lueur": (-3, -47),
     }
     for text, (x, z) in labels.items():
         ax.text(x, z, text, ha="center", va="center", fontsize=10, weight="bold", color="#1d1b18")
     ax.set_xlim(-44, 44)
-    ax.set_ylim(44, -44)
+    ax.set_ylim(44, -54)
     ax.set_aspect("equal")
     ax.set_title("Vaudrecôte : plan du quartier (nord en haut, 1 case = 10 m)")
     ax.set_xticks(range(-40, 41, 10))
