@@ -77,7 +77,7 @@ const LOCAL_LABEL := "Vous"
 const BOT_NAMES := [
 	"Agnès", "Bastien", "Clémence", "Dimitri", "Eudes", "Fanny", "Gaspard", "Hortense", "Isaure"
 ]
-const NIGHT_GATHER_POINTS := [Vector3(0, 0, 5), Vector3(-10, 0, 10), Vector3(10, 0, -10)]
+const NIGHT_GATHER_POINTS := [Vector3(0, 0, 5), Vector3(-19, 0, 12), Vector3(22, 0, 12)]
 
 @export var bot_count := 5
 @export var rng_seed := 237
@@ -327,7 +327,7 @@ func _add_bot(i: int) -> void:
 	)
 	var brain := bot.get_node("BotBrain") as BotBrain
 	brain.rng.seed = rng.randi()
-	brain.waypoints = district.WAYPOINTS
+	brain.waypoints = district.waypoints
 	brain.night_waypoints = NIGHT_GATHER_POINTS
 
 

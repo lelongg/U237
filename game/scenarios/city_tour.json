@@ -1,6 +1,6 @@
 {
  "name": "city_tour",
- "description": "Visite de la ville : place et beffroi, rues, fa\u00e7ades \u00e0 colombages, porte mur\u00e9e, chemin de ronde, vue a\u00e9rienne et silhouette de la ville au-del\u00e0 du rempart, de jour et de nuit, avec des survivants de 1,80 m pour l'\u00e9chelle.",
+ "description": "Visite du village : place du beffroi, grand-rue vers la porte murée, rue de la mine et falaise, quai et pont effondré, quartier brûlé, ruelle, place du puits et vue aérienne, de jour et de nuit, avec des survivants de 1,80 m pour l'échelle.",
  "scene": "res://gallery/city_tour.tscn",
  "steps": [
   {
@@ -25,13 +25,13 @@
    "method": "show_view",
    "args": [
     "day",
-    "street"
+    "grand_rue"
    ]
   },
   {
    "at": 38,
    "do": "screenshot",
-   "name": "day_street"
+   "name": "day_grand_rue"
   },
   {
    "at": 42,
@@ -40,13 +40,13 @@
    "method": "show_view",
    "args": [
     "day",
-    "facades"
+    "mine"
    ]
   },
   {
    "at": 54,
    "do": "screenshot",
-   "name": "day_facades"
+   "name": "day_mine"
   },
   {
    "at": 58,
@@ -55,13 +55,13 @@
    "method": "show_view",
    "args": [
     "day",
-    "gate"
+    "quay"
    ]
   },
   {
    "at": 70,
    "do": "screenshot",
-   "name": "day_gate"
+   "name": "day_quay"
   },
   {
    "at": 74,
@@ -70,16 +70,46 @@
    "method": "show_view",
    "args": [
     "day",
-    "wall_lane"
+    "ruins"
    ]
   },
   {
    "at": 86,
    "do": "screenshot",
-   "name": "day_wall_lane"
+   "name": "day_ruins"
   },
   {
    "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "lane"
+   ]
+  },
+  {
+   "at": 102,
+   "do": "screenshot",
+   "name": "day_lane"
+  },
+  {
+   "at": 106,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "well"
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "day_well"
+  },
+  {
+   "at": 122,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -89,27 +119,12 @@
    ]
   },
   {
-   "at": 102,
+   "at": 134,
    "do": "screenshot",
    "name": "day_aerial"
   },
   {
-   "at": 106,
-   "do": "call",
-   "node": ".",
-   "method": "show_view",
-   "args": [
-    "day",
-    "skyline"
-   ]
-  },
-  {
-   "at": 118,
-   "do": "screenshot",
-   "name": "day_skyline"
-  },
-  {
-   "at": 122,
+   "at": 138,
    "do": "call",
    "node": ".",
    "method": "show_view",
@@ -119,24 +134,9 @@
    ]
   },
   {
-   "at": 134,
-   "do": "screenshot",
-   "name": "night_square"
-  },
-  {
-   "at": 138,
-   "do": "call",
-   "node": ".",
-   "method": "show_view",
-   "args": [
-    "night",
-    "street"
-   ]
-  },
-  {
    "at": 150,
    "do": "screenshot",
-   "name": "night_street"
+   "name": "night_square"
   },
   {
    "at": 154,
@@ -145,13 +145,13 @@
    "method": "show_view",
    "args": [
     "night",
-    "facades"
+    "grand_rue"
    ]
   },
   {
    "at": 166,
    "do": "screenshot",
-   "name": "night_facades"
+   "name": "night_grand_rue"
   },
   {
    "at": 170,
@@ -160,13 +160,13 @@
    "method": "show_view",
    "args": [
     "night",
-    "gate"
+    "mine"
    ]
   },
   {
    "at": 182,
    "do": "screenshot",
-   "name": "night_gate"
+   "name": "night_mine"
   },
   {
    "at": 186,
@@ -175,13 +175,13 @@
    "method": "show_view",
    "args": [
     "night",
-    "wall_lane"
+    "quay"
    ]
   },
   {
    "at": 198,
    "do": "screenshot",
-   "name": "night_wall_lane"
+   "name": "night_quay"
   },
   {
    "at": 202,
@@ -190,27 +190,57 @@
    "method": "show_view",
    "args": [
     "night",
-    "skyline"
+    "ruins"
    ]
   },
   {
    "at": 214,
    "do": "screenshot",
-   "name": "night_skyline"
+   "name": "night_ruins"
   },
   {
    "at": 218,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "lane"
+   ]
+  },
+  {
+   "at": 230,
+   "do": "screenshot",
+   "name": "night_lane"
+  },
+  {
+   "at": 234,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "well"
+   ]
+  },
+  {
+   "at": 246,
+   "do": "screenshot",
+   "name": "night_well"
+  },
+  {
+   "at": 250,
    "do": "dump",
    "name": "tour"
   },
   {
-   "at": 218,
+   "at": 250,
    "do": "assert",
    "key": "CityTour.children",
-   "gt": 100
+   "gt": 150
   },
   {
-   "at": 220,
+   "at": 252,
    "do": "quit"
   }
  ]

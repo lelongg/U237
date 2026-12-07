@@ -5,17 +5,17 @@ signal character_notice(character: Character, text: String)
 
 const GROUP := &"task_board"
 const STATIONS := {
-	"seer": ["Lire les cendres", Vector3(-8.5, 0, -10), 1],
-	"hunter": ["Graisser l'arbalète", Vector3(17, 0, -17), 1],
-	"little_girl": ["Écouter aux portes", Vector3(-17, 0, 17), 1],
-	"apothecary": ["Distiller la Lueur", Vector3(17, 0, 17), 1],
+	"seer": ["Lire les cendres", Vector3(-25.5, 0, 2), 1],
+	"hunter": ["Graisser l'arbalète", Vector3(28.5, 0, -12), 1],
+	"little_girl": ["Écouter aux portes", Vector3(-12, 0, 21.5), 1],
+	"apothecary": ["Distiller la Lueur", Vector3(22, 0, 14), 1],
 	"bellringer": ["Huiler la cloche", Vector3(0, 0, -3.5), 1],
-	"guard": ["Faire la ronde", Vector3(23, 0, 10), 1],
-	"miner": ["Trier le minerai", Vector3(-10, 0, -23), 1],
+	"guard": ["Faire la ronde", Vector3(14, 0, 30), 1],
+	"miner": ["Trier le minerai", Vector3(-13, 0, -37), 1],
 	"villager": ["Balayer la place", Vector3(-5, 0, 0), 1],
-	"cart": ["Décharger la charrette", Vector3(-10, 0, 0), 2],
-	"well": ["Remonter le puits", Vector3(3.17, 0, 17), 2],
-	"woodpile": ["Fendre le bois", Vector3(-3.17, 0, -17), 2],
+	"cart": ["Décharger la charrette", Vector3(18, 0, 4.5), 2],
+	"well": ["Remonter le puits", Vector3(-17.8, 0, 11.6), 2],
+	"woodpile": ["Fendre le bois", Vector3(4, 0, -19.8), 2],
 }
 const SHARED_STATIONS := ["cart", "well", "woodpile"]
 
