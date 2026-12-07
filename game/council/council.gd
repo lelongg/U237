@@ -40,6 +40,7 @@ const PYRE_SCENE := preload("res://council/pyre.tscn")
 @export var roster: Roster
 @export var characters: Node3D
 @export var clue_board: ClueBoard
+@export var cycle: DayNightCycle
 @export var bell_position := Vector3.ZERO
 @export var bell_radius := 5.0
 @export var seat_center := Vector3(0, 0, 7)
@@ -160,7 +161,7 @@ func raise_alarm(character: Character) -> bool:
 			]
 		)
 	elif _can_ring(character):
-		bells_rung[character.name] = true
+		bells_rung[character.name] = cycle.day
 		_next_summons = "%s sonné la cloche du beffroi !" % _subject(character)
 	else:
 		return false
@@ -309,7 +310,9 @@ func _can_report(character: Character) -> bool:
 
 
 func _can_ring(character: Character) -> bool:
-	if not _can_act(character) or bells_rung.has(character.name):
+	if not _can_act(character) or cycle == null or cycle.phase != DayNightCycle.Phase.NIGHT:
+		return false
+	if bells_rung.get(character.name, 0) == cycle.day:
 		return false
 	var role := character.get_node_or_null("Role") as Role
 	if role == null or role.role_id != BELLRINGER:

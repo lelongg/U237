@@ -91,12 +91,13 @@ day = ExtResource("9")
 night = ExtResource("10")
 council = ExtResource("11")
 
-[node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters", "clue_board")]
+[node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters", "clue_board", "cycle")]
 script = ExtResource("16")
 settings = ExtResource("17")
 roster = NodePath("../Roster")
 characters = NodePath("../Characters")
 clue_board = NodePath("../ClueBoard")
+cycle = NodePath("../DayNightCycle")
 
 [node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster")]
 script = ExtResource("18")
