@@ -8,6 +8,8 @@ const TORCH_GROUP := &"torch"
 @export var day: LightingPreset
 @export var night: LightingPreset
 @export var council: LightingPreset
+@export var underground: LightingPreset
+@export var underground_seconds := 0.6
 @export var transition_seconds := 3.0
 @export var sun_yaw_degrees := 30.0
 
@@ -19,11 +21,14 @@ var shadows_allowed := true:
 
 var _current: LightingPreset
 var _tween: Tween
+var _phase_preset: LightingPreset
+var _below := false
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
 	_current = day.duplicate()
+	_phase_preset = day
 	_apply(_current)
 
 
@@ -33,11 +38,16 @@ func show_phase(phase: DayNightCycle.Phase) -> void:
 		DayNightCycle.Phase.NIGHT: night,
 		DayNightCycle.Phase.COUNCIL: council,
 	}[phase]
-	if _tween:
-		_tween.kill()
-	var from: LightingPreset = _current.duplicate()
-	_tween = create_tween()
-	_tween.tween_method(_blend.bind(from, target), 0.0, 1.0, transition_seconds)
+	_phase_preset = target
+	if not _below:
+		_blend_to(target, transition_seconds)
+
+
+func set_underground(value: bool) -> void:
+	if value == _below or underground == null:
+		return
+	_below = value
+	_blend_to(underground if value else _phase_preset, underground_seconds)
 
 
 func dump_state() -> Dictionary:
@@ -46,7 +56,16 @@ func dump_state() -> Dictionary:
 		"sun_shadows": sun.shadow_enabled,
 		"fog_density": snappedf(world_environment.environment.fog_density, 0.001),
 		"torch_energy": snappedf(_current.torch_energy, 0.01),
+		"underground": _below,
 	}
+
+
+func _blend_to(target: LightingPreset, seconds: float) -> void:
+	if _tween:
+		_tween.kill()
+	var from: LightingPreset = _current.duplicate()
+	_tween = create_tween()
+	_tween.tween_method(_blend.bind(from, target), 0.0, 1.0, seconds)
 
 
 func _blend(weight: float, from: LightingPreset, to: LightingPreset) -> void:

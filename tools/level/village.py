@@ -271,7 +271,7 @@ def plan_png(layout, path):
         ax.plot([x], [z], marker="s" if kind == "crate" else "o", color="#4a3020", ms=4)
     for p in layout["waypoints"]:
         ax.plot([p[0]], [p[1]], marker=".", color="#c0392b", ms=4)
-    corridor, shafts = underground.sewer_floor_plan()
+    corridor, shafts = underground.tunnel_floor_plan()
     for g in getattr(corridor, "geoms", [corridor]):
         ax.add_patch(MPoly(list(g.exterior.coords), facecolor="#2f6f5e40", edgecolor="#2f6f5e", lw=1.2, ls="--"))
     for g in getattr(shafts, "geoms", [shafts]):
@@ -314,7 +314,7 @@ def main():
     }
     layout["houses"], layout["walls"] = place_houses()
     layout["props"] = street_props(layout["walls"])
-    layout["sewers"] = underground.sewers()
+    layout["tunnels"] = underground.tunnels()
     layout["mine"] = underground.mine()
     OUT.write_text(json.dumps(layout, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(layout['houses'])} houses, {len(layout['waypoints'])} waypoints -> {OUT}")

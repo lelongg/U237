@@ -20,6 +20,9 @@
 [ext_resource type="PackedScene" path="res://hud/game_over_panel.tscn" id="20"]
 [ext_resource type="Script" path="res://tasks/task_board.gd" id="21"]
 [ext_resource type="Script" path="res://clues/clue_board.gd" id="22"]
+[ext_resource type="Script" path="res://audio/soundscape.gd" id="sound_script"]
+[ext_resource type="Resource" path="res://audio/audio_settings.tres" id="sound_settings"]
+
 [ext_resource type="Script" path="res://debug/debug_commands.gd" id="23"]
 [ext_resource type="PackedScene" path="res://debug/debug_panel.tscn" id="24"]
 [ext_resource type="Script" path="res://perf/render_stats.gd" id="perf23"]
@@ -94,6 +97,7 @@ world_environment = NodePath("../WorldEnvironment")
 day = ExtResource("9")
 night = ExtResource("10")
 council = ExtResource("11")
+underground = ExtResource("10")
 
 [node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters")]
 script = ExtResource("16")
@@ -121,6 +125,19 @@ script = ExtResource("21")
 [node name="ClueBoard" type="Node3D" parent="." node_paths=PackedStringArray("cycle")]
 script = ExtResource("22")
 cycle = NodePath("../DayNightCycle")
+
+[node name="Soundscape" type="Node" parent="."]
+script = ExtResource("sound_script")
+settings = ExtResource("sound_settings")
+
+[node name="AmbienceA" type="AudioStreamPlayer" parent="Soundscape"]
+bus = &"Ambiance"
+
+[node name="AmbienceB" type="AudioStreamPlayer" parent="Soundscape"]
+bus = &"Ambiance"
+
+[node name="StingerTimer" type="Timer" parent="Soundscape"]
+one_shot = true
 
 [node name="DebugCommands" type="Node" parent="." node_paths=PackedStringArray("cycle", "game_match")]
 script = ExtResource("23")

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bqr78n5sg8xat"
-path="res://.godot/imported/env_sewers.gltf-d791d233f97d6bde632092ee11e1bd1f.scn"
+uid="uid://dwcdq21su1pv0"
+path="res://.godot/imported/env_tunnels.gltf-fa61011ac2b5e86bef56f2486e0a0da8.scn"
 
 [deps]
 
-source_file="res://assets/env_sewers.gltf"
-dest_files=["res://.godot/imported/env_sewers.gltf-d791d233f97d6bde632092ee11e1bd1f.scn"]
+source_file="res://assets/env_tunnels.gltf"
+dest_files=["res://.godot/imported/env_tunnels.gltf-fa61011ac2b5e86bef56f2486e0a0da8.scn"]
 
 [params]
 
