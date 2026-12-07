@@ -13,6 +13,9 @@ const MOTION_WARMUP := 10
 @export var outdoor_distance := 4.0
 @export var indoor_distance := 1.8
 @export var distance_speed := 4.0
+@export var lookout_distance := 6.0
+@export var lookout_min_pitch := -0.3
+@export var lookout_max_pitch := 0.15
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
@@ -21,6 +24,7 @@ var yaw := 0.0
 var pitch := -0.47
 var indoor := false
 var underground := false
+var lookout := false
 
 var _camera_touches := {}
 var _screen_history: Array[Vector2] = []
@@ -34,6 +38,7 @@ var _last_usec := 0
 var _last_origin := Vector3.ZERO
 var _speeds: Array[float] = []
 var _areas := {}
+var _camera_mask := 1
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -48,14 +53,26 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		return
 	pcam.follow_target = character
+	_camera_mask = pcam.collision_mask
 	camera.make_current()
 
 
 func _process(delta: float) -> void:
-	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
+	_set_lookout(District.at_belfry_top(character.global_position))
+	var view_pitch := clampf(pitch, lookout_min_pitch, lookout_max_pitch) if lookout else pitch
+	pcam.set_third_person_rotation(Vector3(view_pitch, yaw, 0))
 	var distance := indoor_distance if indoor else outdoor_distance
+	if lookout:
+		distance = lookout_distance
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
 	_measure_smoothness()
+
+
+func _set_lookout(value: bool) -> void:
+	if value == lookout:
+		return
+	lookout = value
+	pcam.collision_mask = 0 if value else _camera_mask
 
 
 func set_area(area: Node, inside: bool, is_underground: bool) -> void:
@@ -133,6 +150,7 @@ func dump_extra() -> Dictionary:
 			"yaw": snappedf(yaw, 0.01),
 			"indoor": indoor,
 			"underground": underground,
+			"lookout": lookout,
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
 			"inside_geometry": not inside.is_empty(),

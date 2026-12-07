@@ -1,6 +1,6 @@
 {
   "name": "belfry_climb",
-  "description": "Le Sonneur entre dans le beffroi, monte l'escalier tournant contre les murs jusqu'à la chambre des cloches et regarde la ville depuis le sommet.",
+  "description": "Le Sonneur entre dans le beffroi, monte l'escalier tournant contre les murs jusqu'à la chambre des cloches ; en haut, la caméra de guet recule hors des arcades et il fait le tour de la ville du regard.",
   "steps": [
     {
       "at": 2,
@@ -280,7 +280,19 @@
       "gt": 10.5
     },
     {
-      "at": 738,
+      "at": 797,
+      "do": "assert",
+      "key": "Player.camera.lookout",
+      "equals": true
+    },
+    {
+      "at": 797,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 5.0
+    },
+    {
+      "at": 798,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
@@ -289,26 +301,54 @@
       ]
     },
     {
-      "at": 777,
+      "at": 873,
       "do": "screenshot",
       "name": "11_view_north"
     },
     {
-      "at": 778,
+      "at": 878,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
       "args": [
-        2.4
+        1.571
       ]
     },
     {
-      "at": 817,
+      "at": 953,
       "do": "screenshot",
-      "name": "12_view_south"
+      "name": "12_view_west"
     },
     {
-      "at": 818,
+      "at": 958,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.142
+      ]
+    },
+    {
+      "at": 1033,
+      "do": "screenshot",
+      "name": "13_view_south"
+    },
+    {
+      "at": 1038,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        4.712
+      ]
+    },
+    {
+      "at": 1113,
+      "do": "screenshot",
+      "name": "14_view_east"
+    },
+    {
+      "at": 1118,
       "do": "quit"
     }
   ]

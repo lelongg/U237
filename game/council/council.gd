@@ -42,7 +42,7 @@ const PYRE_SCENE := preload("res://council/pyre.tscn")
 @export var clue_board: ClueBoard
 @export var cycle: DayNightCycle
 @export var bell_position := Vector3.ZERO
-@export var seat_center := Vector3(0, 0, 7)
+@export var seat_center := Vector3(0, 0, 7.8)
 @export var seat_radius := 3.0
 @export var pyre_offset := Vector3(0, 0, -3.8)
 @export_range(0.0, 180.0) var pyre_gap_degrees := 100.0
