@@ -53,7 +53,7 @@ Règles :
 2. **Thread** : le coordinateur ouvre un thread par tâche. Branche dédiée, PR en brouillon dès le premier push.
 3. **Livraison** : le thread applique la règle de livraison de `CLAUDE.md` : il ne lance en local que les scénarios
    de la zone touchée et regarde leurs captures, puis sort la PR du brouillon.
-   La batterie complète en CI (workflow `Scenarios`) ne se lance qu'à la main : quota Actions limité sur le dépôt privé.
+   La batterie complète en CI (workflow `Scenarios`) tourne quand la PR sort du brouillon ; il faut qu'elle soit verte pour fusionner.
 4. **Review** : relecture avec `docs/review.md`. Merge en squash quand la Definition of Done est remplie et que les checks lancés sont verts.
 5. **Clôture** : l'issue est fermée par la PR (`Closes #n`).
 

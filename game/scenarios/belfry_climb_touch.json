@@ -1,6 +1,6 @@
 {
   "name": "belfry_climb_touch",
-  "description": "Même montée que belfry_climb, au joystick tactile (lancer avec --touch-ui) : le Sonneur monte les sept volées du beffroi sans rester coincé.",
+  "description": "Même montée que belfry_climb, au joystick tactile poussé à droite (lancer avec --touch-ui) : le Sonneur monte les sept volées sans rester coincé, la caméra de cage d'escalier reste à distance à chaque palier.",
   "steps": [
     {
       "at": 2,
@@ -48,15 +48,17 @@
       "at": 22,
       "do": "drag",
       "x": 150,
-      "y": 360,
-      "dy": -40
+      "y": 333,
+      "dx": 0,
+      "dy": -67
     },
     {
       "at": 23,
       "do": "drag",
       "x": 150,
       "y": 300,
-      "dy": -60
+      "dx": 0,
+      "dy": -33
     },
     {
       "at": 75,
@@ -66,469 +68,245 @@
       "pressed": false
     },
     {
-      "at": 80,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        -1.637
-      ]
-    },
-    {
-      "at": 81,
+      "at": 90,
       "do": "touch",
       "x": 150,
       "y": 400,
       "pressed": true
     },
     {
-      "at": 82,
+      "at": 91,
       "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
-    },
-    {
-      "at": 83,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
-    },
-    {
-      "at": 110,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 118,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        -3.142
-      ]
-    },
-    {
-      "at": 119,
-      "do": "touch",
-      "x": 150,
+      "x": 216,
       "y": 400,
-      "pressed": true
+      "dx": 66,
+      "dy": 0
     },
     {
-      "at": 120,
+      "at": 92,
       "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
-    },
-    {
-      "at": 121,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
-    },
-    {
-      "at": 187,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 195,
-      "do": "dump",
-      "name": "flight0"
-    },
-    {
-      "at": 197,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        1.571
-      ]
-    },
-    {
-      "at": 198,
-      "do": "touch",
-      "x": 150,
+      "x": 250,
       "y": 400,
-      "pressed": true
+      "dx": 34,
+      "dy": 0
     },
     {
-      "at": 199,
-      "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
-    },
-    {
-      "at": 200,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
-    },
-    {
-      "at": 266,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 274,
-      "do": "dump",
-      "name": "flight1"
-    },
-    {
-      "at": 274,
+      "at": 112,
       "do": "screenshot",
-      "name": "01_flight1"
+      "name": "01_landing_se"
     },
     {
-      "at": 276,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        -0.0
-      ]
-    },
-    {
-      "at": 277,
-      "do": "touch",
-      "x": 150,
-      "y": 400,
-      "pressed": true
-    },
-    {
-      "at": 278,
-      "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
-    },
-    {
-      "at": 279,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
-    },
-    {
-      "at": 345,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 353,
+      "at": 112,
       "do": "dump",
-      "name": "flight2"
+      "name": "01_landing_se"
     },
     {
-      "at": 355,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        -1.571
-      ]
+      "at": 112,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
     },
     {
-      "at": 356,
-      "do": "touch",
-      "x": 150,
-      "y": 400,
-      "pressed": true
+      "at": 112,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
     },
     {
-      "at": 357,
-      "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
+      "at": 112,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
     },
     {
-      "at": 358,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
-    },
-    {
-      "at": 424,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 432,
-      "do": "dump",
-      "name": "flight3"
-    },
-    {
-      "at": 434,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        -3.142
-      ]
-    },
-    {
-      "at": 435,
-      "do": "touch",
-      "x": 150,
-      "y": 400,
-      "pressed": true
-    },
-    {
-      "at": 436,
-      "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
-    },
-    {
-      "at": 437,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
-    },
-    {
-      "at": 503,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 511,
-      "do": "dump",
-      "name": "flight4"
-    },
-    {
-      "at": 511,
+      "at": 176,
       "do": "screenshot",
-      "name": "04_flight4"
+      "name": "02_landing_ne"
     },
     {
-      "at": 513,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        1.571
-      ]
-    },
-    {
-      "at": 514,
-      "do": "touch",
-      "x": 150,
-      "y": 400,
-      "pressed": true
-    },
-    {
-      "at": 515,
-      "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
-    },
-    {
-      "at": 516,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
-    },
-    {
-      "at": 582,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 590,
+      "at": 176,
       "do": "dump",
-      "name": "flight5"
+      "name": "02_landing_ne"
     },
     {
-      "at": 592,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        -0.0
-      ]
+      "at": 176,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
     },
     {
-      "at": 593,
-      "do": "touch",
-      "x": 150,
-      "y": 400,
-      "pressed": true
+      "at": 176,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
     },
     {
-      "at": 594,
-      "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
+      "at": 176,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
     },
     {
-      "at": 595,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
+      "at": 224,
+      "do": "screenshot",
+      "name": "03_flight_west"
     },
     {
-      "at": 661,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 669,
+      "at": 224,
       "do": "dump",
-      "name": "flight6"
+      "name": "03_flight_west"
     },
     {
-      "at": 671,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        -1.776
-      ]
+      "at": 224,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
     },
     {
-      "at": 672,
+      "at": 224,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 224,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 272,
+      "do": "screenshot",
+      "name": "04_landing_sw"
+    },
+    {
+      "at": 272,
+      "do": "dump",
+      "name": "04_landing_sw"
+    },
+    {
+      "at": 272,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 272,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 272,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 320,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 320,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 320,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 368,
+      "do": "screenshot",
+      "name": "05_landing_ne_high"
+    },
+    {
+      "at": 368,
+      "do": "dump",
+      "name": "05_landing_ne_high"
+    },
+    {
+      "at": 368,
+      "do": "assert",
+      "key": "Player.camera.stairwell",
+      "equals": true
+    },
+    {
+      "at": 368,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.2
+    },
+    {
+      "at": 368,
+      "do": "assert",
+      "key": "Player.camera.body_visible",
+      "equals": 1.0
+    },
+    {
+      "at": 410,
+      "do": "screenshot",
+      "name": "06_under_hatch"
+    },
+    {
+      "at": 410,
+      "do": "dump",
+      "name": "06_under_hatch"
+    },
+    {
+      "at": 470,
       "do": "touch",
-      "x": 150,
+      "x": 250,
       "y": 400,
-      "pressed": true
-    },
-    {
-      "at": 673,
-      "do": "drag",
-      "x": 150,
-      "y": 360,
-      "dy": -40
-    },
-    {
-      "at": 674,
-      "do": "drag",
-      "x": 150,
-      "y": 300,
-      "dy": -60
-    },
-    {
-      "at": 719,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
       "pressed": false
     },
     {
-      "at": 737,
+      "at": 500,
       "do": "dump",
       "name": "top"
     },
     {
-      "at": 737,
+      "at": 500,
       "do": "screenshot",
       "name": "10_top"
     },
     {
-      "at": 737,
+      "at": 500,
       "do": "assert",
       "key": "Player.position.1",
       "gt": 10.5
     },
     {
-      "at": 797,
+      "at": 540,
       "do": "assert",
       "key": "Player.camera.lookout",
       "equals": true
     },
     {
-      "at": 797,
+      "at": 540,
       "do": "assert",
-      "key": "Player.camera.distance_to_head",
-      "lt": 0.5
+      "key": "Player.camera.stairwell",
+      "equals": false
     },
     {
-      "at": 798,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        0.0
-      ]
+      "at": 540,
+      "do": "assert",
+      "key": "Player.camera.position.1",
+      "gt": 12.0
     },
     {
-      "at": 873,
-      "do": "screenshot",
-      "name": "11_view_north"
+      "at": 540,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
     },
     {
-      "at": 878,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        1.571
-      ]
-    },
-    {
-      "at": 953,
-      "do": "screenshot",
-      "name": "12_view_west"
-    },
-    {
-      "at": 958,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        3.142
-      ]
-    },
-    {
-      "at": 1033,
-      "do": "screenshot",
-      "name": "13_view_south"
-    },
-    {
-      "at": 1038,
-      "do": "call",
-      "node": "Characters/Player/PlayerInput",
-      "method": "set_yaw",
-      "args": [
-        4.712
-      ]
-    },
-    {
-      "at": 1113,
-      "do": "screenshot",
-      "name": "14_view_east"
-    },
-    {
-      "at": 1118,
+      "at": 560,
       "do": "quit"
     }
   ]

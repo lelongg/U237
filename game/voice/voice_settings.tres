@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="VoiceSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://voice/voice_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+full_volume_radius = 3.0
+silent_radius = 16.0
+pan_strength = 0.7
+ice_servers = PackedStringArray("stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478")
+max_signal_bytes = 16384

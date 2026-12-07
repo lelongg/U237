@@ -247,12 +247,13 @@ func _build_belfry() -> void:
 		body.add_child(collision)
 	add_child(body, true)
 	for box: Array in data["clips"]:
-		_solid(
+		var clip := _solid(
 			"BelfryClip",
 			Vector3(box[0], box[1], box[2]),
 			Vector3(box[3], box[4], box[5]),
 			PROP_LAYER
 		)
+		clip.add_to_group(BelfryStairwell.CLIP_GROUP)
 	var room: Array = data["indoor"]
 	_indoor_area(Vector3.ZERO, 0.0, Vector3(0, room[1], 0), Vector3(room[3], room[4], room[5]))
 	var gate: Array = data["gate"]
@@ -449,7 +450,7 @@ func _add_box(body: StaticBody3D, offset: Vector3, size: Vector3) -> void:
 	body.add_child(collision)
 
 
-func _solid(node_name: String, pos: Vector3, size: Vector3, layer := 1) -> void:
+func _solid(node_name: String, pos: Vector3, size: Vector3, layer := 1) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.collision_layer = layer
@@ -460,6 +461,7 @@ func _solid(node_name: String, pos: Vector3, size: Vector3, layer := 1) -> void:
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body, true)
+	return body
 
 
 func _oriented_solid(node_name: String, pos: Vector3, size: Vector3, facing: float) -> void:
