@@ -8,7 +8,6 @@ const BODY := "body"
 const MUD := "mud"
 const GLOW := "glow"
 const POISON := "poison"
-const FORCED := "forced"
 const MOMENTS := ["en début de nuit", "au milieu de la nuit", "en fin de nuit"]
 const FLOOR_OFFSET := 0.88
 
@@ -23,7 +22,6 @@ var dark := false
 var _clues: Array[Dictionary] = []
 var _last_mud := {}
 var _poisoners: Array[Apothecary] = []
-var _gates: Array[NightGate] = []
 var _unbuilt: Array[Dictionary] = []
 
 
@@ -46,11 +44,6 @@ func _physics_process(_delta: float) -> void:
 		if apothecary not in _poisoners:
 			_poisoners.append(apothecary)
 			apothecary.poisoned.connect(_on_poisoned)
-	for node in get_tree().get_nodes_in_group(NightGate.GROUP):
-		var gate := node as NightGate
-		if gate not in _gates:
-			_gates.append(gate)
-			gate.forced.connect(_on_gate_forced.bind(gate))
 	_build_decals()
 	_inspect()
 
@@ -97,7 +90,6 @@ func dump_state() -> Dictionary:
 		MUD: 0,
 		GLOW: 0,
 		POISON: 0,
-		FORCED: 0,
 		"decals": 0,
 	}
 	for clue in _clues:
@@ -122,14 +114,6 @@ func _on_poisoned(victim: Character) -> void:
 		POISON,
 		victim.global_position,
 		"%s (%s) est mort empoisonné ici, %s." % [victim.display_name, title, _moment()]
-	)
-
-
-func _on_gate_forced(_by: Character, gate: NightGate) -> void:
-	_add(
-		FORCED,
-		gate.global_position + Vector3.UP * FLOOR_OFFSET,
-		"Une grille a été forcée ici, %s." % _moment()
 	)
 
 

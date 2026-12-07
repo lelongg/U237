@@ -93,7 +93,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_set_lookout(BelfryTop.contains(character.global_position))
+	_set_lookout(_bellringer() and BelfryTop.contains(character.global_position))
 	_set_stairwell(not lookout and BelfryStairwell.contains(character.global_position))
 	_set_shaft(Ladder.viewing(character))
 	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
@@ -104,6 +104,10 @@ func _process(delta: float) -> void:
 	if lookout:
 		_place_lookout()
 	_measure_smoothness()
+
+
+func _bellringer() -> bool:
+	return character.role_title == Match.ROLES["bellringer"]["title"]
 
 
 func _set_lookout(value: bool) -> void:

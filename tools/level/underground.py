@@ -26,13 +26,15 @@ STAIRS = {
     "rue_basse": ((-12.0, 3.31), (-0.916, 0.4)),
     "rue_de_la_mine": ((-11.1, -20.8), (-0.4, -0.916)),
     "quai": ((29.0, -4.0), (0.0, -1.0)),
+    "mine": ((-10.3, -49.5), (1.0, 0.0)),
 }
 TUNNEL_LINES = [
     ["rue_de_la_mine", (-13.6, -26.5), (-21.0, -14.0), (-21.0, 5.7), (-17.5, 5.7), "rue_basse"],
     [(-21.0, 5.7), (-21.0, 10.5), (8.0, 10.5), (25.0, -9.5), (29.0, -9.5), "quai"],
+    ["mine", (-5.2, -49.5), (-5.2, -44.0), (-13.6, -26.5)],
 ]
 OUTLET = ((29.0, -9.5), (31.2, -9.5))
-TUNNEL_LIGHTS = [(-21.0, -2.0), (-5.0, 10.5), (17.0, 0.0), (-17.5, -20.0)]
+TUNNEL_LIGHTS = [(-21.0, -2.0), (-5.0, 10.5), (17.0, 0.0), (-17.5, -20.0), (-8.6, -37.4)]
 
 MINE_PORTAL_WIDTH = 3.2
 MINE_HEIGHT = 3.2
@@ -90,14 +92,22 @@ def _into_shaft(p, other):
     return (p[0] + (p[0] - other[0]) / length * SHAFT_OVERLAP, p[1] + (p[1] - other[1]) / length * SHAFT_OVERLAP)
 
 
+def joints():
+    seen = []
+    for pts in tunnel_lines():
+        for p in pts:
+            if not _is_bottom(p) and p not in seen:
+                seen.append(p)
+    return seen
+
+
 def tunnel_floor_plan():
     parts = []
     for pts in tunnel_lines():
         for a, b in zip(pts, pts[1:]):
             parts.append(_rect(_into_shaft(a, b), _into_shaft(b, a), TUNNEL_WIDTH))
-        for p in pts:
-            if not _is_bottom(p):
-                parts.append(Point(p).buffer(TUNNEL_WIDTH / 2, cap_style="square"))
+    for p in joints():
+        parts.append(Point(p).buffer(TUNNEL_WIDTH / 2, cap_style="square"))
     parts.append(_rect(OUTLET[0], OUTLET[1], TUNNEL_WIDTH))
     corridor = unary_union(parts)
     shafts = unary_union([stair_shaft(n) for n in STAIRS])
@@ -160,11 +170,10 @@ def tunnels():
             floors.append(_flat(a, b, TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
             ceilings.append(_flat(a, b, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
             indoor.append(_flat(a, b, TUNNEL_WIDTH, TUNNEL_FLOOR, ceiling))
-        for p in pts:
-            if not _is_bottom(p):
-                floors.append(_square(p, TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
-                ceilings.append(_square(p, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
-                indoor.append(_square(p, TUNNEL_WIDTH, TUNNEL_FLOOR, ceiling))
+    for p in joints():
+        floors.append(_square(p, TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
+        ceilings.append(_square(p, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
+        indoor.append(_square(p, TUNNEL_WIDTH, TUNNEL_FLOOR, ceiling))
     floors.append(_flat(*OUTLET, TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
     ceilings.append(_flat(*OUTLET, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
     ladders = {}
@@ -226,7 +235,7 @@ def mine():
     for p in MINE_LINE[1:]:
         solids.append(_square(p, MINE_PORTAL_WIDTH + 0.4, -0.5, 0.0))
         solids.append(_square(p, MINE_PORTAL_WIDTH + 0.4, MINE_HEIGHT, MINE_HEIGHT + 0.5))
-    solids.append([cx, -0.25, cz, w + 0.4, 0.5, d + 0.4, 0.0, 0.0])
+    solids += _floor_around((cx - w / 2 - 0.2, cz - d / 2 - 0.2, cx + w / 2 + 0.2, cz + d / 2 + 0.2), stair_shaft("mine").bounds)
     solids.append([cx, MINE_HEIGHT + 0.25, cz, w + 0.4, 0.5, d + 0.4, 0.0, 0.0])
     indoor.append([cx, MINE_HEIGHT / 2, cz, w, MINE_HEIGHT, d, 0.0, 0.0])
     return {
@@ -238,6 +247,17 @@ def mine():
         "lights": [[x, 2.4, z] for x, z in MINE_LIGHTS],
         "cut": [mouth[0] - MINE_PORTAL_WIDTH / 2, mouth[0] + MINE_PORTAL_WIDTH / 2],
     }
+
+
+def _floor_around(rect, hole):
+    x0, z0, x1, z1 = rect
+    hx0, hz0, hx1, hz1 = hole
+    strips = [(x0, z0, hx0, z1), (hx1, z0, x1, z1), (hx0, z0, hx1, hz0), (hx0, hz1, hx1, z1)]
+    return [
+        [round((a + c) / 2, 3), -0.25, round((b + e) / 2, 3), round(c - a, 3), 0.5, round(e - b, 3), 0.0, 0.0]
+        for a, b, c, e in strips
+        if c - a > 0.01 and e - b > 0.01
+    ]
 
 
 def ground_boxes():

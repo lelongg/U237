@@ -33,7 +33,7 @@ offset_bottom = 250.0
 grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="LobbyPanel/Backdrop/Box"]
 layout_mode = 2
@@ -41,6 +41,35 @@ theme_override_colors/font_color = Color(0.93, 0.85, 0.66, 1)
 theme_override_font_sizes/font_size = 36
 text = "Salle d'attente"
 horizontal_alignment = 1
+
+[node name="InviteRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="RoomCodeLabel" type="Label" parent="LobbyPanel/Backdrop/Box/InviteRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Salon"
+
+[node name="InviteButton" type="Button" parent="LobbyPanel/Backdrop/Box/InviteRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Inviter"
+
+[node name="InviteLink" type="LineEdit" parent="LobbyPanel/Backdrop/Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+editable = false
+select_all_on_focus = true
 
 [node name="Columns" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box"]
 layout_mode = 2
@@ -99,7 +128,7 @@ columns = 3
 
 [node name="RoleIntro" type="Label" parent="LobbyPanel/Backdrop/Box/Columns/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(436, 66)
+custom_minimum_size = Vector2(436, 88)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
 theme_override_font_sizes/font_size = 16

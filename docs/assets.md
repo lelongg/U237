@@ -62,7 +62,7 @@
   (pentes à 36,6°, sous la limite de 45° du `CharacterBody3D`), trémie dans le plancher du haut, garde-corps entre les piliers
   et collision de la cloche. `buildings.py` `belfry()` et `district.gd` `_build_belfry()` lisent les mêmes boîtes ;
   `BelfryTop.contains()` (`district/belfry_top.gd`) dit si un personnage est dans la chambre des cloches (guet et cloche du Sonneur).
-  Grille de nuit réservée au Sonneur à la porte. Scénarios : `belfry_room.json`, `belfry_climb.json`.
+  Porte ouverte à tous, jour et nuit ; vue de guet réservée au Sonneur. Scénarios : `belfry_room.json`, `belfry_climb.json`, `belfry_lookout_role.json`.
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - Les personnages jouables (`tools/blender/survivors.py`, lancé par `make_assets.py`) partagent le squelette et les
   animations de la Universal Animation Library de Quaternius (CC0, `tools/blender/third_party/quaternius_ual/`) :

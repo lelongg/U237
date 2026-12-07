@@ -5,6 +5,7 @@ signal name_submitted(value: String)
 signal ready_toggled(value: bool)
 signal start_pressed
 signal role_chosen(role_id: String)
+signal invite_pressed
 
 const CONNECTING_TEXT := "Connexion au serveur…"
 const SOLO_TEXT := "Partie solo : %d villageois simulés vous accompagnent."
@@ -21,6 +22,9 @@ const RANDOM_INTRO := "Un rôle encore libre vous est tiré au sort au lancement
 const ROLE_TAG := "  · %s"
 const ROLE_BUTTON_SIZE := Vector2(0, 40)
 const ROLE_FONT_SIZE := 17
+const ROOM_TEXT := "Salon %s"
+const INVITE_TEXT := "Inviter"
+const INVITE_DONE_TEXT := {"shared": "Invitation envoyée ✔", "copied": "Lien copié ✔"}
 
 var _role_buttons := {}
 
@@ -34,6 +38,10 @@ var _role_buttons := {}
 @onready var spectator_banner: Control = %SpectatorBanner
 @onready var role_grid: GridContainer = %RoleGrid
 @onready var role_intro: Label = %RoleIntro
+@onready var invite_row: Control = %InviteRow
+@onready var room_code_label: Label = %RoomCodeLabel
+@onready var invite_button: Button = %InviteButton
+@onready var invite_link: LineEdit = %InviteLink
 
 
 func _ready() -> void:
@@ -41,6 +49,7 @@ func _ready() -> void:
 	name_edit.focus_exited.connect(func() -> void: _submit_name(name_edit.text))
 	ready_button.toggled.connect(func(on: bool) -> void: ready_toggled.emit(on))
 	start_button.pressed.connect(func() -> void: start_pressed.emit())
+	invite_button.pressed.connect(func() -> void: invite_pressed.emit())
 	var ids: Array = [Lobby.RANDOM_ROLE, Match.VILLAGER_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()
@@ -77,8 +86,19 @@ func refresh(lobby: Lobby) -> void:
 	start_button.visible = lobby.is_local_host() and waiting
 	start_button.text = "Commencer" if solo else "Lancer la partie"
 	status_label.text = _status(lobby, me)
+	invite_row.visible = not solo and not lobby.room_code.is_empty()
+	room_code_label.text = ROOM_TEXT % lobby.room_code
 	result_label.text = LAST_RESULT_TEXT % lobby.last_result if lobby.last_result else ""
 	_refresh_roles(lobby, me, waiting)
+
+
+func show_invite(text: String, status: String) -> void:
+	invite_button.text = INVITE_DONE_TEXT.get(status, INVITE_TEXT)
+	invite_link.text = text
+	invite_link.visible = status not in INVITE_DONE_TEXT
+	if invite_link.visible:
+		invite_link.grab_focus()
+		invite_link.select_all()
 
 
 func role_button(role_id: String) -> Button:
@@ -97,7 +117,7 @@ func _refresh_roles(lobby: Lobby, me: Dictionary, waiting: bool) -> void:
 	if mine == Lobby.RANDOM_ROLE:
 		role_intro.text = RANDOM_INTRO
 	else:
-		role_intro.text = Match.ROLES.get(mine, {}).get("intro", Match.VILLAGER_POWER)
+		role_intro.text = Match.power_text(mine)
 
 
 func _role_title(role_id: String) -> String:

@@ -16,6 +16,7 @@ id = &"mue_fast"
 tree = &"mue"
 title = "Mue rapide"
 text = "Muer et redevenir humain deux fois plus vite."
+implemented = true
 
 [sub_resource type="Resource" id="u2"]
 script = ExtResource("1")
@@ -40,24 +41,25 @@ text = "En monstre, voir les vivants à moins de 15 m à travers les murs."
 
 [sub_resource type="Resource" id="u5"]
 script = ExtResource("1")
-id = &"mue_false_trail"
+id = &"mue_silent_door"
 tree = &"mue"
-title = "Fausse piste"
-text = "Une fois par nuit, vos traces partent 20 s dans une fausse direction."
+title = "Porte silencieuse"
+text = "Enfoncer une porte ou une grille sans fracas."
 
 [sub_resource type="Resource" id="u6"]
+script = ExtResource("1")
+id = &"seer_detect_mue"
+tree = &"seer"
+title = "Déceler la Mue"
+text = "Le sondage dit aussi si la cible porte la Mue."
+
+[sub_resource type="Resource" id="u7"]
 script = ExtResource("1")
 id = &"seer_far"
 tree = &"seer"
 title = "Regard lointain"
 text = "Sonder à 8 m au lieu de 4."
-
-[sub_resource type="Resource" id="u7"]
-script = ExtResource("1")
-id = &"seer_mark"
-tree = &"seer"
-title = "Lire la marque"
-text = "Le sondage dit aussi si la cible porte une marque."
+implemented = true
 
 [sub_resource type="Resource" id="u8"]
 script = ExtResource("1")
@@ -65,6 +67,7 @@ id = &"seer_double"
 tree = &"seer"
 title = "Double vue"
 text = "Deux sondages par nuit."
+implemented = true
 
 [sub_resource type="Resource" id="u9"]
 script = ExtResource("1")
@@ -75,10 +78,11 @@ text = "Le sondage se fait en un instant."
 
 [sub_resource type="Resource" id="u10"]
 script = ExtResource("1")
-id = &"seer_dead"
+id = &"seer_hear_dead"
 tree = &"seer"
-title = "Parler aux morts"
-text = "Sonder un corps : portait-il la Mue ?"
+title = "Entendre les morts"
+text = "Entendre la voix des morts, où qu'ils soient."
+implemented = true
 
 [sub_resource type="Resource" id="u11"]
 script = ExtResource("1")
@@ -100,6 +104,7 @@ id = &"hunter_second_bolt"
 tree = &"hunter"
 title = "Second carreau"
 text = "Un tir de plus dans la partie."
+implemented = true
 
 [sub_resource type="Resource" id="u14"]
 script = ExtResource("1")
@@ -114,6 +119,7 @@ id = &"hunter_long_shot"
 tree = &"hunter"
 title = "Tir lointain"
 text = "Portée de l'arbalète augmentée de moitié."
+implemented = true
 
 [sub_resource type="Resource" id="u16"]
 script = ExtResource("1")
@@ -226,6 +232,7 @@ id = &"apothecary_strong"
 tree = &"apothecary"
 title = "Remède puissant"
 text = "Relever un mort jusqu'à 20 s au lieu de 10."
+implemented = true
 
 [sub_resource type="Resource" id="u32"]
 script = ExtResource("1")
@@ -233,6 +240,7 @@ id = &"apothecary_second_cure"
 tree = &"apothecary"
 title = "Second remède"
 text = "Relever une seconde fois dans la partie."
+implemented = true
 
 [sub_resource type="Resource" id="u33"]
 script = ExtResource("1")
@@ -240,6 +248,7 @@ id = &"apothecary_slow_poison"
 tree = &"apothecary"
 title = "Poison lent"
 text = "La victime meurt 30 s après, quand vous êtes loin."
+implemented = true
 
 [sub_resource type="Resource" id="u34"]
 script = ExtResource("1")

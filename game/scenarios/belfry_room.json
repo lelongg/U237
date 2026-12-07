@@ -1,6 +1,6 @@
 {
   "name": "belfry_room",
-  "description": "Le jour, le joueur entre au pied de la cage d'escalier du beffroi (caméra de cage d'escalier au centre du puits). La nuit, la grille de la porte arrête le Prêcheur et laisse passer le Sonneur.",
+  "description": "Le jour, le joueur entre au pied de la cage d'escalier du beffroi (caméra de cage d'escalier au centre du puits). La nuit, la porte reste ouverte : le Prêcheur entre aussi.",
   "steps": [
     {
       "at": 5,
@@ -94,12 +94,6 @@
       "method": "skip_to_next_phase"
     },
     {
-      "at": 202,
-      "do": "assert",
-      "key": "BelfryGate.closed",
-      "equals": true
-    },
-    {
       "at": 205,
       "do": "call",
       "node": "Match",
@@ -142,63 +136,21 @@
     {
       "at": 290,
       "do": "screenshot",
-      "name": "04_night_blocked"
+      "name": "04_night_seer_inside"
     },
     {
       "at": 290,
       "do": "dump",
-      "name": "04_night_blocked"
+      "name": "04_night_seer_inside"
     },
     {
       "at": 290,
-      "do": "assert",
-      "key": "Player.position.2",
-      "lt": -2.0
-    },
-    {
-      "at": 295,
-      "do": "call",
-      "node": "Match",
-      "method": "force_role",
-      "args": [
-        "Player",
-        "bellringer"
-      ]
-    },
-    {
-      "at": 296,
-      "do": "call",
-      "node": "Characters/Player",
-      "method": "teleport",
-      "args": [
-        0,
-        1,
-        -5
-      ]
-    },
-    {
-      "at": 300,
-      "do": "press",
-      "action": "move_forward"
-    },
-    {
-      "at": 370,
-      "do": "release",
-      "action": "move_forward"
-    },
-    {
-      "at": 380,
-      "do": "screenshot",
-      "name": "05_night_bellringer"
-    },
-    {
-      "at": 380,
       "do": "assert",
       "key": "Player.position.2",
       "gt": -1.8
     },
     {
-      "at": 381,
+      "at": 291,
       "do": "quit"
     }
   ]

@@ -1,0 +1,74 @@
+{
+  "name": "net_hunter_traces_client",
+  "description": "En ligne, un client devient Chasseur (commande debug envoyée au serveur) : la nuit, les traces rouges du Rongeur, créées sur le serveur, lui sont envoyées et s'affichent chez lui.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.local.has_role",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "dump",
+      "name": "00_start"
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "DebugCommands",
+      "method": "request",
+      "args": [
+        "role",
+        "hunter"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "wait_until",
+      "key": "Match.local.role",
+      "equals": "Chasseur",
+      "timeout_s": 30
+    },
+    {
+      "at": 4,
+      "do": "dump",
+      "name": "00_hunter"
+    },
+    {
+      "at": 5,
+      "do": "wait_until",
+      "key": "Match.traces",
+      "gt": 3,
+      "timeout_s": 90
+    },
+    {
+      "at": 6,
+      "do": "assert",
+      "key": "Match.traces",
+      "gt": 3
+    },
+    {
+      "at": 6,
+      "do": "dump",
+      "name": "01_traces"
+    },
+    {
+      "at": 7,
+      "do": "screenshot",
+      "name": "01_traces"
+    },
+    {
+      "at": 10,
+      "do": "quit"
+    }
+  ]
+}

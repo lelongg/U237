@@ -31,9 +31,11 @@ func reward_mission(character: Character) -> void:
 	if not multiplayer.is_server() or character == null or not character.alive:
 		return
 	if _is_carrier(character) or rng.randf() < catalog.seal_chance:
-		if not grant_seal(character):
+		if grant_seal(character):
+			return
+		if _is_carrier(character):
 			character_notice.emit(character, FULL_NOTICE)
-		return
+			return
 	clue_earned.emit(character)
 
 
@@ -63,6 +65,12 @@ func grant_seal_to_humans() -> void:
 	for node in get_tree().get_nodes_in_group(Character.GROUP):
 		if node.get_node_or_null("PlayerInput"):
 			grant_seal(node as Character)
+
+
+func force_upgrade(character_name: String, id: String) -> void:
+	var character := _character(character_name)
+	if character and catalog.find(StringName(id)) and not character.has_upgrade(StringName(id)):
+		character.upgrades.append(StringName(id))
 
 
 func offer(character: Character) -> Array[StringName]:
@@ -111,9 +119,11 @@ func hud_state(character: Character) -> Dictionary:
 		var u := catalog.find(id)
 		cards.append({"id": String(id), "title": u.title, "text": u.text, "mue": _is_mue(u)})
 	var taken: Array[String] = []
+	var ids: Array[String] = []
 	for id in character.upgrades:
 		taken.append(catalog.find(id).title)
-	return {"cards": cards, "seals": seals(character), "taken": taken}
+		ids.append(String(id))
+	return {"cards": cards, "seals": seals(character), "taken": taken, "ids": ids}
 
 
 func dump_state() -> Dictionary:
@@ -149,7 +159,9 @@ func _pool(character: Character) -> Array[Upgrade]:
 	var pool: Array[Upgrade] = []
 	for tree in trees(character):
 		pool.append_array(catalog.of_tree(tree))
-	return pool.filter(func(u: Upgrade) -> bool: return not character.upgrades.has(u.id))
+	return pool.filter(
+		func(u: Upgrade) -> bool: return u.implemented and not character.upgrades.has(u.id)
+	)
 
 
 func _draw(character: Character) -> void:
