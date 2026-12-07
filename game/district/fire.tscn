@@ -1,0 +1,102 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://district/fire_light.gd" id="1"]
+
+[sub_resource type="Gradient" id="glow_gradient"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow_texture"]
+gradient = SubResource("glow_gradient")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="flame_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("glow_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="flame_quad"]
+material = SubResource("flame_material")
+size = Vector2(0.26, 0.36)
+
+[sub_resource type="Curve" id="flame_scale"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="flame_colors"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.62, 0.22, 0.75, 1, 0.42, 0.1, 0.7, 0.7, 0.16, 0.04, 0.4, 0.2, 0.05, 0.02, 0)
+
+[sub_resource type="StandardMaterial3D" id="ember_material"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="ember_quad"]
+material = SubResource("ember_material")
+size = Vector2(0.025, 0.025)
+
+[sub_resource type="Gradient" id="ember_colors"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 0.75, 0.3, 1, 1, 0.4, 0.08, 1, 0.4, 0.08, 0.02, 0)
+
+[sub_resource type="Curve" id="ember_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Fire" type="OmniLight3D" groups=["torch"]]
+light_color = Color(1, 0.6, 0.25, 1)
+omni_range = 8.0
+script = ExtResource("1")
+
+[node name="Flames" type="CPUParticles3D" parent="."]
+position = Vector3(0, -0.88, 0)
+amount = 18
+lifetime = 0.7
+randomness = 0.4
+local_coords = true
+mesh = SubResource("flame_quad")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 1, 0)
+spread = 12.0
+gravity = Vector3(0, 0.9, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.6
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("flame_scale")
+color_ramp = SubResource("flame_colors")
+
+[node name="Embers" type="CPUParticles3D" parent="."]
+position = Vector3(0, -0.8, 0)
+amount = 8
+lifetime = 1.6
+randomness = 0.5
+mesh = SubResource("ember_quad")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 0.3, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.4
+angular_velocity_min = -90.0
+angular_velocity_max = 90.0
+scale_amount_curve = SubResource("ember_scale")
+color_ramp = SubResource("ember_colors")

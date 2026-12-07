@@ -31,6 +31,10 @@ func set_level(value: Level) -> void:
 	RenderingServer.directional_shadow_atlas_set_size(preset.shadow_atlas_size, true)
 	if phase_lighting:
 		phase_lighting.shadows_allowed = preset.sun_shadows
+		var environment := phase_lighting.world_environment.environment
+		environment.ssao_enabled = preset.ssao
+		environment.glow_enabled = preset.glow
+		environment.volumetric_fog_enabled = preset.volumetric_fog
 	if sun:
 		sun.directional_shadow_mode = preset.sun_shadow_mode
 		sun.directional_shadow_max_distance = preset.sun_shadow_distance

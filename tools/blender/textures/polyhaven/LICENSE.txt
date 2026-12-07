@@ -16,6 +16,8 @@ Downscaled to 512x512 from the 1k JPG files of:
 - medieval_wall_01  https://polyhaven.com/a/medieval_wall_01
 - fabric_leather_02 https://polyhaven.com/a/fabric_leather_02
 
+Skies (tools/blender/skies.py, tonemapped to game/assets/sky/): overcast_soil_puresky, kloppenheim_01_puresky, kloppenheim_07_puresky (HDRIs, CC0).
+
 Converted to grey (diffuse desaturated, contrast normalised around 190) so vertex colours set the cloth colour:
 - linen_grey  from rough_linen  https://polyhaven.com/a/rough_linen
 - wool_grey   from caban        https://polyhaven.com/a/caban

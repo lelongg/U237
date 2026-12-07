@@ -11,3 +11,6 @@ extends Resource
 @export var detail_visibility_end := 0.0
 @export var light_fade_begin := 0.0
 @export var light_fade_length := 6.0
+@export var ssao := true
+@export var glow := true
+@export var volumetric_fog := true

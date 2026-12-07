@@ -126,10 +126,18 @@ Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coût
 | Ombres du soleil | orthogonale, 25 m | 4 cascades, 60 m |
 | Props (groupe `detail`) affichés jusqu'à | 25 m | 45 m |
 | Braseros (groupe `torch`) éteints en fondu au-delà de | 20 m | 40 m |
+| SSAO, glow, brouillard volumétrique (`QualityPreset.ssao`, `glow`, `volumetric_fog`) | non | oui |
 
 Le décor posé par `District._visual` est dans le groupe `scenery` (`QualityPreset.scenery_shadows` coupe ses ombres,
 ~-250 draw calls, refusé par le producteur : les maisons gardent leur ombre sur téléphone), les props dans `detail`. La nuit, le soleil ne projette plus d'ombre quelle que soit la qualité (`LightingPreset.sun_shadows`) :
 à cette intensité elles ne se voient pas et coûtaient deux tiers des draw calls.
+
+## Éclairage
+`game/cycle/world_environment.tres` est l'environnement commun (`main.tscn`, `city_tour.tscn`) : ciel en panorama
+(`phase_sky.gdshader`, ciels HDRI Poly Haven ramenés en JPG par `tools/blender/skies.py`), tonemap AgX, brouillard en
+hauteur et volumétrique. Chaque phase (`lighting_*.tres`) règle ciel, soleil, brouillard, feux (`torch_energy`) et fenêtres
+(`window_glow` : émission des matériaux `window_lit`, `glass_warm`, `ember`). Le jour, feux et fenêtres sont éteints.
+Les braseros instancient `district/fire.tscn` : flammes en particules et lumière `FireLight` qui vacille.
 
 ## Review d'un asset
 Avant merge, la PR contient une capture in-game de l'asset (scénario dédié si besoin) et on vérifie :
