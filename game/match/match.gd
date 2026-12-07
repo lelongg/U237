@@ -288,6 +288,7 @@ func dump_state() -> Dictionary:
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
 		"traces_visible": Carrier.traces_visible,
 		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
+		"local_input": player.get_node("PlayerInput").input_state() if player else {},
 	}
 
 
@@ -430,7 +431,7 @@ func _assign_role(character: Character, role_id: String) -> void:
 		roster.set_role(character.name, role.title)
 	role.revealed.connect(_on_role_revealed.bind(character))
 	if role is Hunter:
-		(role as Hunter).shot.connect(_on_hunter_shot)
+		(role as Hunter).shot.connect(_on_hunter_shot.bind(character))
 	if role is LittleGirl:
 		(role as LittleGirl).discovered.connect(_on_girl_discovered.bind(character))
 	if role is Bellringer:
@@ -469,6 +470,7 @@ func _on_carrier_witnessed(witness: Character) -> void:
 
 
 func _on_carrier_killed(victim: Character) -> void:
+	Sfx.broadcast_at(&"attack", victim.global_position)
 	tell(carrier.character, "Vous avez tué %s." % victim.display_name)
 	tell(victim, "Le Rongeur vous a tué.")
 
@@ -511,7 +513,8 @@ func _show_watch(torches: Array) -> void:
 	watch_shown.emit(points)
 
 
-func _on_hunter_shot(target: Character) -> void:
+func _on_hunter_shot(target: Character, hunter: Character) -> void:
+	Sfx.broadcast_at(&"shot", hunter.global_position)
 	tell_everyone("Un coup de feu ! Le Rongeur est abattu : c'était %s." % target.display_name)
 
 

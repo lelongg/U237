@@ -13,6 +13,8 @@ var phase := Phase.DAY
 var day := 1
 var time_left := 0.0
 
+var _after_council := Phase.DAY
+
 
 func _ready() -> void:
 	add_to_group("dumpable")
@@ -47,8 +49,20 @@ func skip_to_next_phase() -> void:
 		Phase.NIGHT:
 			phase = Phase.COUNCIL
 		Phase.COUNCIL:
-			phase = Phase.DAY
-			day += 1
+			phase = _after_council
+			if phase == Phase.DAY:
+				day += 1
+			_after_council = Phase.DAY
+	time_left = _duration(phase)
+	phase_changed.emit(phase, day)
+	_send_phase(0)
+
+
+func call_council() -> void:
+	if not multiplayer.is_server() or phase == Phase.COUNCIL:
+		return
+	_after_council = Phase.NIGHT if phase == Phase.DAY else Phase.DAY
+	phase = Phase.COUNCIL
 	time_left = _duration(phase)
 	phase_changed.emit(phase, day)
 	_send_phase(0)

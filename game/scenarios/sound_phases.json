@@ -1,0 +1,352 @@
+{
+  "name": "sound_phases",
+  "description": "Le son suit la partie : ambiance de jour (vent, corbeaux) et pas du joueur, cloche à chaque phase, ambiance de nuit, mue et cri du Rongeur entendu de toute la ville, grognements et attaque du Rongeur, ambiance de foule au conseil, clic de vote et bûcher qui s'embrase. Le cloud n'a pas de sortie audio : on vérifie les lecteurs et compteurs dans les dumps, et la vidéo porte la piste mixée par le moteur.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "dump",
+      "name": "00_start"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Soundscape.ambience",
+      "equals": "day"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Soundscape.playing",
+      "equals": 1.0
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Sfx.played.bell",
+      "equals": 1.0
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Sfx.buses.Ambiance",
+      "equals": -4.0
+    },
+    {
+      "at": 20,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 140,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 150,
+      "do": "call",
+      "node": "Soundscape",
+      "method": "_on_stinger_timer"
+    },
+    {
+      "at": 155,
+      "do": "screenshot",
+      "name": "00_day_walk"
+    },
+    {
+      "at": 155,
+      "do": "dump",
+      "name": "00_day_walk"
+    },
+    {
+      "at": 155,
+      "do": "assert",
+      "key": "Player.steps",
+      "gt": 2.0
+    },
+    {
+      "at": 155,
+      "do": "assert",
+      "key": "Sfx.played.step",
+      "gt": 4.0
+    },
+    {
+      "at": 155,
+      "do": "assert",
+      "key": "Sfx.played.crow",
+      "equals": 1.0
+    },
+    {
+      "at": 155,
+      "do": "assert",
+      "key": "Soundscape.volume_db",
+      "gt": -30.0
+    },
+    {
+      "at": 160,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 400,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -2.5
+      ]
+    },
+    {
+      "at": 405,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.14
+      ]
+    },
+    {
+      "at": 410,
+      "do": "dump",
+      "name": "01_night"
+    },
+    {
+      "at": 410,
+      "do": "assert",
+      "key": "Soundscape.ambience",
+      "equals": "night"
+    },
+    {
+      "at": 410,
+      "do": "assert",
+      "key": "Soundscape.playing",
+      "equals": 1.0
+    },
+    {
+      "at": 410,
+      "do": "assert",
+      "key": "Sfx.played.bell",
+      "equals": 2.0
+    },
+    {
+      "at": 412,
+      "do": "press",
+      "action": "mutate"
+    },
+    {
+      "at": 414,
+      "do": "release",
+      "action": "mutate"
+    },
+    {
+      "at": 660,
+      "do": "screenshot",
+      "name": "01_night_monster"
+    },
+    {
+      "at": 660,
+      "do": "assert",
+      "key": "Player.form",
+      "equals": "monster"
+    },
+    {
+      "at": 660,
+      "do": "assert",
+      "key": "Sfx.played.mue",
+      "equals": 1.0
+    },
+    {
+      "at": 660,
+      "do": "assert",
+      "key": "Sfx.played.scream",
+      "equals": 1.0
+    },
+    {
+      "at": 662,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -4
+      ]
+    },
+    {
+      "at": 664,
+      "do": "press",
+      "action": "attack"
+    },
+    {
+      "at": 666,
+      "do": "release",
+      "action": "attack"
+    },
+    {
+      "at": 680,
+      "do": "screenshot",
+      "name": "02_attack"
+    },
+    {
+      "at": 680,
+      "do": "assert",
+      "key": "Bot1.alive",
+      "equals": false
+    },
+    {
+      "at": 680,
+      "do": "assert",
+      "key": "Sfx.played.attack",
+      "equals": 1.0
+    },
+    {
+      "at": 1240,
+      "do": "dump",
+      "name": "02_growls"
+    },
+    {
+      "at": 1240,
+      "do": "assert",
+      "key": "Player.growls",
+      "gt": 0.0
+    },
+    {
+      "at": 1240,
+      "do": "assert",
+      "key": "Sfx.played.growl",
+      "gt": 0.0
+    },
+    {
+      "at": 1242,
+      "do": "press",
+      "action": "mutate"
+    },
+    {
+      "at": 1244,
+      "do": "release",
+      "action": "mutate"
+    },
+    {
+      "at": 1500,
+      "do": "assert",
+      "key": "Player.form",
+      "equals": "human"
+    },
+    {
+      "at": 1500,
+      "do": "assert",
+      "key": "Sfx.played.mue",
+      "equals": 2.0
+    },
+    {
+      "at": 1500,
+      "do": "assert",
+      "key": "Sfx.played.scream",
+      "equals": 1.0
+    },
+    {
+      "at": 1502,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 1640,
+      "do": "screenshot",
+      "name": "03_council"
+    },
+    {
+      "at": 1640,
+      "do": "dump",
+      "name": "03_council"
+    },
+    {
+      "at": 1640,
+      "do": "assert",
+      "key": "Soundscape.ambience",
+      "equals": "council"
+    },
+    {
+      "at": 1640,
+      "do": "assert",
+      "key": "Sfx.played.bell",
+      "equals": 3.0
+    },
+    {
+      "at": 1690,
+      "do": "assert",
+      "key": "Council.stage",
+      "equals": "debate"
+    },
+    {
+      "at": 1692,
+      "do": "call",
+      "node": "Council",
+      "method": "skip_stage"
+    },
+    {
+      "at": 1710,
+      "do": "assert",
+      "key": "Council.stage",
+      "equals": "vote"
+    },
+    {
+      "at": 1712,
+      "do": "call",
+      "node": ".",
+      "method": "_on_vote_requested",
+      "args": [
+        "Bot2"
+      ]
+    },
+    {
+      "at": 1720,
+      "do": "assert",
+      "key": "Sfx.played.ui_vote",
+      "equals": 1.0
+    },
+    {
+      "at": 2090,
+      "do": "screenshot",
+      "name": "04_pyre"
+    },
+    {
+      "at": 2090,
+      "do": "dump",
+      "name": "04_pyre"
+    },
+    {
+      "at": 2090,
+      "do": "assert",
+      "key": "Council.stage",
+      "equals": "verdict"
+    },
+    {
+      "at": 2090,
+      "do": "assert",
+      "key": "Sfx.played.ignite",
+      "equals": 1.0
+    },
+    {
+      "at": 2090,
+      "do": "assert",
+      "key": "Sfx.played.ui_notice",
+      "gt": 0.0
+    },
+    {
+      "at": 2095,
+      "do": "quit"
+    }
+  ]
+}

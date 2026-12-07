@@ -20,6 +20,7 @@ var working := false
 var yaw := 0.0
 var pitch := -0.47
 var indoor := false
+var underground := false
 
 var _camera_touches := {}
 var _screen_history: Array[Vector2] = []
@@ -32,6 +33,7 @@ var _last_distance := -1.0
 var _last_usec := 0
 var _last_origin := Vector3.ZERO
 var _speeds: Array[float] = []
+var _areas := {}
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -54,6 +56,15 @@ func _process(delta: float) -> void:
 	var distance := indoor_distance if indoor else outdoor_distance
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
 	_measure_smoothness()
+
+
+func set_area(area: Node, inside: bool, is_underground: bool) -> void:
+	if inside:
+		_areas[area] = is_underground
+	else:
+		_areas.erase(area)
+	indoor = not _areas.is_empty()
+	underground = _areas.values().has(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -121,6 +132,7 @@ func dump_extra() -> Dictionary:
 			"position": Character.vec_to_array(camera.global_position),
 			"yaw": snappedf(yaw, 0.01),
 			"indoor": indoor,
+			"underground": underground,
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
 			"inside_geometry": not inside.is_empty(),
@@ -132,7 +144,12 @@ func dump_extra() -> Dictionary:
 			"yaw_jump": snappedf(_yaw_jump, 0.001),
 		},
 		"motion": motion_stats(),
+		"input": input_state(),
 	}
+
+
+func input_state() -> Dictionary:
+	return {"working": working, "move": snappedf(direction.length(), 0.01)}
 
 
 func _orbit(delta: Vector2) -> void:
@@ -196,7 +213,7 @@ func _read_input(delta: float) -> void:
 	var view := Basis(Vector3.UP, yaw)
 	direction = view * Vector3(input.x, 0, input.y)
 	gaze = view * Vector3.FORWARD
-	for action: StringName in [&"mutate", &"attack", &"power"]:
+	for action: StringName in [&"mutate", &"attack", &"power", &"alarm"]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
 	working = Input.is_action_pressed("work")
@@ -230,3 +247,5 @@ func _perform(action: StringName) -> void:
 		&"power":
 			if role:
 				role.use_power()
+		&"alarm":
+			get_tree().call_group(&"council", &"raise_alarm", character)

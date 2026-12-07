@@ -1,5 +1,7 @@
 extends Node
 
+const AUDIO_STOP_FRAMES := 2
+
 var onboarding := true
 
 var _steps: Array = []
@@ -182,4 +184,13 @@ func _finish() -> void:
 	f.store_string(JSON.stringify(report, "  "))
 	f.close()
 	print("harness: done frames=%d passed=%s" % [_frame, report["passed"]])
+	await _stop_audio()
 	get_tree().quit(0 if report["passed"] else 1)
+
+
+func _stop_audio() -> void:
+	for type in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for player in get_tree().root.find_children("*", type, true, false):
+			player.stop()
+	for i in AUDIO_STOP_FRAMES:
+		await get_tree().process_frame

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <client_scenario.json>... [--server-scenario server.json] [--renderer forward_plus|gl_compatibility] [--video] [--fps N] [--latency ONE_WAY_MS[:JITTER_MS]]" >&2; exit 2; }
+usage() { echo "usage: $0 <client_scenario.json>... [--server-scenario server.json] [--renderer forward_plus|gl_compatibility] [--video] [--fps N] [--touch-ui] [--latency ONE_WAY_MS[:JITTER_MS]]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,6 +21,7 @@ while [ $# -gt 0 ]; do
       SERVER_SCENARIO=(--scenario="$(realpath "$2")" --out="$ROOT/out/$SERVER_NAME")
       shift ;;
     --fps) OPTS+=(--fps "$2"); shift ;;
+    --touch-ui) OPTS+=(--touch-ui) ;;
     *.json) SCENARIOS+=("$1") ;;
     *) usage ;;
   esac

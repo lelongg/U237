@@ -181,6 +181,13 @@ func move_to_task(character_name: String, index: int, with_partner := false) -> 
 			partner.teleport(spot.x - 2, spot.y, spot.z)
 
 
+func move_human_to_task(index: int) -> void:
+	for character: Character in _tasks:
+		if character.has_node("PlayerInput"):
+			move_to_task(String(character.name), index)
+			return
+
+
 func dump_state() -> Dictionary:
 	var state := {"day": day, "stations": _stations.size()}
 	for key: Variant in _tasks:
