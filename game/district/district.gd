@@ -97,6 +97,7 @@ func _ready() -> void:
 		_visual(scene, Vector3.ZERO)
 		_no_shadow(get_child(-1), "*")
 	_no_shadow(self, "env_cliff_far")
+	_no_shadow(self, "env_river")
 	_build_belfry()
 	_visual(BELFRY_SCENE, Vector3.ZERO)
 	_build_cliff(layout["cliff"], mine["cut"])

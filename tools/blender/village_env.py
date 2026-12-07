@@ -582,7 +582,7 @@ def skyline():
     _tower(b, rnd, 76.0, 4.0, FAR_BANK_Y - 0.3, 22.0, 5.0)
     east.append(b.build("east_towers"))
     north = []
-    for z_back, kinds, ratio in ((14.0, ["s", "m", "l", "n"], HOUSE_RATIOS["far"]), (26.0, ["m", "w", "l"], HOUSE_RATIOS["far"] * 0.7)):
+    for z_back, kinds, ratio in ((14.0, ["s", "m", "l", "n"], HOUSE_RATIOS["far"]),):
         def upper(s, d, z_back=z_back):
             z = _cliff_z(_cliff_line(), s) - z_back - d / 2 - rnd.uniform(0, 2.5)
             return (s, z, _plateau_y(s, z) - 0.35, math.pi + rnd.uniform(-0.2, 0.2))
