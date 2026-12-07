@@ -68,6 +68,12 @@ func play_death() -> void:
 		_play_death(false)
 
 
+func play_revive() -> void:
+	_dead = false
+	if _animation:
+		_animation.play(&"Idle", BLEND)
+
+
 func _play_death(instant: bool) -> void:
 	_animation.speed_scale = 1.0
 	_animation.play(&"Death01", 0.0 if instant else BLEND)

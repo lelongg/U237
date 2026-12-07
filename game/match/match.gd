@@ -21,10 +21,24 @@ const ROLES := {
 		"intro": "Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
 	},
 	"little_girl": {"title": "Petite Fille"},
-	"mage": {"title": "Mage"},
-	"apothecary": {"title": "Apothicaire"},
+	"apothecary":
+	{
+		"title": "Apothicaire",
+		"script": preload("res://roles/apothecary.gd"),
+		"intro":
+		(
+			"Une fois par partie, relevez une victime du Rongeur encore chaude, "
+			+ "et une fois, empoisonnez quelqu'un la nuit (R)."
+		),
+	},
 	"bellringer": {"title": "Sonneur"},
-	"guard": {"title": "Garde"},
+	"guard":
+	{
+		"title": "Garde",
+		"script": preload("res://roles/guard.gd"),
+		"intro":
+		"La nuit, votre lanterne protège du Rongeur ceux qui restent dans son halo, mais pas vous.",
+	},
 	"miner": {"title": "Mineur"},
 }
 const GUARANTEED_ROLES := ["seer", "hunter"]
@@ -34,6 +48,15 @@ const CARRIER_INTRO := (
 	"Vous portez aussi la Mue, ce rôle est votre couverture. "
 	+ "La nuit, cachez-vous pour muer (F)."
 )
+const VILLAGER_POWER := "Aucun pouvoir : vos yeux et votre langue suffisent."
+const CARRIER_POWER := "La nuit, hors de vue, muez (F) et attaquez (E). Redevenez humain à l'aube."
+const TEAM_TITLES := {Roster.Team.VILLAGE: "Village", Roster.Team.MUE: "Mue"}
+const TEAM_GOALS := {
+	Roster.Team.VILLAGE:
+	"Tenez jusqu'à l'aube de la dernière nuit, ou brûlez le porteur de la Mue au conseil.",
+	Roster.Team.MUE:
+	"Dévorez les survivants jusqu'à être aussi nombreux qu'eux, sans être démasqué.",
+}
 const PALETTE := [
 	Color(0.9, 0.3, 0.2),
 	Color(0.25, 0.45, 0.85),
@@ -184,6 +207,24 @@ func is_player_carrier() -> bool:
 	return carrier != null and carrier.character == player
 
 
+func role_card(character: Character) -> Dictionary:
+	var role := character.get_node_or_null("Role") as Role
+	if role == null:
+		return {}
+	var team := Roster.Team.VILLAGE
+	var power: String = ROLES.get(role.role_id, {}).get("intro", VILLAGER_POWER)
+	if carrier and carrier.character == character:
+		team = Roster.Team.MUE
+		power = CARRIER_POWER
+	return {
+		"title": role.title,
+		"team": TEAM_TITLES[team],
+		"mue": team == Roster.Team.MUE,
+		"power": power,
+		"goal": TEAM_GOALS[team],
+	}
+
+
 func dump_state() -> Dictionary:
 	var all := _characters()
 	var alive := all.filter(func(c: Character) -> bool: return c.alive)
@@ -331,6 +372,7 @@ func _assign_carrier(character: Character) -> void:
 	roster.set_team(character.name, Roster.Team.MUE)
 	carrier.witnessed.connect(_on_carrier_witnessed)
 	carrier.killed.connect(_on_carrier_killed)
+	carrier.repelled.connect(_on_carrier_repelled)
 
 
 func _deal_roles(all: Array[Character]) -> void:
@@ -394,6 +436,9 @@ func _assign_role(character: Character, role_id: String) -> void:
 	role.revealed.connect(_on_role_revealed.bind(character))
 	if role is Hunter:
 		(role as Hunter).shot.connect(_on_hunter_shot)
+	if role is Apothecary:
+		(role as Apothecary).healed.connect(_on_healed)
+		(role as Apothecary).poisoned.connect(_on_poisoned)
 	Carrier.traces_visible = player_role() is Hunter
 	for trace in get_tree().get_nodes_in_group(Carrier.TRACE_GROUP):
 		trace.visible = Carrier.traces_visible
@@ -429,8 +474,21 @@ func _on_carrier_killed(victim: Character) -> void:
 	tell(victim, "Le Rongeur vous a tué.")
 
 
+func _on_carrier_repelled(target: Character) -> void:
+	tell(carrier.character, "La lanterne du Garde protège %s." % target.display_name)
+
+
 func _on_role_revealed(text: String, holder: Character) -> void:
 	tell(holder, text)
+
+
+func _on_healed(target: Character) -> void:
+	roster.restore(target.name)
+	tell(target, "L'Apothicaire vous a ramené à la vie.")
+
+
+func _on_poisoned(target: Character) -> void:
+	tell(target, "Vous avez été empoisonné.")
 
 
 func _on_hunter_shot(target: Character) -> void:
@@ -445,6 +503,6 @@ func _show_notice(text: String) -> void:
 
 func _on_player_eliminated(id: StringName, cause: StringName) -> void:
 	var body := characters.get_node(NodePath(id)) as Character
-	body.die()
+	body.die(cause)
 	if cause == &"pyre":
 		body.hide()

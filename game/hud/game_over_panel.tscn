@@ -34,20 +34,18 @@ theme_override_constants/separation = 14
 [node name="TitleLabel" type="Label" parent="Root/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"TitleLabel"
 text = "Fin"
 horizontal_alignment = 1
 
 [node name="ReasonLabel" type="Label" parent="Root/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="RolesLabel" type="Label" parent="Root/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1

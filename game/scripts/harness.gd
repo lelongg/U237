@@ -1,5 +1,7 @@
 extends Node
 
+var onboarding := true
+
 var _steps: Array = []
 var _frame := 0
 var _out_dir := ""
@@ -23,6 +25,7 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	_scenario_name = data.get("name", path.get_file().get_basename())
+	onboarding = data.get("onboarding", false)
 	_steps = data.get("steps", [])
 	_steps.sort_custom(func(a, b): return int(a["at"]) < int(b["at"]))
 	_out_dir = args.get("out", "user://runs/%s" % _scenario_name)
