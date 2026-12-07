@@ -1,0 +1,361 @@
+{
+  "name": "tunnel_ladders",
+  "description": "Le joueur descend l'échelle de chacun des trois puits des tunnels miniers depuis la rue (en avançant), arrive au fond à -3 m, avance dans le tunnel sous l'éclairage de nuit, puis remonte (en reculant vers l'échelle) et ressort dans la rue sans être bloqué.",
+  "steps": [
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -11.54,
+        1.0,
+        3.11
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        1.983
+      ]
+    },
+    {
+      "at": 35,
+      "do": "screenshot",
+      "name": "00_rue_basse_haut"
+    },
+    {
+      "at": 36,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 115,
+      "do": "screenshot",
+      "name": "00_rue_basse_descente"
+    },
+    {
+      "at": 115,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": true
+    },
+    {
+      "at": 205,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 215,
+      "do": "screenshot",
+      "name": "01_rue_basse_fond"
+    },
+    {
+      "at": 215,
+      "do": "dump",
+      "name": "01_rue_basse_fond"
+    },
+    {
+      "at": 215,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -1.8
+    },
+    {
+      "at": 215,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": false
+    },
+    {
+      "at": 215,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": true
+    },
+    {
+      "at": 216,
+      "do": "press",
+      "action": "move_back"
+    },
+    {
+      "at": 305,
+      "do": "screenshot",
+      "name": "01_rue_basse_montee"
+    },
+    {
+      "at": 405,
+      "do": "release",
+      "action": "move_back"
+    },
+    {
+      "at": 435,
+      "do": "screenshot",
+      "name": "01_rue_basse_sortie"
+    },
+    {
+      "at": 435,
+      "do": "dump",
+      "name": "01_rue_basse_sortie"
+    },
+    {
+      "at": 435,
+      "do": "assert",
+      "key": "Player.position.1",
+      "gt": 0.5
+    },
+    {
+      "at": 435,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": false
+    },
+    {
+      "at": 435,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": false
+    },
+    {
+      "at": 445,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -10.9,
+        1.0,
+        -20.34
+      ]
+    },
+    {
+      "at": 446,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.412
+      ]
+    },
+    {
+      "at": 475,
+      "do": "screenshot",
+      "name": "02_rue_de_la_mine_haut"
+    },
+    {
+      "at": 476,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 555,
+      "do": "screenshot",
+      "name": "02_rue_de_la_mine_descente"
+    },
+    {
+      "at": 555,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": true
+    },
+    {
+      "at": 645,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 655,
+      "do": "screenshot",
+      "name": "03_rue_de_la_mine_fond"
+    },
+    {
+      "at": 655,
+      "do": "dump",
+      "name": "03_rue_de_la_mine_fond"
+    },
+    {
+      "at": 655,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -1.8
+    },
+    {
+      "at": 655,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": false
+    },
+    {
+      "at": 655,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": true
+    },
+    {
+      "at": 656,
+      "do": "press",
+      "action": "move_back"
+    },
+    {
+      "at": 745,
+      "do": "screenshot",
+      "name": "03_rue_de_la_mine_montee"
+    },
+    {
+      "at": 845,
+      "do": "release",
+      "action": "move_back"
+    },
+    {
+      "at": 875,
+      "do": "screenshot",
+      "name": "03_rue_de_la_mine_sortie"
+    },
+    {
+      "at": 875,
+      "do": "dump",
+      "name": "03_rue_de_la_mine_sortie"
+    },
+    {
+      "at": 875,
+      "do": "assert",
+      "key": "Player.position.1",
+      "gt": 0.5
+    },
+    {
+      "at": 875,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": false
+    },
+    {
+      "at": 875,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": false
+    },
+    {
+      "at": 885,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        29.0,
+        1.0,
+        -3.5
+      ]
+    },
+    {
+      "at": 886,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -0.0
+      ]
+    },
+    {
+      "at": 915,
+      "do": "screenshot",
+      "name": "04_quai_haut"
+    },
+    {
+      "at": 916,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 995,
+      "do": "screenshot",
+      "name": "04_quai_descente"
+    },
+    {
+      "at": 995,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": true
+    },
+    {
+      "at": 1085,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 1095,
+      "do": "screenshot",
+      "name": "05_quai_fond"
+    },
+    {
+      "at": 1095,
+      "do": "dump",
+      "name": "05_quai_fond"
+    },
+    {
+      "at": 1095,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -1.8
+    },
+    {
+      "at": 1095,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": false
+    },
+    {
+      "at": 1095,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": true
+    },
+    {
+      "at": 1096,
+      "do": "press",
+      "action": "move_back"
+    },
+    {
+      "at": 1185,
+      "do": "screenshot",
+      "name": "05_quai_montee"
+    },
+    {
+      "at": 1285,
+      "do": "release",
+      "action": "move_back"
+    },
+    {
+      "at": 1315,
+      "do": "screenshot",
+      "name": "05_quai_sortie"
+    },
+    {
+      "at": 1315,
+      "do": "dump",
+      "name": "05_quai_sortie"
+    },
+    {
+      "at": 1315,
+      "do": "assert",
+      "key": "Player.position.1",
+      "gt": 0.5
+    },
+    {
+      "at": 1315,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": false
+    },
+    {
+      "at": 1315,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": false
+    },
+    {
+      "at": 1325,
+      "do": "quit"
+    }
+  ]
+}

@@ -152,7 +152,7 @@ def place_houses():
     plazas = [Point(c).buffer(r) for c, r in PLAZAS.values()]
     open_space = unary_union(list(street_shapes().values()) + plazas + [square_polygon(), Point(BELFRY).buffer(1.0)])
     global BLOCKED
-    holes = [Polygon(h).buffer(1.2) for h in underground.tunnels()["holes"]]
+    holes = [Polygon(h).buffer(1.2) for h in underground.tunnels()["reserve"]]
     reserved = [Point(x, z).buffer(SPOT_RADIUS + 0.3) for _, x, z in spots()]
     BLOCKED = unary_union([blocked_area(), *holes, *reserved])
     region = box(-36, -36, 34, 36).difference(BLOCKED)
@@ -319,7 +319,7 @@ def clutter(layout, bodies, blocked):
         grounds.append(house_footprints(h, model)["ground"])
         dx, dz = model["door"][0] * h.get("sx", 1.0), model["door"][2] * h.get("sz", 1.0)
         doors.append(house_polygon(*_local_to_world(h, dx, dz - DOOR_CLEAR[1] / 2), -h["facing"], DOOR_CLEAR[0], DOOR_CLEAR[1]))
-    holes = unary_union([Polygon(p) for p in layout["tunnels"]["holes"]]).buffer(0.6)
+    holes = unary_union([Polygon(p) for p in layout["tunnels"]["reserve"]]).buffer(0.6)
     walls = unary_union([LineString([(w[0], w[1]), (w[2], w[3])]).buffer(0.4) for w in layout["walls"]])
     spots_ = unary_union([Point(x, z).buffer(SPOT_CLEAR) for _, x, z in spots()] + [Point(p).buffer(0.9) for p in layout["waypoints"]])
     taken = [Point(p[1], p[2]).buffer(0.9) for p in layout["props"]] + [square_polygon().buffer(SQUARE_CLEAR)]
