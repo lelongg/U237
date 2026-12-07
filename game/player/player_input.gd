@@ -26,6 +26,7 @@ const DEFAULT_FOLLOW_LEVEL := 2
 @export var follow_ramp := 0.4
 @export var backpedal_angle := 2.2
 @export var backpedal_fade := 0.4
+@export var relatch_angle := 0.35
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
@@ -56,6 +57,7 @@ var _since_look := INF
 var _moving_for := 0.0
 var _follow_blend := 0.0
 var _move_yaw := 0.0
+var _latched_input := Vector2.ZERO
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -282,8 +284,13 @@ func _read_input(delta: float) -> void:
 		_hold_follow()
 		yaw -= turn * key_turn_speed * delta
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if input == Vector2.ZERO or _since_look == 0.0:
+	if (
+		_latched_input == Vector2.ZERO
+		or _since_look == 0.0
+		or absf(input.angle_to(_latched_input)) > relatch_angle
+	):
 		_move_yaw = yaw
+		_latched_input = input
 	_follow(input, delta)
 	direction = Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
 	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
