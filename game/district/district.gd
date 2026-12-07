@@ -48,6 +48,7 @@ const BARREL_SCENE := preload("res://assets/prop_barrel.gltf")
 const CRATE_SCENE := preload("res://assets/prop_crate.gltf")
 const BRAZIER_SCENE := preload("res://assets/prop_brazier.gltf")
 const WELL_SCENE := preload("res://assets/prop_well.gltf")
+const FIRE_SCENE := preload("res://district/fire.tscn")
 const WELL_POSITION := Vector3(-19.5, 0, 12.5)
 const CRATE_SIZE := 0.9
 
@@ -364,12 +365,11 @@ func _crate(pos: Vector3, facing := 0.0) -> void:
 
 func _brazier(pos: Vector3) -> void:
 	_cylinder_prop("Brazier", pos, BRAZIER_SCENE, 0.3, 0.9)
-	var light := OmniLight3D.new()
+	var light: OmniLight3D = FIRE_SCENE.instantiate()
 	light.name = "Torch"
 	light.light_color = TORCH_COLOR
 	light.omni_range = TORCH_RANGE
 	light.position = pos + Vector3(0, 1.8, 0)
-	light.add_to_group(&"torch")
 	add_child(light, true)
 
 
