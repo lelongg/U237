@@ -23,7 +23,7 @@ func use_power() -> bool:
 	if not can_use_power():
 		return false
 	has_shot = false
-	target.die()
+	target.die(&"shot")
 	shot.emit(target)
 	return true
 

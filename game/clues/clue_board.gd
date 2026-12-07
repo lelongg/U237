@@ -7,10 +7,12 @@ const GROUP := &"clue_board"
 const BODY := "body"
 const MUD := "mud"
 const GLOW := "glow"
+const POISON := "poison"
 const LOOKS := {
 	BODY: [Vector3(1.2, 0.02, 1.2), Color(0.45, 0.05, 0.04), false],
 	MUD: [Vector3(0.45, 0.02, 0.6), Color(0.22, 0.16, 0.1), false],
 	GLOW: [Vector3(1.0, 0.03, 1.0), Color(0.55, 0.8, 1.0), true],
+	POISON: [Vector3(1.2, 0.02, 1.2), Color(0.45, 0.6, 0.1), true],
 }
 const MOMENTS := ["en début de nuit", "au milieu de la nuit", "en fin de nuit"]
 const FLOOR_OFFSET := 0.88
@@ -25,6 +27,7 @@ var dark := false
 
 var _clues: Array[Dictionary] = []
 var _last_mud := {}
+var _poisoners: Array[Apothecary] = []
 
 
 func _ready() -> void:
@@ -41,6 +44,11 @@ func _physics_process(_delta: float) -> void:
 			carrier.form_changed.connect(_on_form_changed.bind(carrier))
 		if carrier.state == Carrier.State.MONSTER:
 			_drop_mud(carrier)
+	for node in get_tree().get_nodes_in_group(Apothecary.GROUP):
+		var apothecary := node as Apothecary
+		if apothecary not in _poisoners:
+			_poisoners.append(apothecary)
+			apothecary.poisoned.connect(_on_poisoned)
 	_inspect()
 
 
@@ -66,7 +74,7 @@ func summary(character: Character) -> String:
 
 
 func dump_state() -> Dictionary:
-	var state := {"total": _clues.size(), "found": 0, BODY: 0, MUD: 0, GLOW: 0}
+	var state := {"total": _clues.size(), "found": 0, BODY: 0, MUD: 0, GLOW: 0, POISON: 0}
 	for clue in _clues:
 		state[clue["kind"]] += 1
 		state["found"] += clue["found_by"].size()
@@ -79,6 +87,15 @@ func _on_killed(victim: Character) -> void:
 		BODY,
 		victim.global_position,
 		"Le Rongeur a tué %s (%s) ici, %s." % [victim.display_name, title, _moment()]
+	)
+
+
+func _on_poisoned(victim: Character) -> void:
+	var title := victim.role_title if victim.role_title else "?"
+	_add(
+		POISON,
+		victim.global_position,
+		"%s (%s) est mort empoisonné ici, %s." % [victim.display_name, title, _moment()]
 	)
 
 
