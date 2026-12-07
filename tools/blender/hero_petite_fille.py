@@ -14,17 +14,17 @@ SLIGHT = {
     "DEF-spine.001": 0.8,
     "DEF-spine.002": 0.78,
     "DEF-spine.003": 0.8,
-    "DEF-upper_arm.L": 0.68,
-    "DEF-upper_arm.R": 0.68,
-    "DEF-forearm.L": 0.72,
-    "DEF-forearm.R": 0.72,
+    "DEF-upper_arm.L": 0.88,
+    "DEF-upper_arm.R": 0.88,
+    "DEF-forearm.L": 0.9,
+    "DEF-forearm.R": 0.9,
     "DEF-thigh.L": 0.78,
     "DEF-thigh.R": 0.78,
     "DEF-shin.L": 0.8,
     "DEF-shin.R": 0.8,
     "DEF-neck": 0.7,
-    "DEF-shoulder.L": 0.8,
-    "DEF-shoulder.R": 0.8,
+    "DEF-shoulder.L": 0.9,
+    "DEF-shoulder.R": 0.9,
 }
 TAIL_BONES = 5
 HEAD_SCALE = 1.3
@@ -356,6 +356,33 @@ def bend_action(name, bends):
                 kp.handle_right[1] += delta
 
 
+SWAY = {"Idle_Loop": (7.0, 1, 0.0), "Walk_Loop": (9.0, 1, 2.0), "Jog_Fwd_Loop": (6.0, 1, 4.0)}
+
+
+def tail_sway(rig):
+    from mathutils import Quaternion
+
+    up = Vector((0, 0, 1))
+    side = Vector((1, 0, 0))
+    for name, (degrees, cycles, lift) in SWAY.items():
+        action = bpy.data.actions[name]
+        bag = hero._channels(action)
+        f0, f1 = (int(x) for x in action.frame_range)
+        for j in range(TAIL_BONES):
+            bone = rig.data.bones[f"Tail_{j}"]
+            inv = bone.matrix_local.to_3x3().inverted()
+            yaw_axis = (inv @ up).normalized()
+            lift_axis = (inv @ side).normalized()
+            path = f'pose.bones["Tail_{j}"].rotation_quaternion'
+            curves = [bag.fcurves.new(path, index=i, group_name=f"Tail_{j}") for i in range(4)]
+            for f in range(f0, f1 + 1, 2):
+                t = (f - f0) / max(f1 - f0, 1)
+                a = math.radians(degrees) * (0.5 + 0.25 * j) * math.sin(math.tau * (cycles * t) - 0.7 * j)
+                q = Quaternion(yaw_axis, a) @ Quaternion(lift_axis, math.radians(-lift))
+                for i in range(4):
+                    curves[i].keyframe_points.insert(f, q[i])
+
+
 def tail_rig(rig):
     pts = [Vector(p) for p in TAIL_PATH]
     bpy.ops.object.select_all(action="DESELECT")
@@ -568,17 +595,24 @@ def petite_fille():
     lows.append(hero.make_part(tail_mesh("Tail"), None, skin, decimate=0.6, subdiv=1, bone="DEF-hips"))
 
     for s in (-1, 1):
-        wrap = hero.shell(body, "Wraps", lambda p, s=s: 0.46 < p.x * s < 0.72 and p.z > 1.3, lambda co: 0.011, cuts=(((s * 0.46, 0, 0), (s, 0, 0)), ((s * 0.715, 0, 0), (-s, 0, 0))))
-        lows.append(hero.make_part(wrap, lambda o: hero.folds(o, 0.004, 30, 4.0, seed=6.0, ridged=False), wrap_m, decimate=0.5))
+        wrap = hero.shell(body, "Wraps", lambda p, s=s: 0.43 < p.x * s < 0.72 and p.z > 1.3, lambda co: 0.012, cuts=(((s * 0.43, 0, 0), (s, 0, 0)), ((s * 0.715, 0, 0), (-s, 0, 0))))
+        lows.append(hero.make_part(wrap, lambda o: hero.folds(o, 0.004, 30, 4.0, seed=6.0, ridged=False), wrap_m, decimate=0.3))
+        lows[-1]["smooth"] = True
+        sleeve = hero.shell(body, "Sleeve", lambda p, s=s: 0.17 < p.x * s < 0.5 and p.z > 1.3, lambda co: 0.024 + 0.022 * max(0.0, min(1.0, (abs(co.x) - 0.3) / 0.18)), cuts=(((s * 0.17, 0, 0), (s, 0, 0)), ((s * 0.495, 0, 0), (-s, 0, 0))), smooth_iter=8)
+        hero.solidify(sleeve, 0.006)
+        lows.append(hero.make_part(sleeve, lambda o: hero.folds(o, 0.008, 12, 1.0, seed=5.0 + s), linen, decimate=0.18))
+        lows[-1]["smooth"] = True
         shin = hero.shell(body, "LegWraps", lambda p, s=s: 0.1 < p.z < 0.42 and p.x * s > 0, lambda co: 0.009, cuts=(((0, 0, 0.11), (0, 0, 1)), ((0, 0, 0.41), (0, 0, -1))))
         lows.append(hero.make_part(shin, lambda o: hero.folds(o, 0.004, 30, 0.25, seed=7.0, ridged=False), wrap_m, decimate=0.5))
     trousers = hero.shell(body, "Trousers", lambda p: 0.36 < p.z < 1.02, lambda co: 0.018 + 0.012 * max(0.0, 0.6 - co.z) / 0.24, cuts=(((0, 0, 0.37), (0, 0, 1)),), smooth_iter=12)
     hero.ragged_hem(trousers, 0.45, depth=0.08, amount=0.4, seed=3.0, freq=18.0)
     lows.append(hero.make_part(trousers, lambda o: hero.folds(o, 0.01, 11, 0.35), trouser_m, decimate=0.28))
+    lows[-1]["smooth"] = True
 
-    tunic = hero.shell(body, "Tunic", lambda p: 0.92 < p.z < 1.56 and abs(p.x) < 0.48 and not (p.z > 1.47 and abs(p.x) < 0.1), lambda co: 0.02, cuts=(((0.47, 0, 0), (-1, 0, 0)), ((-0.47, 0, 0), (1, 0, 0))), smooth_iter=18)
+    tunic = hero.shell(body, "Tunic", lambda p: 0.92 < p.z < 1.56 and abs(p.x) < 0.22 and not (p.z > 1.47 and abs(p.x) < 0.1), lambda co: 0.02, cuts=(((0.2, 0, 0), (-1, 0, 0)), ((-0.2, 0, 0), (1, 0, 0))), smooth_iter=18)
     hero.ragged_hem(tunic, 1.0, depth=0.04, amount=0.3, seed=8.0)
     lows.append(hero.make_part(tunic, lambda o: hero.folds(o, 0.012, 9, 0.4, seed=3.0), linen, decimate=0.22))
+    lows[-1]["smooth"] = True
     skirt = hero.draped_skirt("TunicSkirt", [(0, 0.012, 1.0, 0.18, 0.14), (0, 0.02, 0.86, 0.22, 0.175), (0, 0.025, 0.7, 0.25, 0.2), (0, 0.025, 0.56, 0.265, 0.21)], 0.66, [body], seed=21.0)
     lows.append(hero.make_part(skirt, lambda o: hero.folds(o, 0.012, 8, 0.3, seed=11.0), linen, decimate=0.14, subdiv=0))
     lows[-1]["skirt"] = True
@@ -587,12 +621,14 @@ def petite_fille():
     hero.ragged_hem(cowl, 1.36, depth=0.2, amount=0.6, seed=4.0, freq=13.0)
     hero.solidify(cowl, 0.01)
     lows.append(hero.make_part(cowl, lambda o: hero.folds(o, 0.014, 11, 0.6, seed=14.0), moss, decimate=0.2))
+    lows[-1]["smooth"] = True
     scarf = hero.loft("Scarf", [(0, 0.0, 1.6, 0.085, 0.085), (0, 0.004, 1.56, 0.1, 0.1), (0, 0.01, 1.51, 0.125, 0.115), (0, 0.015, 1.47, 0.15, 0.13)], seg=32)
     sub = scarf.modifiers.new("Sub", "SUBSURF")
     sub.levels = 1
     hero.apply_mods(scarf)
     hero.solidify(scarf, 0.01)
     lows.append(hero.make_part(scarf, lambda o: hero.folds(o, 0.012, 16, 1.8, seed=6.0), moss, decimate=0.2, subdiv=1))
+    lows[-1]["smooth"] = True
 
     lows.append(patch(body, "PatchTunic", (0.07, -0.1, 1.12), (0.06, 0.05), 0.026, patch_m, 1.0))
     lows.append(patch(body, "PatchKnee", (-0.09, -0.06, 0.56), (0.05, 0.05), 0.03, patch_g, 2.0))
@@ -623,8 +659,12 @@ def finish(rig, b, lows, visible):
     if any(o.get("skirt") for o in lows):
         hero.skirt_rig(rig)
     tail_rig(rig)
+    tail_sway(rig)
+    hero.twist_rig(rig)
+    hero.bake_twist()
     body = b["body"]
-    bands = hero.armbands(body)
+    hero.twist_weights(body, rig)
+    bands = hero.armbands(body, 0.05)
     ref = hero.copy_obj(body, "BodyRef")
     ref.hide_render = True
     body.hide_render = True
