@@ -23,6 +23,9 @@
 [ext_resource type="Script" path="res://audio/soundscape.gd" id="sound_script"]
 [ext_resource type="Resource" path="res://audio/audio_settings.tres" id="sound_settings"]
 
+[ext_resource type="Script" path="res://debug/debug_commands.gd" id="23"]
+[ext_resource type="PackedScene" path="res://debug/debug_panel.tscn" id="24"]
+
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
 [sub_resource type="Sky" id="sky"]
@@ -130,3 +133,10 @@ bus = &"Ambiance"
 
 [node name="StingerTimer" type="Timer" parent="Soundscape"]
 one_shot = true
+
+[node name="DebugCommands" type="Node" parent="." node_paths=PackedStringArray("cycle", "game_match")]
+script = ExtResource("23")
+cycle = NodePath("../DayNightCycle")
+game_match = NodePath("../Match")
+
+[node name="DebugPanel" parent="." instance=ExtResource("24")]

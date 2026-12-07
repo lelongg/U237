@@ -25,13 +25,10 @@ func use_power() -> bool:
 	if not can_use_power():
 		return false
 	var target: Character = _target()[0]
-	var carries := target.get_node_or_null("Carrier") != null
-	knowledge[String(target.name)] = carries
+	var found := _sense(target)
+	knowledge[String(target.name)] = found
 	probed_tonight = true
-	if carries:
-		revealed.emit("%s porte la Mue !" % target.display_name)
-	else:
-		revealed.emit("%s ne porte pas la Mue." % target.display_name)
+	revealed.emit(_verdict(target, found))
 	return true
 
 
@@ -42,6 +39,16 @@ func think_as_bot() -> void:
 
 func dump_extra() -> Dictionary:
 	return {"seer": {"knowledge": knowledge, "probed_tonight": probed_tonight}}
+
+
+func _sense(target: Character) -> bool:
+	return target.get_node_or_null("Carrier") != null
+
+
+func _verdict(target: Character, found: bool) -> String:
+	if found:
+		return "%s porte la Mue !" % target.display_name
+	return "%s ne porte pas la Mue." % target.display_name
 
 
 func _target() -> Array[Character]:

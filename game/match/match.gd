@@ -2,6 +2,7 @@ class_name Match
 extends Node
 
 signal notice(text: String)
+signal watch_shown(torches: Array[Vector2])
 
 const PLAYER_SCENE := preload("res://player/player.tscn")
 const BOT_SCENE := preload("res://bot/bot.tscn")
@@ -20,7 +21,16 @@ const ROLES := {
 		"script": preload("res://roles/hunter.gd"),
 		"intro": "Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
 	},
-	"little_girl": {"title": "Petite Fille"},
+	"little_girl":
+	{
+		"title": "Petite Fille",
+		"script": preload("res://roles/little_girl.gd"),
+		"intro":
+		(
+			"La nuit, cachez-vous près d'un étal, d'un tonneau ou d'une caisse (R) et épiez. "
+			+ "Si le Rongeur passe tout près, il vous trouve."
+		),
+	},
 	"apothecary":
 	{
 		"title": "Apothicaire",
@@ -31,7 +41,13 @@ const ROLES := {
 			+ "et une fois, empoisonnez quelqu'un la nuit (R)."
 		),
 	},
-	"bellringer": {"title": "Sonneur"},
+	"bellringer":
+	{
+		"title": "Sonneur",
+		"script": preload("res://roles/bellringer.gd"),
+		"intro":
+		"La nuit, montez guetter au beffroi (R) : vous voyez les torches dehors, pas les visages.",
+	},
 	"guard":
 	{
 		"title": "Garde",
@@ -39,7 +55,16 @@ const ROLES := {
 		"intro":
 		"La nuit, votre lanterne protège du Rongeur ceux qui restent dans son halo, mais pas vous.",
 	},
-	"miner": {"title": "Mineur"},
+	"miner":
+	{
+		"title": "Mineur",
+		"script": preload("res://roles/miner.gd"),
+		"intro":
+		(
+			"Une fois par nuit, mesurez la Lueur sur quelqu'un (R). "
+			+ "Le porteur en a, mais aussi qui a touché au minerai."
+		),
+	},
 }
 const GUARANTEED_ROLES := ["seer", "hunter"]
 const VILLAGER_ROLE := "villager"
@@ -77,7 +102,7 @@ const LOCAL_LABEL := "Vous"
 const BOT_NAMES := [
 	"Agnès", "Bastien", "Clémence", "Dimitri", "Eudes", "Fanny", "Gaspard", "Hortense", "Isaure"
 ]
-const NIGHT_GATHER_POINTS := [Vector3(0, 0, 5), Vector3(-10, 0, 10), Vector3(10, 0, -10)]
+const NIGHT_GATHER_POINTS := [Vector3(0, 0, 5), Vector3(-19, 0, 12), Vector3(22, 0, 12)]
 
 @export var bot_count := 5
 @export var rng_seed := 237
@@ -327,7 +352,7 @@ func _add_bot(i: int) -> void:
 	)
 	var brain := bot.get_node("BotBrain") as BotBrain
 	brain.rng.seed = rng.randi()
-	brain.waypoints = district.WAYPOINTS
+	brain.waypoints = district.waypoints
 	brain.night_waypoints = NIGHT_GATHER_POINTS
 
 
@@ -436,6 +461,10 @@ func _assign_role(character: Character, role_id: String) -> void:
 	role.revealed.connect(_on_role_revealed.bind(character))
 	if role is Hunter:
 		(role as Hunter).shot.connect(_on_hunter_shot.bind(character))
+	if role is LittleGirl:
+		(role as LittleGirl).discovered.connect(_on_girl_discovered.bind(character))
+	if role is Bellringer:
+		(role as Bellringer).watched.connect(_on_watched.bind(character))
 	if role is Apothecary:
 		(role as Apothecary).healed.connect(_on_healed)
 		(role as Apothecary).poisoned.connect(_on_poisoned)
@@ -490,6 +519,27 @@ func _on_healed(target: Character) -> void:
 
 func _on_poisoned(target: Character) -> void:
 	tell(target, "Vous avez été empoisonné.")
+
+
+func _on_girl_discovered(monster: Character, girl: Character) -> void:
+	tell(girl, "Le Rongeur vous a trouvée !")
+	tell(monster, "Vous avez débusqué %s de sa cachette." % girl.display_name)
+
+
+func _on_watched(torches: Array[Vector2], holder: Character) -> void:
+	if holder == player:
+		watch_shown.emit(torches)
+		return
+	var peer := human_peer(holder)
+	if peer != 0 and peer != multiplayer.get_unique_id():
+		_show_watch.rpc_id(peer, torches)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_watch(torches: Array) -> void:
+	var points: Array[Vector2] = []
+	points.assign(torches)
+	watch_shown.emit(points)
 
 
 func _on_hunter_shot(target: Character, hunter: Character) -> void:

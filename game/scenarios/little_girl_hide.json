@@ -1,0 +1,467 @@
+{
+  "name": "little_girl_hide",
+  "description": "Le joueur est la Petite Fille (tâches validées d'office). La nuit, près d'un tonneau, elle se cache : Bastien tout près ne la voit plus et elle ne peut plus bouger. Le Rongeur (Agnès) qui passe à 4 m ne la trouve pas ; à moins de 2 m il la débusque.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "little_girl"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "complete_all",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -20,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 201,
+      "do": "call",
+      "node": "Characters/Bot1/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 202,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        6.5,
+        1,
+        7.4
+      ]
+    },
+    {
+      "at": 203,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.14
+      ]
+    },
+    {
+      "at": 204,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 208,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 212,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 216,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 220,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 224,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 228,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 230,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": "Se cacher (R)"
+    },
+    {
+      "at": 230,
+      "do": "assert",
+      "key": "Player.little_girl.seen_by",
+      "gt": 0
+    },
+    {
+      "at": 231,
+      "do": "press",
+      "action": "power"
+    },
+    {
+      "at": 232,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 233,
+      "do": "release",
+      "action": "power"
+    },
+    {
+      "at": 236,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 240,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 244,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 245,
+      "do": "assert",
+      "key": "Player.little_girl.hiding",
+      "equals": true
+    },
+    {
+      "at": 245,
+      "do": "assert",
+      "key": "Player.little_girl.seen_by",
+      "equals": 0
+    },
+    {
+      "at": 245,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": "Sortir (R)"
+    },
+    {
+      "at": 246,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 248,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 252,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 256,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 260,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 264,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 268,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 272,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 276,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 280,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 280,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 284,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 285,
+      "do": "screenshot",
+      "name": "00_hidden"
+    },
+    {
+      "at": 285,
+      "do": "dump",
+      "name": "00_hidden"
+    },
+    {
+      "at": 285,
+      "do": "assert",
+      "key": "Player.position.2",
+      "lt": 7.5
+    },
+    {
+      "at": 285,
+      "do": "assert",
+      "key": "Player.position.2",
+      "gt": 7.2
+    },
+    {
+      "at": 288,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 292,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 296,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        4.6,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 445,
+      "do": "assert",
+      "key": "Bot1.form",
+      "equals": "monster"
+    },
+    {
+      "at": 450,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        3,
+        1,
+        4.5
+      ]
+    },
+    {
+      "at": 455,
+      "do": "assert",
+      "key": "Player.little_girl.hiding",
+      "equals": true
+    },
+    {
+      "at": 470,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        5.2,
+        1,
+        6.4
+      ]
+    },
+    {
+      "at": 474,
+      "do": "screenshot",
+      "name": "01_found"
+    },
+    {
+      "at": 474,
+      "do": "dump",
+      "name": "01_found"
+    },
+    {
+      "at": 474,
+      "do": "assert",
+      "key": "Player.little_girl.hiding",
+      "equals": false
+    },
+    {
+      "at": 480,
+      "do": "quit"
+    }
+  ]
+}

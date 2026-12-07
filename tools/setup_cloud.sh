@@ -17,6 +17,7 @@ if ! command -v godot >/dev/null || ! godot --version | grep -q "${GODOT_VERSION
 fi
 
 python3 -c "import bpy" 2>/dev/null || pip install --break-system-packages -q "bpy==${BPY_VERSION}"
+python3 -c "import shapely, matplotlib" 2>/dev/null || pip install --break-system-packages -q shapely matplotlib
 
 godot --version
 python3 -c "import bpy; print('bpy', bpy.app.version_string)"

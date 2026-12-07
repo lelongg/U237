@@ -395,9 +395,9 @@
       "node": "Characters/Bot2",
       "method": "teleport",
       "args": [
-        12,
+        13,
         1,
-        0
+        3.3
       ]
     },
     {
@@ -406,9 +406,9 @@
       "node": "Characters/Player",
       "method": "teleport",
       "args": [
-        13.2,
+        14.2,
         1,
-        0.4
+        3.7
       ]
     },
     {

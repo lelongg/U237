@@ -25,18 +25,22 @@ var _hud_push_left := 0.0
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
 @onready var soundscape: Soundscape = $Soundscape
+@onready var debug_commands: DebugCommands = $DebugCommands
+@onready var debug_panel: DebugPanel = $DebugPanel
 
 
 func _ready() -> void:
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
+	game_match.watch_shown.connect(hud.show_watch)
 	council.finished.connect(_on_council_finished)
 	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
 	council_panel.vote_requested.connect(_on_vote_requested)
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
+	debug_panel.command_requested.connect(debug_commands.request)
 
 
 func _process(delta: float) -> void:
@@ -53,6 +57,7 @@ func _process(delta: float) -> void:
 	hud.show_work(state.get("work", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
+	hud.show_clues_found(state.get("clues", 0))
 	var pending: Array[String] = []
 	pending.assign(state.get("pending", []))
 	task_board.highlighted = pending
@@ -75,6 +80,7 @@ func hud_state(character: Character) -> Dictionary:
 		state["power"] = role.power_label()
 	var tasks := task_board.summary(character)
 	var clues := clue_board.summary(character)
+	state["clues"] = clue_board.found_count(character)
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
 	state["work"] = not task_board.station_in_reach(character).is_empty()
 	state["pending"] = task_board.pending(character)
@@ -115,6 +121,7 @@ func _receive_hud(state: Dictionary) -> void:
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
 	soundscape.show_phase(phase)
+	get_tree().call_group(NightGate.GROUP, "set_night", phase == DayNightCycle.Phase.NIGHT)
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)

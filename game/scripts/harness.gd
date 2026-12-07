@@ -36,6 +36,10 @@ func _ready() -> void:
 	print("harness: scenario=%s steps=%d out=%s" % [_scenario_name, _steps.size(), _out_dir])
 
 
+func is_running() -> bool:
+	return not _scenario_name.is_empty()
+
+
 func _parse_user_args() -> Dictionary:
 	var result := {}
 	for arg in OS.get_cmdline_user_args():
