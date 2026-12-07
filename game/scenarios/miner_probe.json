@@ -34,6 +34,30 @@
       "at": 5,
       "do": "call",
       "node": "TaskBoard",
+      "method": "assign_tasks",
+      "args": [
+        "Bot3",
+        [
+          "cart"
+        ]
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "assign_tasks",
+      "args": [
+        "Bot4",
+        [
+          "well"
+        ]
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "TaskBoard",
       "method": "complete_all",
       "args": [
         "Bot3"
