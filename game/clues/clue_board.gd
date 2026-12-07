@@ -9,13 +9,6 @@ const MUD := "mud"
 const GLOW := "glow"
 const POISON := "poison"
 const FORCED := "forced"
-const LOOKS := {
-	BODY: [Vector3(1.2, 0.02, 1.2), Color(0.45, 0.05, 0.04), false],
-	MUD: [Vector3(0.45, 0.02, 0.6), Color(0.22, 0.16, 0.1), false],
-	GLOW: [Vector3(1.0, 0.03, 1.0), Color(0.55, 0.8, 1.0), true],
-	POISON: [Vector3(1.2, 0.02, 1.2), Color(0.45, 0.6, 0.1), true],
-	FORCED: [Vector3(1.6, 0.02, 0.5), Color(0.4, 0.36, 0.3), false],
-}
 const MOMENTS := ["en début de nuit", "au milieu de la nuit", "en fin de nuit"]
 const FLOOR_OFFSET := 0.88
 
@@ -31,6 +24,7 @@ var _clues: Array[Dictionary] = []
 var _last_mud := {}
 var _poisoners: Array[Apothecary] = []
 var _gates: Array[NightGate] = []
+var _unbuilt: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -57,6 +51,7 @@ func _physics_process(_delta: float) -> void:
 		if gate not in _gates:
 			_gates.append(gate)
 			gate.forced.connect(_on_gate_forced.bind(gate))
+	_build_decals()
 	_inspect()
 
 
@@ -85,6 +80,15 @@ func found_count(character: Character) -> int:
 	return _clues.filter(func(c: Dictionary) -> bool: return character in c["found_by"]).size()
 
 
+func place_at(kind: String, floor_spot: Vector3, heading := 0.0) -> void:
+	_add(
+		kind,
+		floor_spot + Vector3.UP * FLOOR_OFFSET,
+		"Indice posé à la main, %s." % _moment(),
+		heading
+	)
+
+
 func dump_state() -> Dictionary:
 	var state := {
 		"total": _clues.size(),
@@ -94,8 +98,10 @@ func dump_state() -> Dictionary:
 		GLOW: 0,
 		POISON: 0,
 		FORCED: 0,
+		"decals": 0,
 	}
 	for clue in _clues:
+		state["decals"] += 1 if clue["node"].has_node("Decals") else 0
 		state[clue["kind"]] += 1
 		state["found"] += clue["found_by"].size()
 	return state
@@ -142,41 +148,44 @@ func _on_form_changed(form: Character.Form, carrier: Carrier) -> void:
 
 func _drop_mud(carrier: Carrier) -> void:
 	var pos := carrier.character.global_position
-	if (_last_mud[carrier] as Vector3).distance_to(pos) < mud_spacing:
+	var last: Vector3 = _last_mud[carrier]
+	if last.distance_to(pos) < mud_spacing:
 		return
 	_last_mud[carrier] = pos
-	_add(MUD, pos, "Empreintes boueuses du Rongeur, %s." % _moment())
+	var motion := carrier.character.velocity
+	if last.is_finite():
+		motion = pos - last
+	var heading := atan2(-motion.x, -motion.z)
+	_add(MUD, pos, "Empreintes boueuses du Rongeur, %s." % _moment(), heading)
 
 
-func _add(kind: String, pos: Vector3, text: String) -> void:
+func _add(kind: String, pos: Vector3, text: String, heading := 0.0) -> void:
 	var spot := Vector3(pos.x, pos.y - FLOOR_OFFSET, pos.z)
-	_place(kind, spot, night, text)
+	_place(kind, spot, night, text, heading)
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
-		_place_remote.rpc(kind, spot, night)
+		_place_remote.rpc(kind, spot, night, heading)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _place_remote(kind: String, spot: Vector3, clue_night: int) -> void:
-	_place(kind, spot, clue_night, "")
+func _place_remote(kind: String, spot: Vector3, clue_night: int, heading: float) -> void:
+	_place(kind, spot, clue_night, "", heading)
 
 
-func _place(kind: String, spot: Vector3, clue_night: int, text: String) -> void:
-	var look: Array = LOOKS[kind]
-	var mesh := BoxMesh.new()
-	mesh.size = look[0]
-	var material := StandardMaterial3D.new()
-	material.albedo_color = look[1]
-	if look[2]:
-		material.emission_enabled = true
-		material.emission = look[1]
-		material.emission_energy_multiplier = 1.5
-	mesh.material = material
-	var marker := MeshInstance3D.new()
-	marker.mesh = mesh
-	add_child(marker)
+func _place(kind: String, spot: Vector3, clue_night: int, text: String, heading: float) -> void:
+	var marker := Node3D.new()
+	marker.name = kind.capitalize()
+	add_child(marker, true)
 	marker.global_position = spot
-	marker.rotation.y = spot.x * 1.7 + spot.z
+	_unbuilt.append({"kind": kind, "node": marker, "heading": heading})
 	_clues.append({"kind": kind, "node": marker, "text": text, "night": clue_night, "found_by": []})
+
+
+func _build_decals() -> void:
+	var space := get_world_3d().direct_space_state
+	for entry in _unbuilt:
+		if is_instance_valid(entry["node"]):
+			ClueDecals.build(entry["kind"], entry["node"], space, entry["heading"])
+	_unbuilt.clear()
 
 
 func _inspect() -> void:

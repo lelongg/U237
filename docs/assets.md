@@ -66,6 +66,13 @@
   Godot retire le suffixe `_Loop` des animations et les met en boucle (`Idle`, `Walk`, `Jog_Fwd`, `Death01`...).
   `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
   Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
+- Les indices (sang, boue, Lueur, bile, griffures) sont des décalques : `python3 tools/textures/clue_decals.py` écrit l'atlas
+  `game/assets/decals/clue_decals_{albedo,normal,rough}.png` (4 x 4 cases de 512 px, compressé VRAM avec mipmaps). Aucune bibliothèque CC0
+  n'a de décalques de sang ou d'empreintes de pattes : les formes sont générées (métaboules, bruit, gouttes radiales, coulures),
+  la boue prend la matière Poly Haven `brown_mud_02`. `game/clues/clue_decals.gd` pose des quads alpha (pas de nœud `Decal`, absent du
+  renderer Compatibility) au sol et sur le mur le plus proche par raycast sur le calque 1, réduits s'ils débordent d'une marche ou
+  d'un soubassement ; un maillage par indice. `decal_material.tres` est réutilisable pour la boue et les flaques du décor.
+  Galerie : scénario `clue_decals.json` (jour et nuit, plusieurs angles).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),

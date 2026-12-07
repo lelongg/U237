@@ -17,6 +17,7 @@ Downscaled to 512x512 from the 1k JPG files of:
 - grey_roof_tiles_02 https://polyhaven.com/a/grey_roof_tiles_02
 - ceramic_roof_01 https://polyhaven.com/a/ceramic_roof_01
 - cobblestone_floor_001 https://polyhaven.com/a/cobblestone_floor_001
+- brown_mud_02 https://polyhaven.com/a/brown_mud_02
 
 Skies (tools/blender/skies.py, tonemapped to game/assets/sky/): overcast_soil_puresky, kloppenheim_01_puresky, kloppenheim_07_puresky (HDRIs, CC0).
 
