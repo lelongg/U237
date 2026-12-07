@@ -90,6 +90,13 @@
   `Jog_Fwd` et `Death01` les sommets de tenue entrés dans le corps (peau visible traversée, accessoire enfoncé, pièce lâche
   qui traverse le pantalon) et écrit `clip_<clé>.json` (pires images et sommets) et `clip_<clé>.blend`. En jeu, `hero_springs.json`
   mesure à chaque image la distance entre les pans et les capsules des jambes (`AssetGallery.clearance`).
+  Contrôle des déformations : le même rapport compte les arêtes de tenue étirées (> 1,6x) ou écrasées (< 0,55x) par rapport
+  à la pose de repos (`stretch`, par pièce). Les pièces marquées `"smooth"` (gilet, col, pourpoint) ont leurs poids lissés après
+  le transfert (`smooth_skin`) : sinon un sommet saute de la colonne au bras et fait un éclat à l'épaule. Les avant-bras ont
+  un os de torsion (`DEF-forearm_twist`, `twist_rig`) qui reprend la rotation du poignet. Un accessoire long sur le dos
+  (`"span"`, le carquois) est pesé entre haut et bas de la colonne pour suivre la cambrure en course.
+  Bottes : tige tirée du corps, revers, sangles et boucles en anneaux ajustés à la jambe par lancer de rayons (`leg_band`),
+  semelle et talon séparés (`legs(..., sole_m=, buckle_m=)`).
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
