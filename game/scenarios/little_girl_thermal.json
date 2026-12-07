@@ -1,0 +1,269 @@
+{
+ "name": "little_girl_thermal",
+ "bots": 4,
+ "description": "Le joueur est la Petite Fille (tâches validées d'office), Agnès porte la Mue. La nuit, près d'un tonneau, elle se cache (R) : l'écran passe en vision thermique et elle voit à travers les maisons, à moins de 25 m, Agnès mutée en rouge vif, Bastien en orange et le corps de Clémence en bleu froid, sans nom. Bastien parti à plus de 25 m disparaît ; en sortant de sa cachette, la vision normale revient.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "little_girl"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    -20,
+    1,
+    -20
+   ]
+  },
+  {
+   "at": 201,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 202,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    2.42,
+    1,
+    27.59
+   ]
+  },
+  {
+   "at": 203,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 450,
+   "do": "assert",
+   "key": "Bot1.form",
+   "equals": "monster"
+  },
+  {
+   "at": 452,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6
+   ]
+  },
+  {
+   "at": 452,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    2,
+    1,
+    8
+   ]
+  },
+  {
+   "at": 452,
+   "do": "call",
+   "node": "Characters/Bot3",
+   "method": "teleport",
+   "args": [
+    -1.5,
+    1,
+    8.5
+   ]
+  },
+  {
+   "at": 454,
+   "do": "call",
+   "node": "Characters/Bot3",
+   "method": "die"
+  },
+  {
+   "at": 458,
+   "do": "assert",
+   "key": "ThermalVision.active",
+   "equals": false
+  },
+  {
+   "at": 458,
+   "do": "assert",
+   "key": "Bot1.thermal",
+   "equals": false
+  },
+  {
+   "at": 458,
+   "do": "screenshot",
+   "name": "00_avant"
+  },
+  {
+   "at": 460,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Se cacher (R)"
+  },
+  {
+   "at": 462,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 464,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 470,
+   "do": "assert",
+   "key": "Player.little_girl.hiding",
+   "equals": true
+  },
+  {
+   "at": 470,
+   "do": "assert",
+   "key": "ThermalVision.active",
+   "equals": true
+  },
+  {
+   "at": 470,
+   "do": "assert",
+   "key": "ThermalVision.shown.Bot1",
+   "equals": "hot"
+  },
+  {
+   "at": 470,
+   "do": "assert",
+   "key": "ThermalVision.shown.Bot2",
+   "equals": "warm"
+  },
+  {
+   "at": 470,
+   "do": "assert",
+   "key": "ThermalVision.shown.Bot3",
+   "equals": "cold"
+  },
+  {
+   "at": 470,
+   "do": "assert",
+   "key": "Bot1.thermal",
+   "equals": true
+  },
+  {
+   "at": 480,
+   "do": "screenshot",
+   "name": "01_vision_thermique"
+  },
+  {
+   "at": 480,
+   "do": "dump",
+   "name": "01_vision_thermique"
+  },
+  {
+   "at": 482,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    3,
+    1,
+    -30
+   ]
+  },
+  {
+   "at": 490,
+   "do": "assert",
+   "key": "Bot2.thermal",
+   "equals": false
+  },
+  {
+   "at": 492,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 494,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "Player.little_girl.hiding",
+   "equals": false
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "ThermalVision.active",
+   "equals": false
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "Bot1.thermal",
+   "equals": false
+  },
+  {
+   "at": 502,
+   "do": "quit"
+  }
+ ]
+}

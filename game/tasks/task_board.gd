@@ -18,7 +18,6 @@ const STATIONS := {
 	"woodpile": ["Fendre le bois", Vector3(4, 0, -19.8), 2],
 }
 const SHARED_STATIONS := ["cart", "well", "woodpile"]
-const LUEUR_STATIONS := ["miner", "apothecary", "cart"]
 const MINIGAME_STEPS := {
 	"miner": 6,
 	"apothecary": 6,
@@ -45,7 +44,6 @@ var highlighted: Array[String] = []
 var _stations := {}
 var _tasks := {}
 var _working := {}
-var _lueur: Array[Character] = []
 var _last_step := {}
 var _step_tokens := {}
 var _crews := {}
@@ -96,7 +94,6 @@ func _physics_process(delta: float) -> void:
 func deal(characters: Array[Character], seed_value: int) -> void:
 	_rng.seed = seed_value
 	_tasks.clear()
-	_lueur.clear()
 	var living := characters.filter(func(c: Character) -> bool: return c.alive)
 	for c: Character in living:
 		var role := c.get_node_or_null("Role") as Role
@@ -155,10 +152,6 @@ func minigame_state(character: Character) -> Dictionary:
 		"steps": [_steps_done(character, id), MINIGAME_STEPS[id]],
 		"alone": _stations[id].workers_needed > 1 and not _has_partner(character, id),
 	}
-
-
-func has_lueur(character: Character) -> bool:
-	return character in _lueur
 
 
 func station_in_reach(character: Character) -> String:
@@ -227,7 +220,6 @@ func complete_all(character_name: String) -> void:
 		if String(character.name) == character_name:
 			for id: String in _tasks[character]:
 				_tasks[character][id] = _duration(id)
-				_touch_lueur(character, id)
 			_charge(character)
 
 
@@ -276,7 +268,6 @@ func dump_state() -> Dictionary:
 			"pending": pending(character),
 			"done": _tasks[character].size() - pending(character).size(),
 			"charged": role != null and role.charged,
-			"lueur": has_lueur(character),
 		}
 	return state
 
@@ -285,7 +276,6 @@ func _advance(character: Character, id: String, delta: float) -> void:
 	var tasks: Dictionary = _tasks[character]
 	if tasks[id] >= _duration(id):
 		return
-	_touch_lueur(character, id)
 	tasks[id] += delta
 	if tasks[id] < _duration(id):
 		return
@@ -322,11 +312,6 @@ func _in_reach(character: Character, id: String) -> bool:
 	var offset := station_position(id) - character.global_position
 	offset.y = 0
 	return offset.length() <= work_radius
-
-
-func _touch_lueur(character: Character, id: String) -> void:
-	if id in LUEUR_STATIONS and character not in _lueur:
-		_lueur.append(character)
 
 
 func _charge(character: Character) -> void:
