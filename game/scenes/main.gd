@@ -19,6 +19,7 @@ var _hud_push_left := 0.0
 @onready var game_match: Match = $Match
 @onready var council: Council = $Council
 @onready var council_panel: CouncilPanel = $CouncilPanel
+@onready var council_chat: CouncilChat = $CouncilChat
 @onready var rules: GameRules = $GameRules
 @onready var roster: Roster = $Roster
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
@@ -37,8 +38,12 @@ func _ready() -> void:
 	council.finished.connect(_on_council_finished)
 	council.alarm_started.connect(_on_alarm_started)
 	council.alarm_raised.connect(_on_alarm_raised)
-	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
+	council_panel.bind(
+		council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"", council_chat
+	)
 	council_panel.vote_requested.connect(_on_vote_requested)
+	council_panel.accuse_requested.connect(council_chat.accuse)
+	council_panel.message_submitted.connect(council_chat.submit)
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
@@ -51,6 +56,7 @@ func _process(delta: float) -> void:
 		council_panel.local_id = game_match.player.name
 		var input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
 		lighting.set_underground(input != null and input.underground)
+		council_chat.local_id = game_match.player.name
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)

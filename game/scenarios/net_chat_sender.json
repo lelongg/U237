@@ -1,0 +1,14 @@
+{
+  "name": "net_chat_sender",
+  "description": "À lancer avec net_chat_reader.json et --server-scenario net_chat_server.json. Pendant le débat, ce client écrit au conseil ; le serveur relaie le message à tous.",
+  "steps": [
+    {"at": 1, "do": "wait_until", "key": "Network.connected", "equals": true, "timeout_s": 60},
+    {"at": 2, "do": "wait_until", "key": "Council.stage", "equals": "debate", "timeout_s": 180},
+    {"at": 3, "do": "call", "node": "CouncilChat", "method": "submit", "args": ["Le Rongeur est parmi nous"]},
+    {"at": 4, "do": "wait_until", "key": "CouncilChat.heard.Le Rongeur est parmi nous", "equals": 1, "timeout_s": 30},
+    {"at": 5, "do": "assert", "key": "CouncilChat.heard.Le Rongeur est parmi nous", "equals": 1},
+    {"at": 6, "do": "wait", "seconds": 8},
+    {"at": 7, "do": "screenshot", "name": "01_sender"},
+    {"at": 8, "do": "quit"}
+  ]
+}
