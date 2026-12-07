@@ -65,21 +65,41 @@ func summary(character: Character) -> String:
 	return "\n".join(lines)
 
 
+func reportable_body(character: Character) -> Dictionary:
+	for clue in _clues:
+		if clue["kind"] != BODY or clue.get("reported", true):
+			continue
+		var offset: Vector3 = clue["node"].global_position - character.global_position
+		offset.y = 0
+		if offset.length() <= inspect_radius:
+			return clue
+	return {}
+
+
+func mark_bodies_reported() -> void:
+	for clue in _clues:
+		clue["reported"] = true
+
+
 func dump_state() -> Dictionary:
-	var state := {"total": _clues.size(), "found": 0, BODY: 0, MUD: 0, GLOW: 0}
+	var state := {"total": _clues.size(), "found": 0, "unreported": 0, BODY: 0, MUD: 0, GLOW: 0}
 	for clue in _clues:
 		state[clue["kind"]] += 1
+		if not clue.get("reported", true):
+			state["unreported"] += 1
 		state["found"] += clue["found_by"].size()
 	return state
 
 
 func _on_killed(victim: Character) -> void:
 	var title := victim.role_title if victim.role_title else "?"
-	_add(
+	var clue := _add(
 		BODY,
 		victim.global_position,
 		"Le Rongeur a tué %s (%s) ici, %s." % [victim.display_name, title, _moment()]
 	)
+	clue["victim"] = victim.display_name
+	clue["reported"] = false
 
 
 func _on_form_changed(form: Character.Form, carrier: Carrier) -> void:
@@ -103,11 +123,12 @@ func _drop_mud(carrier: Carrier) -> void:
 	_add(MUD, pos, "Empreintes boueuses du Rongeur, %s." % _moment())
 
 
-func _add(kind: String, pos: Vector3, text: String) -> void:
+func _add(kind: String, pos: Vector3, text: String) -> Dictionary:
 	var spot := Vector3(pos.x, pos.y - FLOOR_OFFSET, pos.z)
-	_place(kind, spot, night, text)
+	var clue := _place(kind, spot, night, text)
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		_place_remote.rpc(kind, spot, night)
+	return clue
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -115,7 +136,7 @@ func _place_remote(kind: String, spot: Vector3, clue_night: int) -> void:
 	_place(kind, spot, clue_night, "")
 
 
-func _place(kind: String, spot: Vector3, clue_night: int, text: String) -> void:
+func _place(kind: String, spot: Vector3, clue_night: int, text: String) -> Dictionary:
 	var look: Array = LOOKS[kind]
 	var mesh := BoxMesh.new()
 	mesh.size = look[0]
@@ -131,7 +152,9 @@ func _place(kind: String, spot: Vector3, clue_night: int, text: String) -> void:
 	add_child(marker)
 	marker.global_position = spot
 	marker.rotation.y = spot.x * 1.7 + spot.z
-	_clues.append({"kind": kind, "node": marker, "text": text, "night": clue_night, "found_by": []})
+	var clue := {"kind": kind, "node": marker, "text": text, "night": clue_night, "found_by": []}
+	_clues.append(clue)
+	return clue
 
 
 func _inspect() -> void:

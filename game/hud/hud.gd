@@ -18,6 +18,7 @@ var _notice_tween: Tween
 @onready var attack_button: Button = %AttackButton
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
+@onready var alarm_button: Button = %AlarmButton
 @onready var tasks_label: Label = %TasksLabel
 
 
@@ -27,10 +28,12 @@ func _ready() -> void:
 	mutate_button.pressed.connect(_press_action.bind(&"mutate"))
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
 	power_button.pressed.connect(_press_action.bind(&"power"))
+	alarm_button.pressed.connect(_press_action.bind(&"alarm"))
 	work_button.button_down.connect(Input.action_press.bind(&"work"))
 	work_button.button_up.connect(Input.action_release.bind(&"work"))
 	show_work(false)
 	show_power("")
+	show_alarm("")
 	show_actions("", false)
 
 
@@ -64,6 +67,11 @@ func show_power(text: String) -> void:
 	power_button.text = text
 
 
+func show_alarm(text: String) -> void:
+	alarm_button.visible = not text.is_empty()
+	alarm_button.text = text
+
+
 func show_tasks(text: String) -> void:
 	tasks_label.text = text
 
@@ -79,6 +87,7 @@ func dump_state() -> Dictionary:
 		"attack_button": attack_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
+		"alarm_button": alarm_button.text if alarm_button.visible else "",
 		"tasks": tasks_label.text,
 		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
 	}
