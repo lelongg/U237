@@ -18,7 +18,7 @@ const PAGES := [
 		(
 			"Le porteur de la Mue peut se changer en Rongeur à l'abri des regards et dévorer quelqu'un. "
 			+ "Restez près des feux et des autres. Les rôles à pouvoir agissent : "
-			+ "la Voyante sonde, le Chasseur tire."
+			+ "le Prêcheur sonde, le Chasseur tire."
 		),
 	},
 	{

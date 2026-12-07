@@ -1,6 +1,6 @@
 {
  "name": "hero_petite_fille",
- "description": "Petite Fille modernisée (kobolde, tête sculptée, capuche verte, queue sur ressorts) : face, 3/4, profil, dos, visage, jour et nuit, en marche et en course.",
+ "description": "Roublard modernisé (kobolde, tête sculptée, capuche verte, queue sur ressorts) : face, 3/4, profil, dos, visage, jour et nuit, en marche et en course.",
  "scene": "res://gallery/asset_gallery.tscn",
  "steps": [
   {
@@ -9,7 +9,7 @@
    "node": ".",
    "method": "solo",
    "args": [
-    "Petite Fille"
+    "Roublard"
    ]
   },
   {
@@ -19,7 +19,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     0,
     2.4,
     -0.4
@@ -37,7 +37,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     40,
     2.4,
     -0.4
@@ -55,7 +55,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     90,
     2.4,
     -0.4
@@ -73,7 +73,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     180,
     2.4,
     -0.4
@@ -91,7 +91,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     25,
     0.9,
     0.05
@@ -109,7 +109,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Petite Fille",
+    "Roublard",
     0,
     2.4,
     -0.4
@@ -127,7 +127,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Petite Fille",
+    "Roublard",
     40,
     2.4,
     -0.4
@@ -145,7 +145,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Petite Fille",
+    "Roublard",
     90,
     2.4,
     -0.4
@@ -163,7 +163,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Petite Fille",
+    "Roublard",
     180,
     2.4,
     -0.4
@@ -181,7 +181,7 @@
    "method": "show_member",
    "args": [
     "night",
-    "Petite Fille",
+    "Roublard",
     25,
     0.9,
     0.05
@@ -209,7 +209,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     40,
     2.4,
     -0.4
@@ -227,7 +227,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     100,
     2.4,
     -0.4
@@ -255,7 +255,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     90,
     2.4,
     -0.4
@@ -273,7 +273,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     15,
     0.9,
     -0.42
@@ -291,7 +291,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     150,
     1.1,
     -0.3
@@ -309,7 +309,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     60,
     0.8,
     -0.82
@@ -337,7 +337,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     60,
     2.0,
     -0.7
@@ -364,7 +364,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     150,
     2.0,
     -0.4
@@ -401,7 +401,7 @@
    "method": "show_member",
    "args": [
     "day",
-    "Petite Fille",
+    "Roublard",
     150,
     2.0,
     -0.4
@@ -436,7 +436,7 @@
   {
    "at": 606,
    "do": "assert",
-   "key": "AssetGallery.detail.Petite Fille",
+   "key": "AssetGallery.detail.Roublard",
    "equals": true
   },
   {
