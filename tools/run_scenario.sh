@@ -28,7 +28,7 @@ SCENE=()
 SCENE_PATH="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("scene", ""))' "$SCENARIO")"
 [ -n "$SCENE_PATH" ] && SCENE=("$SCENE_PATH")
 LOBBY="$(python3 -c 'import json, sys; print(int(json.load(open(sys.argv[1])).get("lobby", False)))' "$SCENARIO")"
-[ "$LOBBY" = 0 ] && [[ " ${EXTRA[*]-} " != *" --join="* ]] && EXTRA+=(--autostart=1)
+[ "$LOBBY" = 0 ] && EXTRA+=(--autostart=1)
 REALTIME="$(python3 -c 'import json, sys; print(int(json.load(open(sys.argv[1])).get("realtime", False)))' "$SCENARIO")"
 OUT="$ROOT/out/$NAME"
 rm -rf "$OUT"; mkdir -p "$OUT"
