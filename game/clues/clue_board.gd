@@ -1,7 +1,7 @@
 class_name ClueBoard
 extends Node3D
 
-signal notice(text: String)
+signal character_notice(character: Character, text: String)
 
 const GROUP := &"clue_board"
 const BODY := "body"
@@ -20,7 +20,6 @@ const FLOOR_OFFSET := 0.88
 @export var inspect_radius := 2.5
 @export var nights_kept := 2
 
-var local_character: Character
 var night := 0
 var dark := false
 
@@ -56,8 +55,8 @@ func set_phase(phase: DayNightCycle.Phase, day: int) -> void:
 			_clues.erase(clue)
 
 
-func summary() -> String:
-	var found := _clues.filter(func(c: Dictionary) -> bool: return c["found"])
+func summary(character: Character) -> String:
+	var found := _clues.filter(func(c: Dictionary) -> bool: return character in c["found_by"])
 	if found.is_empty():
 		return ""
 	var lines: PackedStringArray = ["Indices trouvés"]
@@ -70,7 +69,7 @@ func dump_state() -> Dictionary:
 	var state := {"total": _clues.size(), "found": 0, BODY: 0, MUD: 0, GLOW: 0}
 	for clue in _clues:
 		state[clue["kind"]] += 1
-		state["found"] += 1 if clue["found"] else 0
+		state["found"] += clue["found_by"].size()
 	return state
 
 
@@ -105,6 +104,18 @@ func _drop_mud(carrier: Carrier) -> void:
 
 
 func _add(kind: String, pos: Vector3, text: String) -> void:
+	var spot := Vector3(pos.x, pos.y - FLOOR_OFFSET, pos.z)
+	_place(kind, spot, night, text)
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		_place_remote.rpc(kind, spot, night)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _place_remote(kind: String, spot: Vector3, clue_night: int) -> void:
+	_place(kind, spot, clue_night, "")
+
+
+func _place(kind: String, spot: Vector3, clue_night: int, text: String) -> void:
 	var look: Array = LOOKS[kind]
 	var mesh := BoxMesh.new()
 	mesh.size = look[0]
@@ -118,22 +129,26 @@ func _add(kind: String, pos: Vector3, text: String) -> void:
 	var marker := MeshInstance3D.new()
 	marker.mesh = mesh
 	add_child(marker)
-	marker.global_position = Vector3(pos.x, pos.y - FLOOR_OFFSET, pos.z)
-	marker.rotation.y = pos.x * 1.7 + pos.z
-	_clues.append({"kind": kind, "node": marker, "text": text, "night": night, "found": false})
+	marker.global_position = spot
+	marker.rotation.y = spot.x * 1.7 + spot.z
+	_clues.append({"kind": kind, "node": marker, "text": text, "night": clue_night, "found_by": []})
 
 
 func _inspect() -> void:
-	if dark or local_character == null or not local_character.alive:
+	if dark or not multiplayer.is_server():
 		return
-	for clue in _clues:
-		if clue["found"]:
+	for node in get_tree().get_nodes_in_group(Character.GROUP):
+		var looker := node as Character
+		if not looker.alive or not looker.has_node("PlayerInput"):
 			continue
-		var offset: Vector3 = clue["node"].global_position - local_character.global_position
-		offset.y = 0
-		if offset.length() <= inspect_radius:
-			clue["found"] = true
-			notice.emit("Indice : " + clue["text"])
+		for clue in _clues:
+			if looker in clue["found_by"]:
+				continue
+			var offset: Vector3 = clue["node"].global_position - looker.global_position
+			offset.y = 0
+			if offset.length() <= inspect_radius:
+				clue["found_by"].append(looker)
+				character_notice.emit(looker, "Indice : " + clue["text"])
 
 
 func _moment() -> String:

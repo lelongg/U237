@@ -7,6 +7,7 @@ var _scenario_name := ""
 var _failures: Array = []
 var _events: Array = []
 var _active := false
+var _wait_started_ms := -1
 
 
 func _ready() -> void:
@@ -43,6 +44,8 @@ func _process(_delta: float) -> void:
 	if not _active:
 		return
 	while not _steps.is_empty() and int(_steps[0]["at"]) <= _frame:
+		if _steps[0]["do"] in ["wait_until", "wait"] and not _wait_over(_steps[0]):
+			return
 		await _run_step(_steps.pop_front())
 		if not _active:
 			return
@@ -82,8 +85,10 @@ func _run_step(step: Dictionary) -> void:
 			var f := FileAccess.open(file, FileAccess.WRITE)
 			f.store_string(JSON.stringify(collect_state(), "  "))
 			_events.append({"frame": _frame, "dump": file})
-		"assert":
+		"assert", "wait_until":
 			_check(step)
+		"wait":
+			pass
 		"quit":
 			_finish()
 		_:
@@ -112,6 +117,29 @@ func _lookup(state: Dictionary, key: String):
 		else:
 			return null
 	return cur
+
+
+func _wait_over(step: Dictionary) -> bool:
+	if _wait_started_ms < 0:
+		_wait_started_ms = Time.get_ticks_msec()
+	var limit_ms := float(step.get("timeout_s", step.get("seconds", 60.0))) * 1000.0
+	var timed_out: bool = Time.get_ticks_msec() - _wait_started_ms > limit_ms
+	if timed_out or (step["do"] == "wait_until" and _holds(step)):
+		_wait_started_ms = -1
+		return true
+	return false
+
+
+func _holds(step: Dictionary) -> bool:
+	var value = _lookup(collect_state(), step["key"])
+	var ok := true
+	if step.has("equals"):
+		ok = value == step["equals"]
+	if step.has("lt"):
+		ok = ok and value != null and float(value) < float(step["lt"])
+	if step.has("gt"):
+		ok = ok and value != null and float(value) > float(step["gt"])
+	return ok
 
 
 func _check(step: Dictionary) -> void:

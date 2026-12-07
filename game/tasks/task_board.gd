@@ -1,7 +1,7 @@
 class_name TaskBoard
 extends Node3D
 
-signal notice(text: String)
+signal character_notice(character: Character, text: String)
 
 const GROUP := &"task_board"
 const STATIONS := {
@@ -25,7 +25,7 @@ const SHARED_STATIONS := ["cart", "well", "woodpile"]
 @export var work_radius := 1.8
 
 var day := false
-var local_character: Character
+var highlighted: Array[String] = []
 
 var _stations := {}
 var _tasks := {}
@@ -47,6 +47,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	for gone in _tasks.keys().filter(func(c: Variant) -> bool: return not is_instance_valid(c)):
+		_tasks.erase(gone)
 	var by_station := {}
 	for character: Character in _working:
 		var id: String = _working[character]
@@ -174,7 +176,10 @@ func move_to_task(character_name: String, index: int, with_partner := false) -> 
 
 func dump_state() -> Dictionary:
 	var state := {"day": day, "stations": _stations.size()}
-	for character: Character in _tasks:
+	for key: Variant in _tasks:
+		if not is_instance_valid(key):
+			continue
+		var character := key as Character
 		var role := character.get_node_or_null("Role") as Role
 		state[String(character.name)] = {
 			"pending": pending(character),
@@ -191,8 +196,7 @@ func _advance(character: Character, id: String, delta: float) -> void:
 	tasks[id] += delta
 	if tasks[id] < _duration(id):
 		return
-	if character == local_character:
-		notice.emit("Tâche terminée : %s" % _stations[id].title)
+	character_notice.emit(character, "Tâche terminée : %s" % _stations[id].title)
 	if pending(character).is_empty():
 		_charge(character)
 
@@ -201,8 +205,7 @@ func _charge(character: Character) -> void:
 	var role := character.get_node_or_null("Role") as Role
 	if role:
 		role.charged = true
-	if character == local_character:
-		notice.emit("Tâches finies : votre pouvoir est chargé pour la nuit.")
+	character_notice.emit(character, "Tâches finies : votre pouvoir est chargé pour la nuit.")
 
 
 func _duration(id: String) -> float:
@@ -210,6 +213,5 @@ func _duration(id: String) -> float:
 
 
 func _refresh_highlights() -> void:
-	var mine := pending(local_character) if local_character else ([] as Array[String])
 	for id: String in _stations:
-		_stations[id].highlight(day and id in mine)
+		_stations[id].highlight(day and id in highlighted)

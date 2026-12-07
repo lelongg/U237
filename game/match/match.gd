@@ -68,6 +68,8 @@ var carrier: Carrier
 var player: Character
 
 var _player_slots := {}
+var _dealt := false
+var _notices := 0
 var _spawn_points := {}
 
 
@@ -90,12 +92,22 @@ func _ready() -> void:
 	roster.player_eliminated.connect(_on_player_eliminated)
 	_deal_roles(all)
 	_assign_carrier(all[rng.randi() % all.size()])
-	_announce_player_role()
+	for c in _humans():
+		_announce_role(c)
+	_dealt = true
 
 
 func force_carrier(character_name: String) -> void:
 	_assign_carrier(characters.get_node(character_name) as Character)
-	_announce_player_role()
+	for c in _humans():
+		_announce_role(c)
+
+
+func force_carrier_on_human() -> void:
+	var people := _humans()
+	if not people.is_empty():
+		_assign_carrier(people[0])
+		_announce_role(people[0])
 
 
 func force_role(character_name: String, role_id: String) -> void:
@@ -107,7 +119,7 @@ func force_role(character_name: String, role_id: String) -> void:
 		if c != target and existing and existing.role_id == role_id:
 			_assign_role(c, previous_id)
 	_assign_role(target, role_id)
-	_announce_player_role()
+	_announce_role(target)
 
 
 func player_role() -> Role:
@@ -122,10 +134,12 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 		carrier.night = true
 	elif carrier.night:
 		carrier.end_night()
-		if carrier.exposed_at_dawn and is_player_carrier():
-			_announce("L'aube vous a surpris en Rongeur !")
-		elif carrier.exposed_at_dawn:
-			_announce("L'aube a surpris %s en Rongeur !" % carrier.character.display_name)
+		if carrier.exposed_at_dawn:
+			for c in _humans():
+				if c == carrier.character:
+					tell(c, "L'aube vous a surpris en Rongeur !")
+				else:
+					tell(c, "L'aube a surpris %s en Rongeur !" % carrier.character.display_name)
 	for c in _characters():
 		var brain := c.get_node_or_null("BotBrain") as BotBrain
 		if brain:
@@ -133,8 +147,33 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 		var role := c.get_node_or_null("Role") as Role
 		if role:
 			role.set_night(night)
-	if night and is_player_carrier():
-		_announce("La nuit tombe. Cachez-vous pour muer (F).")
+	if night:
+		tell(carrier.character, "La nuit tombe. Cachez-vous pour muer (F).")
+
+
+func tell(character: Character, text: String) -> void:
+	if character == null:
+		return
+	if character == player:
+		notice.emit.call_deferred(text)
+		return
+	var input := character.get_node_or_null("PlayerInput")
+	if input and input.get_multiplayer_authority() != multiplayer.get_unique_id():
+		_show_notice.rpc_id(input.get_multiplayer_authority(), text)
+
+
+func tell_everyone(text: String) -> void:
+	for c in _humans():
+		tell(c, text)
+
+
+func human_peer(character: Character) -> int:
+	var input := character.get_node_or_null("PlayerInput")
+	return input.get_multiplayer_authority() if input else 0
+
+
+func humans() -> Array[Character]:
+	return _humans()
 
 
 func living_characters() -> Array[Character]:
@@ -171,6 +210,15 @@ func dump_state() -> Dictionary:
 		"roles": roles,
 		"roles_dealt": roles.size(),
 		"carrier_has_role": carrier != null and carrier.character.has_node("Role"),
+		"carrier_state": Carrier.STATE_NAMES[carrier.state] if carrier else "",
+		"notices": _notices,
+		"local":
+		{
+			"role": player.role_title if player else "",
+			"has_role": player != null and not player.role_title.is_empty(),
+			"form": "monster" if player and player.form == Character.Form.MONSTER else "human",
+			"alive": player != null and player.alive,
+		},
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
 		"traces_visible": Carrier.traces_visible,
 		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
@@ -186,19 +234,24 @@ func _add_player(peer: int) -> void:
 	_player_slots[peer] = slot
 	var side := 1 if slot % 2 else -1
 	var pos := PLAYER_SPAWN + Vector3.RIGHT * side * ceili(slot / 2.0) * PLAYER_SPACING
-	(
-		spawner
-		. spawn(
-			{
-				"bot": false,
-				"name": "Player" if peer == HOST_PEER else "Player%d" % peer,
-				"peer": peer,
-				"label": "Joueur %d" % (slot + 1),
-				"color": PALETTE[slot % PALETTE.size()],
-				"position": pos,
-			}
+	var joined := (
+		(
+			spawner
+			. spawn(
+				{
+					"bot": false,
+					"name": "Player" if peer == HOST_PEER else "Player%d" % peer,
+					"peer": peer,
+					"label": "Joueur %d" % (slot + 1),
+					"color": PALETTE[slot % PALETTE.size()],
+					"position": pos,
+				}
+			)
 		)
+		as Character
 	)
+	if _dealt:
+		_join_late(joined)
 
 
 func _remove_player(peer: int) -> void:
@@ -211,8 +264,7 @@ func _remove_player(peer: int) -> void:
 		if carrier.character == node:
 			var others := _characters().filter(func(c: Character) -> bool: return c != node)
 			_assign_carrier(others[rng.randi() % others.size()])
-			if is_player_carrier():
-				_announce_player_role()
+			_announce_role(carrier.character)
 	roster.eliminate(node.name, &"left")
 	node.queue_free()
 
@@ -250,7 +302,6 @@ func _spawn_character(data: Dictionary) -> Node:
 		if data["peer"] == multiplayer.get_unique_id():
 			character.display_name = LOCAL_LABEL
 			player = character
-			player.died.connect(_on_player_died)
 	_spawn_points[character.name] = character.position
 	return character
 
@@ -301,20 +352,32 @@ func _deal_roles(all: Array[Character]) -> void:
 		_assign_role(c, VILLAGER_ROLE)
 
 
-func _announce_player_role() -> void:
-	if player == null:
+func _join_late(character: Character) -> void:
+	roster.add_player(character.name, character.display_name, Roster.Team.VILLAGE, false)
+	character.died.connect(roster.eliminate.bind(character.name, &"attack"))
+	var taken := _characters().map(
+		func(c: Character) -> String:
+			return c.get_node("Role").role_id if c.has_node("Role") else ""
+	)
+	var free_roles: Array = ROLES.keys().filter(func(id: String) -> bool: return id not in taken)
+	_assign_role(character, free_roles[0] if not free_roles.is_empty() else VILLAGER_ROLE)
+	_announce_role(character)
+
+
+func _announce_role(character: Character) -> void:
+	if character == null or not character.has_node("PlayerInput"):
 		return
-	var role := player_role()
+	var role := character.get_node_or_null("Role") as Role
 	var title := role.title if role else VILLAGER_TITLE
 	var intro: String = ROLES.get(role.role_id if role else "", {}).get("intro", "")
 	var text := "Votre rôle : %s." % title
-	if is_player_carrier():
+	if carrier and carrier.character == character:
 		text += " " + CARRIER_INTRO
 	elif intro:
 		text += " " + intro
 	else:
 		text += " Survivez et démasquez le porteur de la Mue."
-	_announce(text)
+	tell(character, text)
 
 
 func _assign_role(character: Character, role_id: String) -> void:
@@ -344,6 +407,10 @@ func _remove_role(character: Character) -> void:
 	Carrier.traces_visible = player_role() is Hunter
 
 
+func _humans() -> Array[Character]:
+	return _characters().filter(func(c: Character) -> bool: return c.has_node("PlayerInput"))
+
+
 func _characters() -> Array[Character]:
 	var result: Array[Character] = []
 	for c in characters.get_children():
@@ -353,32 +420,27 @@ func _characters() -> Array[Character]:
 
 
 func _on_carrier_witnessed(witness: Character) -> void:
-	if witness == player:
-		_announce("Vous avez vu %s muer !" % carrier.character.display_name)
-	elif is_player_carrier():
-		_announce("%s vous a vu muer !" % witness.display_name)
+	tell(witness, "Vous avez vu %s muer !" % carrier.character.display_name)
+	tell(carrier.character, "%s vous a vu muer !" % witness.display_name)
 
 
 func _on_carrier_killed(victim: Character) -> void:
-	if is_player_carrier():
-		_announce("Vous avez tué %s." % victim.display_name)
+	tell(carrier.character, "Vous avez tué %s." % victim.display_name)
+	tell(victim, "Le Rongeur vous a tué.")
 
 
 func _on_role_revealed(text: String, holder: Character) -> void:
-	if holder == player:
-		_announce(text)
+	tell(holder, text)
 
 
 func _on_hunter_shot(target: Character) -> void:
-	_announce("Un coup de feu ! Le Rongeur est abattu : c'était %s." % target.display_name)
+	tell_everyone("Un coup de feu ! Le Rongeur est abattu : c'était %s." % target.display_name)
 
 
-func _on_player_died() -> void:
-	_announce("Le Rongeur vous a tué.")
-
-
-func _announce(text: String) -> void:
-	notice.emit.call_deferred(text)
+@rpc("authority", "call_remote", "reliable")
+func _show_notice(text: String) -> void:
+	_notices += 1
+	notice.emit(text)
 
 
 func _on_player_eliminated(id: StringName, cause: StringName) -> void:

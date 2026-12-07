@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <client_scenario.json>... [--renderer forward_plus|gl_compatibility] [--video] [--fps N] [--latency ONE_WAY_MS[:JITTER_MS]]" >&2; exit 2; }
+usage() { echo "usage: $0 <client_scenario.json>... [--server-scenario server.json] [--renderer forward_plus|gl_compatibility] [--video] [--fps N] [--latency ONE_WAY_MS[:JITTER_MS]]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -9,11 +9,17 @@ PORT="${NET_PORT:-8910}"
 SCENARIOS=()
 OPTS=()
 LATENCY=""
+SERVER_SCENARIO=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --video) OPTS+=(--video) ;;
     --renderer) OPTS+=(--renderer "$2"); shift ;;
     --latency) LATENCY="$2"; shift ;;
+    --server-scenario)
+      SERVER_NAME="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("name", ""))' "$2")"
+      mkdir -p "$ROOT/out/$SERVER_NAME"
+      SERVER_SCENARIO=(--scenario="$(realpath "$2")" --out="$ROOT/out/$SERVER_NAME")
+      shift ;;
     --fps) OPTS+=(--fps "$2"); shift ;;
     *.json) SCENARIOS+=("$1") ;;
     *) usage ;;
@@ -25,7 +31,7 @@ mkdir -p "$ROOT/out"
 godot --headless --path "$ROOT/game" --import >/dev/null 2>&1
 touch "$ROOT/game/.godot"
 SERVER_LOG="$ROOT/out/net_server.log"
-godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" >"$SERVER_LOG" 2>&1 &
+godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" "${SERVER_SCENARIO[@]}" >"$SERVER_LOG" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 for _ in $(seq 50); do

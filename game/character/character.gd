@@ -26,8 +26,16 @@ var facing := 0.0:
 			visual.rotation.y = value
 var gaze := Vector3.ZERO
 var frozen := false
-var alive := true
-var form := Form.HUMAN
+var alive := true:
+	set(value):
+		alive = value
+		if is_node_ready() and not value:
+			_show_corpse()
+var form := Form.HUMAN:
+	set(value):
+		form = value
+		if is_node_ready():
+			_show_form()
 var color := Color.WHITE:
 	set(value):
 		color = value
@@ -60,7 +68,9 @@ func _ready() -> void:
 	add_to_group("dumpable")
 	add_to_group(GROUP)
 	_update_label()
-	monster_visual.visible = false
+	_show_form()
+	if not alive:
+		_show_corpse()
 	_apply_color()
 	if Network.is_online():
 		_setup_netcode()
@@ -108,20 +118,12 @@ func face(point: Vector3) -> void:
 
 func set_form(new_form: Form) -> void:
 	form = new_form
-	human_visual.visible = form == Form.HUMAN
-	monster_visual.visible = form == Form.MONSTER
-	name_label.visible = form == Form.HUMAN
 
 
 func die() -> void:
 	if not alive:
 		return
 	alive = false
-	set_form(Form.HUMAN)
-	set_color(CORPSE_COLOR)
-	visual.rotation.x = -PI / 2
-	visual.position.y = -0.5
-	collision_layer = 0
 	died.emit()
 
 
@@ -201,13 +203,29 @@ func _setup_netcode() -> void:
 	rollback.enable_input_broadcast = false
 	rollback.state_properties = [":position", ":velocity", ":facing"]
 	if input:
-		rollback.input_properties = ["PlayerInput:direction", "PlayerInput:gaze"]
+		rollback.input_properties = [
+			"PlayerInput:direction", "PlayerInput:gaze", "PlayerInput:working"
+		]
 	add_child(rollback)
 	var interpolator := TickInterpolator.new()
 	interpolator.name = "TickInterpolator"
 	interpolator.root = self
 	interpolator.properties = [":position", ":facing"]
 	add_child(interpolator)
+
+
+func _show_form() -> void:
+	human_visual.visible = form == Form.HUMAN
+	monster_visual.visible = form == Form.MONSTER
+	name_label.visible = form == Form.HUMAN
+
+
+func _show_corpse() -> void:
+	form = Form.HUMAN
+	set_color(CORPSE_COLOR)
+	visual.rotation.x = -PI / 2
+	visual.position.y = -0.5
+	collision_layer = 0
 
 
 func _apply_color() -> void:

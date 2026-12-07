@@ -1,0 +1,117 @@
+{
+  "name": "net_sync_client",
+  "description": "Client du test de synchro (#24) : reçoit son rôle et son annonce du serveur, voit le bouton Muer quand le serveur le fait porteur la nuit, mue par RPC, voit sa forme de Rongeur répliquée, suit les phases du serveur et reçoit ses tâches du jour 2.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Hud.mutate_button",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "night"
+    },
+    {
+      "at": 3,
+      "do": "screenshot",
+      "name": "01_carrier_at_night"
+    },
+    {
+      "at": 4,
+      "do": "press",
+      "action": "mutate"
+    },
+    {
+      "at": 8,
+      "do": "release",
+      "action": "mutate"
+    },
+    {
+      "at": 9,
+      "do": "wait_until",
+      "key": "Match.local.form",
+      "equals": "monster",
+      "timeout_s": 120
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Match.local.form",
+      "equals": "monster"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Hud.attack_button",
+      "equals": true
+    },
+    {
+      "at": 10,
+      "do": "screenshot",
+      "name": "02_monster"
+    },
+    {
+      "at": 11,
+      "do": "wait_until",
+      "key": "DayNightCycle.day",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 12,
+      "do": "wait_until",
+      "key": "Hud.tasks_lines",
+      "gt": 1,
+      "timeout_s": 60
+    },
+    {
+      "at": 13,
+      "do": "assert",
+      "key": "Hud.tasks_lines",
+      "gt": 1
+    },
+    {
+      "at": 13,
+      "do": "assert",
+      "key": "Match.notices",
+      "gt": 0.5
+    },
+    {
+      "at": 13,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "day"
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "03_day2_tasks"
+    },
+    {
+      "at": 40,
+      "do": "dump",
+      "name": "03_day2"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Match.local.has_role",
+      "equals": true
+    },
+    {
+      "at": 45,
+      "do": "quit"
+    }
+  ]
+}
