@@ -59,6 +59,13 @@ func eliminate(id: StringName, cause: StringName) -> void:
 	_broadcast()
 
 
+func restore(id: StringName) -> void:
+	if not has_player(id) or is_alive(id):
+		return
+	_players[id]["alive"] = true
+	_broadcast()
+
+
 func has_player(id: StringName) -> bool:
 	return _players.has(id)
 

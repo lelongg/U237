@@ -42,6 +42,10 @@ window/handheld/orientation=4
 
 enabled=PackedStringArray("res://addons/phantom_camera/plugin.cfg")
 
+[gui]
+
+theme/custom="res://ui/u237_theme.tres"
+
 [input]
 
 camera_left={

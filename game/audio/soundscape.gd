@@ -79,7 +79,9 @@ func _crossfade(stream: AudioStream) -> void:
 
 func _restart_stingers() -> void:
 	if settings.stingers.has(ambience):
-		stinger_timer.start(_rng.randf_range(settings.stinger_min_seconds, settings.stinger_max_seconds))
+		stinger_timer.start(
+			_rng.randf_range(settings.stinger_min_seconds, settings.stinger_max_seconds)
+		)
 	else:
 		stinger_timer.stop()
 
