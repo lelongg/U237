@@ -1,6 +1,7 @@
 import json
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,10 @@ import underground
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "game" / "district" / "village_layout.json"
+MODELS = ROOT / "game" / "district" / "house_models.json"
+ROOF_OVERHANG = (0.32, 0.35)
+SCALE_RANGE = (0.82, 1.18)
+SPOT_RADIUS = 0.4
 
 SEED = 237
 SQUARE_RADIUS = 10.5
@@ -47,7 +52,7 @@ HOUSE_TYPES = [
     ("t", 4.0, 5.0),
     ("w", 7.5, 6.0),
 ]
-WALL_MIN = 1.0
+WALL_MIN = 0.5
 FRONT_MIN = 3.6
 LOT_AREA = 42.0
 BLOCKED = None
@@ -88,110 +93,134 @@ def house_polygon(x, z, rot, w, d):
     return translate(rotate(rect, rot, use_radians=True, origin=(0, 0)), x, z)
 
 
+def model_extents(model):
+    upper = model["d"]
+    for s in model["solids"]:
+        if s[1] > 2.8 and s[3] >= model["w"] - 0.01:
+            upper = max(upper, s[5])
+    return model["w"], model["d"], upper
+
+
+def house_footprints(house, model):
+    mw, md, upper = model_extents(model)
+    sx, sz = house.get("sx", 1.0), house.get("sz", 1.0)
+    x, z, rot = house["x"], house["z"], -house["facing"]
+    return {
+        "ground": house_polygon(x, z, rot, mw * sx, md * sz),
+        "upper": house_polygon(x, z, rot, mw * sx, upper * sz),
+        "roof": house_polygon(x, z, rot, (mw + 2 * ROOF_OVERHANG[0]) * sx, (upper + 2 * ROOF_OVERHANG[1]) * sz),
+    }
+
+
+def _pick_model(models, w, d, variant):
+    best = None
+    for kind, variants in models.items():
+        model = variants[variant % len(variants)]
+        sx, sz = w / model["w"], d / model["d"]
+        if not (SCALE_RANGE[0] <= sx <= SCALE_RANGE[1] and SCALE_RANGE[0] <= sz <= SCALE_RANGE[1]):
+            continue
+        cost = abs(math.log(sx)) + abs(math.log(sz))
+        if best is None or cost < best[0]:
+            best = (cost, kind, model, sx, sz)
+    return best
+
+
+MODEL_DATA = json.loads(MODELS.read_text())
+
+
+def spots():
+    found = []
+    board = (ROOT / "game" / "tasks" / "task_board.gd").read_text()
+    for name, x, z in re.findall(r'"(\w+)": \[".*?", Vector3\(([-\d.]+), 0, ([-\d.]+)\)', board):
+        found.append((f"task:{name}", float(x), float(z)))
+    for script, const in (("district/district.gd", "BRAZIERS"), ("district/district.gd", "STALLS"), ("match/match.gd", "NIGHT_GATHER_POINTS")):
+        text = (ROOT / "game" / script).read_text()
+        block = re.search(const + r" := \[(.*?)\]\n", text, re.S).group(1)
+        for x, z in re.findall(r"Vector3\(([-\d.]+), 0, ([-\d.]+)\)", block):
+            found.append((const.lower(), float(x), float(z)))
+    for path in sorted((ROOT / "game" / "scenarios").glob("*.json")):
+        scenario = json.loads(path.read_text())
+        if scenario.get("scene"):
+            continue
+        for step in scenario.get("steps", []):
+            if step.get("method") == "teleport" and step["args"][1] > -1.0:
+                found.append((f"{path.stem}@{step['at']}", step["args"][0], step["args"][2]))
+    return found
+
+
 def place_houses():
     rnd = random.Random(SEED)
     plazas = [Point(c).buffer(r) for c, r in PLAZAS.values()]
     open_space = unary_union(list(street_shapes().values()) + plazas + [square_polygon(), Point(BELFRY).buffer(1.0)])
-    blocked = blocked_area()
     global BLOCKED
-    BLOCKED = blocked
-    region = box(-36, -36, 34, 36).difference(blocked).difference(open_space.buffer(0.3))
-    lots = []
-    for block in getattr(region, "geoms", [region]):
-        _split(block, rnd, lots)
-    houses, walls, taken = [], [], []
-    edge = open_space.buffer(0.3)
-    lots.sort(key=lambda lt: -lt.area)
-    for lot in lots:
-        _build_lot(lot, rnd, edge, open_space, houses, walls, taken)
-    return houses, walls
+    holes = [Polygon(h).buffer(1.2) for h in underground.sewers()["holes"]]
+    reserved = [Point(x, z).buffer(SPOT_RADIUS + 0.3) for _, x, z in spots()]
+    BLOCKED = unary_union([blocked_area(), *holes, *reserved])
+    region = box(-36, -36, 34, 36).difference(BLOCKED)
+    fronts = open_space.boundary.intersection(region)
+    houses, taken = [], []
+    for line in sorted(getattr(fronts, "geoms", [fronts]), key=lambda ln: -ln.length):
+        _line_houses(line, rnd, open_space, region, houses, taken)
+    return houses, _garden_walls(open_space, region, taken)
 
 
-def _split(poly, rnd, lots):
-    if poly.area < 6.0:
-        return
-    rect = poly.minimum_rotated_rectangle
-    pts = list(rect.exterior.coords)[:4]
-    e0 = (pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
-    e1 = (pts[2][0] - pts[1][0], pts[2][1] - pts[1][1])
-    l0, l1 = math.hypot(*e0), math.hypot(*e1)
-    long_v, long_l, short_l = (e0, l0, l1) if l0 >= l1 else (e1, l1, l0)
-    if poly.area <= LOT_AREA and long_l <= LOT_LONG:
-        lots.append(poly)
-        return
-    if short_l < 3.0 and long_l < 7.0:
-        lots.append(poly)
-        return
-    ux, uz = long_v[0] / long_l, long_v[1] / long_l
-    c = rect.centroid
-    t = rnd.uniform(-0.12, 0.12) * long_l
-    cx, cz = c.x + ux * t, c.y + uz * t
-    big = 200.0
-    half = Polygon([
-        (cx - uz * big, cz + ux * big),
-        (cx + uz * big, cz - ux * big),
-        (cx + uz * big + ux * big, cz - ux * big + uz * big),
-        (cx - uz * big + ux * big, cz + ux * big + uz * big),
-    ])
-    for part in (poly.intersection(half), poly.difference(half)):
-        for g in getattr(part, "geoms", [part]):
-            if g.geom_type == "Polygon":
-                _split(g, rnd, lots)
-
-
-def _build_lot(lot, rnd, edge, open_space, houses, walls, taken):
-    coords = list(lot.exterior.coords)
-    fronts = []
-    for a, b in zip(coords, coords[1:]):
-        seg = LineString([a, b])
-        near = all(Point(q).distance(open_space) < 0.5 for q in (a, b, seg.centroid.coords[0]))
-        if seg.length > 0.8 and near:
-            fronts.append(seg)
-    if not fronts:
-        return
-    front = max(fronts, key=lambda sg: sg.length)
-    (x0, z0), (x1, z1) = front.coords[0], front.coords[-1]
-    length = front.length
-    tx, tz = (x1 - x0) / length, (z1 - z0) / length
-    nx, nz = -tz, tx
-    mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
-    if not Point(mx + nx * 0.5, mz + nz * 0.5).within(lot.buffer(0.05)):
-        nx, nz = -nx, -nz
-    facing = math.atan2(nx, nz)
-    inner = lot.buffer(0.02)
-    blocked_zone = BLOCKED
-    placed = None
-    for w in (min(length - 0.2, 8.0), min(length - 0.8, 7.0), min(length - 1.6, 6.0), 4.5, 3.6):
-        if w < 3.6 or placed:
-            continue
-        for shift in (0.0, -0.6, 0.6, -1.2, 1.2):
-            if placed:
-                break
-            sx, sz = mx + tx * shift, mz + tz * shift
-            for d in (8.0, 7.0, 6.0, 5.0, 4.2, 3.6):
-                px, pz = sx + nx * (d / 2 + 0.05), sz + nz * (d / 2 + 0.05)
-                poly = house_polygon(px, pz, -facing, w, d)
-                if poly.intersection(inner).area < 0.8 * poly.area or poly.intersects(open_space) or poly.intersects(blocked_zone):
-                    continue
-                if any(poly.intersects(t) for t in taken):
-                    continue
-                taken.append(poly.buffer(0.15))
-                placed = (px, pz, w, d, sx, sz)
-                break
-    if placed:
-        px, pz, w, d, sx, sz = placed
-        kind = min(HOUSE_TYPES, key=lambda t: abs(math.log(w / t[1])) + abs(math.log(d / t[2])))[0]
-        houses.append({"x": round(px, 3), "z": round(pz, 3), "facing": round(facing, 4), "type": kind, "variant": rnd.randrange(2), "w": round(w, 3), "d": d})
-        covered = LineString([(sx - tx * w / 2, sz - tz * w / 2), (sx + tx * w / 2, sz + tz * w / 2)]).buffer(0.3)
-    else:
-        covered = Point(0, 0).buffer(0.0)
-    for seg in fronts:
-        rest = seg.difference(covered)
-        for part in getattr(rest, "geoms", [rest]):
-            if part.is_empty or part.length < WALL_MIN:
+def _line_houses(line, rnd, open_space, region, houses, taken):
+    models = [(kind, v) for kind in MODEL_DATA for v in range(len(MODEL_DATA[kind]))]
+    t = 0.0
+    while t < line.length - 3.0:
+        options = [(kind, v, sx, sz) for kind, v in models for sx in (1.0, 0.92, 0.85, 1.08) for sz in (1.0, 0.9, 0.82)]
+        rnd.shuffle(options)
+        options.sort(key=lambda o: abs(o[2] - 1.0) + abs(o[3] - 1.0) + rnd.uniform(0.0, 0.25))
+        house = None
+        for kind, variant, kx, kz in options:
+            model = MODEL_DATA[kind][variant]
+            w, d = model["w"] * kx, model["d"] * kz
+            p0, p1 = line.interpolate(t), line.interpolate(t + w + 0.2)
+            chord = math.hypot(p1.x - p0.x, p1.y - p0.y)
+            if chord < w:
                 continue
-            (a0, b0), (a1, b1) = part.coords[0], part.coords[-1]
-            walls.append([round(a0, 3), round(b0, 3), round(a1, 3), round(b1, 3)])
+            ux, uz = (p1.x - p0.x) / chord, (p1.y - p0.y) / chord
+            nx, nz = -uz, ux
+            mx, mz = (p0.x + p1.x) / 2, (p0.y + p1.y) / 2
+            if Point(mx + nx * 0.6, mz + nz * 0.6).intersects(open_space):
+                nx, nz = -nx, -nz
+            inset = 0.1
+            while inset < 0.9:
+                cand = {"x": round(mx + nx * (d / 2 + inset), 3), "z": round(mz + nz * (d / 2 + inset), 3), "facing": round(math.atan2(nx, nz), 4), "type": kind, "variant": variant, "w": round(w, 3), "d": round(d, 3), "sx": kx, "sz": kz}
+                fp = house_footprints(cand, model)
+                if fp["ground"].intersection(open_space).area < 0.01:
+                    break
+                inset += 0.2
+            else:
+                continue
+            if fp["ground"].difference(region).area > 0.01 or fp["roof"].intersection(BLOCKED).area > 0.01:
+                continue
+            if any(fp["ground"].intersects(g) or fp["roof"].intersection(r).area > 0.005 for g, r in taken):
+                continue
+            house = cand
+            taken.append((fp["ground"].buffer(0.05), fp["roof"]))
+            break
+        if house:
+            houses.append(house)
+            t += house["w"] + 0.4
+        else:
+            t += 0.3
+
+
+def _garden_walls(open_space, region, taken):
+    line = open_space.buffer(0.3).boundary.intersection(region.buffer(-0.3)).difference(BLOCKED.buffer(0.3))
+    bodies = unary_union([g for g, _ in taken]).buffer(0.3)
+    rest = line.difference(bodies)
+    walls = []
+    for part in getattr(rest, "geoms", [rest]):
+        if part.is_empty or part.geom_type != "LineString":
+            continue
+        part = part.simplify(0.15)
+        coords = list(part.coords)
+        for a, c in zip(coords, coords[1:]):
+            if math.hypot(c[0] - a[0], c[1] - a[1]) >= WALL_MIN:
+                walls.append([round(a[0], 3), round(a[1], 3), round(c[0], 3), round(c[1], 3)])
+    return walls
 
 
 def street_props(walls):
@@ -259,7 +288,7 @@ def plan_png(layout, path):
     for c, r in PLAZAS.values():
         ax.add_patch(MPoly(list(Point(c).buffer(r).exterior.coords), color="#efe8d8"))
     for h in layout["houses"]:
-        poly = house_polygon(h["x"], h["z"], -h["facing"], h["w"], h["d"])
+        poly = house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % 2])["ground"]
         ax.add_patch(MPoly(list(poly.exterior.coords), facecolor="#9b6b4a", edgecolor="#3d2a1e", lw=0.8))
         fx, fz = h["x"] - math.sin(h["facing"]) * h["d"] / 2, h["z"] - math.cos(h["facing"]) * h["d"] / 2
         ax.plot([fx], [fz], marker="o", color="#f2c14e", ms=3)
@@ -313,7 +342,8 @@ def main():
         "waypoints": waypoints(),
     }
     layout["houses"], layout["walls"] = place_houses()
-    layout["props"] = street_props(layout["walls"])
+    bodies = unary_union([house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % 2])["ground"] for h in layout["houses"]]).buffer(0.7)
+    layout["props"] = [p for p in street_props(layout["walls"]) if not Point(p[1], p[2]).intersects(bodies)]
     layout["sewers"] = underground.sewers()
     layout["mine"] = underground.mine()
     OUT.write_text(json.dumps(layout, indent=1, ensure_ascii=False) + "\n")

@@ -108,19 +108,25 @@ func _ready() -> void:
 func _house(house: Dictionary) -> void:
 	var models: Array = HOUSE_MODELS.data[house["type"]]
 	var model: Dictionary = models[int(house["variant"]) % models.size()]
+	var scale_by := Vector3(house.get("sx", 1.0), 1.0, house.get("sz", 1.0))
 	var walls := _house_body(house, 1)
 	for box: Array in model["solids"]:
-		_add_box(walls, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+		_add_box(walls, _box_offset(box) * scale_by, _box_size(box) * scale_by)
 	var furniture := _house_body(house, PROP_LAYER)
 	for box: Array in model["furniture"]:
-		_add_box(furniture, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+		_add_box(furniture, _box_offset(box) * scale_by, _box_size(box) * scale_by)
 	var room: Array = model["room"]
 	_indoor_area(
-		walls.position,
-		walls.rotation.y,
-		Vector3(room[0], room[1], room[2]),
-		Vector3(room[3], room[4], room[5])
+		walls.position, walls.rotation.y, _box_offset(room) * scale_by, _box_size(room) * scale_by
 	)
+
+
+func _box_offset(box: Array) -> Vector3:
+	return Vector3(box[0], box[1], box[2])
+
+
+func _box_size(box: Array) -> Vector3:
+	return Vector3(box[3], box[4], box[5])
 
 
 func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -> void:

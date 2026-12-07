@@ -8,9 +8,9 @@
       "node": "Characters/Player",
       "method": "teleport",
       "args": [
-        -2.79,
+        -3.11,
         1.0,
-        6.38
+        6.52
       ]
     },
     {
@@ -19,7 +19,7 @@
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
       "args": [
-        2.64
+        2.805
       ]
     },
     {

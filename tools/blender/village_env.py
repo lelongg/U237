@@ -534,7 +534,7 @@ def village():
         model = models[h["type"]][h["variant"] % len(models[h["type"]])]
         mesh = _load(out_dir / Path(model["model"]).name)
         key = (math.floor(h["x"] / CHUNK), math.floor(h["z"] / CHUNK))
-        chunks.setdefault(key, []).append(_place(mesh, h["x"], h["z"], h["facing"]))
+        chunks.setdefault(key, []).append(_place(mesh, h["x"], h["z"], h["facing"], (h.get("sx", 1.0), h.get("sz", 1.0), 1.0)))
     rnd = random.Random(401)
     walls = [_load(out_dir / f"env_garden_wall_{i}.gltf") for i in range(3)]
     for x0, z0, x1, z1 in LAYOUT["walls"]:
@@ -547,9 +547,10 @@ def village():
             t = GARDEN_WALL_MODULE * stretch * (i + 0.5)
             x, z = x0 + dx * t, z0 + dz * t
             key = (math.floor(x / CHUNK), math.floor(z / CHUNK))
-            mesh = walls[rnd.choice(GARDEN_WALL_PATTERN)]
+            variant = rnd.choice(GARDEN_WALL_PATTERN)
+            mesh = walls[variant if length >= 1.6 else 0]
             chunks.setdefault(key, []).append(_place(mesh, x, z, facing, (stretch, 1.0, 1.0)))
-    for old in out_dir.glob("env_village_*"):
+    for old in [*out_dir.glob("env_village_*.gltf"), *out_dir.glob("env_village_*.bin")]:
         old.unlink()
     names = []
     for i, key in enumerate(sorted(chunks)):
