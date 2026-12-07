@@ -11,16 +11,14 @@ const SMOKE_SCENE := preload("res://atmosphere/chimney_smoke.tscn")
 var density := 1.0
 var particles := true
 
-var _mist := MultiMeshInstance3D.new()
+var _mist := Node3D.new()
 var _mist_material := ShaderMaterial.new()
 var _smoke: Array[Node3D] = []
-var _rng := RandomNumberGenerator.new()
 var _preset: LightingPreset
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
-	_rng.seed = settings.seed
 	var noise := NoiseTexture2D.new()
 	noise.seamless = true
 	noise.width = 128
@@ -46,8 +44,10 @@ func _process(_delta: float) -> void:
 
 func apply(preset: LightingPreset) -> void:
 	_preset = preset
-	_mist_material.set_shader_parameter("tint", preset.mist_color)
-	_mist_material.set_shader_parameter("opacity", preset.mist_opacity)
+	for layer: MeshInstance3D in _mist.get_children():
+		var material := layer.material_override as ShaderMaterial
+		material.set_shader_parameter("tint", preset.mist_color)
+		material.set_shader_parameter("opacity", preset.mist_opacity)
 	_mist.visible = preset.mist_opacity > 0.01
 	if dust:
 		dust.visible = preset.dust > 0.01 and particles
@@ -61,14 +61,15 @@ func apply(preset: LightingPreset) -> void:
 func set_density(value: float, with_particles := true) -> void:
 	density = value
 	particles = with_particles
-	_mist.multimesh.visible_instance_count = int(_mist.multimesh.instance_count * value)
+	for i in _mist.get_child_count():
+		(_mist.get_child(i) as Node3D).visible = i == 0 or value >= 1.0
 	if _preset:
 		apply(_preset)
 
 
 func dump_state() -> Dictionary:
 	return {
-		"mist_cards": _mist.multimesh.visible_instance_count,
+		"mist_layers": _mist.get_child_count(),
 		"mist_visible": _mist.visible,
 		"dust": dust != null and dust.visible,
 		"chimneys": _smoke.size(),
@@ -78,44 +79,65 @@ func dump_state() -> Dictionary:
 
 
 func _build_mist(layout: Dictionary) -> void:
-	var spots: Array[Vector3] = []
+	var points: Array[Vector2] = []
 	for street: Dictionary in layout["streets"].values():
-		var points: Array = street["points"]
-		var half_width: float = street["width"] * 0.3
-		for i in points.size() - 1:
-			var a := Vector3(points[i][0], 0, points[i][1])
-			var b := Vector3(points[i + 1][0], 0, points[i + 1][1])
-			var steps := maxi(1, int(a.distance_to(b) / settings.mist_spacing))
-			var across := (b - a).normalized().cross(Vector3.UP)
-			for s in steps:
-				var t := (s + _rng.randf()) / steps
-				spots.append(a.lerp(b, t) + across * _rng.randf_range(-half_width, half_width))
-	var square: Array = layout["square"]
-	for point: Array in square:
-		spots.append(Vector3(point[0], 0, point[1]) * 0.7)
-	spots.shuffle()
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	var quad := QuadMesh.new()
-	quad.center_offset = Vector3(0, 0.5, 0)
-	multimesh.mesh = quad
-	multimesh.instance_count = spots.size()
-	for i in spots.size():
-		var size := Vector3(
-			_rng.randf_range(settings.mist_width.x, settings.mist_width.y),
-			_rng.randf_range(settings.mist_height.x, settings.mist_height.y),
-			1.0
-		)
-		var basis := Basis.from_scale(size)
-		multimesh.set_instance_transform(
-			i, Transform3D(basis, spots[i] + Vector3(0, settings.mist_base, 0))
-		)
+		for point: Array in street["points"]:
+			points.append(Vector2(point[0], point[1]))
+	var low := points[0]
+	var high := points[0]
+	for point in points:
+		low = low.min(point)
+		high = high.max(point)
+	low -= Vector2.ONE * settings.mist_margin
+	high += Vector2.ONE * settings.mist_margin
+	var size := high - low
+	var ppm := settings.mist_pixels_per_metre
+	var image := Image.create(int(size.x * ppm), int(size.y * ppm), false, Image.FORMAT_L8)
+	for street: Dictionary in layout["streets"].values():
+		var line: Array = street["points"]
+		var radius: float = street["width"] * 0.5
+		for i in line.size() - 1:
+			var a := Vector2(line[i][0], line[i][1])
+			var b := Vector2(line[i + 1][0], line[i + 1][1])
+			var steps := maxi(1, int(a.distance_to(b) * ppm))
+			for s in steps + 1:
+				_disc(image, (a.lerp(b, float(s) / steps) - low) * ppm, radius * ppm)
+	var square := PackedVector2Array()
+	for point: Array in layout["square"]:
+		square.append(Vector2(point[0], point[1]))
+	for y in image.get_height():
+		for x in image.get_width():
+			var spot := low + Vector2(x + 0.5, y + 0.5) / ppm
+			if Geometry2D.is_point_in_polygon(spot, square):
+				image.set_pixel(x, y, Color.WHITE)
+	var full := image.get_size()
+	image.resize(maxi(1, full.x / settings.mist_blur), maxi(1, full.y / settings.mist_blur))
+	image.resize(full.x, full.y, Image.INTERPOLATE_CUBIC)
+	_mist_material.set_shader_parameter("mask", ImageTexture.create_from_image(image))
+	_mist_material.set_shader_parameter("mask_rect", Vector4(low.x, low.y, size.x, size.y))
 	_mist.name = "Mist"
-	_mist.multimesh = multimesh
-	_mist.material_override = _mist_material
-	_mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_mist.custom_aabb = AABB(Vector3(-80, -2, -80), Vector3(160, 20, 160))
 	add_child(_mist)
+	for i in settings.mist_layers.size():
+		var plane := PlaneMesh.new()
+		plane.size = size
+		var layer := MeshInstance3D.new()
+		layer.mesh = plane
+		var material := _mist_material.duplicate() as ShaderMaterial
+		material.set_shader_parameter("layer_opacity", settings.mist_layer_opacity[i])
+		layer.material_override = material
+		layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		layer.position = Vector3(
+			low.x + size.x * 0.5, settings.mist_layers[i], low.y + size.y * 0.5
+		)
+		_mist.add_child(layer)
+
+
+func _disc(image: Image, centre: Vector2, radius: float) -> void:
+	var r := int(ceil(radius))
+	for y in range(maxi(0, int(centre.y) - r), mini(image.get_height(), int(centre.y) + r + 1)):
+		for x in range(maxi(0, int(centre.x) - r), mini(image.get_width(), int(centre.x) + r + 1)):
+			if Vector2(x + 0.5, y + 0.5).distance_to(centre) <= radius:
+				image.set_pixel(x, y, Color.WHITE)
 
 
 func _build_smoke(layout: Dictionary) -> void:
