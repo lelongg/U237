@@ -75,6 +75,16 @@ SOURCES = {
         "https://opengameart.org/content/monster-snarls",
         "darsycho",
     ),
+    "roar": (
+        OGA + "monster_roar.wav",
+        "https://opengameart.org/content/cc0-deep-monster-roar",
+        "trazzz123",
+    ),
+    "creatures": (
+        OGA + "80-CC0-creature-SFX_0.zip",
+        "https://opengameart.org/content/80-cc0-creature-sfx",
+        "rubberduck",
+    ),
     "growls": (
         OGA + "monster_-_starninjas.zip",
         "https://opengameart.org/content/16-monster-growls",
@@ -250,6 +260,18 @@ def build(out: pathlib.Path) -> None:
 
     for i, n in enumerate([5, 9, 13]):
         write(to_peak(fade(load(member("growls", f"monster.{n}.ogg")), 0.0, 0.1)), out, f"sfx_growl_{i + 1}")
+    roar = to_peak(load(fetch("roar"), "highpass=f=40"))
+    howl = to_peak(load(member("creatures", "howl.ogg"), "asetrate=44100*0.8,aresample=44100"), -4.0)
+    scream = np.zeros(max(len(roar), len(howl) + int(0.4 * RATE)))
+    scream[:len(roar)] += roar
+    scream[int(0.4 * RATE):int(0.4 * RATE) + len(howl)] += howl
+    scream = np.concatenate([scream, np.zeros(int(1.5 * RATE))])
+    tail = np.zeros_like(scream)
+    for delay, gain in [(0.23, 0.45), (0.51, 0.3), (0.87, 0.2), (1.3, 0.12)]:
+        d = int(delay * RATE)
+        tail[d:] += scream[:-d] * gain
+    write(to_peak(fade(scream + tail, 0.0, 1.0)), out, "sfx_scream")
+
     snarl = load(fetch("snarl_attack"))
     write(to_peak(fade(cut(snarl, 0.0, 1.25), 0.0, 0.1)), out, "sfx_attack")
 

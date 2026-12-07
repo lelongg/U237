@@ -1,6 +1,6 @@
 {
   "name": "sound_phases",
-  "description": "Le son suit la partie : ambiance de jour (vent, corbeaux) et pas du joueur, cloche à chaque phase, ambiance de nuit, mue, grognements et attaque du Rongeur, ambiance de foule au conseil, clic de vote et bûcher qui s'embrase. Le cloud n'a pas de sortie audio : on vérifie les lecteurs et compteurs dans les dumps, et la vidéo porte la piste mixée par le moteur.",
+  "description": "Le son suit la partie : ambiance de jour (vent, corbeaux) et pas du joueur, cloche à chaque phase, ambiance de nuit, mue et cri du Rongeur entendu de toute la ville, grognements et attaque du Rongeur, ambiance de foule au conseil, clic de vote et bûcher qui s'embrase. Le cloud n'a pas de sortie audio : on vérifie les lecteurs et compteurs dans les dumps, et la vidéo porte la piste mixée par le moteur.",
   "steps": [
     {
       "at": 2,
@@ -167,6 +167,12 @@
       "equals": 1.0
     },
     {
+      "at": 660,
+      "do": "assert",
+      "key": "Sfx.played.scream",
+      "equals": 1.0
+    },
+    {
       "at": 662,
       "do": "call",
       "node": "Characters/Bot1",
@@ -242,6 +248,12 @@
       "do": "assert",
       "key": "Sfx.played.mue",
       "equals": 2.0
+    },
+    {
+      "at": 1500,
+      "do": "assert",
+      "key": "Sfx.played.scream",
+      "equals": 1.0
     },
     {
       "at": 1502,
