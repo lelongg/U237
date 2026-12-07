@@ -10,11 +10,13 @@ Downscaled to 512x512 from the 1k JPG files of:
 - hessian_230       https://polyhaven.com/a/hessian_230
 - dark_rock         https://polyhaven.com/a/dark_rock
 - castle_wall_slates https://polyhaven.com/a/castle_wall_slates
-- roof_slates_02    https://polyhaven.com/a/roof_slates_02
-- clay_roof_tiles_02 https://polyhaven.com/a/clay_roof_tiles_02
-- cobblestone_floor_08 https://polyhaven.com/a/cobblestone_floor_08
-- medieval_wall_01  https://polyhaven.com/a/medieval_wall_01
 - fabric_leather_02 https://polyhaven.com/a/fabric_leather_02
+
+1k JPG files as downloaded by tools/blender/fetch_textures.py:
+- damaged_plaster https://polyhaven.com/a/damaged_plaster
+- grey_roof_tiles_02 https://polyhaven.com/a/grey_roof_tiles_02
+- ceramic_roof_01 https://polyhaven.com/a/ceramic_roof_01
+- cobblestone_floor_001 https://polyhaven.com/a/cobblestone_floor_001
 
 Skies (tools/blender/skies.py, tonemapped to game/assets/sky/): overcast_soil_puresky, kloppenheim_01_puresky, kloppenheim_07_puresky (HDRIs, CC0).
 

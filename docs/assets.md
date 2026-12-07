@@ -104,8 +104,11 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 | Mesure | Budget qualité basse |
 |---|---|
 | Draw calls | ≤ 720 (cible 450 après l'atlas de matériaux) |
-| Triangles (primitives) | ≤ 420 k (cible 250 k) |
+| Triangles (primitives) | ≤ 500 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
+
+Le plafond de triangles est passé de 420 k à 500 k avec les maisons à encorbellements (PR maisons) : un téléphone milieu de gamme
+tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les maisons n'ont pas de biseaux pour rester sous ce plafond.
 
 Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
 - les ombres du soleil (chaque cascade redessine tout ce qu'elle couvre) ;
@@ -138,6 +141,20 @@ Le décor posé par `District._visual` est dans le groupe `scenery` (`QualityPre
 hauteur et volumétrique. Chaque phase (`lighting_*.tres`) règle ciel, soleil, brouillard, feux (`torch_energy`) et fenêtres
 (`window_glow` : émission des matériaux `window_lit`, `glass_warm`, `ember`). Le jour, feux et fenêtres sont éteints.
 Les braseros instancient `district/fire.tscn` : flammes en particules et lumière `FireLight` qui vacille.
+
+## Barre de qualité du décor
+Référence : concept arts de `livraison_01` (style, lieux) et style A clair-obscur de `docs/vision.md`.
+Un élément de décor est refusé s'il ressemble à un assemblage de boîtes. On attend :
+- des silhouettes lisibles et irrégulières : encorbellements, étages et toits de hauteurs variées, pignons, croupes,
+  lucarnes, tourelles, cheminées ; aucune maison identique à sa voisine dans une rue ;
+- des matériaux texturés Poly Haven (CC0) à l'échelle réelle, teintés par couleur de sommet ; pas de couleur unie ;
+- des fenêtres à vitraux sertis de plomb (`trim_textures.py`), éteintes le jour, allumées la nuit
+  (`LightingPreset.window_glow`) ;
+- des feux animés (`district/fire.tscn` : flammes en particules, lumière `FireLight` qui vacille), éteints le jour
+  (`LightingPreset.torch_energy`) ;
+- aucune interpénétration ni trou : `tools/level/check_village.py` doit afficher « village OK » ;
+- pour les props de rue, des modèles CC0 tout faits (Poly Haven, Quaternius, Kenney) plutôt qu'un modèle maison.
+Galeries de review : `house_gallery.json` (toutes les maisons, jour et nuit), `city_tour.json` (la ville).
 
 ## Review d'un asset
 Avant merge, la PR contient une capture in-game de l'asset (scénario dédié si besoin) et on vérifie :

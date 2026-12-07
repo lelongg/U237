@@ -7,6 +7,7 @@ import bmesh
 from mathutils import Vector
 
 TEXTURES = Path(__file__).resolve().parent / "textures" / "polyhaven"
+GENERATED = Path(__file__).resolve().parent / "textures" / "generated"
 
 PALETTE = {
     "wood": ((0.95, 0.85, 0.75), 0.85, 0.0, "weathered_planks", 1.2),
@@ -25,19 +26,19 @@ PALETTE = {
     "flame": ((1.0, 0.50, 0.14), 0.5, 0.0, None, 1.0),
     "ember": ((0.9, 0.30, 0.06), 0.8, 0.0, None, 1.0),
     "lueur": ((0.30, 0.62, 1.0), 0.3, 0.0, None, 1.0),
-    "plaster": ((0.70, 0.70, 0.64), 0.95, 0.0, "medieval_wall_01", 2.0),
-    "stone": ((0.78, 0.76, 0.72), 0.9, 0.0, "castle_wall_slates", 2.4),
-    "slate": ((0.62, 0.64, 0.68), 0.8, 0.0, "roof_slates_02", 1.6),
-    "tiles": ((0.44, 0.37, 0.34), 0.85, 0.0, "clay_roof_tiles_02", 1.6),
-    "cobble": ((0.68, 0.66, 0.62), 0.9, 0.0, "cobblestone_floor_08", 2.2),
+    "plaster": ((0.66, 0.63, 0.57), 0.95, 0.0, "damaged_plaster", 2.2),
+    "stone": ((0.64, 0.62, 0.58), 0.9, 0.0, "castle_wall_slates", 2.4),
+    "slate": ((0.6, 0.62, 0.66), 0.8, 0.0, "grey_roof_tiles_02", 2.0),
+    "tiles": ((0.62, 0.55, 0.5), 0.85, 0.0, "ceramic_roof_01", 2.0),
+    "cobble": ((0.62, 0.6, 0.56), 0.9, 0.0, "cobblestone_floor_001", 2.6),
     "rock": ((0.62, 0.58, 0.54), 0.9, 0.0, "dark_rock", 3.0),
     "charred": ((0.16, 0.13, 0.11), 0.95, 0.0, "rough_wood", 1.0),
     "water": ((0.03, 0.05, 0.06), 0.06, 0.0, None, 1.0),
     "bronze": ((0.50, 0.42, 0.30), 0.45, 0.8, "rusty_metal_02", 0.8),
-    "glass": ((0.05, 0.06, 0.07), 0.25, 0.0, None, 1.0),
-    "window_lit": ((0.85, 0.42, 0.14), 0.5, 0.0, None, 1.0),
+    "glass": ((1.0, 1.0, 1.0), 0.2, 0.0, "window_dark", 0.6),
+    "window_lit": ((1.0, 1.0, 1.0), 0.4, 0.0, "window_lit", 0.6),
 }
-EMISSIVE = {"glass_warm": 3.0, "flame": 4.0, "ember": 2.0, "lueur": 1.6, "window_lit": 0.9}
+EMISSIVE = {"glass_warm": 3.0, "flame": 4.0, "ember": 2.0, "lueur": 1.6, "window_lit": 1.6}
 
 _mats: dict = {}
 _tiles: dict = {}
@@ -70,7 +71,14 @@ def materials(seed: int = 237) -> None:
         bsdf.inputs["Metallic"].default_value = metallic
         _tiles[name] = tile
         _tints[name] = rgb if texture else (1.0, 1.0, 1.0)
-        if texture:
+        generated = GENERATED / f"{texture}.png" if texture else None
+        if generated and generated.exists():
+            diff = tree.nodes.new("ShaderNodeTexImage")
+            diff.image = _image(generated)
+            tree.links.new(diff.outputs["Color"], bsdf.inputs["Base Color"])
+            if name in EMISSIVE:
+                tree.links.new(diff.outputs["Color"], bsdf.inputs["Emission Color"])
+        elif texture:
             diff = tree.nodes.new("ShaderNodeTexImage")
             diff.image = _image(TEXTURES / f"{texture}_diff.jpg")
             tree.links.new(diff.outputs["Color"], bsdf.inputs["Base Color"])
@@ -84,7 +92,7 @@ def materials(seed: int = 237) -> None:
             tree.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
         else:
             bsdf.inputs["Base Color"].default_value = (*rgb, 1.0)
-        if name in EMISSIVE:
+        if name in EMISSIVE and not bsdf.inputs["Emission Color"].is_linked:
             bsdf.inputs["Emission Color"].default_value = (*rgb, 1.0)
             bsdf.inputs["Emission Strength"].default_value = EMISSIVE[name]
         _mats[name] = mat

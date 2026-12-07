@@ -88,35 +88,35 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":296,
+			"count":288,
 			"max":[
-				-20.450687408447266,
+				-20.134235382080078,
 				2.4245681762695312,
-				31.835580825805664
+				31.84477996826172
 			],
 			"min":[
-				-22.038745880126953,
+				-22.070621490478516,
 				-0.009308997541666031,
-				28.57067108154297
+				28.449237823486328
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":296,
+			"count":288,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":296,
+			"count":288,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":296,
+			"count":288,
 			"normalized":true,
 			"type":"VEC4"
 		},
@@ -130,32 +130,32 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":3552,
+			"byteLength":3456,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3552,
-			"byteOffset":3552,
+			"byteLength":3456,
+			"byteOffset":3456,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2368,
-			"byteOffset":7104,
+			"byteLength":2304,
+			"byteOffset":6912,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2368,
-			"byteOffset":9472,
+			"byteLength":2304,
+			"byteOffset":9216,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":864,
-			"byteOffset":11840,
+			"byteOffset":11520,
 			"target":34963
 		}
 	],
@@ -167,7 +167,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":12704,
+			"byteLength":12384,
 			"uri":"env_village_2.bin"
 		}
 	]
