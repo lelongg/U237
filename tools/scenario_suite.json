@@ -3,6 +3,7 @@
   {"name": "art_direction", "ci_seconds": 67, "run": ["run_scenario.sh", "art_direction.json"]},
   {"name": "asset_gallery", "ci_seconds": 60, "run": ["run_scenario.sh", "asset_gallery.json"]},
   {"name": "belfry_climb", "ci_seconds": 638, "run": ["run_scenario.sh", "belfry_climb.json"]},
+  {"name": "belfry_climb_touch", "ci_seconds": 300, "run": ["run_scenario.sh", "belfry_climb_touch.json", "--touch-ui"]},
   {"name": "belfry_room", "ci_seconds": 435, "run": ["run_scenario.sh", "belfry_room.json"]},
   {"name": "bellringer_watch", "ci_seconds": 260, "run": ["run_scenario.sh", "bellringer_watch.json"]},
   {"name": "bot_carrier_hunts", "ci_seconds": 1518, "run": ["run_scenario.sh", "bot_carrier_hunts.json"]},

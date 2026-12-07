@@ -31,6 +31,7 @@ var _hud_push_left := 0.0
 @onready var debug_panel: DebugPanel = $DebugPanel
 @onready var spectator_camera: Camera3D = $SpectatorCamera
 @onready var shader_warmup: ShaderWarmup = $ShaderWarmup
+@onready var voice_mixer: VoiceMixer = $VoiceMixer
 
 
 func _ready() -> void:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	clue_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
 	hud.task_step.connect(_on_task_step)
+	hud.mic_toggled.connect(Voice.set_muted)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return
@@ -91,6 +93,13 @@ func _process(delta: float) -> void:
 		council_chat.local_id = game_match.player.name
 	elif not spectator_camera.current:
 		spectator_camera.make_current()
+	voice_mixer.mix(
+		game_match.player,
+		get_viewport().get_camera_3d(),
+		game_match.all_characters(),
+		cycle.phase == DayNightCycle.Phase.COUNCIL
+	)
+	hud.show_voice(Voice.is_available(), Voice.mic_state, Voice.muted)
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)

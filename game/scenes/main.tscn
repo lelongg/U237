@@ -33,6 +33,8 @@
 [ext_resource type="Resource" path="res://perf/quality_high.tres" id="perf26"]
 [ext_resource type="Script" path="res://council/council_chat.gd" id="chat23"]
 [ext_resource type="Script" path="res://council/bot_chatter.gd" id="chat24"]
+[ext_resource type="Script" path="res://voice/voice_mixer.gd" id="voice1"]
+[ext_resource type="Resource" path="res://voice/voice_settings.tres" id="voice2"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -168,3 +170,7 @@ high = ExtResource("perf26")
 [node name="ShaderWarmup" parent="." node_paths=PackedStringArray("phase_lighting", "scan_root") instance=ExtResource("warm1")]
 phase_lighting = NodePath("../PhaseLighting")
 scan_root = NodePath("..")
+
+[node name="VoiceMixer" type="Node" parent="."]
+script = ExtResource("voice1")
+settings = ExtResource("voice2")
