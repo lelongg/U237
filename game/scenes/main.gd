@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
 	voice_mixer.mix(
-		game_match.player,
+		game_match.player if is_instance_valid(game_match.player) else null,
 		get_viewport().get_camera_3d(),
 		game_match.all_characters(),
 		cycle.phase == DayNightCycle.Phase.COUNCIL,
