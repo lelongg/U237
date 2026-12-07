@@ -696,7 +696,7 @@ def mineur():
     export("char_mineur.gltf", rig)
 
 
-BUILDERS = {"villageois": villageois, "voyante": voyante, "petite_fille": petite_fille, "mage": mage, "apothicaire": apothicaire, "garde": garde, "mineur": mineur}
+BUILDERS = {"villageois": villageois, "voyante": voyante, "petite_fille": petite_fille, "mage": mage, "garde": garde, "mineur": mineur}
 
 if __name__ == "__main__":
     for key, build in BUILDERS.items():
