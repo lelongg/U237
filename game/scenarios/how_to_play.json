@@ -1,0 +1,33 @@
+{
+  "name": "how_to_play",
+  "description": "Accueil (lancer avec --touch-ui) : depuis la carte de rôle, « Comment jouer » ouvre trois panneaux (jour, nuit, conseil) feuilletés au doigt ; puis les aides de première fois s'affichent au premier poste de tâche et à la première nuit.",
+  "onboarding": true,
+  "steps": [
+    {"at": 30, "do": "assert", "key": "RoleCard.visible", "equals": true},
+    {"at": 32, "do": "touch", "x": 396, "y": 405, "pressed": true},
+    {"at": 34, "do": "touch", "x": 396, "y": 405, "pressed": false},
+    {"at": 40, "do": "screenshot", "name": "00_day_page"},
+    {"at": 40, "do": "assert", "key": "HowToPlay.visible", "equals": true},
+    {"at": 40, "do": "assert", "key": "RoleCard.visible", "equals": false},
+    {"at": 40, "do": "assert", "key": "HowToPlay.title", "equals": "Le jour"},
+    {"at": 42, "do": "touch", "x": 480, "y": 440, "pressed": true},
+    {"at": 44, "do": "touch", "x": 480, "y": 440, "pressed": false},
+    {"at": 46, "do": "touch", "x": 480, "y": 440, "pressed": true},
+    {"at": 48, "do": "touch", "x": 480, "y": 440, "pressed": false},
+    {"at": 54, "do": "screenshot", "name": "01_council_page"},
+    {"at": 54, "do": "dump", "name": "01_council_page"},
+    {"at": 54, "do": "assert", "key": "HowToPlay.page", "equals": 2},
+    {"at": 56, "do": "touch", "x": 622, "y": 440, "pressed": true},
+    {"at": 58, "do": "touch", "x": 622, "y": 440, "pressed": false},
+    {"at": 62, "do": "assert", "key": "HowToPlay.visible", "equals": false},
+    {"at": 64, "do": "call", "node": "TaskBoard", "method": "move_to_task", "args": ["Player", 0]},
+    {"at": 120, "do": "screenshot", "name": "02_work_hint"},
+    {"at": 120, "do": "assert", "key": "HintPanel.key", "equals": "work"},
+    {"at": 120, "do": "assert", "key": "HintPanel.visible", "equals": true},
+    {"at": 125, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase", "args": []},
+    {"at": 160, "do": "screenshot", "name": "03_night_hint"},
+    {"at": 160, "do": "dump", "name": "03_night_hint"},
+    {"at": 160, "do": "assert", "key": "HintPanel.key", "equals": "night"},
+    {"at": 165, "do": "quit"}
+  ]
+}

@@ -1,6 +1,8 @@
 class_name RoleCard
 extends Control
 
+signal how_to_play_requested
+
 const MUE_COLOR := Color(0.85, 0.3, 0.25)
 const VILLAGE_COLOR := Color(0.96, 0.72, 0.38)
 
@@ -11,11 +13,13 @@ var _card := {}
 @onready var power_label: Label = %PowerLabel
 @onready var goal_label: Label = %GoalLabel
 @onready var close_button: Button = %CloseButton
+@onready var how_to_play_button: Button = %HowToPlayButton
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
 	close_button.pressed.connect(hide)
+	how_to_play_button.pressed.connect(_on_how_to_play_pressed)
 	hide()
 
 
@@ -48,3 +52,8 @@ func dump_state() -> Dictionary:
 		"title": _card.get("title", ""),
 		"team": _card.get("team", ""),
 	}
+
+
+func _on_how_to_play_pressed() -> void:
+	hide()
+	how_to_play_requested.emit()
