@@ -131,8 +131,8 @@ func station_position(id: String) -> Vector3:
 
 
 func partner_of(character: Character, id: String) -> Character:
-	for other: Character in _tasks:
-		if other != character and _tasks[other].has(id):
+	for other: Variant in _tasks:
+		if is_instance_valid(other) and other != character and _tasks[other].has(id):
 			return other
 	return null
 

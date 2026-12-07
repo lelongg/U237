@@ -142,6 +142,10 @@ script = ExtResource("21")
 script = ExtResource("22")
 cycle = NodePath("../DayNightCycle")
 
+[node name="SpectatorCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 28, 28)
+fov = 60.0
+
 [node name="Soundscape" type="Node" parent="."]
 script = ExtResource("sound_script")
 settings = ExtResource("sound_settings")
