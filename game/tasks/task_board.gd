@@ -5,7 +5,7 @@ signal character_notice(character: Character, text: String)
 
 const GROUP := &"task_board"
 const STATIONS := {
-	"seer": ["Tente de la Voyante", Vector3(-25.5, 0, 2), 1],
+	"seer": ["Chaire du Prêcheur", Vector3(-25.5, 0, 2), 1],
 	"hunter": ["Établi du Chasseur", Vector3(28.5, 0, -12), 1],
 	"little_girl": ["Ruelle du Roublard", Vector3(-12, 0, 21.5), 1],
 	"apothecary": ["Officine de l'Apothicaire", Vector3(22, 0, 14), 1],
