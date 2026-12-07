@@ -9,8 +9,6 @@ const SLOTS := [
 	Vector2(0.62, 0.68),
 ]
 const PATTERN := [true, false, true, false, false, true]
-const WOOD := Color(0.17, 0.12, 0.08)
-const WOOD_LINE := Color(0.11, 0.08, 0.05)
 
 var _stones: Array[OreStone] = []
 var _chest: SortZone
@@ -55,10 +53,12 @@ func begin(steps_left: int, steps_total: int) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), WOOD)
-	var plank := size.y / 5.0
-	for i in range(1, 5):
-		draw_line(Vector2(0, plank * i), Vector2(size.x, plank * i), WOOD_LINE, 2.0)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.5, 0.46, 0.42))
+	var table := Rect2(size.x * 0.27, size.y * 0.12, size.x * 0.46, size.y * 0.82)
+	draw_rect(table.grow(6), MinigameArt.SHADOW)
+	MinigameArt.tile(self, table, MinigameArt.DARK_PLANKS, Color(0.7, 0.58, 0.45))
+	draw_rect(table, Color(0.08, 0.05, 0.03), false, 4.0)
+	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.1), size.x * 0.5)
 
 
 func dump_state() -> Dictionary:
@@ -80,7 +80,7 @@ func _on_dropped(stone: OreStone, zone: SortZone) -> void:
 	if stone.lueur != zone.wants_lueur:
 		_mistakes += 1
 		zone.flash(false)
-		Sfx.play(&"ui_click")
+		Sfx.play(&"task_miss")
 		return
 	zone.flash(true)
 	zone.stored += 1
@@ -138,11 +138,15 @@ class OreStone:
 				glow.a = (0.1 + 0.06 * pulse) * (3 - ring) / 3.0
 				draw_circle(center, SIZE * (0.42 + 0.06 * ring), glow)
 		var rock := LUEUR_ROCK if lueur else PLAIN_ROCK
-		draw_colored_polygon(_outline, rock.darkened(0.35))
+		var shadow := PackedVector2Array()
+		for p in _outline:
+			shadow.append(p + Vector2(4, 6))
+		draw_colored_polygon(shadow, Color(0, 0, 0, 0.5))
+		MinigameArt.polygon(self, _outline, MinigameArt.ROCK, rock.lightened(0.6))
 		var top := PackedVector2Array()
 		for p in _outline:
-			top.append(center + (p - center) * 0.8 + Vector2(-3, -4))
-		draw_colored_polygon(top, rock)
+			top.append(center + (p - center) * 0.7 + Vector2(-4, -6))
+		draw_colored_polygon(top, Color(1, 0.9, 0.75, 0.12))
 		var closed := _outline.duplicate()
 		closed.append(_outline[0])
 		draw_polyline(closed, rock.darkened(0.6), 2.0, true)
@@ -208,19 +212,23 @@ class SortZone:
 		dropped.emit(data)
 
 	func _draw() -> void:
-		var font := get_theme_default_font()
-		var font_size := 17
 		var box := Rect2(Vector2(8, size.y * 0.25), Vector2(size.x - 16, size.y * 0.6))
 		if wants_lueur:
-			draw_rect(box, LEAD.darkened(0.3))
-			draw_rect(box.grow(-10), Color(0.06, 0.07, 0.08))
+			MinigameArt.tile(self, box, MinigameArt.IRON, Color(0.42, 0.44, 0.48))
+			draw_rect(box.grow(-10), Color(0.04, 0.05, 0.06))
 			for i in mini(stored, 8):
 				var spot := (
 					box.position + Vector2(28 + (i % 4) * 38, box.size.y - 28 - (i / 4) * 24)
 				)
-				draw_circle(spot, 14, OreStone.GLOW * Color(1, 1, 1, 0.6))
+				draw_circle(spot, 14, MinigameArt.LUEUR * Color(1, 1, 1, 0.6))
 			var lid := Rect2(box.position + Vector2(-4, -26), Vector2(box.size.x + 8, 20))
-			draw_rect(lid, LEAD)
+			MinigameArt.tile(self, lid, MinigameArt.IRON, Color(0.5, 0.52, 0.56))
+			MinigameArt.glow(
+				self,
+				box.get_center(),
+				box.size.x * 0.6,
+				Color(MinigameArt.LUEUR, 0.12 + 0.04 * mini(stored, 6))
+			)
 			for x in [box.position.x + 10, box.end.x - 10]:
 				for y in [box.position.y + 8, box.end.y - 8]:
 					draw_circle(Vector2(x, y), 4, LEAD.lightened(0.3))
@@ -230,15 +238,9 @@ class SortZone:
 			for i in 9 + stored:
 				var row := i % 3
 				var spot := base + Vector2((i * 37 % 120) - 60, -row * 22 - 10)
-				draw_circle(spot, 22 - row * 3, HEAP.darkened(0.1 * (i % 3)))
+				draw_circle(spot + Vector2(3, 4), 22 - row * 3, Color(0, 0, 0, 0.45))
+				draw_circle(spot, 22 - row * 3, HEAP.darkened(0.15 * (i % 3)))
+				draw_circle(spot - Vector2(6, 7), 8 - row * 2, HEAP.lightened(0.2))
 		if _flash > 0.0:
 			draw_rect(Rect2(Vector2.ZERO, size), GOOD if _flash_good else BAD)
-		draw_string(
-			font,
-			Vector2(0, size.y - 6),
-			_caption,
-			HORIZONTAL_ALIGNMENT_CENTER,
-			size.x,
-			font_size,
-			Color(0.9, 0.85, 0.75)
-		)
+		MinigameArt.caption(self, Vector2(0, size.y - 6), size.x, _caption, 17)

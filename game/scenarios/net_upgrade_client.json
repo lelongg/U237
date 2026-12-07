@@ -1,0 +1,89 @@
+{
+ "name": "net_upgrade_client",
+ "description": "Client tactile en ligne (avec net_upgrade_server.json, --touch-ui) : reçoit un sceau, touche une carte ; le serveur valide le choix et l'écran de tirage se ferme.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.connected",
+   "equals": true,
+   "timeout_s": 60
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "UpgradePanel.cards",
+   "equals": 3,
+   "timeout_s": 120
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 5,
+   "do": "assert",
+   "key": "UpgradePanel.open",
+   "equals": true
+  },
+  {
+   "at": 5,
+   "do": "screenshot",
+   "name": "01_tirage_en_ligne"
+  },
+  {
+   "at": 5,
+   "do": "dump",
+   "name": "01_tirage_en_ligne"
+  },
+  {
+   "at": 6,
+   "do": "touch",
+   "x": 236,
+   "y": 297,
+   "pressed": true
+  },
+  {
+   "at": 7,
+   "do": "touch",
+   "x": 236,
+   "y": 297,
+   "pressed": false
+  },
+  {
+   "at": 8,
+   "do": "wait_until",
+   "key": "UpgradePanel.cards",
+   "equals": 0,
+   "timeout_s": 30
+  },
+  {
+   "at": 10,
+   "do": "assert",
+   "key": "UpgradePanel.open",
+   "equals": false
+  },
+  {
+   "at": 10,
+   "do": "assert",
+   "key": "UpgradePanel.seal_button",
+   "equals": false
+  },
+  {
+   "at": 10,
+   "do": "screenshot",
+   "name": "02_choisie"
+  },
+  {
+   "at": 10,
+   "do": "dump",
+   "name": "02_choisie"
+  },
+  {
+   "at": 12,
+   "do": "quit"
+  }
+ ]
+}

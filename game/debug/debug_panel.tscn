@@ -75,6 +75,14 @@ size_flags_horizontal = 3
 focus_mode = 0
 text = "Porteur de la Mue"
 
+[node name="SealButton" type="Button" parent="Panel/VBox/Tools"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Sceau"
+
 [node name="CloseButton" type="Button" parent="Panel/VBox/Tools"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)

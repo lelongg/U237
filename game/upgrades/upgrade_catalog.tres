@@ -1,0 +1,344 @@
+[gd_resource type="Resource" script_class="UpgradeCatalog" load_steps=51 format=3]
+
+[ext_resource type="Script" path="res://upgrades/upgrade.gd" id="1"]
+[ext_resource type="Script" path="res://upgrades/upgrade_catalog.gd" id="2"]
+
+[sub_resource type="Resource" id="u0"]
+script = ExtResource("1")
+id = &"mue_shout"
+tree = &"mue"
+title = "Cri maîtrisé"
+text = "Le cri ne part plus seul : lancez-le ou taisez-le."
+
+[sub_resource type="Resource" id="u1"]
+script = ExtResource("1")
+id = &"mue_fast"
+tree = &"mue"
+title = "Mue rapide"
+text = "Muer et redevenir humain deux fois plus vite."
+
+[sub_resource type="Resource" id="u2"]
+script = ExtResource("1")
+id = &"mue_soft_steps"
+tree = &"mue"
+title = "Pas feutrés"
+text = "Quelques secondes sans laisser d'empreintes."
+
+[sub_resource type="Resource" id="u3"]
+script = ExtResource("1")
+id = &"mue_second_bite"
+tree = &"mue"
+title = "Seconde morsure"
+text = "Une morsure de plus dans la partie."
+
+[sub_resource type="Resource" id="u4"]
+script = ExtResource("1")
+id = &"mue_scent"
+tree = &"mue"
+title = "Flair"
+text = "En monstre, voir les vivants à moins de 15 m à travers les murs."
+
+[sub_resource type="Resource" id="u5"]
+script = ExtResource("1")
+id = &"mue_false_trail"
+tree = &"mue"
+title = "Fausse piste"
+text = "Une fois par nuit, vos traces partent 20 s dans une fausse direction."
+
+[sub_resource type="Resource" id="u6"]
+script = ExtResource("1")
+id = &"seer_far"
+tree = &"seer"
+title = "Regard lointain"
+text = "Sonder à 8 m au lieu de 4."
+
+[sub_resource type="Resource" id="u7"]
+script = ExtResource("1")
+id = &"seer_mark"
+tree = &"seer"
+title = "Lire la marque"
+text = "Le sondage dit aussi si la cible porte une marque."
+
+[sub_resource type="Resource" id="u8"]
+script = ExtResource("1")
+id = &"seer_double"
+tree = &"seer"
+title = "Double vue"
+text = "Deux sondages par nuit."
+
+[sub_resource type="Resource" id="u9"]
+script = ExtResource("1")
+id = &"seer_quick"
+tree = &"seer"
+title = "Sondage éclair"
+text = "Le sondage se fait en un instant."
+
+[sub_resource type="Resource" id="u10"]
+script = ExtResource("1")
+id = &"seer_dead"
+tree = &"seer"
+title = "Parler aux morts"
+text = "Sonder un corps : portait-il la Mue ?"
+
+[sub_resource type="Resource" id="u11"]
+script = ExtResource("1")
+id = &"seer_omen"
+tree = &"seer"
+title = "Pressentiment"
+text = "Frissonner quand quelqu'un mue à moins de 20 m."
+
+[sub_resource type="Resource" id="u12"]
+script = ExtResource("1")
+id = &"hunter_lasting"
+tree = &"hunter"
+title = "Traces durables"
+text = "Les traces rouges restent deux fois plus longtemps."
+
+[sub_resource type="Resource" id="u13"]
+script = ExtResource("1")
+id = &"hunter_second_bolt"
+tree = &"hunter"
+title = "Second carreau"
+text = "Un tir de plus dans la partie."
+
+[sub_resource type="Resource" id="u14"]
+script = ExtResource("1")
+id = &"hunter_tracker"
+tree = &"hunter"
+title = "Œil de pisteur"
+text = "Voir les traces de deux fois plus loin."
+
+[sub_resource type="Resource" id="u15"]
+script = ExtResource("1")
+id = &"hunter_long_shot"
+tree = &"hunter"
+title = "Tir lointain"
+text = "Portée de l'arbalète augmentée de moitié."
+
+[sub_resource type="Resource" id="u16"]
+script = ExtResource("1")
+id = &"hunter_fresh"
+tree = &"hunter"
+title = "Traces fraîches"
+text = "Les traces de moins de 30 s brillent plus fort."
+
+[sub_resource type="Resource" id="u17"]
+script = ExtResource("1")
+id = &"hunter_sixth_sense"
+tree = &"hunter"
+title = "Sixième sens"
+text = "Entendre le souffle du monstre à moins de 12 m."
+
+[sub_resource type="Resource" id="u18"]
+script = ExtResource("1")
+id = &"girl_long_hide"
+tree = &"little_girl"
+title = "Longue cachette"
+text = "Cachée 45 s au lieu de 30."
+
+[sub_resource type="Resource" id="u19"]
+script = ExtResource("1")
+id = &"girl_sharp_eyes"
+tree = &"little_girl"
+title = "Vue perçante"
+text = "Vision thermique à 40 m au lieu de 25."
+
+[sub_resource type="Resource" id="u20"]
+script = ExtResource("1")
+id = &"girl_agile"
+tree = &"little_girl"
+title = "Agile"
+text = "10 s avant de se recacher au lieu de 20."
+
+[sub_resource type="Resource" id="u21"]
+script = ExtResource("1")
+id = &"girl_trails"
+tree = &"little_girl"
+title = "Traînées"
+text = "Les silhouettes laissent une traînée de chaleur de 5 s."
+
+[sub_resource type="Resource" id="u22"]
+script = ExtResource("1")
+id = &"girl_small"
+tree = &"little_girl"
+title = "Petite taille"
+text = "Se cacher contre n'importe quel mur."
+
+[sub_resource type="Resource" id="u23"]
+script = ExtResource("1")
+id = &"girl_memory"
+tree = &"little_girl"
+title = "Souvenir"
+text = "La dernière silhouette rouge vue reste 10 s sur la carte."
+
+[sub_resource type="Resource" id="u24"]
+script = ExtResource("1")
+id = &"guard_long_arrest"
+tree = &"guard"
+title = "Arrestation longue"
+text = "Arrêter 45 s au lieu de 30."
+
+[sub_resource type="Resource" id="u25"]
+script = ExtResource("1")
+id = &"guard_two_arrests"
+tree = &"guard"
+title = "Deux arrestations"
+text = "Deux arrestations de 20 s par nuit."
+
+[sub_resource type="Resource" id="u26"]
+script = ExtResource("1")
+id = &"guard_reach"
+tree = &"guard"
+title = "Longue portée"
+text = "Arrêter de deux fois plus loin."
+
+[sub_resource type="Resource" id="u27"]
+script = ExtResource("1")
+id = &"guard_bright"
+tree = &"guard"
+title = "Lanterne forte"
+text = "La lanterne éclaire deux fois plus loin."
+
+[sub_resource type="Resource" id="u28"]
+script = ExtResource("1")
+id = &"guard_patrol"
+tree = &"guard"
+title = "Ronde"
+text = "Au couvre-feu, voir 5 s qui sort dans votre quartier."
+
+[sub_resource type="Resource" id="u29"]
+script = ExtResource("1")
+id = &"guard_search"
+tree = &"guard"
+title = "Fouille"
+text = "Pendant une arrestation, voir les objets de l'arrêté."
+
+[sub_resource type="Resource" id="u30"]
+script = ExtResource("1")
+id = &"apothecary_antidote"
+tree = &"apothecary"
+title = "Antidote"
+text = "Un remède qui empêche la Mue de prendre chez un mordu."
+
+[sub_resource type="Resource" id="u31"]
+script = ExtResource("1")
+id = &"apothecary_strong"
+tree = &"apothecary"
+title = "Remède puissant"
+text = "Relever un mort jusqu'à 20 s au lieu de 10."
+
+[sub_resource type="Resource" id="u32"]
+script = ExtResource("1")
+id = &"apothecary_second_cure"
+tree = &"apothecary"
+title = "Second remède"
+text = "Relever une seconde fois dans la partie."
+
+[sub_resource type="Resource" id="u33"]
+script = ExtResource("1")
+id = &"apothecary_slow_poison"
+tree = &"apothecary"
+title = "Poison lent"
+text = "La victime meurt 30 s après, quand vous êtes loin."
+
+[sub_resource type="Resource" id="u34"]
+script = ExtResource("1")
+id = &"apothecary_diagnosis"
+tree = &"apothecary"
+title = "Diagnostic"
+text = "Toucher un corps donne la cause de la mort."
+
+[sub_resource type="Resource" id="u35"]
+script = ExtResource("1")
+id = &"apothecary_herbalist"
+tree = &"apothecary"
+title = "Herboriste"
+text = "Voir les objets cachés à moins de 10 m."
+
+[sub_resource type="Resource" id="u36"]
+script = ExtResource("1")
+id = &"bell_silhouettes"
+tree = &"bellringer"
+title = "Silhouettes"
+text = "Du guet, voir les silhouettes en plus des torches."
+
+[sub_resource type="Resource" id="u37"]
+script = ExtResource("1")
+id = &"bell_double"
+tree = &"bellringer"
+title = "Double alarme"
+text = "Sonner deux fois par nuit."
+
+[sub_resource type="Resource" id="u38"]
+script = ExtResource("1")
+id = &"bell_spyglass"
+tree = &"bellringer"
+title = "Longue-vue"
+text = "Le guet porte jusqu'au bout de la ville."
+
+[sub_resource type="Resource" id="u39"]
+script = ExtResource("1")
+id = &"bell_mutation_flash"
+tree = &"bellringer"
+title = "Éclair de mue"
+text = "Du guet, voir où quelqu'un mue, pas qui."
+
+[sub_resource type="Resource" id="u40"]
+script = ExtResource("1")
+id = &"bell_knell"
+tree = &"bellringer"
+title = "Glas"
+text = "L'alarme fige aussi le Rongeur 5 s."
+
+[sub_resource type="Resource" id="u41"]
+script = ExtResource("1")
+id = &"bell_memory"
+tree = &"bellringer"
+title = "Mémoire du guet"
+text = "La carte garde les 10 dernières secondes."
+
+[sub_resource type="Resource" id="u42"]
+script = ExtResource("1")
+id = &"miner_two_traps"
+tree = &"miner"
+title = "Deux trappes"
+text = "Poser deux trappes par nuit."
+
+[sub_resource type="Resource" id="u43"]
+script = ExtResource("1")
+id = &"miner_alarm_trap"
+tree = &"miner"
+title = "Trappe qui prévient"
+text = "Être averti dès qu'une trappe prend, et où."
+
+[sub_resource type="Resource" id="u44"]
+script = ExtResource("1")
+id = &"miner_strong_trap"
+tree = &"miner"
+title = "Trappe solide"
+text = "La trappe tient 12 s au lieu de 8."
+
+[sub_resource type="Resource" id="u45"]
+script = ExtResource("1")
+id = &"miner_tunnels"
+tree = &"miner"
+title = "Galeries connues"
+text = "Courir deux fois plus vite dans les tunnels."
+
+[sub_resource type="Resource" id="u46"]
+script = ExtResource("1")
+id = &"miner_loud_trap"
+tree = &"miner"
+title = "Trappe bruyante"
+text = "Une clochette sonne dans le quartier quand la trappe prend."
+
+[sub_resource type="Resource" id="u47"]
+script = ExtResource("1")
+id = &"miner_cave_in"
+tree = &"miner"
+title = "Éboulement"
+text = "Une fois par partie, fermer un puits jusqu'à l'aube."
+
+[resource]
+script = ExtResource("2")
+upgrades = Array[ExtResource("1")]([SubResource("u0"), SubResource("u1"), SubResource("u2"), SubResource("u3"), SubResource("u4"), SubResource("u5"), SubResource("u6"), SubResource("u7"), SubResource("u8"), SubResource("u9"), SubResource("u10"), SubResource("u11"), SubResource("u12"), SubResource("u13"), SubResource("u14"), SubResource("u15"), SubResource("u16"), SubResource("u17"), SubResource("u18"), SubResource("u19"), SubResource("u20"), SubResource("u21"), SubResource("u22"), SubResource("u23"), SubResource("u24"), SubResource("u25"), SubResource("u26"), SubResource("u27"), SubResource("u28"), SubResource("u29"), SubResource("u30"), SubResource("u31"), SubResource("u32"), SubResource("u33"), SubResource("u34"), SubResource("u35"), SubResource("u36"), SubResource("u37"), SubResource("u38"), SubResource("u39"), SubResource("u40"), SubResource("u41"), SubResource("u42"), SubResource("u43"), SubResource("u44"), SubResource("u45"), SubResource("u46"), SubResource("u47")])

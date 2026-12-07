@@ -398,6 +398,25 @@ func _step_task(station_id: String) -> void:
 		board.step(character, station_id)
 
 
+func choose_upgrade(id: String) -> void:
+	if multiplayer.is_server():
+		_choose_upgrade(id)
+	else:
+		_request_upgrade.rpc_id(1, id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_upgrade(id: String) -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_choose_upgrade(id)
+
+
+func _choose_upgrade(id: String) -> void:
+	var board := get_tree().get_first_node_in_group(UpgradeBoard.GROUP) as UpgradeBoard
+	if board:
+		board.choose(character, StringName(id))
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _request_action(action: StringName) -> void:
 	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():

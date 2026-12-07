@@ -79,6 +79,7 @@
   {"name": "net_sync", "ci_seconds": 85, "run": ["run_net_scenario.sh", "net_sync_client.json", "--server-scenario", "net_sync_server.json"]},
   {"name": "net_vote", "ci_seconds": 78, "run": ["run_net_scenario.sh", "net_vote_client.json", "--server-scenario", "net_vote_server.json"]},
   {"name": "net_debug", "ci_seconds": 27, "run": ["run_net_scenario.sh", "net_debug_client.json", "--fps", "10", "--renderer", "gl_compatibility"]},
+  {"name": "net_upgrade", "ci_seconds": 40, "run": ["run_net_scenario.sh", "net_upgrade_client.json", "--server-scenario", "net_upgrade_server.json", "--touch-ui", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_task_sort_ore", "ci_seconds": 40, "run": ["run_net_scenario.sh", "net_task_sort_ore_client.json", "--server-scenario", "net_task_sort_ore_server.json", "--touch-ui", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_camera_auto_follow", "ci_seconds": 13, "run": ["run_net_scenario.sh", "net_camera_auto_follow.json", "--latency", "60:20", "--fps", "30"]},
   {"name": "net_chat", "ci_seconds": 30, "run": ["run_net_scenario.sh", "net_chat_sender.json", "net_chat_reader.json", "--server-scenario", "net_chat_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},

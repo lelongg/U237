@@ -12,7 +12,6 @@ const WOOD := Color(0.36, 0.24, 0.14)
 const IRON := Color(0.45, 0.46, 0.48)
 const STRING := Color(0.8, 0.75, 0.6)
 const GREASE := Color(0.95, 0.8, 0.35)
-const BACK := Color(0.14, 0.12, 0.1)
 
 var _path := 0
 var _reach := 0
@@ -60,19 +59,29 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), BACK)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.4, 0.3, 0.22))
+	var cloth := Rect2(Vector2(0.06, 0.08) * size, Vector2(0.78, 0.9) * size)
+	MinigameArt.tile(self, cloth, MinigameArt.CLOTH, Color(0.55, 0.45, 0.34))
 	var stock := Rect2(Vector2(0.1, 0.52) * size, Vector2(0.66, 0.08) * size)
-	draw_rect(stock, WOOD)
-	draw_rect(Rect2(Vector2(0.1, 0.5) * size, Vector2(0.12, 0.16) * size), WOOD.darkened(0.2))
+	var butt := Rect2(Vector2(0.1, 0.5) * size, Vector2(0.12, 0.16) * size)
+	for part in [stock, butt]:
+		draw_rect(part.grow(4).grow_individual(0, 0, 4, 6), Color(0, 0, 0, 0.45))
+	MinigameArt.tile(self, stock, MinigameArt.WOOD, WOOD.lightened(0.7))
+	MinigameArt.tile(self, butt, MinigameArt.WOOD, WOOD.lightened(0.4))
+	draw_rect(stock, MinigameArt.SHADOW, false, 2.0)
 	var tip_up := PATHS[1][2] as Vector2 * size
 	var tip_down := PATHS[2][2] as Vector2 * size
 	var prow := Vector2(0.74, 0.56) * size
-	draw_polyline(PackedVector2Array([tip_up, prow, tip_down]), IRON, 12.0, true)
+	var bow := PackedVector2Array([tip_up, prow, tip_down])
+	draw_polyline(bow, MinigameArt.SHADOW, 16.0, true)
+	draw_polyline(bow, IRON, 12.0, true)
+	draw_polyline(bow, IRON.lightened(0.3), 3.0, true)
 	draw_line(tip_up, Vector2(0.4, 0.56) * size, STRING, 2.0, true)
 	draw_line(tip_down, Vector2(0.4, 0.56) * size, STRING, 2.0, true)
 	for done in _path:
 		var line := _scaled(done)
 		draw_polyline(line, GREASE, 8.0, true)
+	MinigameArt.shade(self, size, Vector2(0.45, 0.4) * size, size.x * 0.5)
 	if _path >= PATHS.size() or _points.is_empty():
 		return
 	for i in _points.size():

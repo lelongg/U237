@@ -26,6 +26,7 @@ var _hud_push_left := 0.0
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
+@onready var upgrade_board: UpgradeBoard = $UpgradeBoard
 @onready var soundscape: Soundscape = $Soundscape
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
@@ -52,14 +53,17 @@ func _ready() -> void:
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
+	upgrade_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
 	hud.task_step.connect(_on_task_step)
+	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.mic_toggled.connect(Voice.set_muted)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		await get_tree().process_frame
+	upgrade_board.rng.seed = hash([game_match.rng_seed, UpgradeBoard.GROUP])
 	game_match.begin()
 	_apply_party(game_match.party)
 	cycle.start()
@@ -113,6 +117,7 @@ func _process(delta: float) -> void:
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
 	hud.show_clues_found(state.get("clues", 0))
+	hud.show_upgrades(state.get("upgrades", {}))
 	var pending: Array[String] = []
 	pending.assign(state.get("pending", []))
 	task_board.highlighted = pending
@@ -142,6 +147,7 @@ func hud_state(character: Character) -> Dictionary:
 	state.merge(task_board.minigame_state(character))
 	state["pending"] = task_board.pending(character)
 	state["role_card"] = game_match.role_card(character)
+	state["upgrades"] = upgrade_board.hud_state(character)
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
 	return state
 
@@ -205,6 +211,12 @@ func _on_task_step(station_id: String) -> void:
 	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
 	if input:
 		(input as PlayerInput).task_step(station_id)
+
+
+func _on_upgrade_chosen(id: String) -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).choose_upgrade(id)
 
 
 func _on_vote_requested(target: StringName) -> void:
