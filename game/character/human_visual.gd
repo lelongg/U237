@@ -15,6 +15,7 @@ const DEFAULT_MODEL := preload("res://assets/char_villageois.gltf")
 const FOOT_OFFSET := -0.9
 const WALK_SPEED := 0.3
 const JOG_SPEED := 2.6
+const CLIMB_SPEED := 0.8
 const JOG_NATURAL_SPEED := 4.0
 const BLEND := 0.2
 const SPEED_WINDOW := 0.15
@@ -39,6 +40,7 @@ var _color_material := StandardMaterial3D.new()
 var _last_position := Vector3.ZERO
 var _dead := false
 var _window_distance := 0.0
+var _window_climb := 0.0
 var _window_time := 0.0
 var _clearance := INF
 var _skirt_chains := 0
@@ -104,18 +106,21 @@ func _process(delta: float) -> void:
 	if _dead or delta <= 0.0 or _animation == null:
 		return
 	_window_distance += Vector2(moved.x, moved.z).length()
+	_window_climb += absf(moved.y)
 	_window_time += delta
 	if _window_time < SPEED_WINDOW:
 		return
 	var speed := _window_distance / _window_time
+	var climb := _window_climb / _window_time
 	_window_distance = 0.0
+	_window_climb = 0.0
 	_window_time = 0.0
 	var wanted := &"Idle"
 	_animation.speed_scale = 1.0
 	if speed > JOG_SPEED:
 		wanted = &"Jog_Fwd"
 		_animation.speed_scale = speed / (JOG_NATURAL_SPEED * model.scale.x * _rig_scale())
-	elif speed > WALK_SPEED:
+	elif speed > WALK_SPEED or climb > CLIMB_SPEED:
 		wanted = &"Walk"
 	if _animation.current_animation != wanted:
 		_animation.play(wanted, BLEND)

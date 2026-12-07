@@ -53,7 +53,7 @@ def check(layout, models):
         area = fp["roof"].intersection(blocked).area
         if area > EPS_AREA:
             issues.append(("house_in_blocked", i, round(area, 2)))
-    holes = [Polygon(h) for h in layout["tunnels"]["holes"]]
+    holes = [Polygon(h) for h in layout["tunnels"]["reserve"]]
     for k, hole in enumerate(holes):
         for i, _, fp in houses:
             if fp["ground"].intersects(hole):

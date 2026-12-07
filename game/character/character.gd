@@ -8,6 +8,7 @@ enum Form { HUMAN, MONSTER }
 const GROUP := &"characters"
 const BODY_SAMPLES := [-0.7, 0.0, 0.7]
 const GRAVITY := 9.8
+const FEET_OFFSET := 0.9
 const EYE_HEIGHT := 0.6
 const CORPSE_COLOR := Color(0.25, 0.22, 0.2)
 const SIGHT_MASK := 5
@@ -118,14 +119,20 @@ func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
 	if alive and not frozen:
 		dir = Vector3(wanted.x, 0, wanted.z).limit_length(1.0)
 	var current_speed := monster_speed if form == Form.MONSTER else speed
-	velocity.x = dir.x * current_speed
-	velocity.z = dir.z * current_speed
-	if not is_on_floor():
-		velocity.y -= GRAVITY * delta
+	var ladder := Ladder.holding(self) if alive else null
+	if ladder:
+		velocity = ladder.climb_velocity(feet_position(), is_on_floor(), dir, current_speed)
+	else:
+		velocity.x = dir.x * current_speed
+		velocity.z = dir.z * current_speed
+		if not is_on_floor():
+			velocity.y -= GRAVITY * delta
 	velocity *= time_factor
 	move_and_slide()
 	velocity /= time_factor
-	if dir.length_squared() > 0.01:
+	if ladder and not is_on_floor():
+		facing += angle_difference(facing, ladder.facing()) * minf(1.0, turn_speed * delta)
+	elif dir.length_squared() > 0.01:
 		var target := atan2(-dir.x, -dir.z)
 		facing += angle_difference(facing, target) * minf(1.0, turn_speed * delta)
 
@@ -171,6 +178,10 @@ func teleport(x: float, y: float, z: float) -> void:
 	_hold_pose()
 
 
+func feet_position() -> Vector3:
+	return global_position + Vector3.DOWN * FEET_OFFSET
+
+
 func eye_position() -> Vector3:
 	return global_position + Vector3(0, EYE_HEIGHT, 0)
 
@@ -213,6 +224,7 @@ func dump_state() -> Dictionary:
 		"position": vec_to_array(global_position),
 		"velocity": vec_to_array(velocity),
 		"on_floor": is_on_floor(),
+		"ladder": Ladder.around(self) != null,
 		"facing": snappedf(wrapf(facing, -PI, PI), 0.01),
 		"alive": alive,
 		"form": "monster" if form == Form.MONSTER else "human",

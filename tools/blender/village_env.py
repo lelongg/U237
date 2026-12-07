@@ -520,6 +520,57 @@ def _along(a, b):
     return length, ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
 
 
+def _plank_rail(b, box):
+    x, _, z, length, _, thick, yaw, _ = box
+    ux, uz = math.cos(yaw), -math.sin(yaw)
+    rail_h = 0.95
+    for t in (-1.0, 1.0):
+        px, pz = x + ux * (length / 2 - 0.08) * t, z + uz * (length / 2 - 0.08) * t
+        _godot_box(b, [px, rail_h / 2 + 0.03, pz, 0.13, rail_h + 0.06, 0.13, yaw, 0.0], "timber", jitter=0.01)
+    _godot_box(b, [x, rail_h, z, length + 0.06, 0.08, 0.11, yaw, 0.0], "timber", jitter=0.008)
+    _godot_box(b, [x, 0.5, z, length - 0.1, 0.06, 0.05, yaw + 0.012, 0.0], "timber", jitter=0.006)
+    _godot_box(b, [x, 0.04, z, length + 0.05, 0.08, thick + 0.06, yaw, 0.0], "timber", jitter=0.008)
+
+
+def _hatch(b, ladder, floor_y):
+    (ex, ez), (dx, dz) = ladder["edge"], ladder["dir"]
+    width, depth = ladder["width"], ladder["depth"]
+    lx, lz = -dz, dx
+    yaw = math.atan2(-dz, dx)
+    side_yaw = yaw + math.pi / 2
+    sill = 0.16
+    cx, cz = ex + dx * depth / 2, ez + dz * depth / 2
+    _godot_box(b, [ex - dx * sill / 2, 0.015, ez - dz * sill / 2, sill, 0.05, width + 2 * sill, yaw, 0.0], "timber", jitter=0.004)
+    for side in (-1, 1):
+        sx, sz = cx + lx * side * (width / 2 + sill / 2), cz + lz * side * (width / 2 + sill / 2)
+        _godot_box(b, [sx, 0.015, sz, sill, 0.05, depth, side_yaw, 0.0], "timber", jitter=0.004)
+    stile_x = 0.27
+    hug = 0.1
+    top = 0.95
+    for side in (-1, 1):
+        px, pz = ex + dx * hug + lx * side * stile_x, ez + dz * hug + lz * side * stile_x
+        _godot_box(b, [px, (floor_y + top) / 2, pz, 0.07, top - floor_y, 0.09, yaw, 0.0], "timber", jitter=0.006)
+    y = floor_y + 0.3
+    while y < -0.05:
+        _godot_box(b, [ex + dx * hug, y, ez + dz * hug, 0.05, 0.05, stile_x * 2 + 0.06, yaw, 0.0], "wood_dark", jitter=0.004)
+        y += 0.3
+    post_h = 2.5
+    fx, fz = ex + dx * (depth + 0.12), ez + dz * (depth + 0.12)
+    for side in (-1, 1):
+        px, pz = fx + lx * side * (width / 2 + 0.12), fz + lz * side * (width / 2 + 0.12)
+        _godot_box(b, [px, post_h / 2, pz, 0.18, post_h, 0.18, yaw, 0.0], "timber", jitter=0.01)
+    beam_x, beam_z = ex + dx * depth * 0.78, ez + dz * depth * 0.78
+    _godot_box(b, [fx, post_h - 0.08, fz, 0.2, 0.18, width + 0.6, yaw, 0.0], "timber", jitter=0.01)
+    b.beam(g2b(fx, fz, post_h - 0.15), g2b(beam_x, beam_z, post_h - 0.15), Vector((0, 0, 1)), 0.14, 0.14, "timber", jitter=0.01)
+    wheel = g2b(beam_x, beam_z, post_h - 0.35)
+    axis = Vector((lx, -lz, 0.0)) * 0.05
+    segment(wheel - axis, wheel + axis, 0.16, "wood_dark", verts=10)
+    segment(wheel + Vector((0, 0, 0.18)), wheel, 0.02, "iron", verts=5)
+    bucket = g2b(beam_x, beam_z, 1.35)
+    segment(wheel, bucket + Vector((0, 0, 0.32)), 0.015, "wood_dark", verts=4, cap=False)
+    segment(bucket, bucket + Vector((0, 0, 0.3)), 0.15, "wood_dark", r1=0.18, verts=10)
+
+
 def tunnels():
     kit.reset(seed=900)
     rnd = random.Random(900)
@@ -531,36 +582,14 @@ def tunnels():
         _godot_box(b, box, "rock", jitter=0.03)
     for box in data["floors"]:
         _godot_box(b, box, "rock", jitter=0.01)
-    ramps = {tuple(r) for r in map(tuple, data["ramps"])}
     for box in data["solids"]:
-        if tuple(box) in ramps or box in data["floors"] or box in data["ceilings"]:
+        if box in data["floors"] or box in data["ceilings"]:
             continue
         _godot_box(b, box, "rock", jitter=0.04)
-    for box in data["parapets"]:
-        top = list(box)
-        top[1] = box[1] + box[4] / 2 + 0.06
-        top[4] = 0.12
-        top[5] = box[5] + 0.1
-        _godot_box(b, top, "timber", jitter=0.01)
-    for name, st in data["stairs"].items():
-        (tx, tz), (bx, bz), (dx, dz) = st["top"], st["bottom"], st["dir"]
-        steps = 15
-        run = math.hypot(bx - tx, bz - tz) / steps
-        yaw = math.atan2(-dx, -dz)
-        for k in range(steps):
-            y_top = -(k + 1) * (0.0 - floor_y) / steps
-            cx, cz = tx + dx * run * (k + 0.5), tz + dz * run * (k + 0.5)
-            depth = y_top - floor_y + 0.05
-            _godot_box(b, [cx, floor_y + depth / 2 - 0.05, cz, 1.4, depth, run + 0.02, yaw, 0.0], "rock", jitter=0.01)
-            _godot_box(b, [cx - dx * (run / 2 - 0.06), y_top + 0.02, cz - dz * (run / 2 - 0.06), 1.36, 0.08, 0.12, yaw, 0.0], "timber", jitter=0.005)
-        for k in range(3):
-            t = (k + 0.5) / 3
-            px, pz = tx + (bx - tx) * t, tz + (bz - tz) * t
-            y = -(0.0 - floor_y) * t
-            for side in (-1, 1):
-                ox, oz = -dz * side * 0.74, dx * side * 0.74
-                _godot_box(b, [px + ox, y + 1.1, pz + oz, 0.18, 2.2, 0.18, yaw, 0.0], "timber", jitter=0.01)
-            _godot_box(b, [px, y + 2.25, pz, 1.6, 0.2, 0.2, yaw + math.pi / 2, 0.0], "timber", jitter=0.01)
+    for box in data["rails"]:
+        _plank_rail(b, box)
+    for ladder in data["ladders"].values():
+        _hatch(b, ladder, floor_y)
     for line in data["lines"]:
         for a, c in zip(line, line[1:]):
             length, (ux, uz) = _along(a, c)
