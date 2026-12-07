@@ -1,0 +1,270 @@
+{
+ "name": "hero_garde",
+ "description": "Garde modernisé (demi-orc, armure d'acier rigide, tabard sur ressorts, bouclier et lanterne CC0 Poly Haven) : face, 3/4, dos, visage, mains, jour et nuit, marche et course.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    0,
+    4.6
+   ]
+  },
+  {
+   "at": 16,
+   "do": "screenshot",
+   "name": "day_garde_front"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 26,
+   "do": "screenshot",
+   "name": "day_garde_q34"
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    180,
+    4.6
+   ]
+  },
+  {
+   "at": 36,
+   "do": "screenshot",
+   "name": "day_garde_back"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    25,
+    1.5
+   ]
+  },
+  {
+   "at": 46,
+   "do": "screenshot",
+   "name": "day_garde_face"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Garde",
+    0,
+    4.6
+   ]
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "night_garde_front"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Garde",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 66,
+   "do": "screenshot",
+   "name": "night_garde_q34"
+  },
+  {
+   "at": 70,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Garde",
+    180,
+    4.6
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "night_garde_back"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Garde",
+    25,
+    1.5
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "night_garde_face"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Walk",
+    0.4
+   ]
+  },
+  {
+   "at": 92,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 98,
+   "do": "screenshot",
+   "name": "day_garde_walk"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    15,
+    1.1,
+    0.2
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "day_garde_hands"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    150,
+    1.0,
+    0.3
+   ]
+  },
+  {
+   "at": 116,
+   "do": "screenshot",
+   "name": "day_garde_cloth"
+  },
+  {
+   "at": 120,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    90,
+    4.6
+   ]
+  },
+  {
+   "at": 126,
+   "do": "screenshot",
+   "name": "day_garde_side"
+  },
+  {
+   "at": 128,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Jog_Fwd"
+   ]
+  },
+  {
+   "at": 130,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Garde",
+    60,
+    4.6
+   ]
+  },
+  {
+   "at": 175,
+   "do": "screenshot",
+   "name": "day_garde_jog"
+  },
+  {
+   "at": 180,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 180,
+   "do": "assert",
+   "key": "AssetGallery.cast_animation",
+   "equals": "Jog_Fwd"
+  },
+  {
+   "at": 180,
+   "do": "assert",
+   "key": "AssetGallery.clearance",
+   "gt": -0.02
+  },
+  {
+   "at": 182,
+   "do": "quit"
+  }
+ ]
+}
