@@ -141,6 +141,18 @@ func show_view(lighting: String, shot: String) -> void:
 	_camera.look_at(framing[1])
 
 
+func show_member(lighting: String, title: String, angle_degrees: float, distance: float) -> void:
+	show_view(lighting, "cast")
+	var member: HumanVisual = _cast[CAST.find(title)]
+	var lift := 0.0 if distance > 2.5 else 0.55
+	var target := member.global_position + Vector3(0.0, lift, 0.0)
+	var angle := deg_to_rad(angle_degrees)
+	_camera.fov = 35.0
+	_camera.position = target + Vector3(sin(angle), 0.12, cos(angle)) * distance
+	_camera.look_at(target)
+	_view = "%s_%s_%d" % [lighting, title, int(angle_degrees)]
+
+
 func pose_cast(animation: String, at_seconds: float) -> void:
 	cast_animation = animation
 	for member in _cast:

@@ -57,6 +57,16 @@
   Godot retire le suffixe `_Loop` des animations et les met en boucle (`Idle`, `Walk`, `Jog_Fwd`, `Death01`...).
   `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
   Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
+- Personnages haute définition (`tools/blender/hero.py`, remplace `survivors.py` rôle par rôle ; le Chasseur est le premier) :
+  le corps vient des Universal Base Characters de Quaternius (CC0, `tools/blender/third_party/quaternius_ubc/` : visage sculpté,
+  mains, yeux, coiffures), recalé sur le squelette UAL par `tools/blender/ubc.py` (os renommés, sommets déplacés selon leurs poids)
+  puis aminci (le modèle libre est bâti en « super-héros »). Les vêtements sont des coques tirées du corps (ourlets coupés au plan,
+  muscles lissés), des jupes drapées par simulation de tissu (`drape`) et des accessoires modelés. Chaque pièce a une version haute
+  (subdivision et plis) cuite sur sa version basse, pièce par pièce, dans un atlas 1024² par personnage : couleur multipliée par l'AO,
+  normales, ORM (rugosité, métal). Le corps et les cheveux gardent les textures Quaternius, partagées et réduites à 1024², teintées par
+  facteur de couleur glTF. Lancement : `python3 tools/blender/hero.py -- game/assets chasseur` (~2 min par personnage, hors `make_assets.py`).
+  Les textures personnage s'importent compressées en VRAM avec mipmaps (`compress/mode=2`, `normal_map=1` pour les normales).
+  Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, jour et nuit, marche ; `AssetGallery.show_member`).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.
@@ -80,6 +90,19 @@
 | Scène entière visible | ≤ 150 k | |
 
 `make_assets.py` affiche le nombre de triangles de chaque asset généré pour vérifier le budget.
+
+## Barre de qualité (personnages et décor, 2026-12)
+Convenue entre les threads personnages et ville, pour viser un rendu de jeu actuel au lieu de primitives.
+- Source haute définition (remaillage, subdivision, plis, simulation de tissu) cuite sur un modèle bas poly : normales + AO
+  (+ usure des arêtes). Jamais une surface unie sans texture de plus de 0,5 m.
+- Textures cuites en PNG par Blender (jamais de JPEG réencodé) : 1024² par personnage, 512 à 1024² par élément de décor,
+  grain venu de matériaux PBR Poly Haven pendant la cuisson.
+- Visages et mains crédibles : base sculptée (Quaternius UBC, CC0), pas de sphères assemblées.
+- Budgets du tableau ci-dessus inchangés, LOD générés par Godot à l'import. Un personnage = un atlas de tenue + matériaux partagés
+  (peau, cheveux, yeux) + `PlayerColor`.
+- Décor : pas d'arête de boîte parfaitement vive à moins de 5 m (chanfrein), silhouettes irrégulières, trim sheet partagée plutôt
+  que des matériaux en plus (section tenue par le thread ville).
+- Vérification : planche concept art / jeu (Forward+ et Compatibility) dans chaque PR.
 
 ## Review d'un asset
 Avant merge, la PR contient une capture in-game de l'asset (scénario dédié si besoin) et on vérifie :

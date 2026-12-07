@@ -331,28 +331,6 @@ def pose_delta(rig, bone, action="Idle_Loop", frame=0):
     return posed, rest @ posed.inverted()
 
 
-def crossbow(rig, side, wood, iron):
-    posed, back = pose_delta(rig, f"DEF-hand.{side}")
-    hand = posed.translation
-    fwd = Vector((0, -1, -0.35)).normalized()
-    base = hand + Vector((0, 0, -0.04))
-    parts = [kit.segment(base - fwd * 0.12, base + fwd * 0.55, 0.025, "timber", verts=6)]
-    parts[0].data.materials.clear()
-    parts[0].data.materials.append(wood)
-    bow_c = base + fwd * 0.5
-    for s in (-1, 1):
-        arm = kit.segment(bow_c, bow_c + Vector((s * 0.3, 0.08, 0)), 0.014, "iron", r1=0.008, verts=5)
-        arm.data.materials.clear()
-        arm.data.materials.append(iron)
-        parts.append(arm)
-    parts.append(kit.segment(bow_c + Vector((-0.3, 0.08, 0)), bow_c + Vector((0.3, 0.08, 0)), 0.003, "iron", verts=4))
-    parts[-1].data.materials.clear()
-    parts[-1].data.materials.append(iron)
-    for p in parts:
-        p.matrix_world = back @ p.matrix_world
-    return parts
-
-
 def bell(center, brass, size=0.08):
     rings = [
         (center.x, center.y, center.z + size * 0.9, size * 0.2, size * 0.2),
@@ -501,34 +479,6 @@ def voyante():
     parts += pin(staff_lantern((-0.28, 0.25, 0.55), (0.3, 0.25, 1.85), wood, brass, glow), "DEF-spine.003")
     finalize("Voyante", rig, man, parts, scale=1.2 / 1.83)
     export("char_voyante.gltf", rig)
-
-
-def chasseur():
-    rig, man = load_library()
-    common_mats()
-    skin = material("SkinHalfElf", (0.62, 0.46, 0.36), roughness=0.6)
-    hair = material("HairDark", (0.05, 0.04, 0.035), roughness=0.6)
-    coat = material("CoatChasseur", (0.36, 0.45, 0.28), "wool_grey", 0.6)
-    scarf = material("ScarfChasseur", (0.7, 0.22, 0.14), "linen_grey", 0.5)
-    leather = material("Leather", (0.75, 0.7, 0.65), "fabric_leather_02", 0.4, roughness=0.7)
-    trousers = material("Trousers", (0.3, 0.27, 0.24), "wool_grey", 0.5)
-    wood = material("BowWood", (0.7, 0.55, 0.42), "rough_wood", 1.0)
-    iron = material("Iron", (0.3, 0.28, 0.26), "rusty_metal_02", 0.8, roughness=0.5, metallic=0.7)
-    parts = [base_body(man, skin)]
-    parts.append(shell(man, "Trousers", lambda c: 0.25 < c.z < 0.98, lambda co: 0.012, trousers))
-    parts.append(shell(man, "Boots", lambda c: c.z < 0.4, lambda co: 0.02, leather))
-    parts.append(shell(man, "Jerkin", lambda c: 0.85 < c.z < 1.52 and abs(c.x) < 0.22, lambda co: 0.025, leather))
-    parts.append(shell(man, "Sleeves", lambda c: 1.3 < c.z < 1.6 and 0.18 < abs(c.x) < 0.62, lambda co: 0.022, coat))
-    coat_skirt = tube("CoatSkirt", [(0, 0.01, 1.0, 0.19, 0.14), (0, 0.02, 0.7, 0.24, 0.19), (0, 0.03, 0.42, 0.27, 0.22)], coat, jag=0.1)
-    tatter(coat_skirt, 0.6, 0.45, seed=5.0)
-    parts.append(coat_skirt)
-    parts.append(tube("Shawl", [(0, 0.02, 1.55, 0.1, 0.09), (0, 0.02, 1.44, 0.26, 0.18), (0, 0.03, 1.28, 0.33, 0.22)], scarf, jag=0.08))
-    parts += human_head(rig, skin, hair=hair, ears="pointed", nose=1.1, beard=None)
-    quiver = tube("Quiver", [(0.08, 0.16, 1.5, 0.05, 0.05), (0.14, 0.17, 1.0, 0.045, 0.045)], leather, seg=8, cap_top=True)
-    parts.append(quiver)
-    parts += pin(crossbow(rig, "R", wood, iron), "DEF-hand.R")
-    finalize("Chasseur", rig, man, parts, scale=1.8 / 1.83)
-    export("char_chasseur.gltf", rig)
 
 
 def sonneur():
@@ -777,7 +727,7 @@ def mineur():
     export("char_mineur.gltf", rig)
 
 
-BUILDERS = {"villageois": villageois, "voyante": voyante, "chasseur": chasseur, "sonneur": sonneur, "petite_fille": petite_fille, "mage": mage, "apothicaire": apothicaire, "garde": garde, "mineur": mineur}
+BUILDERS = {"villageois": villageois, "voyante": voyante, "sonneur": sonneur, "petite_fille": petite_fille, "mage": mage, "apothicaire": apothicaire, "garde": garde, "mineur": mineur}
 
 if __name__ == "__main__":
     for key, build in BUILDERS.items():
