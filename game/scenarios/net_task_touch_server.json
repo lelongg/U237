@@ -41,6 +41,17 @@
       "method": "skip_to_next_phase"
     },
     {
+      "at": 59,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "assign_human_tasks",
+      "args": [
+        [
+          "hunter"
+        ]
+      ]
+    },
+    {
       "at": 60,
       "do": "call",
       "node": "TaskBoard",

@@ -28,6 +28,10 @@ func _process(_delta: float) -> void:
 	_frame += 1
 
 
+func clear_hitches() -> void:
+	_hitches.clear()
+
+
 func dump_state() -> Dictionary:
 	var viewport := get_viewport()
 	return {
@@ -42,6 +46,7 @@ func dump_state() -> Dictionary:
 		"scale_3d": snappedf(viewport.scaling_3d_scale, 0.01),
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"hitches": _hitches.duplicate(),
+		"worst_ms": _hitches[0]["ms"] if not _hitches.is_empty() else 0.0,
 	}
 
 

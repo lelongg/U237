@@ -1,0 +1,132 @@
+{
+ "name": "task_minigame_monkey",
+ "description": "Test singe sur le mini-jeu « Trier le minerai » (lancer avec --touch-ui) : le joueur, mineur à son poste, ouvre le tri, puis trois doigts tapent, maintiennent et glissent au hasard (sauf la zone du mode debug) ; le singe peut fermer, rouvrir, trier ou se tromper. Le harness vérifie à chaque image qu'aucune action ne reste enfoncée ; à la fin, mini-jeu et fenêtres refermés, le joueur repart au joystick.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "miner"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "miner"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 40,
+   "do": "monkey",
+   "frames": 900,
+   "seed": 3,
+   "avoid": [
+    [
+     330,
+     0,
+     300,
+     100
+    ]
+   ]
+  },
+  {
+   "at": 500,
+   "do": "screenshot",
+   "name": "01_monkey"
+  },
+  {
+   "at": 945,
+   "do": "screenshot",
+   "name": "02_after_monkey"
+  },
+  {
+   "at": 945,
+   "do": "dump",
+   "name": "02_after_monkey"
+  },
+  {
+   "at": 946,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "close"
+  },
+  {
+   "at": 946,
+   "do": "call",
+   "node": "Hud/HowToPlay",
+   "method": "hide"
+  },
+  {
+   "at": 946,
+   "do": "call",
+   "node": "Hud/RoleCard",
+   "method": "hide"
+  },
+  {
+   "at": 946,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 950,
+   "do": "touch",
+   "x": 150,
+   "y": 400,
+   "pressed": true
+  },
+  {
+   "at": 952,
+   "do": "drag",
+   "x": 150,
+   "y": 340,
+   "dy": -60
+  },
+  {
+   "at": 1010,
+   "do": "screenshot",
+   "name": "03_walking"
+  },
+  {
+   "at": 1010,
+   "do": "assert",
+   "key": "Player.input.move",
+   "gt": 0.5
+  },
+  {
+   "at": 1012,
+   "do": "touch",
+   "x": 150,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 1020,
+   "do": "quit"
+  }
+ ]
+}

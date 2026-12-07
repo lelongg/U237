@@ -76,6 +76,7 @@ var _living_color := Color.WHITE
 var _living_layer := 0
 var _lantern_light: OmniLight3D
 var _pose_tick := -1
+var _pose_applied_tick := -1
 var _pose_position := Vector3.ZERO
 var _pose_facing := 0.0
 
@@ -107,7 +108,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _rollback_tick(delta: float, tick: int, _is_fresh: bool) -> void:
-	if tick == _pose_tick:
+	if _pose_tick >= 0 and tick >= _pose_tick and _pose_applied_tick in [-1, tick]:
+		_pose_applied_tick = tick
 		position = _pose_position
 		facing = _pose_facing
 		velocity = Vector3.ZERO
@@ -245,6 +247,7 @@ static func vec_to_array(v: Vector3) -> Array:
 func _hold_pose() -> void:
 	if Network.is_online():
 		_pose_tick = NetworkTime.tick
+		_pose_applied_tick = -1
 		_pose_position = position
 		_pose_facing = facing
 

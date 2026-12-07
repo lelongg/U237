@@ -1,0 +1,417 @@
+{
+ "name": "task_sort_ore",
+ "description": "Mini-jeu « Trier le minerai » (Mineur, lancer avec --touch-ui) : au poste, toucher Travailler ouvre le tri ; on glisse au doigt les pierres de Lueur au coffre de plomb et les cailloux au tas. Une erreur renvoie la pierre ; les six pierres triées, la tâche est faite, le pouvoir chargé et le mineur porte la poussière de Lueur.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "miner"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "miner"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "assert",
+   "key": "Hud.work_button",
+   "equals": true
+  },
+  {
+   "at": 40,
+   "do": "touch",
+   "x": 845,
+   "y": 470,
+   "pressed": true
+  },
+  {
+   "at": 44,
+   "do": "touch",
+   "x": 845,
+   "y": 470,
+   "pressed": false
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 60,
+   "do": "touch",
+   "x": 385,
+   "y": 380,
+   "pressed": true
+  },
+  {
+   "at": 62,
+   "do": "drag",
+   "x": 405,
+   "y": 380,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 64,
+   "do": "drag",
+   "x": 292,
+   "y": 360,
+   "dx": -113,
+   "dy": -20
+  },
+  {
+   "at": 66,
+   "do": "drag",
+   "x": 200,
+   "y": 341,
+   "dx": -93,
+   "dy": -20
+  },
+  {
+   "at": 66,
+   "do": "screenshot",
+   "name": "02_dragging_wrong"
+  },
+  {
+   "at": 68,
+   "do": "touch",
+   "x": 200,
+   "y": 341,
+   "pressed": false
+  },
+  {
+   "at": 80,
+   "do": "assert",
+   "key": "TaskMinigame.game.mistakes",
+   "equals": 1
+  },
+  {
+   "at": 80,
+   "do": "assert",
+   "key": "TaskMinigame.game.left",
+   "equals": 6
+  },
+  {
+   "at": 84,
+   "do": "touch",
+   "x": 385,
+   "y": 254,
+   "pressed": true
+  },
+  {
+   "at": 86,
+   "do": "drag",
+   "x": 405,
+   "y": 254,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 88,
+   "do": "drag",
+   "x": 292,
+   "y": 297,
+   "dx": -113,
+   "dy": 43
+  },
+  {
+   "at": 90,
+   "do": "drag",
+   "x": 200,
+   "y": 341,
+   "dx": -93,
+   "dy": 43
+  },
+  {
+   "at": 90,
+   "do": "screenshot",
+   "name": "03_dragging_lueur"
+  },
+  {
+   "at": 92,
+   "do": "touch",
+   "x": 200,
+   "y": 341,
+   "pressed": false
+  },
+  {
+   "at": 108,
+   "do": "touch",
+   "x": 480,
+   "y": 237,
+   "pressed": true
+  },
+  {
+   "at": 110,
+   "do": "drag",
+   "x": 500,
+   "y": 237,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 112,
+   "do": "drag",
+   "x": 620,
+   "y": 289,
+   "dx": 120,
+   "dy": 52
+  },
+  {
+   "at": 114,
+   "do": "drag",
+   "x": 760,
+   "y": 341,
+   "dx": 140,
+   "dy": 52
+  },
+  {
+   "at": 116,
+   "do": "touch",
+   "x": 760,
+   "y": 341,
+   "pressed": false
+  },
+  {
+   "at": 132,
+   "do": "touch",
+   "x": 575,
+   "y": 254,
+   "pressed": true
+  },
+  {
+   "at": 134,
+   "do": "drag",
+   "x": 595,
+   "y": 254,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 136,
+   "do": "drag",
+   "x": 387,
+   "y": 297,
+   "dx": -208,
+   "dy": 43
+  },
+  {
+   "at": 138,
+   "do": "drag",
+   "x": 200,
+   "y": 341,
+   "dx": -188,
+   "dy": 43
+  },
+  {
+   "at": 140,
+   "do": "touch",
+   "x": 200,
+   "y": 341,
+   "pressed": false
+  },
+  {
+   "at": 152,
+   "do": "screenshot",
+   "name": "04_half"
+  },
+  {
+   "at": 152,
+   "do": "assert",
+   "key": "TaskMinigame.game.left",
+   "equals": 3
+  },
+  {
+   "at": 156,
+   "do": "touch",
+   "x": 385,
+   "y": 380,
+   "pressed": true
+  },
+  {
+   "at": 158,
+   "do": "drag",
+   "x": 405,
+   "y": 380,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 160,
+   "do": "drag",
+   "x": 572,
+   "y": 360,
+   "dx": 167,
+   "dy": -20
+  },
+  {
+   "at": 162,
+   "do": "drag",
+   "x": 760,
+   "y": 341,
+   "dx": 187,
+   "dy": -20
+  },
+  {
+   "at": 164,
+   "do": "touch",
+   "x": 760,
+   "y": 341,
+   "pressed": false
+  },
+  {
+   "at": 180,
+   "do": "touch",
+   "x": 480,
+   "y": 403,
+   "pressed": true
+  },
+  {
+   "at": 182,
+   "do": "drag",
+   "x": 500,
+   "y": 403,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 184,
+   "do": "drag",
+   "x": 620,
+   "y": 372,
+   "dx": 120,
+   "dy": -31
+  },
+  {
+   "at": 186,
+   "do": "drag",
+   "x": 760,
+   "y": 341,
+   "dx": 140,
+   "dy": -31
+  },
+  {
+   "at": 188,
+   "do": "touch",
+   "x": 760,
+   "y": 341,
+   "pressed": false
+  },
+  {
+   "at": 204,
+   "do": "touch",
+   "x": 575,
+   "y": 380,
+   "pressed": true
+  },
+  {
+   "at": 206,
+   "do": "drag",
+   "x": 595,
+   "y": 380,
+   "dx": 20,
+   "dy": 0
+  },
+  {
+   "at": 208,
+   "do": "drag",
+   "x": 387,
+   "y": 360,
+   "dx": -208,
+   "dy": -20
+  },
+  {
+   "at": 210,
+   "do": "drag",
+   "x": 200,
+   "y": 341,
+   "dx": -188,
+   "dy": -20
+  },
+  {
+   "at": 212,
+   "do": "touch",
+   "x": 200,
+   "y": 341,
+   "pressed": false
+  },
+  {
+   "at": 268,
+   "do": "screenshot",
+   "name": "05_done"
+  },
+  {
+   "at": 268,
+   "do": "dump",
+   "name": "05_done"
+  },
+  {
+   "at": 268,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 268,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 268,
+   "do": "assert",
+   "key": "TaskBoard.Player.lueur",
+   "equals": true
+  },
+  {
+   "at": 268,
+   "do": "assert",
+   "key": "TaskBoard.Player.charged",
+   "equals": true
+  },
+  {
+   "at": 268,
+   "do": "assert",
+   "key": "Hud.work_button",
+   "equals": false
+  },
+  {
+   "at": 278,
+   "do": "quit"
+  }
+ ]
+}
