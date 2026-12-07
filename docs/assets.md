@@ -34,6 +34,11 @@
   rendu par matériau et par quartier au lieu d'un par matériau et par maison.
   `district.gd` instancie ces quartiers et pose ses propres boîtes de collision : le navmesh ne
   dépend que des collisions. Les LOD sont générés à l'import par Godot (`meshes/generate_lods`).
+  Sous-sol (`tools/level/underground.py`, appelé par `village.py`) : égouts voûtés à -3 m sous le village, trois
+  escaliers à parapets (rue basse, rue de la mine, quai), sortie grillagée sur le fleuve, et galerie de mine depuis
+  l'entrée de la falaise jusqu'à une salle de Lueur. Le script écrit les boîtes de collision, les zones intérieures
+  et les lumières dans `village_layout.json` ; `village_env.py` construit `env_sewers` et `env_mine` à partir des
+  mêmes boîtes et perce le sol et la falaise. Scénario : `underground.json`.
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`

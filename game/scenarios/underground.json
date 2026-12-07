@@ -1,0 +1,31 @@
+{
+  "name": "underground",
+  "description": "Le joueur descend l'escalier du quai jusqu'aux égouts et longe le canal, puis entre dans la galerie de la mine jusqu'à la salle de Lueur. La caméra reste dans les tunnels.",
+  "steps": [
+    {"at": 5, "do": "call", "node": "Characters/Player", "method": "teleport", "args": [29.0, 1.0, 1.0]},
+    {"at": 6, "do": "call", "node": "Characters/Player/PlayerInput", "method": "set_yaw", "args": [0.0]},
+    {"at": 30, "do": "screenshot", "name": "00_quay_stair"},
+    {"at": 31, "do": "press", "action": "move_forward"},
+    {"at": 100, "do": "screenshot", "name": "01_going_down"},
+    {"at": 160, "do": "release", "action": "move_forward"},
+    {"at": 175, "do": "screenshot", "name": "02_sewer"},
+    {"at": 175, "do": "dump", "name": "02_sewer"},
+    {"at": 175, "do": "assert", "key": "Player.position.1", "lt": -1.5},
+    {"at": 175, "do": "assert", "key": "Player.camera.indoor", "equals": true},
+    {"at": 175, "do": "assert", "key": "Player.camera.inside_geometry", "equals": false},
+    {"at": 176, "do": "press", "action": "camera_left"},
+    {"at": 226, "do": "release", "action": "camera_left"},
+    {"at": 240, "do": "screenshot", "name": "03_sewer_turned"},
+    {"at": 245, "do": "call", "node": "Characters/Player", "method": "teleport", "args": [-13.0, 1.0, -29.0]},
+    {"at": 246, "do": "call", "node": "Characters/Player/PlayerInput", "method": "set_yaw", "args": [0.0]},
+    {"at": 280, "do": "screenshot", "name": "04_mine_portal"},
+    {"at": 281, "do": "press", "action": "move_forward"},
+    {"at": 440, "do": "release", "action": "move_forward"},
+    {"at": 460, "do": "screenshot", "name": "05_mine_gallery"},
+    {"at": 460, "do": "dump", "name": "05_mine_gallery"},
+    {"at": 460, "do": "assert", "key": "Player.position.2", "lt": -38.0},
+    {"at": 460, "do": "assert", "key": "Player.camera.indoor", "equals": true},
+    {"at": 460, "do": "assert", "key": "Player.camera.inside_geometry", "equals": false},
+    {"at": 465, "do": "quit"}
+  ]
+}

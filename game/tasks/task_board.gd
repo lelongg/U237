@@ -12,7 +12,7 @@ const STATIONS := {
 	"apothecary": ["Distiller la Lueur", Vector3(22, 0, 14), 1],
 	"bellringer": ["Huiler la cloche", Vector3(0, 0, -3.5), 1],
 	"guard": ["Faire la ronde", Vector3(14, 0, 30), 1],
-	"miner": ["Trier le minerai", Vector3(-14.5, 0, -27.5), 1],
+	"miner": ["Trier le minerai", Vector3(-13, 0, -37), 1],
 	"villager": ["Balayer la place", Vector3(-5, 0, 0), 1],
 	"cart": ["Décharger la charrette", Vector3(18, 0, 4.5), 2],
 	"well": ["Remonter le puits", Vector3(-17.8, 0, 11.6), 2],

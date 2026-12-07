@@ -8,6 +8,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.affinity import rotate, translate
 from shapely.ops import unary_union
 
+import underground
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "game" / "district" / "village_layout.json"
 
@@ -306,6 +308,8 @@ def main():
     }
     layout["houses"], layout["walls"] = place_houses()
     layout["props"] = street_props(layout["walls"])
+    layout["sewers"] = underground.sewers()
+    layout["mine"] = underground.mine()
     OUT.write_text(json.dumps(layout, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(layout['houses'])} houses, {len(layout['waypoints'])} waypoints -> {OUT}")
     if len(sys.argv) > 1:

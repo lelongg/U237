@@ -20,12 +20,19 @@ const GATE_INDEX := 5
 const GARDEN_WALL_SIZE := Vector2(2.3, 0.45)
 const BRIDGE_LENGTH := 7.0
 const BRIDGE_WIDTH := 4.4
+const MINE_ROOF := 3.7
+const SEWER_LIGHT := Color(1, 0.62, 0.3)
+const MINE_LIGHT := Color(0.45, 0.68, 1)
+const UNDERGROUND_LIGHT_RANGE := 7.0
+const UNDERGROUND_LIGHT_ENERGY := 1.2
 
 const GROUND_SCENE := preload("res://assets/env_ground.gltf")
 const BELFRY_SCENE := preload("res://assets/env_belfry.gltf")
 const CLIFF_SCENE := preload("res://assets/env_cliff.gltf")
 const RIVER_SCENE := preload("res://assets/env_river.gltf")
 const RUINS_SCENE := preload("res://assets/env_ruins.gltf")
+const SEWERS_SCENE := preload("res://assets/env_sewers.gltf")
+const MINE_SCENE := preload("res://assets/env_mine.gltf")
 const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
 const WALL_SCENES := [
 	preload("res://assets/env_wall_0.gltf"),
@@ -61,17 +68,19 @@ var waypoints: Array[Vector3] = []
 
 func _ready() -> void:
 	var layout: Dictionary = LAYOUT.data
-	var ground := GROUND_EXTENT
-	_solid(
-		"Ground",
-		Vector3(ground.get_center().x, -0.25, ground.get_center().y),
-		Vector3(ground.size.x, 0.5, ground.size.y)
-	)
-	for scene: PackedScene in [GROUND_SCENE, SKYLINE_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE]:
+	var sewers: Dictionary = layout["sewers"]
+	var mine: Dictionary = layout["mine"]
+	for box: Array in sewers["ground"]:
+		_layout_box("Ground", box)
+	_build_underground(sewers, SEWER_LIGHT)
+	_build_underground(mine, MINE_LIGHT)
+	for scene: PackedScene in [
+		GROUND_SCENE, SKYLINE_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE, SEWERS_SCENE, MINE_SCENE
+	]:
 		_visual(scene, Vector3.ZERO)
 	_solid("Belfry", Vector3(0, BELFRY_SIZE.y / 2, 0), BELFRY_SIZE)
 	_visual(BELFRY_SCENE, Vector3.ZERO)
-	_build_cliff(layout["cliff"])
+	_build_cliff(layout["cliff"], mine["cut"])
 	_build_river(layout["river_x"], layout["bridge_z"])
 	_build_plague_wall(layout["wall_z"], layout["river_x"])
 	_build_ruins_edge(layout["ruins_x"], layout["wall_z"])
@@ -106,17 +115,26 @@ func _house(house: Dictionary) -> void:
 	for box: Array in model["furniture"]:
 		_add_box(furniture, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
 	var room: Array = model["room"]
+	_indoor_area(
+		walls.position,
+		walls.rotation.y,
+		Vector3(room[0], room[1], room[2]),
+		Vector3(room[3], room[4], room[5])
+	)
+
+
+func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -> void:
 	var indoor := Area3D.new()
 	indoor.name = "Indoor"
 	indoor.collision_layer = 0
 	indoor.collision_mask = CHARACTER_LAYER
-	indoor.position = walls.position
-	indoor.rotation = walls.rotation
+	indoor.position = pos
+	indoor.rotation.y = facing
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(room[3], room[4], room[5])
+	shape.size = size
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
-	collision.position = Vector3(room[0], room[1], room[2])
+	collision.position = offset
 	indoor.add_child(collision)
 	indoor.body_entered.connect(_set_indoor.bind(true))
 	indoor.body_exited.connect(_set_indoor.bind(false))
@@ -153,19 +171,56 @@ func _garden_wall(a: Vector2, b: Vector2) -> void:
 	)
 
 
-func _build_cliff(points: Array) -> void:
+func _build_cliff(points: Array, cut: Array) -> void:
 	for i in points.size() - 1:
 		var a := Vector2(points[i][0], points[i][1])
 		var b := Vector2(points[i + 1][0], points[i + 1][1])
-		var dir := (b - a).normalized()
-		var north := Vector2(dir.y, -dir.x)
-		var centre := (a + b) / 2 + north * (CLIFF_DEPTH / 2 + 0.3)
-		_oriented_solid(
-			"Cliff",
-			Vector3(centre.x, CLIFF_HEIGHT / 2, centre.y),
-			Vector3(a.distance_to(b) + 1.0, CLIFF_HEIGHT, CLIFF_DEPTH),
-			atan2(-dir.y, dir.x)
+		if a.x < cut[0] and b.x > cut[1]:
+			var y := lerpf(a.y, b.y, (cut[0] - a.x) / (b.x - a.x))
+			var y2 := lerpf(a.y, b.y, (cut[1] - a.x) / (b.x - a.x))
+			_cliff_piece(a, Vector2(cut[0], y), 0.0, CLIFF_HEIGHT)
+			_cliff_piece(Vector2(cut[1], y2), b, 0.0, CLIFF_HEIGHT)
+			_cliff_piece(Vector2(cut[0], y), Vector2(cut[1], y2), MINE_ROOF, CLIFF_HEIGHT)
+		else:
+			_cliff_piece(a, b, 0.0, CLIFF_HEIGHT)
+
+
+func _cliff_piece(a: Vector2, b: Vector2, bottom: float, top: float) -> void:
+	var dir := (b - a).normalized()
+	var north := Vector2(dir.y, -dir.x)
+	var centre := (a + b) / 2 + north * (CLIFF_DEPTH / 2 + 0.3)
+	var pad := 1.0 if bottom == 0.0 else 0.0
+	_oriented_solid(
+		"Cliff",
+		Vector3(centre.x, (bottom + top) / 2, centre.y),
+		Vector3(a.distance_to(b) + pad, top - bottom, CLIFF_DEPTH),
+		atan2(-dir.y, dir.x)
+	)
+
+
+func _build_underground(data: Dictionary, light_color: Color) -> void:
+	for box: Array in data["solids"]:
+		_layout_box("Underground", box)
+	for box: Array in data["indoor"]:
+		_indoor_area(
+			Vector3(box[0], 0, box[2]),
+			box[6],
+			Vector3(0, box[1], 0),
+			Vector3(box[3], box[4], box[5])
 		)
+	for p: Array in data["lights"]:
+		var light := OmniLight3D.new()
+		light.name = "UndergroundLight"
+		light.light_color = light_color
+		light.omni_range = UNDERGROUND_LIGHT_RANGE
+		light.light_energy = UNDERGROUND_LIGHT_ENERGY
+		light.position = Vector3(p[0], p[1], p[2])
+		add_child(light, true)
+
+
+func _layout_box(node_name: String, box: Array) -> void:
+	_solid(node_name, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+	get_child(get_child_count() - 1).rotation = Vector3(box[7], box[6], 0)
 
 
 func _build_river(river_x: float, bridge_z: float) -> void:
