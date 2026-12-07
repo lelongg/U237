@@ -21,7 +21,16 @@ const ROLES := {
 		"script": preload("res://roles/hunter.gd"),
 		"intro": "Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
 	},
-	"little_girl": {"title": "Petite Fille"},
+	"little_girl":
+	{
+		"title": "Petite Fille",
+		"script": preload("res://roles/little_girl.gd"),
+		"intro":
+		(
+			"La nuit, cachez-vous près d'un étal, d'un tonneau ou d'une caisse (R) et épiez. "
+			+ "Si le Rongeur passe tout près, il vous trouve."
+		),
+	},
 	"apothecary":
 	{
 		"title": "Apothicaire",
@@ -422,6 +431,8 @@ func _assign_role(character: Character, role_id: String) -> void:
 	role.revealed.connect(_on_role_revealed.bind(character))
 	if role is Hunter:
 		(role as Hunter).shot.connect(_on_hunter_shot)
+	if role is LittleGirl:
+		(role as LittleGirl).discovered.connect(_on_girl_discovered.bind(character))
 	if role is Bellringer:
 		(role as Bellringer).watched.connect(_on_watched.bind(character))
 	if role is Apothecary:
@@ -477,6 +488,11 @@ func _on_healed(target: Character) -> void:
 
 func _on_poisoned(target: Character) -> void:
 	tell(target, "Vous avez été empoisonné.")
+
+
+func _on_girl_discovered(monster: Character, girl: Character) -> void:
+	tell(girl, "Le Rongeur vous a trouvée !")
+	tell(monster, "Vous avez débusqué %s de sa cachette." % girl.display_name)
 
 
 func _on_watched(torches: Array[Vector2], holder: Character) -> void:
