@@ -18,6 +18,8 @@ func _exit_tree() -> void:
 
 
 func mix(listener: Character, camera: Camera3D, everyone: Array[Character], council: bool) -> void:
+	if listener != null and not listener.is_inside_tree():
+		listener = null
 	var listener_alive := listener != null and listener.alive
 	var ear := camera.global_transform if camera else Transform3D.IDENTITY
 	if listener_alive:
@@ -25,7 +27,7 @@ func mix(listener: Character, camera: Camera3D, everyone: Array[Character], coun
 	gains = {}
 	var peers := {}
 	for speaker in everyone:
-		if speaker == listener:
+		if speaker == listener or not speaker.is_inside_tree():
 			continue
 		var offset := speaker.global_position - ear.origin
 		var entry := {

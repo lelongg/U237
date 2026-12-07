@@ -1,0 +1,157 @@
+{
+ "name": "atmosphere_look",
+ "description": "Image finale et atmosphère : vues fixes de la ville de jour, de nuit et au conseil (étalonnage, brouillard, brume, particules), à comparer avant/après.",
+ "scene": "res://gallery/city_tour.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "square"
+   ]
+  },
+  {
+   "at": 210,
+   "do": "screenshot",
+   "name": "day_square"
+  },
+  {
+   "at": 212,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "grand_rue"
+   ]
+  },
+  {
+   "at": 224,
+   "do": "screenshot",
+   "name": "day_grand_rue"
+  },
+  {
+   "at": 226,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "lane"
+   ]
+  },
+  {
+   "at": 238,
+   "do": "screenshot",
+   "name": "day_lane"
+  },
+  {
+   "at": 240,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "aerial"
+   ]
+  },
+  {
+   "at": 252,
+   "do": "screenshot",
+   "name": "day_aerial"
+  },
+  {
+   "at": 254,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "square"
+   ]
+  },
+  {
+   "at": 454,
+   "do": "screenshot",
+   "name": "night_square"
+  },
+  {
+   "at": 456,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "grand_rue"
+   ]
+  },
+  {
+   "at": 468,
+   "do": "screenshot",
+   "name": "night_grand_rue"
+  },
+  {
+   "at": 470,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "lane"
+   ]
+  },
+  {
+   "at": 482,
+   "do": "screenshot",
+   "name": "night_lane"
+  },
+  {
+   "at": 484,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "council",
+    "square"
+   ]
+  },
+  {
+   "at": 684,
+   "do": "screenshot",
+   "name": "council_square"
+  },
+  {
+   "at": 686,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "council",
+    "grand_rue"
+   ]
+  },
+  {
+   "at": 698,
+   "do": "screenshot",
+   "name": "council_grand_rue"
+  },
+  {
+   "at": 700,
+   "do": "dump",
+   "name": "look"
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "CityTour.children",
+   "gt": 150
+  },
+  {
+   "at": 702,
+   "do": "quit"
+  }
+ ]
+}

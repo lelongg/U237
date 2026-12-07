@@ -1,4 +1,5 @@
 {
+ "render_every_frame": true,
  "name": "perf_village",
  "description": "Mesure du rendu (draw calls, triangles, objets, lumières) en qualité basse (celle du téléphone) aux points clés du village, de jour puis de nuit, dans la scène de jeu avec les bots. Budget de docs/assets.md vérifié par assertion. Chiffres de référence : --renderer gl_compatibility (le renderer du web).",
  "steps": [

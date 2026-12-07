@@ -18,15 +18,16 @@
   affichés par `character/human_visual.gd` selon `role_title` (voir `docs/assets.md`). Version haute définition en cours, rôle par rôle :
   `hero.py` (corps Quaternius UBC CC0 recalé par `ubc.py`, tenue cuite en atlas, ~2 min par personnage, lancé à part).
   Props de rue : modèles Poly Haven CC0 allégés par `street_props.py` (atlas commun, voir `docs/assets.md`).
-- `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
+- `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`. Sans `--video`, il ne rend que les images qui précèdent chaque capture (voir « CI rapide » dans `docs/studio.md`) ; avec `--video`, toutes.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
 - `tools/run_suite.py [noms...] [--shard K/N] [--video]` lance la batterie : chaque `game/scenarios/*.json` est découvert seul et lancé
   par `run_scenario.sh` sans option. `tools/scenario_suite.json` porte la durée mesurée et les options des entrées qui en ont besoin (`--touch-ui`, `--fps`,
   renderer, serveur dédié, plusieurs clients) ; un scénario serveur (`*_server.json`) doit y être lancé par une entrée (`--check`).
   `ci_seconds` (durée mesurée en CI) sert à répartir les parts, les plus longs d'abord ; le mettre à jour quand un scénario change beaucoup.
-- `.github/workflows/scenarios.yml` : la batterie complète en CI, en 14 parts parallèles (matrice), Godot et l'import `.godot/` en cache,
-  résumé par part dans l'onglet du run, captures et rapports dans les artefacts `scenarios-<k>`. Tourne sur chaque PR sortie du brouillon
-  et à la main (`workflow_dispatch`) : le dépôt est public depuis le 2026-12-07, les minutes Actions y sont gratuites.
+  `"quarantine": "#n"` sur une entrée instable : elle tourne mais son échec ne bloque plus (issue de suivi n).
+- `.github/workflows/scenarios.yml` : la batterie complète en CI, en parts parallèles (matrice, `SHARDS`), Godot et l'import `.godot/` en cache,
+  résumé par part dans l'onglet du run, captures et rapports dans les artefacts `scenarios-<k>`. Tourne sur chaque PR sortie du brouillon,
+  après chaque fusion sur `main` (échec → issue `regression`) et à la main (`workflow_dispatch`) : le dépôt est public depuis le 2026-12-07, les minutes Actions y sont gratuites.
 - `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
 
 ## Studio
