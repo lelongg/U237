@@ -40,6 +40,7 @@ var upgrade_panel: UpgradePanel
 var _notice_tween: Tween
 var _minigame_station := ""
 var _minigame_steps: Array = []
+var _minigame_game := ""
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var time_label: Label = %TimeLabel
@@ -143,10 +144,11 @@ func show_tasks(text: String) -> void:
 	tasks_label.text = text
 
 
-func show_work(can_work: bool, station_id := "", steps: Array = []) -> void:
+func show_work(can_work: bool, station_id := "", steps: Array = [], game := "") -> void:
 	work_button.visible = can_work
-	_minigame_station = station_id if TaskMinigamePanel.has_game(station_id) else ""
+	_minigame_station = station_id if not MinigameCatalog.pool(station_id).is_empty() else ""
 	_minigame_steps = steps
+	_minigame_game = game
 	minigame.sync(_minigame_station, steps)
 	if can_work:
 		hint_panel.offer("work", HINTS["work"])
@@ -215,7 +217,7 @@ func _smallest_visible_button_side() -> float:
 
 func open_minigame() -> void:
 	if not _minigame_station.is_empty():
-		minigame.open(_minigame_station, _minigame_steps)
+		minigame.open(_minigame_station, _minigame_steps, _minigame_game)
 
 
 func toggle_quit_panel() -> void:
