@@ -14,3 +14,4 @@ extends Resource
 @export var ssao := true
 @export var glow := true
 @export var volumetric_fog := true
+@export_range(0.0, 1.0) var atmosphere_density := 1.0
