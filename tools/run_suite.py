@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "game" / "scenarios"
 SUITE = ROOT / "tools" / "scenario_suite.json"
-DEFAULT_SECONDS = 300
+DEFAULT_SECONDS = 45
 SERVER_SUFFIX = "_server"
 CI = os.environ.get("GITHUB_ACTIONS") == "true"
 

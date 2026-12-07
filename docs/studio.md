@@ -54,6 +54,7 @@ Règles :
 3. **Livraison** : le thread applique la règle de livraison de `CLAUDE.md` : il ne lance en local que les scénarios
    de la zone touchée et regarde leurs captures, puis sort la PR du brouillon.
    La batterie complète en CI (workflow `Scenarios`) tourne quand la PR sort du brouillon ; il faut qu'elle soit verte pour fusionner.
+   Elle tourne aussi après chaque fusion sur `main` : si elle rougit, une issue `regression` (P0) est ouverte, puis close au premier passage vert.
 4. **Review** : relecture avec `docs/review.md`. Merge en squash quand la Definition of Done est remplie et que les checks lancés sont verts.
 5. **Clôture** : l'issue est fermée par la PR (`Closes #n`).
 
@@ -73,7 +74,21 @@ Une PR est mergeable quand :
 
 ## Cadence
 
-- **En continu** : `main` doit toujours se lancer et passer tous les scénarios ; chaque PR passe les scénarios de sa zone, et la batterie complète se lance à la main en CI.
+- **En continu** : `main` doit toujours se lancer et passer tous les scénarios ; chaque PR passe les scénarios de sa zone, et la batterie complète en CI (PR prête et après fusion).
+
+## CI rapide
+
+La barrière de fusion doit rester sous ~10 min. Ce qui la tient :
+- **Rendu clairsemé** : sans `--video`, `run_scenario.sh` ne rend que les 10 images qui précèdent chaque capture
+  (`RenderingServer.render_loop_enabled`, `--sparse-render`) ; le reste de la simulation tourne sans rendu, 5 à 6 fois plus vite.
+  Un scénario qui mesure le rendu à chaque image (draw calls, préchauffage des shaders) porte `"render_every_frame": true`.
+  Les clients en ligne gardent la cadence réelle (`--pace-fps`, le harness attend entre deux images). `SPARSE_RENDER=0` rend tout.
+  Avec `--video` tout est rendu : c'est ce que les threads regardent avant de livrer.
+- **Quarantaine** : un scénario instable qui rougit les PR sans lien avec lui reçoit `"quarantine": "#issue"` dans
+  `tools/scenario_suite.json`. Il tourne toujours et apparaît en ⚠️ dans le résumé du run, sans faire échouer la part.
+  L'issue reste ouverte jusqu'au correctif, qui retire la clé.
+- **Parts** : `ci_seconds` répartit la batterie ; le mettre à jour quand un scénario change beaucoup.
+  Peu de parts plutôt que beaucoup : les runners du compte sont partagés entre toutes les PR ouvertes.
 - **Build de playtest** : à chaque incrément jouable significatif, et au moins à chaque fin de jalon,
   le studio publie un build testable sur téléphone et poste au producteur : ce qui a changé,
   quoi tester, 2 ou 3 questions précises (« le saut est-il trop flottant ? »).

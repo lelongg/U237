@@ -10,12 +10,14 @@ VIDEO=0
 EXTRA=()
 RENDERER="${GODOT_RENDERER:-forward_plus}"
 FPS=60
+SPARSE="${SPARSE_RENDER:-1}"
+NET=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --video) VIDEO=1 ;;
     --touch-ui) EXTRA+=(--touch-ui) ;;
-    --join) EXTRA+=(--join="$2"); shift ;;
-    --online-menu) EXTRA+=(--online-ui=1 --server-url="$2"); shift ;;
+    --join) EXTRA+=(--join="$2"); NET=1; shift ;;
+    --online-menu) EXTRA+=(--online-ui=1 --server-url="$2"); NET=1; shift ;;
     --renderer) RENDERER="$2"; shift ;;
     --fps) FPS="$2"; shift ;;
     --quality) EXTRA+=(--quality="$2"); shift ;;
@@ -45,6 +47,10 @@ if [ ! -d "$ROOT/game/.godot/imported" ] || [ -n "$(find "$ROOT/game/assets" -ne
 fi
 
 MOVIE=()
+if [ "$SPARSE" = 1 ] && [ "$VIDEO" = 0 ]; then
+  EXTRA+=(--sparse-render="${SPARSE_RENDER_LEAD:-10}")
+  [ "$NET" = 1 ] && EXTRA+=(--pace-fps="$FPS")
+fi
 if [ "$VIDEO" = 1 ]; then
   mkdir -p "$OUT/frames"
   MOVIE=(--write-movie "$OUT/frames/f.png")
