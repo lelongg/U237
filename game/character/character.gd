@@ -74,7 +74,7 @@ func _ready() -> void:
 	_apply_color()
 	if Network.is_online():
 		_setup_netcode()
-	set_physics_process(multiplayer.is_server() and not Network.is_online())
+	set_physics_process(multiplayer.is_server() and not (Network.is_online() and input))
 
 
 func _physics_process(delta: float) -> void:
@@ -197,16 +197,22 @@ func _hold_pose() -> void:
 
 func _setup_netcode() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var rollback := RollbackSynchronizer.new()
-	rollback.name = "RollbackSynchronizer"
-	rollback.root = self
-	rollback.enable_input_broadcast = false
-	rollback.state_properties = [":position", ":velocity", ":facing"]
 	if input:
+		var rollback := RollbackSynchronizer.new()
+		rollback.name = "RollbackSynchronizer"
+		rollback.root = self
+		rollback.enable_input_broadcast = false
+		rollback.state_properties = [":position", ":velocity", ":facing"]
 		rollback.input_properties = [
 			"PlayerInput:direction", "PlayerInput:gaze", "PlayerInput:working"
 		]
-	add_child(rollback)
+		add_child(rollback)
+	else:
+		var sync := StateSynchronizer.new()
+		sync.name = "StateSynchronizer"
+		sync.root = self
+		sync.properties = [":position", ":facing"]
+		add_child(sync)
 	var interpolator := TickInterpolator.new()
 	interpolator.name = "TickInterpolator"
 	interpolator.root = self

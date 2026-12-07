@@ -15,7 +15,8 @@ func _ready() -> void:
 		_animation.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 	_animation.animation_finished.connect(func(_name: StringName) -> void: _attacking = false)
 	_last_position = global_position
-	_animation.play(&"idle")
+	visibility_changed.connect(_sync_playback)
+	_sync_playback()
 
 
 func _process(delta: float) -> void:
@@ -35,6 +36,14 @@ func _process(delta: float) -> void:
 func play_attack() -> void:
 	_attacking = true
 	_animation.play(&"attack", BLEND)
+
+
+func _sync_playback() -> void:
+	var active := is_visible_in_tree()
+	set_process(active)
+	_animation.active = active
+	if active and not _animation.is_playing():
+		_animation.play(&"idle")
 
 
 func current_animation() -> String:

@@ -67,7 +67,8 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   (`MultiplayerSpawner` pour les personnages) et l'addon **netfox** (`game/addons/netfox*`, MIT, code tiers à ne pas modifier) :
   en ligne, `Character._setup_netcode()` ajoute un `RollbackSynchronizer` (état `position`, `velocity`, `facing` ; entrées
   `PlayerInput:direction` et `gaze`) et un `TickInterpolator`. Le client prédit son propre personnage et se recale sur le
-  serveur (rollback), les autres personnages sont interpolés entre deux ticks (30 Hz). Le déplacement tourne alors dans
+  serveur (rollback), les autres personnages sont interpolés entre deux ticks (30 Hz). Les bots n'ont pas de rollback :
+  le serveur les simule dans `_physics_process` et un `StateSynchronizer` envoie `position` et `facing`. Le déplacement tourne alors dans
   `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique que `alive`, `frozen`, `form` et `role_title`.
   Une propriété d'état modifiée hors tick est écrasée par le rollback : passer par une méthode qui l'applique dans `_rollback_tick`
   (voir `Character.teleport()`). En solo (pair hors ligne), netfox n'est pas démarré et le code d'origine tourne tel quel.
@@ -80,9 +81,11 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   un client rendu doit tourner avec `--fps` proche de sa cadence réelle (`--fps 10 --renderer gl_compatibility`), sinon il se désynchronise. `run_scenario.sh --join URL` connecte un seul client
   (`net_fallback.json` se lance avec `--join` vers un port fermé).
 - `node tools/web_net_check.js <url_page> <ws_url> <dossier>` : deux onglets Chromium du build web sur un serveur, captures avant/après.
-- Serveur en ligne : `server/Dockerfile` (Godot headless, port lu dans `$PORT`) déployé sur Render (offre gratuite, `render.yaml`,
+- Serveur en ligne : `server/Dockerfile` (build en deux étapes : export release du preset `Server` de `game/export_presets.cfg`,
+  serveur dédié sans les scénarios, modèle `linux_release.x86_64` récupéré seul par `tools/fetch_template.py` ; port lu dans `$PORT`) déployé sur Render (offre gratuite, `render.yaml`,
   région Francfort, `wss://u237-server.onrender.com`, s'endort après 15 min sans joueur). `.github/workflows/server.yml` construit l'image et la teste à chaque PR ;
-  `server-online.yml` (manuel ou PR réseau) réveille le serveur Render et y connecte deux clients. Une requête HTTP simple
+  `server-online.yml` (manuel ou PR réseau) réveille le serveur Render et y connecte deux clients. Le serveur dédié cale le moteur sur la cadence netfox (`Engine.max_fps` et physique à 30, `Network.host()`) pour tenir
+  sous le plafond de 0,1 CPU de l'offre gratuite (mesuré en local : ~4 % d'un cœur à vide, ~6,5 % avec 2 joueurs). Une requête HTTP simple
   sur le serveur répond 502 (il ne parle que WebSocket) : tester avec `curl --http1.1` et les en-têtes `Upgrade` (101 attendu).
   L'API Render (`https://api.render.com/v1/...`) répond depuis le cloud Claude : la clé est injectée par le proxy, sans en-tête à fournir.
 - Web : le jeu démarre en solo avec un bouton « Jouer en ligne » (`net/online_menu.tscn`) qui rejoint `server_url`, en réessayant
