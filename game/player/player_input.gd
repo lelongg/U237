@@ -6,7 +6,7 @@ const BIG_JUMP := 1.0
 const MOTION_WARMUP := 10
 const LOCAL_GROUP := &"local_camera"
 const PREFS_PATH := "user://settings.cfg"
-const FOLLOW_LEVELS := [["non", 0.0], ["douce", 0.6], ["normale", 1.2], ["rapide", 2.0]]
+const FOLLOW_LEVELS := [["non", 0.0], ["douce", 1.2], ["normale", 2.5], ["rapide", 5.0]]
 const DEFAULT_FOLLOW_LEVEL := 2
 
 @export var key_turn_speed := 2.5
@@ -17,9 +17,11 @@ const DEFAULT_FOLLOW_LEVEL := 2
 @export var outdoor_distance := 4.0
 @export var indoor_distance := 1.8
 @export var distance_speed := 4.0
-@export var follow_delay := 0.8
-@export var follow_ramp := 0.6
-@export var backpedal_fade := 0.5
+@export var look_delay := 0.8
+@export var move_delay := 0.3
+@export var follow_ramp := 0.4
+@export var backpedal_angle := 2.2
+@export var backpedal_fade := 0.4
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
@@ -30,6 +32,7 @@ var indoor := false
 var underground := false
 var follow_level := DEFAULT_FOLLOW_LEVEL
 var follow_rate := 0.0
+var follow_gap := 0.0
 
 var _camera_touches := {}
 var _screen_history: Array[Vector2] = []
@@ -46,6 +49,7 @@ var _areas := {}
 var _since_look := INF
 var _moving_for := 0.0
 var _follow_blend := 0.0
+var _move_yaw := 0.0
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -178,6 +182,7 @@ func dump_extra() -> Dictionary:
 			"yaw_jump": snappedf(_yaw_jump, 0.001),
 			"follow_level": follow_level,
 			"follow_rate": snappedf(follow_rate, 0.01),
+			"follow_gap": snappedf(follow_gap, 0.01),
 		},
 		"motion": motion_stats(),
 		"input": input_state(),
@@ -189,6 +194,7 @@ func camera_state() -> Dictionary:
 		"yaw": snappedf(yaw, 0.01),
 		"follow_level": follow_level,
 		"follow_rate": snappedf(follow_rate, 0.01),
+		"follow_gap": snappedf(follow_gap, 0.01),
 	}
 
 
@@ -256,10 +262,11 @@ func _read_input(delta: float) -> void:
 		_hold_follow()
 		yaw -= turn * key_turn_speed * delta
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if input == Vector2.ZERO or _since_look == 0.0:
+		_move_yaw = yaw
 	_follow(input, delta)
-	var view := Basis(Vector3.UP, yaw)
-	direction = view * Vector3(input.x, 0, input.y)
-	gaze = view * Vector3.FORWARD
+	direction = Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
+	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
 	for action: StringName in [&"mutate", &"attack", &"power", &"alarm"]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
@@ -274,14 +281,18 @@ func _follow(input: Vector2, delta: float) -> void:
 		_hold_follow()
 	var moving := input != Vector2.ZERO and character.alive and not character.frozen
 	_moving_for = _moving_for + delta if moving else 0.0
-	var waited := minf(_since_look, _moving_for) >= follow_delay
-	var target := 1.0 if moving and waited else 0.0
-	_follow_blend = move_toward(_follow_blend, target, delta / follow_ramp)
-	var local := Basis(Vector3.UP, yaw).inverse() * character.velocity / character.speed
-	var sideways := clampf(local.x, -1.0, 1.0)
-	var forwardness := clampf(1.0 - maxf(local.z, 0.0) / backpedal_fade, 0.0, 1.0)
-	follow_rate = -sideways * forwardness * _follow_blend * FOLLOW_LEVELS[follow_level][1]
-	yaw += follow_rate * delta
+	var waited := _since_look >= look_delay and _moving_for >= move_delay
+	_follow_blend = move_toward(_follow_blend, 1.0 if waited else 0.0, delta / follow_ramp)
+	follow_rate = 0.0
+	var flat := Vector2(character.velocity.x, character.velocity.z)
+	if flat.length() < character.speed * 0.25:
+		return
+	var gap := angle_difference(yaw, atan2(-flat.x, -flat.y))
+	follow_gap = gap
+	var forwardness := clampf((backpedal_angle - absf(gap)) / backpedal_fade, 0.0, 1.0)
+	var gain: float = FOLLOW_LEVELS[follow_level][1] * forwardness * _follow_blend
+	follow_rate = gap * gain
+	yaw += gap * (1.0 - exp(-gain * delta))
 
 
 func _hold_follow() -> void:
