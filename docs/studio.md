@@ -78,6 +78,11 @@ Une PR est mergeable quand :
 
 ## CI rapide
 
+- **Sur une PR** : le lot de base (`smoke` de `tools/affected_areas.json`) et les scénarios des zones touchées, sur 3 runners
+  (`run_suite.py --affected origin/main --list` montre la sélection). Une zone se déclare par préfixe de chemin ; toucher au harness,
+  à `project.godot` ou aux scripts de lancement relance toute la batterie. Le build web et l'image serveur ne tournent que si leurs fichiers changent.
+- **Après fusion** : la batterie complète sur 8 runners, seulement pour le dernier commit de main (les passages plus anciens sont annulés).
+
 La barrière de fusion doit rester sous ~10 min. Ce qui la tient :
 - **Rendu clairsemé** : sans `--video`, `run_scenario.sh` ne rend que les 10 images qui précèdent chaque capture
   (`RenderingServer.render_loop_enabled`, `--sparse-render`) ; le reste de la simulation tourne sans rendu, 5 à 6 fois plus vite.

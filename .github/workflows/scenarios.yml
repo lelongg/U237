@@ -11,11 +11,10 @@ on:
 
 concurrency:
   group: scenarios-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 env:
   GODOT_VERSION: 4.7.1-stable
-  SHARDS: 8
 
 jobs:
   import:
@@ -23,13 +22,33 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       import-key: ${{ steps.key.outputs.key }}
+      shards: ${{ steps.plan.outputs.shards }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      selection: ${{ steps.plan.outputs.selection }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Lint and suite coverage
         run: |
           tools/lint.sh
           python3 tools/run_suite.py --check
+
+      - name: Plan
+        id: plan
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            echo "shards=3" >> "$GITHUB_OUTPUT"
+            echo "matrix=[1,2,3]" >> "$GITHUB_OUTPUT"
+            echo "selection=--affected origin/${{ github.base_ref }}" >> "$GITHUB_OUTPUT"
+            echo "Scénarios lancés pour cette PR :" >> "$GITHUB_STEP_SUMMARY"
+            python3 tools/run_suite.py --list --affected "origin/${{ github.base_ref }}" | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "shards=8" >> "$GITHUB_OUTPUT"
+            echo "matrix=[1,2,3,4,5,6,7,8]" >> "$GITHUB_OUTPUT"
+            echo "selection=" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Cache Godot
         id: godot
@@ -66,9 +85,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: ${{ fromJson(needs.import.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install software rendering
         run: |
@@ -93,8 +114,8 @@ jobs:
           godot --headless --path game --import
           touch game/.godot
 
-      - name: Run shard ${{ matrix.shard }}/${{ env.SHARDS }}
-        run: python3 tools/run_suite.py --shard ${{ matrix.shard }}/${{ env.SHARDS }}
+      - name: Run shard ${{ matrix.shard }}/${{ needs.import.outputs.shards }}
+        run: python3 tools/run_suite.py ${{ needs.import.outputs.selection }} --shard ${{ matrix.shard }}/${{ needs.import.outputs.shards }}
 
       - name: Summary
         if: always()
