@@ -87,10 +87,10 @@ def main():
             print("::endgroup::", flush=True)
         results.append({"name": entry["name"], "passed": code == 0, "seconds": seconds})
         print(f"{'OK  ' if code == 0 else 'FAIL'} {entry['name']} ({seconds} s)", flush=True)
+        out = ROOT / "out"
+        out.mkdir(exist_ok=True)
+        (out / "suite_summary.json").write_text(json.dumps(results, indent=2))
 
-    out = ROOT / "out"
-    out.mkdir(exist_ok=True)
-    (out / "suite_summary.json").write_text(json.dumps(results, indent=2))
     failed = [r["name"] for r in results if not r["passed"]]
     print(f"== {len(results) - len(failed)}/{len(results)} entrées passées")
     if failed:
