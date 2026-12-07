@@ -134,14 +134,6 @@ def cart():
     finish("prop_cart", "prop_cart.gltf", PROP_BUDGET)
 
 
-def flames(x, y, z, scale=1.0):
-    segment((x, y, z), (x, y, z + 0.38 * scale), 0.13 * scale, "flame", r1=0.0, verts=6)
-    for i in range(4):
-        a = math.tau * i / 4 + 0.4
-        ox, oy = math.cos(a) * 0.09 * scale, math.sin(a) * 0.09 * scale
-        segment((x + ox, y + oy, z), (x + ox * 1.6, y + oy * 1.6, z + (0.22 + 0.05 * i) * scale), 0.07 * scale, "flame", r1=0.0, verts=5)
-
-
 def brazier():
     kit.reset()
     bowl_z = 0.72
@@ -155,7 +147,6 @@ def brazier():
         a = math.tau * i / 6
         rock((math.cos(a) * 0.13, math.sin(a) * 0.13, bowl_z + 0.16), 0.07, "ember", subdiv=1)
     rock((0, 0, bowl_z + 0.18), 0.08, "coal", subdiv=1)
-    flames(0, 0, bowl_z + 0.17)
     finish("prop_brazier", "prop_brazier.gltf", PROP_BUDGET, ground_dark=0.2)
 
 

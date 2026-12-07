@@ -1,16 +1,20 @@
-[gd_resource type="Resource" script_class="LightingPreset" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="LightingPreset" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://cycle/lighting_preset.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sky/sky_day.jpg" id="2"]
 
 [resource]
 script = ExtResource("1")
-sun_color = Color(1, 0.96, 0.88, 1)
-sun_energy = 1.0
-sun_pitch_degrees = -50.0
-ambient_color = Color(0.62, 0.64, 0.66, 1)
-ambient_energy = 0.6
-sky_top_color = Color(0.45, 0.52, 0.58, 1)
-sky_horizon_color = Color(0.68, 0.69, 0.68, 1)
-fog_color = Color(0.62, 0.64, 0.62, 1)
-fog_density = 0.01
+sky_texture = ExtResource("2")
+sun_color = Color(1, 0.9, 0.78, 1)
+sun_energy = 0.85
+sun_pitch_degrees = -38.0
+ambient_color = Color(0.5, 0.54, 0.52, 1)
+ambient_energy = 0.55
+sky_tint = Color(0.85, 0.88, 0.84, 1)
+fog_color = Color(0.44, 0.47, 0.45, 1)
+fog_density = 0.012
+fog_height_density = 0.06
+volumetric_fog_density = 0.008
 torch_energy = 0.0
+window_glow = 0.0

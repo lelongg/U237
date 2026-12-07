@@ -59,14 +59,17 @@ func _go_to_phase(target: String) -> void:
 func _toggle_carrier(character: Character) -> void:
 	if character == null:
 		return
-	var current := game_match.carrier
-	if current and current.character == character:
+	var current := game_match.carrier_of(character)
+	var target := character
+	if current:
 		var others := game_match.living_characters().filter(
-			func(c: Character) -> bool: return c != character
+			func(c: Character) -> bool: return game_match.carrier_of(c) == null
 		)
 		if others.is_empty():
 			return
-		game_match.force_carrier(others[0].name)
-	else:
-		game_match.force_carrier(character.name)
-	game_match.carrier.night = cycle.phase == DayNightCycle.Phase.NIGHT
+		target = others[0]
+	elif not game_match.carriers.is_empty():
+		current = game_match.carriers[0]
+	game_match.transfer_carrier(current, target)
+	game_match.carrier_of(target).night = cycle.phase == DayNightCycle.Phase.NIGHT
+	game_match.announce_roles()

@@ -36,6 +36,7 @@ func _process(delta: float) -> void:
 
 
 func start() -> void:
+	time_left = _duration(phase)
 	set_process(true)
 	phase_changed.emit(phase, day)
 

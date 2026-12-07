@@ -15,7 +15,6 @@ import underground
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "game" / "district" / "village_layout.json"
 MODELS = ROOT / "game" / "district" / "house_models.json"
-ROOF_OVERHANG = (0.32, 0.35)
 SCALE_RANGE = (0.82, 1.18)
 SPOT_RADIUS = 0.4
 
@@ -94,22 +93,20 @@ def house_polygon(x, z, rot, w, d):
     return translate(rotate(rect, rot, use_radians=True, origin=(0, 0)), x, z)
 
 
-def model_extents(model):
-    upper = model["d"]
-    for s in model["solids"]:
-        if s[1] > 2.8 and s[3] >= model["w"] - 0.01:
-            upper = max(upper, s[5])
-    return model["w"], model["d"], upper
+def _bounds_polygon(x, z, rot, bounds, sx, sz):
+    x0, x1, z0, z1 = bounds
+    rect = box(x0 * sx, z0 * sz, x1 * sx, z1 * sz)
+    return translate(rotate(rect, rot, use_radians=True, origin=(0, 0)), x, z)
 
 
 def house_footprints(house, model):
-    mw, md, upper = model_extents(model)
     sx, sz = house.get("sx", 1.0), house.get("sz", 1.0)
     x, z, rot = house["x"], house["z"], -house["facing"]
+    w, d = model["w"], model["d"]
     return {
-        "ground": house_polygon(x, z, rot, mw * sx, md * sz),
-        "upper": house_polygon(x, z, rot, mw * sx, upper * sz),
-        "roof": house_polygon(x, z, rot, (mw + 2 * ROOF_OVERHANG[0]) * sx, (upper + 2 * ROOF_OVERHANG[1]) * sz),
+        "ground": house_polygon(x, z, rot, w * sx, d * sz),
+        "upper": _bounds_polygon(x, z, rot, model["upper"], sx, sz),
+        "roof": _bounds_polygon(x, z, rot, model["roof"], sx, sz),
     }
 
 
@@ -289,7 +286,7 @@ def plan_png(layout, path):
     for c, r in PLAZAS.values():
         ax.add_patch(MPoly(list(Point(c).buffer(r).exterior.coords), color="#efe8d8"))
     for h in layout["houses"]:
-        poly = house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % 2])["ground"]
+        poly = house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])])["ground"]
         ax.add_patch(MPoly(list(poly.exterior.coords), facecolor="#9b6b4a", edgecolor="#3d2a1e", lw=0.8))
         fx, fz = h["x"] - math.sin(h["facing"]) * h["d"] / 2, h["z"] - math.cos(h["facing"]) * h["d"] / 2
         ax.plot([fx], [fz], marker="o", color="#f2c14e", ms=3)
@@ -343,7 +340,7 @@ def main():
         "waypoints": waypoints(),
     }
     layout["houses"], layout["walls"] = place_houses()
-    bodies = unary_union([house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % 2])["ground"] for h in layout["houses"]]).buffer(0.7)
+    bodies = unary_union([house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])])["ground"] for h in layout["houses"]]).buffer(0.7)
     layout["props"] = [p for p in street_props(layout["walls"]) if not Point(p[1], p[2]).intersects(bodies)]
     layout["tunnels"] = underground.tunnels()
     layout["belfry"] = belfry.belfry()
