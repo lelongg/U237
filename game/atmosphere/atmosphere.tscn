@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://atmosphere/atmosphere.gd" id="1"]
+[ext_resource type="Resource" path="res://atmosphere/atmosphere_settings.tres" id="2"]
+
+[sub_resource type="Gradient" id="mote_gradient"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="mote_texture"]
+gradient = SubResource("mote_gradient")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="mote_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_texture = SubResource("mote_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="mote_quad"]
+material = SubResource("mote_material")
+size = Vector2(0.035, 0.035)
+
+[node name="Atmosphere" type="Node3D" node_paths=PackedStringArray("dust")]
+script = ExtResource("1")
+settings = ExtResource("2")
+dust = NodePath("Dust")
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+amount = 160
+lifetime = 9.0
+preprocess = 9.0
+randomness = 0.6
+mesh = SubResource("mote_quad")
+emission_shape = 3
+emission_box_extents = Vector3(7, 3, 7)
+direction = Vector3(1, 0.2, 0)
+spread = 180.0
+gravity = Vector3(0, -0.01, 0)
+initial_velocity_min = 0.03
+initial_velocity_max = 0.12
