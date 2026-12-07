@@ -71,7 +71,7 @@
   rigides (arbalète, bâton, queue) sont épinglés à un os. Les tissus utilisent `linen_grey` / `wool_grey`
   (textures Poly Haven passées en gris hors Blender) teintés par la couleur de sommet, pour que chaque rôle ait sa
   couleur dominante. Le matériau `PlayerColor` (brassards) prend la couleur du joueur en jeu. Sorties :
-  `char_voyante`, `char_chasseur`, `char_petite_fille`, `char_sonneur`, `char_mage` (elfe, robe bleu nuit, grimoire),
+  `char_chasseur`, `char_petite_fille`, `char_sonneur`, `char_mage` (elfe, robe bleu nuit, grimoire),
   `char_apothicaire` (gnome, gilet ocre, fioles), `char_garde` (demi-orc, armure acier, tabard bleu-gris, bouclier à la cloche),
   `char_mineur` (nain trapu, barbe rousse, pioche, lanterne de Lueur) et `char_villageois` pour les rôles sans modèle.
   Les races trapues gonflent le torse du mannequin (`base_body(bulk=...)`) au lieu d'une échelle non uniforme du squelette.
@@ -143,6 +143,13 @@
   qu'en coque : une coque sous une autre coque la traverse après décimation. Rien de rigide devant les hanches (les cuisses le
   traversent en course) : fioles sur le baudrier, sacoche dans le dos. Revue : `hero_apothicaire.json` (toutes les faces, visage,
   fioles, jour et nuit, course avec mesure des pans).
+  Voyante (`hero_voyante.py`, `python3 tools/blender/hero_voyante.py -- game/assets`) : gobeline de 1,2 m sculptée dans la tête
+  UBC (tête agrandie de 30 %, nez crochu, longues oreilles qui sortent de la capuche, peau olive), membres amincis. Capuche
+  en loft (pas une coque : les coutures UV de l'import glTF fendent les coques tirées de la tête, d'où `welded_shell` qui
+  soude les sommets), robe prune avec l'œil dans le dos, jupe drapée unique sur ressorts. Bâton-orbe tenu d'une main :
+  le bras du bâton prend la pose `Idle_Torch` corrigée par IK pour tenir le poing sur le côté, l'autre bras garde l'animation ;
+  le cœur de l'orbe reste hors atlas avec un matériau émissif, pour luire la nuit. Revue : scénario `hero_voyante.json`
+  (face, 3/4, dos, visage, mains, pieds, orbe, tissu, jour et nuit, marche).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
