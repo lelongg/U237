@@ -1,10 +1,7 @@
 extends TaskMinigame
 
-const STONE := Color(0.32, 0.3, 0.28)
 const WATER := Color(0.12, 0.2, 0.24)
 const ROPE := Color(0.7, 0.6, 0.4)
-const BUCKET := Color(0.4, 0.28, 0.15)
-const HANDLE := Color(0.85, 0.8, 0.7)
 const CRANK_RADIUS := 90.0
 const GRIP := 70.0
 
@@ -48,21 +45,33 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.09, 0.08))
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.5, 0.47, 0.44))
 	var well := Rect2(Vector2(size.x * 0.12, size.y * 0.1), Vector2(size.x * 0.3, size.y * 0.85))
-	draw_rect(well, STONE)
-	draw_rect(well.grow(-18), WATER)
+	MinigameArt.tile(self, well, MinigameArt.WALL, Color(0.8, 0.78, 0.74))
+	var shaft := well.grow(-18)
+	draw_rect(shaft, Color(0.03, 0.04, 0.05))
+	draw_rect(Rect2(shaft.position.x, shaft.end.y - 40, shaft.size.x, 40), WATER)
 	var depth := float(_left) / _total - _turned / TAU / _total
 	var bucket_y := well.position.y + 30 + depth * (well.size.y - 90)
 	var center_x := well.get_center().x
 	draw_line(Vector2(center_x, well.position.y), Vector2(center_x, bucket_y), ROPE, 3.0)
-	draw_rect(Rect2(Vector2(center_x - 26, bucket_y), Vector2(52, 44)), BUCKET)
+	var bucket := Rect2(Vector2(center_x - 26, bucket_y), Vector2(52, 44))
+	MinigameArt.tile(self, bucket, MinigameArt.WOOD, Color(0.8, 0.6, 0.4))
+	for y in [bucket.position.y + 8, bucket.end.y - 10]:
+		draw_rect(Rect2(bucket.position.x, y, bucket.size.x, 4), Color(0.25, 0.25, 0.27))
+	draw_rect(
+		Rect2(well.position.x - 10, well.position.y - 14, well.size.x + 20, 16),
+		Color(0.3, 0.22, 0.14)
+	)
 	var crank := _crank()
-	draw_arc(crank, CRANK_RADIUS, 0, TAU, 48, Color(1, 1, 1, 0.25), 20.0)
+	draw_arc(crank, CRANK_RADIUS, 0, TAU, 48, Color(MinigameArt.CANDLE, 0.18), GRIP * 0.6)
+	draw_arc(crank, CRANK_RADIUS, 0, TAU, 48, Color(MinigameArt.INK, 0.35), 2.0)
 	var arm := Vector2.from_angle(_last_angle if _last_angle != INF else -PI / 2) * CRANK_RADIUS
-	draw_line(crank, crank + arm, HANDLE, 8.0, true)
-	draw_circle(crank, 14, HANDLE)
-	draw_circle(crank + arm, 22, HANDLE)
+	draw_line(crank, crank + arm, Color(0.35, 0.25, 0.15), 14.0, true)
+	draw_circle(crank, 18, Color(0.3, 0.3, 0.32))
+	draw_circle(crank + arm, 24, Color(0.55, 0.4, 0.25))
+	draw_circle(crank + arm, 24, MinigameArt.SHADOW, false, 3.0)
+	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.3), size.x * 0.55)
 
 
 func dump_state() -> Dictionary:

@@ -157,6 +157,7 @@ func dump_state() -> Dictionary:
 func _on_stepped() -> void:
 	_done = mini(_done + 1, _total)
 	_refresh_bar()
+	Sfx.play(_game.step_sound if _game else &"task_hit")
 	step_done.emit(station_id)
 
 
