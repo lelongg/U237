@@ -125,22 +125,22 @@ def sewers():
         on_shaft = shafts.boundary.distance(mid) < 0.02
         top_edge = any(Point(stair(n)[0]).distance(mid) < 0.05 for n in STAIRS)
         if top_edge:
-            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.4, GROUND_TOP - 0.02))
+            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_TOP - 0.02))
         elif on_shaft:
-            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.4, GROUND_TOP + PARAPET, 0.25))
+            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_TOP + PARAPET, 0.25))
             parapets.append(solids[-1])
         else:
-            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.4, GROUND_BOTTOM))
+            solids.append(_wall(a, b, plan, SEWER_FLOOR - 0.5, GROUND_BOTTOM))
     for pts in sewer_lines():
         for a, b in zip(pts, pts[1:]):
-            floors.append(_flat(a, b, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.4, SEWER_FLOOR))
+            floors.append(_flat(a, b, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
             ceilings.append(_flat(a, b, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
             indoor.append(_flat(a, b, SEWER_WIDTH, SEWER_FLOOR, ceiling))
         for p in pts:
             if not _is_bottom(p):
-                floors.append(_square(p, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.4, SEWER_FLOOR))
+                floors.append(_square(p, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
                 ceilings.append(_square(p, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
-    floors.append(_flat(*OUTLET, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.4, SEWER_FLOOR))
+    floors.append(_flat(*OUTLET, SEWER_WIDTH + 0.2, SEWER_FLOOR - 0.5, SEWER_FLOOR))
     ceilings.append(_flat(*OUTLET, SEWER_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
     for n in STAIRS:
         top, bottom, d = stair(n)
