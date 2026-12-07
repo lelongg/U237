@@ -1,0 +1,220 @@
+{
+  "name": "upgrade_draw",
+  "description": "Arbres d'amélioration : un sceau propose 3 améliorations du rôle, le joueur en garde une ; « Plus tard » laisse un bouton Sceau ; 3 au plus par partie ; le hasard choisit à l'aube ; les bots choisissent tout de suite.",
+  "bots": 5,
+  "steps": [
+    {
+      "at": 20,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "seer"
+      ]
+    },
+    {
+      "at": 40,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "grant_seal_to",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 3
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.mue_offered",
+      "equals": false
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "UpgradePanel.open",
+      "equals": true
+    },
+    {
+      "at": 50,
+      "do": "screenshot",
+      "name": "01_tirage"
+    },
+    {
+      "at": 50,
+      "do": "dump",
+      "name": "01_tirage"
+    },
+    {
+      "at": 60,
+      "do": "call",
+      "node": "Hud/UpgradePanel",
+      "method": "choose_index",
+      "args": [
+        1
+      ]
+    },
+    {
+      "at": 70,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.taken_count",
+      "equals": 1
+    },
+    {
+      "at": 70,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 0
+    },
+    {
+      "at": 70,
+      "do": "assert",
+      "key": "UpgradePanel.open",
+      "equals": false
+    },
+    {
+      "at": 70,
+      "do": "assert",
+      "key": "UpgradePanel.seal_button",
+      "equals": false
+    },
+    {
+      "at": 70,
+      "do": "screenshot",
+      "name": "02_choisie"
+    },
+    {
+      "at": 80,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "grant_seal_to",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 81,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "grant_seal_to",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 90,
+      "do": "call",
+      "node": "Hud/UpgradePanel",
+      "method": "close",
+      "args": []
+    },
+    {
+      "at": 95,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.seals",
+      "equals": 2
+    },
+    {
+      "at": 95,
+      "do": "assert",
+      "key": "UpgradePanel.seal_button",
+      "equals": true
+    },
+    {
+      "at": 95,
+      "do": "screenshot",
+      "name": "03_plus_tard"
+    },
+    {
+      "at": 100,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "grant_seal_to",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 105,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.seals",
+      "equals": 2
+    },
+    {
+      "at": 110,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase",
+      "args": []
+    },
+    {
+      "at": 130,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.seals",
+      "equals": 2
+    },
+    {
+      "at": 140,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase",
+      "args": []
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.taken_count",
+      "equals": 3
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.seals",
+      "equals": 0
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "UpgradePanel.seal_button",
+      "equals": false
+    },
+    {
+      "at": 170,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 175,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "grant_seal_to",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 180,
+      "do": "assert",
+      "key": "UpgradeBoard.Bot1.taken_count",
+      "equals": 1
+    },
+    {
+      "at": 180,
+      "do": "dump",
+      "name": "04_fin"
+    },
+    {
+      "at": 190,
+      "do": "quit"
+    }
+  ]
+}

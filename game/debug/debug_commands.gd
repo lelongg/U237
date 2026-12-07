@@ -7,6 +7,7 @@ const MAX_PHASE_SKIPS := 3
 
 @export var cycle: DayNightCycle
 @export var game_match: Match
+@export var upgrade_board: UpgradeBoard
 
 
 static func enabled() -> bool:
@@ -42,6 +43,9 @@ func _run(character: Character, command: StringName, arg: String) -> void:
 				game_match.force_role(character.name, arg)
 		&"carrier":
 			_toggle_carrier(character)
+		&"seal":
+			if character:
+				upgrade_board.grant_seal(character)
 
 
 func _go_to_phase(target: String) -> void:

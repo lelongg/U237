@@ -19,6 +19,7 @@ var _press_time := 0.0
 @onready var role_buttons: GridContainer = %RoleButtons
 @onready var fps_button: Button = %FpsButton
 @onready var carrier_button: Button = %CarrierButton
+@onready var seal_button: Button = %SealButton
 @onready var follow_button: Button = %FollowButton
 @onready var close_button: Button = %CloseButton
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 	for id: String in Match.ROLES:
 		_add_button(role_buttons, Match.ROLES[id]["title"], &"role", id)
 	carrier_button.pressed.connect(command_requested.emit.bind(&"carrier", ""))
+	seal_button.pressed.connect(command_requested.emit.bind(&"seal", ""))
 	fps_button.pressed.connect(_cycle_fps)
 	follow_button.pressed.connect(_cycle_follow)
 	close_button.pressed.connect(toggle)
