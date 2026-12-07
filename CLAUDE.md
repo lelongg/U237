@@ -61,6 +61,10 @@ Une clé racine `"scene": "res://...tscn"` lance le scénario sur cette scène a
 `at` est un numéro de frame (60 fps fixes, simulation déterministe via `--fixed-fps`).
 Un nœud apparaît dans les dumps s'il est dans le groupe `dumpable` et expose `dump_state() -> Dictionary`.
 Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé` (index numérique pour un tableau : `Player.position.2`).
+Invariant vérifié à chaque image de tout scénario : aucune action ne reste enfoncée quand aucun doigt n'est posé
+et que le scénario ne l'a pas `press` (échec `stuck_input` ; désactivable par la clé racine `"check_stuck_input": false`).
+`{"at": 30, "do": "monkey", "frames": 900, "seed": 7, "avoid": [[x, y, w, h]]}` lance un test singe : trois doigts
+tapent, maintiennent et glissent au hasard (une fois sur deux sur un bouton visible), hors des rectangles `avoid` (voir `touch_monkey.json`).
 `touch` / `drag` injectent des événements tactiles (coordonnées fenêtre 960x540). Les contrôles tactiles ne s'affichent que sur écran tactile :
 passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.json`).
 `--fps N` change la cadence simulée (ex. `--fps 24` pour un téléphone lent, voir `camera_low_fps.json` et `camera_square_orbit.json`) ; les numéros de frame suivent alors cette cadence.

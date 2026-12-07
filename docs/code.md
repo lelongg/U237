@@ -21,6 +21,9 @@
 - **Pas de nombre magique** de gameplay dans le code : `const` nommée ou `@export`.
 - **Intégré d'abord** (voir `CLAUDE.md`) : nœud ou API Godot avant code maison.
 - **Testable** : tout nœud de gameplay important est `dumpable` et expose `dump_state()`.
+- **Entrées tenues** : un contrôle qui appelle `Input.action_press()` relâche l'action quand il est caché,
+  désactivé ou libéré, pas seulement sur `button_up` (un `Button` caché sous le doigt n'émet jamais `button_up`).
+  Le harness échoue tout scénario où une action reste enfoncée sans doigt ni `press` du scénario (`stuck_input`).
 - **Pas de code mort ni de commentaire qui paraphrase le code.** Le pourquoi va dans la PR.
 
 ## Structure du projet
