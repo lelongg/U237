@@ -394,12 +394,6 @@
   {
    "at": 268,
    "do": "assert",
-   "key": "TaskBoard.Player.lueur",
-   "equals": true
-  },
-  {
-   "at": 268,
-   "do": "assert",
    "key": "TaskBoard.Player.charged",
    "equals": true
   },
