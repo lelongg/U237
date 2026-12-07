@@ -115,8 +115,6 @@ static func share(code: String, url: String) -> String:
 	if not OS.has_feature("web"):
 		DisplayServer.clipboard_set(text)
 		return "copied"
-	var expression := (
-		SHARE_JS % [JSON.stringify(TITLE), JSON.stringify(text), JSON.stringify(url)]
-	)
+	var expression := SHARE_JS % [JSON.stringify(TITLE), JSON.stringify(text), JSON.stringify(url)]
 	var value: Variant = JavaScriptBridge.eval(expression, true)
 	return str(value) if value != null else "shown"
