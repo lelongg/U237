@@ -39,6 +39,7 @@
 [ext_resource type="Script" path="res://voice/voice_mixer.gd" id="voice1"]
 [ext_resource type="Resource" path="res://voice/voice_settings.tres" id="voice2"]
 [ext_resource type="PackedScene" path="res://roles/thermal_vision.tscn" id="thermal1"]
+[ext_resource type="Script" path="res://upgrades/upgrade_board.gd" id="upg1"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -153,6 +154,10 @@ script = ExtResource("21")
 script = ExtResource("22")
 cycle = NodePath("../DayNightCycle")
 
+[node name="UpgradeBoard" type="Node" parent="." node_paths=PackedStringArray("cycle")]
+script = ExtResource("upg1")
+cycle = NodePath("../DayNightCycle")
+
 [node name="SpectatorCamera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 28, 28)
 fov = 60.0
@@ -170,10 +175,11 @@ bus = &"Ambiance"
 [node name="StingerTimer" type="Timer" parent="Soundscape"]
 one_shot = true
 
-[node name="DebugCommands" type="Node" parent="." node_paths=PackedStringArray("cycle", "game_match")]
+[node name="DebugCommands" type="Node" parent="." node_paths=PackedStringArray("cycle", "game_match", "upgrade_board")]
 script = ExtResource("23")
 cycle = NodePath("../DayNightCycle")
 game_match = NodePath("../Match")
+upgrade_board = NodePath("../UpgradeBoard")
 
 [node name="DebugPanel" parent="." instance=ExtResource("24")]
 

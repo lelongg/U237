@@ -1,0 +1,143 @@
+{
+  "name": "net_hunter_traces_server",
+  "description": "Serveur de net_hunter_traces_client.json : le bot 1 porte la Mue, la nuit tombe, il mue devant le client et se déplace pour laisser des traces.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 3,
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "at": 3,
+      "do": "dump",
+      "name": "server_start"
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -3
+      ]
+    },
+    {
+      "at": 7,
+      "do": "call",
+      "node": "Characters/Bot1/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 8,
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "at": 8,
+      "do": "dump",
+      "name": "server_mutating"
+    },
+    {
+      "at": 9,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        1.5,
+        1,
+        -3
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        3,
+        1,
+        -3
+      ]
+    },
+    {
+      "at": 11,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -1.5,
+        1,
+        -3
+      ]
+    },
+    {
+      "at": 12,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -3,
+        1,
+        -3
+      ]
+    },
+    {
+      "at": 13,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -1.5
+      ]
+    },
+    {
+      "at": 13,
+      "do": "dump",
+      "name": "server_after"
+    },
+    {
+      "at": 14,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "lt": 0.5,
+      "timeout_s": 180
+    },
+    {
+      "at": 15,
+      "do": "quit"
+    }
+  ]
+}

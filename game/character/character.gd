@@ -90,6 +90,7 @@ var thermal: Material = null:
 
 var death_cause := &""
 var died_frame := 0
+var upgrades: Array[StringName] = []
 
 var _living_color := Color.WHITE
 var _living_layer := 0
@@ -257,6 +258,10 @@ func visibility_from(from: Vector3) -> float:
 	return seen / float(BODY_SAMPLES.size())
 
 
+func has_upgrade(id: StringName) -> bool:
+	return upgrades.has(id)
+
+
 func dump_state() -> Dictionary:
 	var state := {
 		"position": vec_to_array(global_position),
@@ -271,6 +276,7 @@ func dump_state() -> Dictionary:
 		"anim_switches": human_visual.switches,
 		"chained": chain_name(),
 		"thermal": thermal != null,
+		"upgrades": upgrades,
 	}
 	for child in get_children():
 		if child.has_method("dump_extra"):

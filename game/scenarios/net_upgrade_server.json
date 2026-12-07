@@ -1,0 +1,48 @@
+{
+ "name": "net_upgrade_server",
+ "description": "Serveur dédié des améliorations en ligne : fait du client le porteur, lui donne un sceau, puis attend qu'il parte. Le serveur tire les cartes et valide le choix.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "gt": 0.5,
+   "timeout_s": 90
+  },
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.humans",
+   "gt": 0.5,
+   "timeout_s": 90
+  },
+  {
+   "at": 39,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier_on_human"
+  },
+  {
+   "at": 40,
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "at": 41,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "grant_seal_to_humans"
+  },
+  {
+   "at": 62,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "lt": 0.5,
+   "timeout_s": 240
+  },
+  {
+   "at": 63,
+   "do": "quit"
+  }
+ ]
+}

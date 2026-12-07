@@ -1,0 +1,16 @@
+{
+  "name": "ui_scale",
+  "lobby": true,
+  "description": "Lancé en 1920x1080 : sur un écran d'ordinateur (densité 1), l'interface est réduite (UiScale.factor < 0.7) au lieu d'être agrandie deux fois comme la fenêtre 960x540 de référence. Même fenêtre avec la densité d'un téléphone (3) : l'interface garde sa taille de référence (facteur 1).",
+  "steps": [
+    {"at": 20, "do": "assert", "key": "UiScale.factor", "lt": 0.7},
+    {"at": 20, "do": "assert", "key": "UiScale.factor", "gt": 0.5},
+    {"at": 20, "do": "assert", "key": "Lobby.panel_visible", "equals": true},
+    {"at": 20, "do": "screenshot", "name": "00_desktop"},
+    {"at": 22, "do": "call", "node": "/root/UiScale", "method": "set", "args": ["screen_scale_override", 3.0]},
+    {"at": 22, "do": "call", "node": "/root/UiScale", "method": "refresh", "args": []},
+    {"at": 30, "do": "assert", "key": "UiScale.factor", "equals": 1.0},
+    {"at": 30, "do": "screenshot", "name": "01_phone_density"},
+    {"at": 32, "do": "quit"}
+  ]
+}
