@@ -128,17 +128,22 @@ def well():
     kit.reset(seed=950)
     rnd = random.Random(950)
     b = Builder(rnd)
-    lathe("well_ring", [(0.0, 0.0), (0.95, 0.0), (0.95, 0.85), (0.98, 0.92), (0.7, 0.92), (0.7, 0.3), (0.0, 0.3)], "stone", segments=14)
+    ring = lathe("well_ring", [(0.0, 0.0), (0.95, 0.0), (0.95, 0.85), (0.98, 0.92), (0.7, 0.92), (0.7, 0.3), (0.0, 0.3)], "stone", segments=20, smooth=False)
+    del ring["uv_done"]
     b.box((0, 0, 0.31), (1.3, 1.3, 0.02), "water")
     for sx in (-1, 1):
-        b.beam((sx * 0.85, 0, 0.6), (sx * 0.8, 0, 2.3), Y, 0.16, 0.16, "timber", jitter=0.01)
+        b.beam((sx * 0.85, 0, 0.6), (sx * 0.8, 0, 2.7), Y, 0.16, 0.16, "timber", jitter=0.01)
     b.beam((-1.0, 0, 2.2), (1.0, 0, 2.2), Y, 0.12, 0.12, "timber", jitter=0.01)
+    b.beam((-1.15, 0, 2.66), (1.15, 0, 2.66), Y, 0.1, 0.1, "timber", jitter=0.01)
     for sy in (-1, 1):
-        b.obox((0, sy * 0.45, 2.55), X, Vector((0, sy * 0.7, 0.45)), Vector((0, -sy * 0.45, 0.7)), (1.2, 0.5, 0.03), "wood_dark", jitter=0.01)
-    segment((0, 0, 2.15), (0, 0, 1.2), 0.012, "rope", verts=4)
-    lathe("bucket", [(0.0, 1.0), (0.16, 1.0), (0.19, 1.25), (0.0, 1.25)], "wood", segments=8, location=(0, 0, 0))
+        b.obox((0, sy * 0.42, 2.45), X, Vector((0, sy * 0.7, -0.45)), Vector((0, sy * 0.45, 0.7)), (1.25, 0.5, 0.03), "wood_dark", jitter=0.01)
+    segment((0, 0, 2.15), (0, 0, 1.55), 0.012, "rope", verts=4)
+    bucket = bpy.data.objects.new("bucket", _load(out_dir / "street_bucket.gltf").copy())
+    bpy.context.collection.objects.link(bucket)
+    bucket.location = (0, 0, 1.0)
+    bucket["uv_done"] = True
     b.build("prop_well")
-    finish_building("prop_well", "prop_well.gltf", 2000, height=0.6)
+    finish_building("prop_well", "prop_well.gltf", 2600, height=0.6)
 
 
 def _cliff_points(step=2.5):
