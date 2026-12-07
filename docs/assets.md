@@ -246,7 +246,8 @@ Un élément de décor est refusé s'il ressemble à un assemblage de boîtes. O
 - pour les props de rue, des modèles CC0 tout faits (Poly Haven, Quaternius, Kenney) plutôt qu'un modèle maison ;
 - aucun élément d'architecture devant une ouverture : corbeaux, poteaux et volets laissent libres portes et fenêtres
   (`ground_floor()` renvoie les ouvertures que `corbels()` évite) ; un volet couvre la moitié de sa fenêtre ;
-- des contacts crédibles : occlusion ambiante cuite par sommet dans les quartiers (`village_env._bake_ao`, rayons sur
+- des contacts crédibles : ombre de contact au sol (`village_env.contact_skirt` : bande de pavés de 0,85 m au pied des maisons,
+  murets, beffroi, puits et props, assombrie contre le mur par couleur de sommet), occlusion ambiante cuite par sommet dans les quartiers (`village_env._bake_ao`, rayons sur
   les maisons, murets, props et le sol, visible aussi en Compatibility) et SSAO en qualité haute.
 
 Props de rue : `fetch_models.py` télécharge les modèles Poly Haven (glTF 1k, cache non versionné

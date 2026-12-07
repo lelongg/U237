@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
+import shapely  # noqa: E402
 import kit  # noqa: E402
 from buildings import PITCH, Builder, Facade, X, Y, Z, finish_building, out_dir  # noqa: E402
 from kit import export, join_all, lathe, rock, segment  # noqa: E402
@@ -34,6 +35,12 @@ GARDEN_WALL_PATTERN = [0, 0, 3, 0, 2, 0, 0, 1, 0, 4, 4, 0, 3]
 GARDEN_WALL_VARIANTS = 5
 MODELS = Path(__file__).resolve().parents[2] / "game" / "district" / "house_models.json"
 AO_RAYS = 14
+CONTACT_INSET = -0.04
+CONTACT_WIDTH = 0.85
+CONTACT_DARK = 0.2
+CONTACT_LIFT = 0.02
+CONTACT_GROUND = 0.97
+STREET_PROPS = Path(__file__).resolve().parents[2] / "game" / "district" / "street_props.json"
 AO_DISTANCE = 1.4
 AO_STRENGTH = 0.6
 CHUNKS = Path(__file__).resolve().parents[2] / "game" / "district" / "village_chunks.json"
@@ -377,7 +384,7 @@ def skyline():
     finish_building("env_skyline", "env_skyline.gltf", SKYLINE_BUDGET, ground_dark=0.6, height=8.0)
 
 
-def _building_bases():
+def _building_bases(props=False):
     shapes = []
     for h in LAYOUT["houses"]:
         c, sn = math.cos(h["facing"]), math.sin(h["facing"])
@@ -386,7 +393,52 @@ def _building_bases():
         shapes.append(Polygon(corners))
     for x0, z0, x1, z1 in LAYOUT["walls"]:
         shapes.append(LineString([(x0, z0), (x1, z1)]).buffer(0.25))
+    if props:
+        half = LAYOUT["belfry"]["size"] / 2 + 0.3
+        shapes.append(Polygon([(-half, -half), (half, -half), (half, half), (-half, half)]))
+        shapes.append(Point(-19.5, 12.5).buffer(1.0))
+        for kind, x, z, _ in LAYOUT["props"]:
+            shapes.append(Point(x, z).buffer(0.42 if kind == "barrel" else 0.5))
+        sizes = json.loads(STREET_PROPS.read_text())
+        for kind, x, z, _ in LAYOUT.get("clutter", []):
+            w, _, d = sizes[kind]
+            shapes.append(Point(x, z).buffer(min(w, d) / 2))
     return unary_union(shapes)
+
+
+def _contact_shade(d):
+    t = min(1.0, d / CONTACT_WIDTH)
+    return CONTACT_DARK + (1.0 - CONTACT_DARK) * (1.0 - (1.0 - t) ** 2)
+
+
+def contact_skirt(lines, holes):
+    bases = _building_bases(props=True)
+    inner = bases.buffer(CONTACT_INSET, join_style="mitre")
+    band = bases.buffer(CONTACT_INSET + CONTACT_WIDTH, quad_segs=3).difference(inner).difference(holes)
+    band = band.simplify(0.03)
+    verts, faces, index = [], [], {}
+    for tri in shapely.constrained_delaunay_triangles(band).geoms:
+        if not tri.representative_point().within(band.buffer(1e-6)):
+            continue
+        ids = []
+        for x, z in list(tri.exterior.coords)[:3]:
+            key = (round(x, 4), round(z, 4))
+            if key not in index:
+                index[key] = len(verts)
+                verts.append(key)
+            ids.append(index[key])
+        faces.append(tuple(reversed(ids)))
+    obj = kit.poly("contact_skirt", [g2b(x, z, CONTACT_LIFT) for x, z in verts], faces, "cobble")
+    for poly_ in obj.data.polygons:
+        if poly_.normal.z < 0:
+            poly_.flip()
+    edge = inner.boundary
+    obj["shade"] = [_contact_shade(edge.distance(Point(x, z))) for x, z in verts]
+    return obj
+
+
+def _skirt_lookup(lookup, co):
+    return lookup.get((round(co.x, 3), round(co.y, 3)), 1.0)
 
 
 def ground():
@@ -425,12 +477,14 @@ def ground():
         bpy.context.view_layer.objects.active = ground_obj
         bpy.ops.object.modifier_apply(modifier=mod.name)
         bpy.data.objects.remove(cutter)
+    holes = unary_union([Polygon(h) for h in LAYOUT["tunnels"]["holes"]]).buffer(0.05)
+    skirt = contact_skirt(lines, holes)
+    skirt_lookup = {(round(v.co.x, 3), round(v.co.y, 3)): k for v, k in zip(skirt.data.vertices, skirt["shade"])}
     obj = join_all("env_ground")
     mesh = obj.data
     layer = mesh.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
     mesh.color_attributes.active_color = layer
     tint = kit._tints["cobble"]
-    bases = _building_bases()
     shade = {}
     for poly_ in mesh.polygons:
         for li in poly_.loop_indices:
@@ -438,9 +492,11 @@ def ground():
             if vi not in shade:
                 co = mesh.vertices[vi].co
                 d = lines.distance(Point(co.x, -co.y))
-                near = bases.distance(Point(co.x, -co.y))
-                contact = 0.55 + 0.45 * min(1.0, near / 1.1)
-                shade[vi] = max(0.45, 1.0 - d * 0.12) * contact * random.Random(vi).uniform(0.88, 1.04)
+                street = max(0.45, 1.0 - d * 0.12)
+                if co.z > CONTACT_LIFT / 2:
+                    shade[vi] = street * CONTACT_GROUND * _skirt_lookup(skirt_lookup, co)
+                else:
+                    shade[vi] = street * random.Random(vi).uniform(0.94, 1.02)
             layer.data[li].color = tuple(max(0.0, min(1.0, shade[vi] * c)) for c in tint) + (1.0,)
     export(out_dir, "env_ground.gltf", GROUND_BUDGET)
 
