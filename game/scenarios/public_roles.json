@@ -1,6 +1,6 @@
 {
   "name": "public_roles",
-  "description": "Rôles publics : chaque personnage tire un rôle, affiché sous son nom, y compris le porteur de la Mue qui s'en sert de couverture. Voyante et Chasseur sont toujours distribués.",
+  "description": "Rôles publics : chaque personnage tire un rôle, affiché sous son nom, y compris le porteur de la Mue qui s'en sert de couverture. Prêcheur et Chasseur sont toujours distribués.",
   "steps": [
     {
       "at": 30,

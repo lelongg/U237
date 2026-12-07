@@ -14,9 +14,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -240.0
-offset_top = -200.0
+offset_top = -235.0
 offset_right = 240.0
-offset_bottom = 200.0
+offset_bottom = 235.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -47,6 +47,28 @@ text = "Rôle"
 unique_name_in_owner = true
 layout_mode = 2
 columns = 3
+
+[node name="MinigameLabel" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Tester un mini-jeu"
+
+[node name="MinigameRow" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="MinigamePicker" type="OptionButton" parent="Panel/VBox/MinigameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="MinigameButton" type="Button" parent="Panel/VBox/MinigameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+focus_mode = 0
+text = "Jouer"
 
 [node name="Tools" type="HBoxContainer" parent="Panel/VBox"]
 layout_mode = 2

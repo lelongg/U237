@@ -1,5 +1,7 @@
 extends Node3D
 
+signal quit_requested
+
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
 const LEVEL_GROUP := &"level"
@@ -56,9 +58,11 @@ func _ready() -> void:
 	clue_board.character_notice.connect(game_match.tell)
 	upgrade_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
+	debug_panel.minigame_requested.connect(hud.minigame.try_game)
 	hud.task_step.connect(_on_task_step)
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.mic_toggled.connect(Voice.set_muted)
+	hud.quit_requested.connect(quit_requested.emit)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return
@@ -118,7 +122,12 @@ func _process(delta: float) -> void:
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
-	hud.show_work(state.get("work", false), state.get("station", ""), state.get("steps", []))
+	hud.show_work(
+		state.get("work", false),
+		state.get("station", ""),
+		state.get("steps", []),
+		state.get("game", "")
+	)
 	hud.minigame.set_alone(state.get("alone", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))

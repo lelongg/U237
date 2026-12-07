@@ -25,6 +25,16 @@
    ]
   },
   {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "hunter",
+    "grease_crossbow"
+   ]
+  },
+  {
    "at": 12,
    "do": "call",
    "node": "TaskBoard",
@@ -44,6 +54,12 @@
    "do": "call",
    "node": "Hud",
    "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "grease_crossbow"
   },
   {
    "at": 45,

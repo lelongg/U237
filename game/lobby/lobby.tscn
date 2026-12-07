@@ -148,6 +148,14 @@ layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 16
 
+[node name="LeaveButton" type="Button" parent="LobbyPanel/Backdrop/Box/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(180, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Quitter la salle"
+
 [node name="ReadyButton" type="Button" parent="LobbyPanel/Backdrop/Box/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 52)
