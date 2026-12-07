@@ -1,0 +1,163 @@
+{
+  "name": "tunnel_stairs",
+  "description": "Le joueur descend chacun des trois escaliers des tunnels depuis la rue, sans être bloqué : il doit arriver en bas, sous le niveau du sol.",
+  "steps": [
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -7.88,
+        1.0,
+        1.51
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        1.983
+      ]
+    },
+    {
+      "at": 35,
+      "do": "screenshot",
+      "name": "00_rue_basse_top"
+    },
+    {
+      "at": 36,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 145,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 155,
+      "do": "screenshot",
+      "name": "01_rue_basse_bottom"
+    },
+    {
+      "at": 155,
+      "do": "dump",
+      "name": "01_rue_basse_bottom"
+    },
+    {
+      "at": 155,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -1.5
+    },
+    {
+      "at": 165,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -9.3,
+        1.0,
+        -16.68
+      ]
+    },
+    {
+      "at": 166,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.412
+      ]
+    },
+    {
+      "at": 195,
+      "do": "screenshot",
+      "name": "02_rue_de_la_mine_top"
+    },
+    {
+      "at": 196,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 305,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 315,
+      "do": "screenshot",
+      "name": "03_rue_de_la_mine_bottom"
+    },
+    {
+      "at": 315,
+      "do": "dump",
+      "name": "03_rue_de_la_mine_bottom"
+    },
+    {
+      "at": 315,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -1.5
+    },
+    {
+      "at": 325,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        29.0,
+        1.0,
+        0.5
+      ]
+    },
+    {
+      "at": 326,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -0.0
+      ]
+    },
+    {
+      "at": 355,
+      "do": "screenshot",
+      "name": "04_quai_top"
+    },
+    {
+      "at": 356,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 465,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 475,
+      "do": "screenshot",
+      "name": "05_quai_bottom"
+    },
+    {
+      "at": 475,
+      "do": "dump",
+      "name": "05_quai_bottom"
+    },
+    {
+      "at": 475,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -1.5
+    },
+    {
+      "at": 485,
+      "do": "quit"
+    }
+  ]
+}

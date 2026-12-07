@@ -101,8 +101,14 @@ def _wall(a, b, inside, y0, y1, t=WALL_T):
     mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
     if inside.contains(Point(mx + nx * 0.05, mz + nz * 0.05)):
         nx, nz = -nx, -nz
-    cx, cz = mx + nx * t / 2, mz + nz * t / 2
-    return [round(cx, 3), round((y0 + y1) / 2, 3), round(cz, 3), round(length + t, 3), round(y1 - y0, 3), round(t, 3), round(math.atan2(-uz, ux), 4), 0.0]
+    ext = []
+    for p, s in ((a, -1), (b, 1)):
+        q = (p[0] + ux * s * t, p[1] + uz * s * t)
+        cap = Polygon([p, q, (q[0] + nx * t, q[1] + nz * t), (p[0] + nx * t, p[1] + nz * t)])
+        ext.append(0.0 if cap.intersection(inside).area > 1e-4 else t / 2)
+    shift = (ext[1] - ext[0]) / 2
+    cx, cz = mx + nx * t / 2 + ux * shift, mz + nz * t / 2 + uz * shift
+    return [round(cx, 3), round((y0 + y1) / 2, 3), round(cz, 3), round(length + ext[0] + ext[1], 3), round(y1 - y0, 3), round(t, 3), round(math.atan2(-uz, ux), 4), 0.0]
 
 
 def _flat(a, b, width, y0, y1):
