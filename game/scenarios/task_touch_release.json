@@ -1,0 +1,23 @@
+{
+  "name": "task_touch_release",
+  "description": "Tactile (lancer avec --touch-ui) : le joueur maintient le bouton Travailler jusqu'au bout de sa tâche ; le bouton disparaît sous son doigt, puis il doit pouvoir repartir au joystick.",
+  "steps": [
+    {"at": 20, "do": "call", "node": "TaskBoard", "method": "move_human_to_task", "args": [0]},
+    {"at": 60, "do": "touch", "x": 845, "y": 470, "pressed": true},
+    {"at": 200, "do": "screenshot", "name": "01_working"},
+    {"at": 200, "do": "dump", "name": "01_working"},
+    {"at": 200, "do": "assert", "key": "Player.input.working", "equals": true},
+    {"at": 460, "do": "assert", "key": "TaskBoard.Player.done", "equals": 1},
+    {"at": 460, "do": "assert", "key": "Hud.work_button", "equals": false},
+    {"at": 470, "do": "touch", "x": 845, "y": 470, "pressed": false},
+    {"at": 480, "do": "dump", "name": "02_task_done"},
+    {"at": 480, "do": "assert", "key": "Player.input.working", "equals": false},
+    {"at": 490, "do": "touch", "index": 1, "x": 150, "y": 400, "pressed": true},
+    {"at": 492, "do": "drag", "index": 1, "x": 150, "y": 340, "dy": -60},
+    {"at": 560, "do": "screenshot", "name": "03_walking_away"},
+    {"at": 560, "do": "dump", "name": "03_walking_away"},
+    {"at": 560, "do": "assert", "key": "Player.input.move", "gt": 0.5},
+    {"at": 562, "do": "touch", "index": 1, "x": 150, "y": 340, "pressed": false},
+    {"at": 570, "do": "quit"}
+  ]
+}

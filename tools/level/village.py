@@ -153,7 +153,7 @@ def place_houses():
     plazas = [Point(c).buffer(r) for c, r in PLAZAS.values()]
     open_space = unary_union(list(street_shapes().values()) + plazas + [square_polygon(), Point(BELFRY).buffer(1.0)])
     global BLOCKED
-    holes = [Polygon(h).buffer(1.2) for h in underground.sewers()["holes"]]
+    holes = [Polygon(h).buffer(1.2) for h in underground.tunnels()["holes"]]
     reserved = [Point(x, z).buffer(SPOT_RADIUS + 0.3) for _, x, z in spots()]
     BLOCKED = unary_union([blocked_area(), *holes, *reserved])
     region = box(-36, -36, 34, 36).difference(BLOCKED)
@@ -300,7 +300,7 @@ def plan_png(layout, path):
         ax.plot([x], [z], marker="s" if kind == "crate" else "o", color="#4a3020", ms=4)
     for p in layout["waypoints"]:
         ax.plot([p[0]], [p[1]], marker=".", color="#c0392b", ms=4)
-    corridor, shafts = underground.sewer_floor_plan()
+    corridor, shafts = underground.tunnel_floor_plan()
     for g in getattr(corridor, "geoms", [corridor]):
         ax.add_patch(MPoly(list(g.exterior.coords), facecolor="#2f6f5e40", edgecolor="#2f6f5e", lw=1.2, ls="--"))
     for g in getattr(shafts, "geoms", [shafts]):
@@ -344,7 +344,7 @@ def main():
     layout["houses"], layout["walls"] = place_houses()
     bodies = unary_union([house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % 2])["ground"] for h in layout["houses"]]).buffer(0.7)
     layout["props"] = [p for p in street_props(layout["walls"]) if not Point(p[1], p[2]).intersects(bodies)]
-    layout["sewers"] = underground.sewers()
+    layout["tunnels"] = underground.tunnels()
     layout["mine"] = underground.mine()
     OUT.write_text(json.dumps(layout, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(layout['houses'])} houses, {len(layout['waypoints'])} waypoints -> {OUT}")
