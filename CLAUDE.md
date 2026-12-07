@@ -8,6 +8,8 @@
 - Calques de collision : 1 = décor qui bloque la caméra (maisons, murs, sol), 2 = personnages, 3 (valeur 4) = props (étals, tonneaux, caisses) qui bloquent les personnages et la vue mais pas la caméra.
 - `game/scenarios/*.json` : scénarios jouables (entrées, captures, dumps, assertions).
 - `tools/blender/*.py` : assets générés par script Blender (bpy), exportés en `.glb` dans `game/assets/`.
+  Personnages jouables : `survivors.py` sur le squelette et les animations Quaternius UAL (CC0, `tools/blender/third_party/`),
+  affichés par `character/human_visual.gd` selon `role_title` (voir `docs/assets.md`).
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
 - `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.

@@ -9,3 +9,8 @@ Downscaled to 512x512 from the 1k JPG files of:
 - rusty_metal_02    https://polyhaven.com/a/rusty_metal_02
 - hessian_230       https://polyhaven.com/a/hessian_230
 - dark_rock         https://polyhaven.com/a/dark_rock
+- fabric_leather_02 https://polyhaven.com/a/fabric_leather_02
+
+Converted to grey (diffuse desaturated, contrast normalised around 190) so vertex colours set the cloth colour:
+- linen_grey  from rough_linen  https://polyhaven.com/a/rough_linen
+- wool_grey   from caban        https://polyhaven.com/a/caban
