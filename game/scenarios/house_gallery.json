@@ -1,0 +1,197 @@
+{
+ "name": "house_gallery",
+ "description": "Galerie des 18 modèles de maisons (3 variantes par gabarit), de jour et de nuit, avec un survivant de 1,80 m pour l'échelle.",
+ "scene": "res://gallery/house_gallery.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "s"
+   ]
+  },
+  {
+   "at": 22,
+   "do": "screenshot",
+   "name": "day_s"
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "m"
+   ]
+  },
+  {
+   "at": 38,
+   "do": "screenshot",
+   "name": "day_m"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "l"
+   ]
+  },
+  {
+   "at": 54,
+   "do": "screenshot",
+   "name": "day_l"
+  },
+  {
+   "at": 58,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "n"
+   ]
+  },
+  {
+   "at": 70,
+   "do": "screenshot",
+   "name": "day_n"
+  },
+  {
+   "at": 74,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "t"
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "day_t"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "w"
+   ]
+  },
+  {
+   "at": 102,
+   "do": "screenshot",
+   "name": "day_w"
+  },
+  {
+   "at": 106,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "s"
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "night_s"
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "m"
+   ]
+  },
+  {
+   "at": 134,
+   "do": "screenshot",
+   "name": "night_m"
+  },
+  {
+   "at": 138,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "l"
+   ]
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "night_l"
+  },
+  {
+   "at": 154,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "n"
+   ]
+  },
+  {
+   "at": 166,
+   "do": "screenshot",
+   "name": "night_n"
+  },
+  {
+   "at": 170,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "t"
+   ]
+  },
+  {
+   "at": 182,
+   "do": "screenshot",
+   "name": "night_t"
+  },
+  {
+   "at": 186,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "w"
+   ]
+  },
+  {
+   "at": 198,
+   "do": "screenshot",
+   "name": "night_w"
+  },
+  {
+   "at": 202,
+   "do": "assert",
+   "key": "HouseGallery.houses",
+   "equals": 18
+  },
+  {
+   "at": 204,
+   "do": "quit"
+  }
+ ]
+}

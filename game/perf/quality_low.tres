@@ -14,3 +14,6 @@ shadow_atlas_size = 2048
 detail_visibility_end = 25.0
 light_fade_begin = 20.0
 light_fade_length = 6.0
+ssao = false
+glow = false
+volumetric_fog = false

@@ -135,6 +135,8 @@ func begin() -> void:
 		participants.append({"peer": HOST_PEER, "name": "Joueur 1", "slot": 0})
 	for p in participants:
 		_add_player(p)
+	if Harness.bots >= 0:
+		bot_count = Harness.bots
 	for i in bot_count:
 		_add_bot(i)
 	var all := _characters()

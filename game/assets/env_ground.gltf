@@ -70,18 +70,18 @@
 	"images":[
 		{
 			"mimeType":"image/jpeg",
-			"name":"cobblestone_floor_08_nor",
-			"uri":"textures/cobblestone_floor_08_nor.jpg"
+			"name":"cobblestone_floor_001_nor",
+			"uri":"textures/cobblestone_floor_001_nor.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
-			"name":"cobblestone_floor_08_diff",
-			"uri":"textures/cobblestone_floor_08_diff.jpg"
+			"name":"cobblestone_floor_001_diff",
+			"uri":"textures/cobblestone_floor_001_diff.jpg"
 		},
 		{
 			"mimeType":"image/png",
-			"name":"cobblestone_floor_08_rough",
-			"uri":"textures/cobblestone_floor_08_rough.png"
+			"name":"cobblestone_floor_001_rough",
+			"uri":"textures/cobblestone_floor_001_rough.png"
 		}
 	],
 	"accessors":[
