@@ -1,0 +1,24 @@
+{
+  "name": "party_size",
+  "lobby": true,
+  "description": "Partie à 8 personnages (salle d'attente, 7 villageois simulés) : la table party_table.tres donne 2 porteurs de la Mue, chacun avec un rôle de couverture, des journées de 120 s et 4 nuits. lobby_solo.json couvre la partie à 4 (1 porteur, journées de 90 s).",
+  "steps": [
+    {"at": 20, "do": "call", "node": "/root/Game/Lobby", "method": "set_min_characters", "args": [8]},
+    {"at": 25, "do": "screenshot", "name": "00_lobby_8"},
+    {"at": 30, "do": "call", "node": "/root/Game/Lobby", "method": "start"},
+    {"at": 80, "do": "assert", "key": "Match.characters", "equals": 8},
+    {"at": 80, "do": "assert", "key": "Match.carrier_count", "equals": 2},
+    {"at": 80, "do": "assert", "key": "Match.carrier_has_role", "equals": true},
+    {"at": 80, "do": "assert", "key": "Match.party.min_characters", "equals": 7},
+    {"at": 80, "do": "assert", "key": "Match.party.day_count", "equals": 4},
+    {"at": 80, "do": "assert", "key": "Match.roles_dealt", "equals": 8},
+    {"at": 80, "do": "assert", "key": "Roster.alive_mue", "equals": 2},
+    {"at": 80, "do": "assert", "key": "DayNightCycle.time_left", "gt": 110},
+    {"at": 80, "do": "dump", "name": "01_party_8"},
+    {"at": 80, "do": "screenshot", "name": "01_party_8"},
+    {"at": 90, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 100, "do": "assert", "key": "DayNightCycle.phase", "equals": "night"},
+    {"at": 100, "do": "assert", "key": "DayNightCycle.time_left", "gt": 70},
+    {"at": 110, "do": "quit"}
+  ]
+}

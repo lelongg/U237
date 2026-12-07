@@ -1,0 +1,24 @@
+{
+  "name": "keyboard_direction_change",
+  "description": "Clavier : avant-droite (Z+D) assez longtemps pour que la caméra auto passe derrière, puis on lâche D en gardant Z. Le personnage doit continuer tout droit à l'écran, dans l'axe de la caméra, au lieu de partir dans la direction figée au début de la poussée.",
+  "bots": 0,
+  "steps": [
+    {"at": 6, "do": "press", "action": "move_forward"},
+    {"at": 6, "do": "press", "action": "move_right"},
+    {"at": 100, "do": "dump", "name": "00_diagonal"},
+    {"at": 100, "do": "assert", "key": "Player.camera.yaw", "lt": -0.6},
+    {"at": 100, "do": "release", "action": "move_right"},
+    {"at": 106, "do": "screenshot", "name": "01_forward"},
+    {"at": 106, "do": "dump", "name": "01_forward"},
+    {"at": 106, "do": "assert", "key": "Player.camera.follow_gap", "lt": 0.1},
+    {"at": 106, "do": "assert", "key": "Player.camera.follow_gap", "gt": -0.1},
+    {"at": 107, "do": "press", "action": "move_left"},
+    {"at": 113, "do": "assert", "key": "Player.camera.follow_gap", "gt": 0.6},
+    {"at": 113, "do": "release", "action": "move_left"},
+    {"at": 140, "do": "screenshot", "name": "02_forward_again"},
+    {"at": 140, "do": "assert", "key": "Player.camera.follow_gap", "lt": 0.1},
+    {"at": 140, "do": "assert", "key": "Player.camera.follow_gap", "gt": -0.1},
+    {"at": 141, "do": "release", "action": "move_forward"},
+    {"at": 150, "do": "quit"}
+  ]
+}

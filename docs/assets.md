@@ -66,6 +66,31 @@
   Godot retire le suffixe `_Loop` des animations et les met en boucle (`Idle`, `Walk`, `Jog_Fwd`, `Death01`...).
   `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
   Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
+- Personnages haute définition (`tools/blender/hero.py`, remplace `survivors.py` rôle par rôle ; le Chasseur est le premier) :
+  le corps vient des Universal Base Characters de Quaternius (CC0, `tools/blender/third_party/quaternius_ubc/` : visage sculpté,
+  mains, yeux, coiffures), recalé sur le squelette UAL par `tools/blender/ubc.py` (os renommés, sommets déplacés selon leurs poids)
+  puis aminci (le modèle libre est bâti en « super-héros »). Les vêtements sont des coques tirées du corps (ourlets coupés au plan,
+  muscles lissés), des jupes drapées par simulation de tissu (`drape`) et des accessoires modelés. Chaque pièce a une version haute
+  (subdivision et plis) cuite sur sa version basse, pièce par pièce, dans un atlas 1024² par personnage : couleur multipliée par l'AO,
+  normales, ORM (rugosité, métal). Le corps et les cheveux gardent les textures Quaternius, partagées et réduites à 1024², teintées par
+  facteur de couleur glTF. Lancement : `python3 tools/blender/hero.py -- game/assets chasseur` (~2 min par personnage, hors `make_assets.py`).
+  Les textures personnage s'importent compressées en VRAM avec mipmaps (`compress/mode=2`, `normal_map=1` pour les normales).
+  Grain du tissu : à l'import, `character/outfit_import.gd` (script d'import du `.gltf`) remplace le matériau de la tenue par
+  `character/outfit.gdshader` : trame albédo et normale qui se répètent (`textures/detail_cloth_{alb,nor}.png`, UV2 en projection
+  boîte de 12 cm) ajoutées aux plis cuits (le détail de `StandardMaterial3D` remplace la normale au lieu de l'ajouter), reflet de
+  tissu (rim), masquées par `<clé>_outfit_mask.png` (1 tissu, 0,5 cuir, 0 métal et bois). Tissus simple face, rendus des deux côtés.
+  Arme tenue : les bras de `Idle`/`Walk`/`Crouch` prennent une pose fixe à deux mains calculée par IK (`ik_hold` : main droite
+  orientée comme sur la poignée d'un pistolet de la UAL, main gauche refermée sous le fût), `Jog_Fwd`/`Sprint` une seconde pose
+  où l'arme est relevée en travers de la poitrine ; l'arme est épinglée à la main droite. Aucune arbalète CC0 de qualité trouvée
+  (OpenGameArt, Poly Haven, Quaternius) : elle est modelée d'après une arbalète de chasse du XVe siècle.
+  Une seule couche drapée par personnage. Les pans (`"skirt"`) sont pesés sur des chaînes d'os `Skirt<i>_<j>` ajoutées au
+  squelette (`skirt_rig`) et animés en jeu par `SpringBoneSimulator3D` avec des capsules sur cuisses et tibias
+  (`HumanVisual._add_springs`).
+  Contrôle des pénétrations : `HERO_REPORT=<dossier> python3 tools/blender/hero.py ...` mesure à chaque 3e image de `Idle`, `Walk`,
+  `Jog_Fwd` et `Death01` les sommets de tenue entrés dans le corps (peau visible traversée, accessoire enfoncé, pièce lâche
+  qui traverse le pantalon) et écrit `clip_<clé>.json` (pires images et sommets) et `clip_<clé>.blend`. En jeu, `hero_springs.json`
+  mesure à chaque image la distance entre les pans et les capsules des jambes (`AssetGallery.clearance`).
+  Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
@@ -95,6 +120,19 @@
 | Scène entière visible | ≤ 150 k | |
 
 `make_assets.py` affiche le nombre de triangles de chaque asset généré pour vérifier le budget.
+
+## Barre de qualité (personnages et décor, 2026-12)
+Convenue entre les threads personnages et ville, pour viser un rendu de jeu actuel au lieu de primitives.
+- Source haute définition (remaillage, subdivision, plis, simulation de tissu) cuite sur un modèle bas poly : normales + AO
+  (+ usure des arêtes). Jamais une surface unie sans texture de plus de 0,5 m.
+- Textures cuites en PNG par Blender (jamais de JPEG réencodé) : 1024² par personnage, 512 à 1024² par élément de décor,
+  grain venu de matériaux PBR Poly Haven pendant la cuisson.
+- Visages et mains crédibles : base sculptée (Quaternius UBC, CC0), pas de sphères assemblées.
+- Budgets du tableau ci-dessus inchangés, LOD générés par Godot à l'import. Un personnage = un atlas de tenue + matériaux partagés
+  (peau, cheveux, yeux) + `PlayerColor`.
+- Décor : pas d'arête de boîte parfaitement vive à moins de 5 m (chanfrein), silhouettes irrégulières, trim sheet partagée plutôt
+  que des matériaux en plus (section tenue par le thread ville).
+- Vérification : planche concept art / jeu (Forward+ et Compatibility) dans chaque PR.
 
 ## Budget de rendu par image (téléphone)
 Mesuré par le scénario `perf_village.json` (nœud `Perf`, `game/perf/render_stats.gd`) en qualité basse, renderer

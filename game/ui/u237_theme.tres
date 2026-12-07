@@ -1,4 +1,6 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" load_steps=8 format=3]
+
+[ext_resource type="FontVariation" path="res://ui/fonts/ui_font.tres" id="ui_font"]
 
 [sub_resource type="StyleBoxFlat" id="button_normal"]
 content_margin_left = 18.0
@@ -76,6 +78,7 @@ border_color = Color(0.55, 0.36, 0.16, 1)
 [sub_resource type="StyleBoxEmpty" id="focus"]
 
 [resource]
+default_font = ExtResource("ui_font")
 default_font_size = 20
 Button/colors/font_color = Color(0.93, 0.89, 0.82, 1)
 Button/colors/font_hover_color = Color(1, 0.86, 0.62, 1)

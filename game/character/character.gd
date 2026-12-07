@@ -218,6 +218,7 @@ func dump_state() -> Dictionary:
 		"form": "monster" if form == Form.MONSTER else "human",
 		"model": human_visual.model_title,
 		"animation": human_visual.current_animation(),
+		"anim_switches": human_visual.switches,
 	}
 	for child in get_children():
 		if child.has_method("dump_extra"):

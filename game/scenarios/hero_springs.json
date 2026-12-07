@@ -1,0 +1,124 @@
+{
+ "name": "hero_springs",
+ "description": "Pans de manteau du Chasseur sur ressorts (SpringBoneSimulator3D) : en marche et en course, les pans ne traversent pas les capsules des jambes.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 8,
+   "do": "call",
+   "node": ".",
+   "method": "solo",
+   "args": [
+    "Chasseur"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    90,
+    4.0
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Walk"
+   ]
+  },
+  {
+   "at": 60,
+   "do": "screenshot",
+   "name": "walk_side_0"
+  },
+  {
+   "at": 75,
+   "do": "screenshot",
+   "name": "walk_side_1"
+  },
+  {
+   "at": 90,
+   "do": "screenshot",
+   "name": "walk_side_2"
+  },
+  {
+   "at": 120,
+   "do": "dump",
+   "name": "walk"
+  },
+  {
+   "at": 120,
+   "do": "assert",
+   "key": "AssetGallery.clearance",
+   "gt": -0.02
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Jog_Fwd"
+   ]
+  },
+  {
+   "at": 170,
+   "do": "screenshot",
+   "name": "jog_side_0"
+  },
+  {
+   "at": 178,
+   "do": "screenshot",
+   "name": "jog_side_1"
+  },
+  {
+   "at": 186,
+   "do": "screenshot",
+   "name": "jog_side_2"
+  },
+  {
+   "at": 190,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    20,
+    4.0
+   ]
+  },
+  {
+   "at": 200,
+   "do": "screenshot",
+   "name": "jog_front_0"
+  },
+  {
+   "at": 208,
+   "do": "screenshot",
+   "name": "jog_front_1"
+  },
+  {
+   "at": 240,
+   "do": "dump",
+   "name": "jog"
+  },
+  {
+   "at": 240,
+   "do": "assert",
+   "key": "AssetGallery.clearance",
+   "gt": -0.02
+  },
+  {
+   "at": 242,
+   "do": "quit"
+  }
+ ]
+}
