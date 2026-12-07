@@ -37,6 +37,7 @@ var time_left := 0.0
 var ballots := {}
 var tally := {}
 var condemned := NOBODY
+var all_voted := false
 var caller := NOBODY
 var summons := ""
 var bells_rung := {}
@@ -82,6 +83,7 @@ func start() -> void:
 	ballots.clear()
 	tally.clear()
 	condemned = NOBODY
+	all_voted = false
 	caller = _next_caller
 	summons = _next_summons
 	_next_caller = NOBODY
@@ -137,8 +139,12 @@ func request_vote(target: StringName) -> void:
 	_request_vote.rpc_id(1, target)
 
 
+func is_voting() -> bool:
+	return stage == Stage.DEBATE or stage == Stage.VOTE
+
+
 func can_vote(voter: StringName) -> bool:
-	return stage == Stage.VOTE and roster.is_alive(voter) and not ballots.has(voter)
+	return is_voting() and roster.is_alive(voter)
 
 
 func cast_vote(voter: StringName, target: StringName) -> bool:
@@ -146,13 +152,20 @@ func cast_vote(voter: StringName, target: StringName) -> bool:
 		return false
 	if not can_vote(voter) or target == voter or (target != NOBODY and not roster.is_alive(target)):
 		return false
+	var first := not ballots.has(voter)
 	ballots[voter] = target
-	ballot_cast.emit(voter)
-	if _online():
-		_mirror_ballot.rpc(voter)
-	if ballots.size() >= roster.alive_ids().size():
+	if first:
+		ballot_cast.emit(voter)
+		if _online():
+			_mirror_ballot.rpc(voter)
+	if voted_count() >= roster.alive_ids().size():
+		all_voted = true
 		_resolve()
 	return true
+
+
+func voted_count() -> int:
+	return roster.alive_ids().filter(func(id: StringName) -> bool: return ballots.has(id)).size()
 
 
 func stage_name() -> String:
@@ -164,7 +177,11 @@ func dump_state() -> Dictionary:
 		"stage": stage_name(),
 		"time_left": snappedf(time_left, 0.1),
 		"ballots": ballots.size(),
+		"voted": voted_count(),
 		"votes": ballots.duplicate(),
+		"visible_targets":
+		ballots.values().filter(func(t: StringName) -> bool: return t != NOBODY).size(),
+		"all_voted": all_voted,
 		"tally": tally.duplicate(),
 		"condemned": String(condemned),
 		"caller": String(caller),
@@ -185,8 +202,9 @@ func _enter(next: Stage) -> void:
 
 func _resolve() -> void:
 	tally.clear()
-	for target in ballots.values():
-		tally[target] = tally.get(target, 0) + 1
+	for voter: StringName in ballots:
+		if roster.is_alive(voter):
+			tally[ballots[voter]] = tally.get(ballots[voter], 0) + 1
 	var best := 0
 	var leaders: Array[StringName] = []
 	for target: StringName in tally:

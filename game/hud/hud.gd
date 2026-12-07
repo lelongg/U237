@@ -13,7 +13,7 @@ const HINTS := {
 	"work": "Maintenez Travailler près du poste jusqu'au bout : vos tâches chargent votre pouvoir.",
 	"night":
 	"La nuit tombe, le Rongeur rôde. Qui s'isole est une proie, qui disparaît est suspect.",
-	"council": "Le conseil : débattez, puis votez. Le plus désigné monte au bûcher.",
+	"council": "Le conseil : votez en secret pendant le débat. Le plus désigné monte au bûcher.",
 	"clue":
 	"Indice trouvé : il dit où et quand le Rongeur est passé, jamais qui. Recoupez les alibis.",
 }

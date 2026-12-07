@@ -7,10 +7,12 @@ signal message_submitted(text: String)
 
 const STAGE_TEXT := {
 	Council.Stage.GATHERING: "La cloche du beffroi sonne : le conseil se réunit.",
-	Council.Stage.DEBATE: "Débat : qui porte la Mue ? Touchez un nom pour l'accuser.",
-	Council.Stage.VOTE: "Votez : qui monte au bûcher ?",
+	Council.Stage.DEBATE: "Débat : qui porte la Mue ? Touchez un nom pour voter en secret.",
+	Council.Stage.VOTE: "Derniers instants : qui monte au bûcher ?",
 }
-const VOTED_TEXT := "Vous avez voté. Les autres délibèrent..."
+const CHOICE_TEXT := "Votre vote secret : %s. Touchez un autre nom pour changer d'avis."
+const COUNT_TEXT := "Votes : %d / %d. Le débat s'achève quand tous ont voté."
+const ACCUSE_LABEL := "J'accuse !"
 const DEAD_TEXT := "Vous êtes mort : vous assistez au conseil."
 const NOBODY_LABEL := "Personne"
 const VOTED_MARK := "✓ "
@@ -25,7 +27,11 @@ var chat: CouncilChat
 var roster: Roster
 var local_id: StringName
 
+var choice := Council.NOBODY
+var has_choice := false
+
 var _buttons := {}
+var _accuse_button: Button
 
 @onready var root: Control = %Root
 @onready var status_label: Label = %StatusLabel
@@ -38,6 +44,7 @@ var _buttons := {}
 
 func _ready() -> void:
 	root.hide()
+	add_to_group("dumpable")
 	message_edit.text_submitted.connect(_submit)
 	send_button.pressed.connect(func() -> void: _submit(message_edit.text))
 	for label: String in CouncilChat.EMOTES:
@@ -48,6 +55,14 @@ func _ready() -> void:
 		button.text = label
 		button.pressed.connect(message_submitted.emit.bind(CouncilChat.EMOTES[label]))
 		emote_row.add_child(button)
+	_accuse_button = Button.new()
+	_accuse_button.custom_minimum_size = emote_min_size
+	_accuse_button.focus_mode = Control.FOCUS_NONE
+	_accuse_button.add_theme_font_size_override("font_size", 15)
+	_accuse_button.text = ACCUSE_LABEL
+	_accuse_button.pressed.connect(func() -> void: accuse_requested.emit(choice))
+	emote_row.add_child(_accuse_button)
+	emote_row.move_child(_accuse_button, 0)
 
 
 func bind(
@@ -68,16 +83,13 @@ func _on_stage_changed(stage: Council.Stage) -> void:
 		root.hide()
 		return
 	if stage == Council.Stage.GATHERING:
+		choice = Council.NOBODY
+		has_choice = false
 		_build_buttons()
 		chat_log.clear()
 	root.show()
-	if STAGE_TEXT.has(stage):
-		status_label.text = STAGE_TEXT[stage]
-	if stage == Council.Stage.GATHERING and not council.summons.is_empty():
-		status_label.text = council.summons
-	if not roster.is_alive(local_id):
-		status_label.text += "\n" + DEAD_TEXT
-	_set_buttons_enabled(council.can_vote(local_id) or _can_accuse())
+	if stage != Council.Stage.VERDICT:
+		_refresh()
 
 
 func _on_message_received(sender: String, text: String, dead: bool) -> void:
@@ -88,17 +100,13 @@ func _on_message_received(sender: String, text: String, dead: bool) -> void:
 	chat_log.newline()
 
 
-func _on_ballot_cast(voter: StringName) -> void:
-	if _buttons.has(voter):
-		var button: Button = _buttons[voter]
-		button.text = VOTED_MARK + button.text
-	if voter == local_id:
-		status_label.text = VOTED_TEXT
-		_set_buttons_enabled(false)
+func _on_ballot_cast(_voter: StringName) -> void:
+	_refresh()
 
 
 func _on_verdict_reached(condemned: StringName, tally: Dictionary) -> void:
 	_set_buttons_enabled(false)
+	_accuse_button.disabled = true
 	for target: StringName in _buttons:
 		var button: Button = _buttons[target]
 		button.text = "%s (%d)" % [_label_for(target), tally.get(target, 0)]
@@ -122,6 +130,7 @@ func _build_buttons() -> void:
 	for target in targets:
 		var button := Button.new()
 		button.custom_minimum_size = button_min_size
+		button.toggle_mode = true
 		button.text = _label_for(target)
 		button.disabled = target == local_id
 		button.pressed.connect(_on_name_pressed.bind(target))
@@ -130,14 +139,56 @@ func _build_buttons() -> void:
 
 
 func _on_name_pressed(target: StringName) -> void:
-	if council.stage == Council.Stage.VOTE:
-		vote_requested.emit(target)
-	elif _can_accuse() and target != Council.NOBODY:
-		accuse_requested.emit(target)
+	if not council.can_vote(local_id):
+		_refresh()
+		return
+	choice = target
+	has_choice = true
+	vote_requested.emit(target)
+	_refresh()
 
 
-func _can_accuse() -> bool:
-	return council.stage == Council.Stage.DEBATE and roster.is_alive(local_id)
+func dump_state() -> Dictionary:
+	return {
+		"visible": root.visible,
+		"status": status_label.text,
+		"choice": String(choice) if has_choice else "-",
+		"marked":
+		(
+			_buttons
+			. keys()
+			. filter(func(id: StringName) -> bool: return _buttons[id].text.begins_with(VOTED_MARK))
+			. size()
+		),
+		"accuse_enabled": not _accuse_button.disabled,
+	}
+
+
+func _refresh() -> void:
+	if council == null or not council.is_running() or council.stage == Council.Stage.VERDICT:
+		return
+	for target: StringName in _buttons:
+		var button: Button = _buttons[target]
+		var voted := target != Council.NOBODY and council.ballots.has(target)
+		button.text = (VOTED_MARK if voted else "") + _label_for(target)
+		button.set_pressed_no_signal(has_choice and target == choice)
+	var lines: Array[String] = [STAGE_TEXT.get(council.stage, "")]
+	if council.stage == Council.Stage.GATHERING and not council.summons.is_empty():
+		lines[0] = council.summons
+	if council.is_voting():
+		if has_choice:
+			lines[0] = CHOICE_TEXT % _label_for(choice)
+		lines.append(COUNT_TEXT % [council.voted_count(), roster.alive_ids().size()])
+	if not roster.is_alive(local_id):
+		lines.append(DEAD_TEXT)
+	status_label.text = "\n".join(lines)
+	_set_buttons_enabled(council.can_vote(local_id))
+	_accuse_button.disabled = not (
+		council.is_voting()
+		and has_choice
+		and choice != Council.NOBODY
+		and roster.is_alive(local_id)
+	)
 
 
 func _submit(text: String) -> void:
@@ -156,8 +207,4 @@ func _label_for(target: StringName) -> String:
 func _set_buttons_enabled(enabled: bool) -> void:
 	for target: StringName in _buttons:
 		var button: Button = _buttons[target]
-		button.disabled = (
-			not enabled
-			or target == local_id
-			or (target == Council.NOBODY and council.stage != Council.Stage.VOTE)
-		)
+		button.disabled = not enabled or target == local_id
