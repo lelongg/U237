@@ -200,6 +200,12 @@ func set_local_yaw(value: float) -> void:
 		(player.get_node("PlayerInput") as PlayerInput).set_yaw(value)
 
 
+func force_role_first_human(role_id: String) -> void:
+	var people := _humans()
+	if not people.is_empty():
+		force_role(people[0].name, role_id)
+
+
 func carrier_of(character: Character) -> Carrier:
 	return character.get_node_or_null("Carrier") as Carrier if character else null
 
@@ -370,6 +376,7 @@ func dump_state() -> Dictionary:
 			"alive": player != null and player.alive,
 			"position": Character.vec_to_array(player.global_position) if placed else [],
 			"ladder": placed and Ladder.around(player) != null,
+			"riding": placed and player.riding(),
 			"animation": player.human_visual.current_animation() if player else "",
 			"chained": player.chain_name() if player else "",
 		},

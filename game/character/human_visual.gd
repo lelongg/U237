@@ -122,7 +122,9 @@ func _process(delta: float) -> void:
 	_window_time = 0.0
 	var wanted := &"Idle"
 	_animation.speed_scale = 1.0
-	if _on_rungs() and _animation.has_animation(CLIMB):
+	if _riding():
+		wanted = &"Idle"
+	elif _on_rungs() and _animation.has_animation(CLIMB):
 		wanted = CLIMB
 		_animation.speed_scale = rise / CLIMB_CYCLE_RISE
 	elif speed > JOG_SPEED:
@@ -133,6 +135,11 @@ func _process(delta: float) -> void:
 	if _animation.current_animation != wanted:
 		_animation.play(wanted, BLEND)
 		switches += 1
+
+
+func _riding() -> bool:
+	var body := get_parent().get_parent() as Character
+	return body != null and body.riding()
 
 
 func _on_rungs() -> bool:

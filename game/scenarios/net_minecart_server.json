@@ -1,0 +1,44 @@
+{
+  "name": "net_minecart_server",
+  "description": "Serveur dédié du test de wagonnet en ligne : attend un client, en fait le Mineur, le place en haut du puits du quai, puis s'arrête quand le client part.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 59,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role_first_human",
+      "args": [
+        "miner"
+      ]
+    },
+    {
+      "at": 60,
+      "do": "call",
+      "node": "Match",
+      "method": "teleport_first_human",
+      "args": [
+        29.0,
+        1.0,
+        -3.0
+      ]
+    },
+    {
+      "at": 61,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "lt": 0.5,
+      "timeout_s": 240
+    },
+    {
+      "at": 62,
+      "do": "quit"
+    }
+  ]
+}

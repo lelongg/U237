@@ -1,7 +1,17 @@
 {
   "name": "mine_to_tunnels",
-  "description": "Au joystick tactile (lancer avec --touch-ui) : depuis la chambre du fond de la mine, le joueur descend l'échelle du puits creusé dans le sol, suit le tunnel jusqu'au réseau souterrain, puis remonte par le puits de la rue de la mine et ressort dans la rue.",
+  "description": "Au joystick tactile (lancer avec --touch-ui) : depuis la chambre du fond de la mine, la Voyante (à pied, pas de wagonnet) descend l'échelle du puits creusé dans le sol, suit le tunnel jusqu'au réseau souterrain, puis remonte par le puits de la rue de la mine et ressort dans la rue.",
   "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "seer"
+      ]
+    },
     {
       "at": 5,
       "do": "call",
@@ -182,6 +192,12 @@
       "do": "assert",
       "key": "Player.position.2",
       "gt": -40.0
+    },
+    {
+      "at": 510,
+      "do": "assert",
+      "key": "Player.riding",
+      "equals": false
     },
     {
       "at": 680,

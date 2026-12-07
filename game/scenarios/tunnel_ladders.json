@@ -3,6 +3,16 @@
   "description": "Le joueur descend l'échelle de chacun des trois puits des tunnels miniers depuis la rue (en avançant), arrive au fond à -3 m, avance dans le tunnel sous l'éclairage de nuit, puis remonte (en reculant vers l'échelle) et ressort dans la rue sans être bloqué, en jouant l'animation d'échelle.",
   "steps": [
     {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "seer"
+      ]
+    },
+    {
       "at": 5,
       "do": "call",
       "node": "Characters/Player",

@@ -28,6 +28,7 @@ const DEFAULT_FOLLOW_LEVEL := 2
 @export var backpedal_angle := 2.2
 @export var backpedal_fade := 0.4
 @export var relatch_angle := 0.35
+@export var cart_follow := 6.0
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
@@ -339,12 +340,21 @@ func _read_input(delta: float) -> void:
 		_latched_input = Vector2.ZERO
 	if stairwell and _latched_stairwell:
 		_move_yaw = yaw
+	if character.riding():
+		_move_yaw = _ride_yaw()
 	_follow(input, delta)
 	direction = Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
 	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
 	for action: StringName in [&"mutate", &"attack", &"power", &"alarm"]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
+
+
+func _ride_yaw() -> float:
+	var flat := Vector2(character.velocity.x, character.velocity.z)
+	if flat.length() < 1.0:
+		return yaw
+	return atan2(-flat.x, -flat.y)
 
 
 func _follow(input: Vector2, delta: float) -> void:
@@ -363,6 +373,8 @@ func _follow(input: Vector2, delta: float) -> void:
 	follow_gap = gap
 	var forwardness := clampf((backpedal_angle - absf(gap)) / backpedal_fade, 0.0, 1.0)
 	var gain: float = FOLLOW_LEVELS[follow_level][1] * forwardness * _follow_blend
+	if character.riding() and _camera_touches.is_empty():
+		gain = maxf(gain, cart_follow)
 	follow_rate = gap * gain
 	yaw += gap * (1.0 - exp(-gain * delta))
 

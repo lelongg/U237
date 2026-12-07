@@ -3,6 +3,16 @@
   "description": "Au joystick tactile (lancer avec --touch-ui) : le joueur descend l'échelle du puits de la rue de la mine en poussant le joystick vers l'avant jusque dans le tunnel, puis remonte en le tirant vers l'arrière et ressort dans la rue sans rester coincé.",
   "steps": [
     {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "seer"
+      ]
+    },
+    {
       "at": 5,
       "do": "call",
       "node": "Characters/Player",
