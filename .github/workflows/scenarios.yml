@@ -102,7 +102,8 @@ jobs:
           print('| Scénario | Résultat | Durée |')
           print('|---|---|---|')
           for r in rows:
-              print(f\"| {r['name']} | {'✅' if r['passed'] else '❌'} | {r['seconds']} s |\")
+              mark = '✅' if r['passed'] else (f\"⚠️ quarantaine {r['quarantine']}\" if 'quarantine' in r else '❌')
+              print(f\"| {r['name']} | {mark} | {r['seconds']} s |\")
           " >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
