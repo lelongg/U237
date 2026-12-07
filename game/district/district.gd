@@ -10,6 +10,14 @@ const STAIR_GATE_WIDTH := 1.8
 const MINE_GATE_WIDTH := 3.4
 const CHARACTER_LAYER := 2
 const BELFRY_SIZE := Vector3(4, 14, 4)
+const BELFRY_ROOM := 4.2
+const BELFRY_WALL := 0.5
+const BELFRY_DOOR := Vector2(1.3, 2.5)
+const BELFRY_FURNITURE := [
+	[0.0, 2.1, 1.375, 0.8, 4.2, 0.25],
+	[1.28, 0.25, 0.0, 0.45, 0.5, 1.6],
+	[-1.3, 1.25, -1.45, 1.3, 2.5, 0.1],
+]
 const GROUND_EXTENT := Rect2(-46, -40, 78, 84)
 const BOUNDARY_HEIGHT := 6.0
 const CLIFF_DEPTH := 8.0
@@ -24,17 +32,16 @@ const GARDEN_WALL_SIZE := Vector2(2.3, 0.45)
 const BRIDGE_LENGTH := 7.0
 const BRIDGE_WIDTH := 4.4
 const MINE_ROOF := 3.7
-const SEWER_LIGHT := Color(1, 0.62, 0.3)
-const MINE_LIGHT := Color(0.45, 0.68, 1)
-const UNDERGROUND_LIGHT_RANGE := 7.0
-const UNDERGROUND_LIGHT_ENERGY := 1.2
+const LUEUR_LIGHT := Color(0.45, 0.68, 1)
+const UNDERGROUND_LIGHT_RANGE := 6.0
+const UNDERGROUND_LIGHT_ENERGY := 0.6
 
 const GROUND_SCENE := preload("res://assets/env_ground.gltf")
 const BELFRY_SCENE := preload("res://assets/env_belfry.gltf")
 const CLIFF_SCENE := preload("res://assets/env_cliff.gltf")
 const RIVER_SCENE := preload("res://assets/env_river.gltf")
 const RUINS_SCENE := preload("res://assets/env_ruins.gltf")
-const SEWERS_SCENE := preload("res://assets/env_sewers.gltf")
+const TUNNELS_SCENE := preload("res://assets/env_tunnels.gltf")
 const MINE_SCENE := preload("res://assets/env_mine.gltf")
 const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
 const WALL_SCENES := [
@@ -71,18 +78,24 @@ var waypoints: Array[Vector3] = []
 
 func _ready() -> void:
 	var layout: Dictionary = LAYOUT.data
-	var sewers: Dictionary = layout["sewers"]
+	var tunnels: Dictionary = layout["tunnels"]
 	var mine: Dictionary = layout["mine"]
-	for box: Array in sewers["ground"]:
+	for box: Array in tunnels["ground"]:
 		_layout_box("Ground", box)
-	_build_underground(sewers, SEWER_LIGHT)
-	_build_underground(mine, MINE_LIGHT)
-	_build_night_gates(sewers.get("stairs", {}), layout.get("mine_portal", []))
+	_build_underground(tunnels)
+	_build_underground(mine)
+	_build_night_gates(tunnels.get("stairs", {}), layout.get("mine_portal", []))
 	for scene: PackedScene in [
-		GROUND_SCENE, SKYLINE_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE, SEWERS_SCENE, MINE_SCENE
+		GROUND_SCENE,
+		SKYLINE_SCENE,
+		CLIFF_SCENE,
+		RIVER_SCENE,
+		RUINS_SCENE,
+		TUNNELS_SCENE,
+		MINE_SCENE
 	]:
 		_visual(scene, Vector3.ZERO)
-	_solid("Belfry", Vector3(0, BELFRY_SIZE.y / 2, 0), BELFRY_SIZE)
+	_build_belfry()
 	_visual(BELFRY_SCENE, Vector3.ZERO)
 	_build_cliff(layout["cliff"], mine["cut"])
 	_build_river(layout["river_x"], layout["bridge_z"])
@@ -127,7 +140,9 @@ func _house(house: Dictionary) -> void:
 	)
 
 
-func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -> void:
+func _indoor_area(
+	pos: Vector3, facing: float, offset: Vector3, size: Vector3, underground := false
+) -> void:
 	var indoor := Area3D.new()
 	indoor.name = "Indoor"
 	indoor.add_to_group(INDOOR_GROUP)
@@ -141,15 +156,15 @@ func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -
 	collision.shape = shape
 	collision.position = offset
 	indoor.add_child(collision)
-	indoor.body_entered.connect(_set_indoor.bind(true))
-	indoor.body_exited.connect(_set_indoor.bind(false))
+	indoor.body_entered.connect(_set_indoor.bind(indoor, true, underground))
+	indoor.body_exited.connect(_set_indoor.bind(indoor, false, underground))
 	add_child(indoor, true)
 
 
-func _set_indoor(body: Node3D, value: bool) -> void:
+func _set_indoor(body: Node3D, area: Area3D, inside: bool, underground: bool) -> void:
 	var input := body.get_node_or_null("PlayerInput") as PlayerInput
 	if input:
-		input.indoor = value
+		input.set_area(area, inside, underground)
 
 
 func _house_body(house: Dictionary, layer: int) -> StaticBody3D:
@@ -203,7 +218,52 @@ func _cliff_piece(a: Vector2, b: Vector2, bottom: float, top: float) -> void:
 	)
 
 
-func _build_underground(data: Dictionary, light_color: Color) -> void:
+func _build_belfry() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Belfry"
+	var half := BELFRY_SIZE.x / 2
+	var inner := half - BELFRY_WALL
+	var jamb := (BELFRY_SIZE.x - BELFRY_DOOR.x) / 2
+	var upper := BELFRY_SIZE.y - BELFRY_ROOM
+	_add_box(
+		body, Vector3(0, BELFRY_ROOM + upper / 2, 0), Vector3(BELFRY_SIZE.x, upper, BELFRY_SIZE.z)
+	)
+	_add_box(
+		body,
+		Vector3(0, BELFRY_ROOM / 2, half - BELFRY_WALL / 2),
+		Vector3(BELFRY_SIZE.x, BELFRY_ROOM, BELFRY_WALL)
+	)
+	for side in [-1, 1]:
+		_add_box(
+			body,
+			Vector3(side * (half - BELFRY_WALL / 2), BELFRY_ROOM / 2, 0),
+			Vector3(BELFRY_WALL, BELFRY_ROOM, inner * 2)
+		)
+		_add_box(
+			body,
+			Vector3(side * (half - jamb / 2), BELFRY_ROOM / 2, -half + BELFRY_WALL / 2),
+			Vector3(jamb, BELFRY_ROOM, BELFRY_WALL)
+		)
+	_add_box(
+		body,
+		Vector3(0, (BELFRY_DOOR.y + BELFRY_ROOM) / 2, -half + BELFRY_WALL / 2),
+		Vector3(BELFRY_DOOR.x, BELFRY_ROOM - BELFRY_DOOR.y, BELFRY_WALL)
+	)
+	for box: Array in BELFRY_FURNITURE:
+		_add_box(body, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+	add_child(body, true)
+	_indoor_area(
+		Vector3.ZERO,
+		0.0,
+		Vector3(0, BELFRY_ROOM / 2, 0),
+		Vector3(inner * 2, BELFRY_ROOM, inner * 2)
+	)
+	add_night_gate(
+		"BelfryGate", Vector3(0, 0, -half + BELFRY_WALL / 2), 0.0, BELFRY_DOOR.x + 0.1, "bellringer"
+	)
+
+
+func _build_underground(data: Dictionary) -> void:
 	for box: Array in data["solids"]:
 		_layout_box("Underground", box)
 	for box: Array in data["indoor"]:
@@ -211,12 +271,13 @@ func _build_underground(data: Dictionary, light_color: Color) -> void:
 			Vector3(box[0], 0, box[2]),
 			box[6],
 			Vector3(0, box[1], 0),
-			Vector3(box[3], box[4], box[5])
+			Vector3(box[3], box[4], box[5]),
+			true
 		)
 	for p: Array in data["lights"]:
 		var light := OmniLight3D.new()
 		light.name = "UndergroundLight"
-		light.light_color = light_color
+		light.light_color = LUEUR_LIGHT
 		light.omni_range = UNDERGROUND_LIGHT_RANGE
 		light.light_energy = UNDERGROUND_LIGHT_ENERGY
 		light.position = Vector3(p[0], p[1], p[2])

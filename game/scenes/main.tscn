@@ -93,6 +93,7 @@ world_environment = NodePath("../WorldEnvironment")
 day = ExtResource("9")
 night = ExtResource("10")
 council = ExtResource("11")
+underground = ExtResource("10")
 
 [node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters")]
 script = ExtResource("16")

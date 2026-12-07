@@ -37,11 +37,16 @@
   rendu par matériau et par quartier au lieu d'un par matériau et par maison.
   `district.gd` instancie ces quartiers et pose ses propres boîtes de collision : le navmesh ne
   dépend que des collisions. Les LOD sont générés à l'import par Godot (`meshes/generate_lods`).
-  Sous-sol (`tools/level/underground.py`, appelé par `village.py`) : égouts voûtés à -3 m sous le village, trois
-  escaliers à parapets (rue basse, rue de la mine, quai), sortie grillagée sur le fleuve, et galerie de mine depuis
-  l'entrée de la falaise jusqu'à une salle de Lueur. Le script écrit les boîtes de collision, les zones intérieures
-  et les lumières dans `village_layout.json` ; `village_env.py` construit `env_sewers` et `env_mine` à partir des
-  mêmes boîtes et perce le sol et la falaise. Scénario : `underground.json`.
+  Sous-sol (`tools/level/underground.py`, appelé par `village.py`) : tunnels miniers boisés à -3 m sous le village
+  (roche, cadres de bois, rails), trois escaliers à garde-corps (rue basse, rue de la mine, quai), un cul-de-sac
+  éboulé côté fleuve, et galerie de mine depuis l'entrée de la falaise jusqu'à une salle de Lueur. Le script écrit
+  les boîtes de collision, les zones intérieures et les lueurs dans `village_layout.json` (clé `tunnels`) ;
+  `village_env.py` construit `env_tunnels` et `env_mine` à partir des mêmes boîtes et perce le sol et la falaise.
+  Un mur n'est prolongé au-delà de son arête qu'à un angle saillant (sinon il dépasse dans le passage).
+  Sous terre, `PhaseLighting.set_underground` passe l'éclairage local à la nuit quelle que soit la phase.
+  Scénarios : `underground.json`, `tunnel_stairs.json` (descente des trois escaliers).
+  Le beffroi (`buildings.py` `belfry()`) a une salle basse ouverte au nord (corde de la cloche, échelle, banc) ;
+  `district.gd` `_build_belfry()` en pose les murs et une grille de nuit réservée au Sonneur. Scénario : `belfry_room.json`.
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - Les personnages jouables (`tools/blender/survivors.py`, lancé par `make_assets.py`) partagent le squelette et les
   animations de la Universal Animation Library de Quaternius (CC0, `tools/blender/third_party/quaternius_ual/`) :

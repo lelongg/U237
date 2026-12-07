@@ -1,0 +1,204 @@
+{
+  "name": "tunnel_stairs",
+  "description": "Le joueur descend chacun des trois escaliers des tunnels miniers depuis la rue sans être bloqué : il arrive au fond, à -3 m, et l'éclairage passe à la nuit sous terre, en plein jour. Revenu dans la rue, il retrouve le jour.",
+  "steps": [
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -7.88,
+        1.0,
+        1.51
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        1.983
+      ]
+    },
+    {
+      "at": 35,
+      "do": "screenshot",
+      "name": "00_rue_basse_top"
+    },
+    {
+      "at": 36,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 175,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 185,
+      "do": "screenshot",
+      "name": "01_rue_basse_bottom"
+    },
+    {
+      "at": 185,
+      "do": "dump",
+      "name": "01_rue_basse_bottom"
+    },
+    {
+      "at": 185,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -2.0
+    },
+    {
+      "at": 185,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": true
+    },
+    {
+      "at": 195,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -9.3,
+        1.0,
+        -16.68
+      ]
+    },
+    {
+      "at": 196,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.412
+      ]
+    },
+    {
+      "at": 225,
+      "do": "screenshot",
+      "name": "02_rue_de_la_mine_top"
+    },
+    {
+      "at": 226,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 365,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 375,
+      "do": "screenshot",
+      "name": "03_rue_de_la_mine_bottom"
+    },
+    {
+      "at": 375,
+      "do": "dump",
+      "name": "03_rue_de_la_mine_bottom"
+    },
+    {
+      "at": 375,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -2.0
+    },
+    {
+      "at": 375,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": true
+    },
+    {
+      "at": 385,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        29.0,
+        1.0,
+        0.5
+      ]
+    },
+    {
+      "at": 386,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -0.0
+      ]
+    },
+    {
+      "at": 415,
+      "do": "screenshot",
+      "name": "04_quai_top"
+    },
+    {
+      "at": 416,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 555,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 565,
+      "do": "screenshot",
+      "name": "05_quai_bottom"
+    },
+    {
+      "at": 565,
+      "do": "dump",
+      "name": "05_quai_bottom"
+    },
+    {
+      "at": 565,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -2.0
+    },
+    {
+      "at": 565,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": true
+    },
+    {
+      "at": 575,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -6
+      ]
+    },
+    {
+      "at": 635,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": false
+    },
+    {
+      "at": 635,
+      "do": "assert",
+      "key": "PhaseLighting.sun_energy",
+      "gt": 0.5
+    },
+    {
+      "at": 636,
+      "do": "quit"
+    }
+  ]
+}
