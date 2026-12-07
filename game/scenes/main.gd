@@ -32,6 +32,7 @@ func _ready() -> void:
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
+	game_match.watch_shown.connect(hud.show_watch)
 	council.finished.connect(_on_council_finished)
 	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
 	council_panel.vote_requested.connect(_on_vote_requested)
