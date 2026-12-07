@@ -133,6 +133,13 @@
   Besace et rouleau de corde épinglés aux cuisses : hors du balancement des mains et sans percer la cape.
   Revue : `hero_sonneur.json` (vues fixes, gros plans cloche, emblème, bottes, hanches ; marche et course animées avec les ressorts,
   `AssetGallery.clearance` > -0,02).
+  Apothicaire (`hero_apothicaire.py`, gnome de 1,10 m) : le personnage est bâti aux proportions humaines puis déformé
+  (`warp` : jambes ×0,62, torse ×0,85, tête ×1,3, bras raccourcis) avec son squelette, après la cuisson et le transfert des poids ;
+  les os sont posés tous ensemble, liaisons coupées, sinon un enfant connecté est déformé deux fois. Les translations de
+  `DEF-hips` des animations suivent la hauteur de hanche. Gilet en volume tiré des sections du corps (`hull_loft`) plutôt
+  qu'en coque : une coque sous une autre coque la traverse après décimation. Rien de rigide devant les hanches (les cuisses le
+  traversent en course) : fioles sur le baudrier, sacoche dans le dos. Revue : `hero_apothicaire.json` (toutes les faces, visage,
+  fioles, jour et nuit, course avec mesure des pans).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
