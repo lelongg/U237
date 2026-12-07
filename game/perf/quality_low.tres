@@ -17,3 +17,4 @@ light_fade_length = 6.0
 ssao = false
 glow = false
 volumetric_fog = false
+atmosphere_density = 0.5
