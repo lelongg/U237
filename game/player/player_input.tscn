@@ -3,9 +3,14 @@
 [ext_resource type="Script" path="res://player/player_input.gd" id="1"]
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="2"]
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="3"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4"]
 
 [sub_resource type="SphereShape3D" id="camera_probe"]
 radius = 0.15
+
+[sub_resource type="Resource" id="camera_cut"]
+script = ExtResource("4")
+duration = 0.0
 
 [node name="PlayerInput" type="Node3D"]
 script = ExtResource("1")
@@ -16,6 +21,7 @@ script = ExtResource("2")
 priority = 10
 follow_mode = 6
 follow_offset = Vector3(0, 0.6, 0)
+tween_resource = SubResource("camera_cut")
 tween_on_load = false
 follow_damping = true
 follow_distance = 4.0
@@ -23,6 +29,27 @@ spring_length = 4.0
 collision_mask = 1
 shape = SubResource("camera_probe")
 margin = 0.05
+
+[node name="StairwellRail" type="Path3D" parent="."]
+top_level = true
+
+[node name="StairwellCamera" type="Node3D" parent="." node_paths=PackedStringArray("follow_path")]
+top_level = true
+script = ExtResource("2")
+follow_mode = 4
+follow_path = NodePath("../StairwellRail")
+look_at_mode = 2
+tween_resource = SubResource("camera_cut")
+tween_on_load = false
+follow_offset = Vector3(0, 1.5, 0)
+follow_damping = true
+look_at_offset = Vector3(0, 0.3, 0)
+
+[node name="LookoutCamera" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("2")
+tween_resource = SubResource("camera_cut")
+tween_on_load = false
 
 [node name="Camera3D" type="Camera3D" parent="."]
 physics_interpolation_mode = 2
