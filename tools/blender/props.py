@@ -34,12 +34,6 @@ def barrel_body(x=0.0, y=0.0, h=1.1, r=0.4):
         segment((x, y, z - 0.035), (x, y, z + 0.035), rr, "iron", verts=14, cap=False)
 
 
-def barrel():
-    kit.reset()
-    barrel_body()
-    finish("prop_barrel", "prop_barrel.gltf", PROP_BUDGET)
-
-
 def crate_body(center=(0.0, 0.0), s=0.9, z0=0.0, rz=0.0):
     cx, cy = center
     c, si = math.cos(rz), math.sin(rz)
@@ -230,5 +224,5 @@ def pyre():
     finish("prop_pyre", "prop_pyre.gltf", DECOR_BUDGET, ground_dark=0.35, height=0.8)
 
 
-for build in (barrel, crate, stall, cart, brazier, lantern_post, lueur_ore, pyre):
+for build in (crate, stall, cart, brazier, lantern_post, lueur_ore, pyre):
     build()

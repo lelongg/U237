@@ -76,6 +76,16 @@ def check(layout, models):
     for x, _, z in [(-5, 0, -5), (5, 0, -5), (-5.5, 0, 4.5)]:
         props.append(("stall", box(x - STALL_HALF[0], z - STALL_HALF[1], x + STALL_HALF[0], z + STALL_HALF[1])))
     props.append(("well", Point(-19.5, 12.5).buffer(WELL_RADIUS)))
+    sizes = json.loads(village.CLUTTER_SIZES.read_text()) if layout.get("clutter") else {}
+    clutter = [(kind, village.clutter_shape(kind, x, z, yaw, sizes)) for kind, x, z, yaw in layout.get("clutter", [])]
+    for a in range(len(clutter)):
+        for b in range(a + 1, len(clutter)):
+            if clutter[a][1].intersects(clutter[b][1]):
+                issues.append(("clutter_clutter", (a, b), 0))
+        for k, (kind, shape) in enumerate(props):
+            if clutter[a][1].intersects(shape):
+                issues.append((f"clutter_{kind}", (a, k), 0))
+    props.extend(clutter)
     for k, (kind, shape) in enumerate(props):
         for i, _, fp in houses:
             area = shape.intersection(fp["ground"]).area
@@ -96,6 +106,9 @@ def check(layout, models):
         for k, wall in enumerate(walls):
             if shape.intersects(wall):
                 issues.append(("spot_in_wall", (name, k), 0))
+        for k, (kind, cshape) in enumerate(clutter):
+            if shape.intersects(cshape):
+                issues.append((f"spot_in_{kind}", (name, k), 0))
     return issues
 
 
@@ -108,7 +121,7 @@ def main():
         counts[kind] = counts.get(kind, 0) + 1
     for issue in issues:
         print(*issue)
-    print(json.dumps(counts) if counts else f"village OK: {len(layout['houses'])} maisons, {len(layout['walls'])} murets, {len(layout['props'])} props, 0 interpénétration")
+    print(json.dumps(counts) if counts else f"village OK: {len(layout['houses'])} maisons, {len(layout['walls'])} murets, {len(layout['props'])} props, {len(layout.get('clutter', []))} objets de rue, 0 interpénétration")
     return 1 if issues else 0
 
 

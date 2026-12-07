@@ -37,6 +37,7 @@ PALETTE = {
     "bronze": ((0.50, 0.42, 0.30), 0.45, 0.8, "rusty_metal_02", 0.8),
     "glass": ((1.0, 1.0, 1.0), 0.2, 0.0, "window_dark", 0.6),
     "window_lit": ((1.0, 1.0, 1.0), 0.4, 0.0, "window_lit", 0.6),
+    "props": ((1.0, 1.0, 1.0), 0.8, 0.0, "props_atlas", 1.0),
 }
 EMISSIVE = {"glass_warm": 3.0, "flame": 4.0, "ember": 2.0, "lueur": 1.6, "window_lit": 1.6}
 

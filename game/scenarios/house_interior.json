@@ -8,9 +8,9 @@
       "node": "Characters/Player",
       "method": "teleport",
       "args": [
-        -4.32,
+        -2.93,
         1.0,
-        6.08
+        6.56
       ]
     },
     {
@@ -57,7 +57,7 @@
       "at": 160,
       "do": "assert",
       "key": "Player.position.2",
-      "gt": 9.4
+      "gt": 9.85
     },
     {
       "at": 160,

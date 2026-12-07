@@ -2,3 +2,4 @@ out/
 game/.godot/
 build/
 __pycache__/
+tools/blender/third_party/polyhaven_models/
