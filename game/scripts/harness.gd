@@ -25,6 +25,10 @@ var _monkey_until := -1
 var _monkey_avoid: Array[Rect2] = []
 var _monkey_hold := {}
 var _rng := RandomNumberGenerator.new()
+var _render_lead := -1
+var _shot_frames: Array[int] = []
+var _pace_usec := 0
+var _pace_start_usec := 0
 
 
 func _ready() -> void:
@@ -46,6 +50,13 @@ func _ready() -> void:
 	_check_stuck = data.get("check_stuck_input", true)
 	_steps = data.get("steps", [])
 	_steps.sort_custom(func(a, b): return int(a["at"]) < int(b["at"]))
+	if args.has("sparse-render") and not data.get("render_every_frame", false):
+		_render_lead = int(args["sparse-render"])
+		for step: Dictionary in _steps:
+			if step["do"] == "screenshot":
+				_shot_frames.append(int(step["at"]))
+	if args.has("pace-fps"):
+		_pace_usec = int(1000000.0 / float(args["pace-fps"]))
 	_out_dir = args.get("out", "user://runs/%s" % _scenario_name)
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 	_active = true
@@ -68,6 +79,8 @@ func _parse_user_args() -> Dictionary:
 func _process(_delta: float) -> void:
 	if not _active:
 		return
+	_pace()
+	_update_render_loop()
 	_monkey_tick()
 	_check_stuck_input()
 	while not _steps.is_empty() and int(_steps[0]["at"]) <= _frame:
@@ -124,6 +137,25 @@ func _run_step(step: Dictionary) -> void:
 			_finish()
 		_:
 			push_error("harness: unknown step %s" % kind)
+
+
+func _pace() -> void:
+	if _pace_usec == 0:
+		return
+	if _pace_start_usec == 0:
+		_pace_start_usec = Time.get_ticks_usec()
+	var ahead := _pace_start_usec + _frame * _pace_usec - Time.get_ticks_usec()
+	if ahead > 0:
+		OS.delay_usec(ahead)
+
+
+func _update_render_loop() -> void:
+	if _render_lead < 0:
+		return
+	while not _shot_frames.is_empty() and _shot_frames[0] < _frame:
+		_shot_frames.pop_front()
+	var near := not _shot_frames.is_empty() and _shot_frames[0] - _frame <= _render_lead
+	RenderingServer.render_loop_enabled = near or _frame < _render_lead
 
 
 func _touch(index: int, position: Vector2, pressed: bool) -> void:
@@ -284,6 +316,7 @@ func _check(step: Dictionary) -> void:
 
 func _finish() -> void:
 	_active = false
+	RenderingServer.render_loop_enabled = true
 	var report := {
 		"scenario": _scenario_name,
 		"frames": _frame,

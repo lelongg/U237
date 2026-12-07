@@ -11,6 +11,7 @@ const UNLIT_GLASS := Color(0.3, 0.28, 0.27)
 @export var night: LightingPreset
 @export var council: LightingPreset
 @export var glow_root: Node
+@export var atmosphere: Atmosphere
 @export var underground: LightingPreset
 @export var underground_seconds := 0.6
 @export var transition_seconds := 3.0
@@ -118,6 +119,10 @@ func _blend(weight: float, from: LightingPreset, to: LightingPreset) -> void:
 	)
 	_current.torch_energy = lerpf(from.torch_energy, to.torch_energy, weight)
 	_current.window_glow = lerpf(from.window_glow, to.window_glow, weight)
+	_current.mist_color = from.mist_color.lerp(to.mist_color, weight)
+	_current.mist_opacity = lerpf(from.mist_opacity, to.mist_opacity, weight)
+	_current.dust = lerpf(from.dust, to.dust, weight)
+	_current.exposure = lerpf(from.exposure, to.exposure, weight)
 	_sky_material().set_shader_parameter("weight", weight)
 	_apply(_held if _held else _current)
 
@@ -161,6 +166,7 @@ func _apply(preset: LightingPreset) -> void:
 	sun.rotation_degrees = Vector3(preset.sun_pitch_degrees, sun_yaw_degrees, 0)
 	var env := world_environment.environment
 	env.ambient_light_color = preset.ambient_color
+	env.tonemap_exposure = preset.exposure
 	env.ambient_light_energy = preset.ambient_energy
 	env.fog_light_color = preset.fog_color
 	env.fog_density = preset.fog_density
@@ -168,6 +174,8 @@ func _apply(preset: LightingPreset) -> void:
 	env.volumetric_fog_density = preset.volumetric_fog_density
 	env.volumetric_fog_albedo = preset.fog_color
 	_apply_glow(preset.window_glow)
+	if atmosphere:
+		atmosphere.apply(preset)
 	for torch in get_tree().get_nodes_in_group(TORCH_GROUP):
 		if torch.has_method("set_level"):
 			torch.set_level(preset.torch_energy)

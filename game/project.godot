@@ -38,6 +38,7 @@ RollbackLivenessServer="*res://addons/netfox/servers/rollback-liveness-server.gd
 InterpolationServer="*res://addons/netfox/servers/interpolation-server.gd"
 Network="*res://net/network.gd"
 Sfx="*res://audio/sfx.gd"
+Voice="*res://voice/voice.gd"
 DebugMenu="*res://addons/debug_menu/debug_menu.tscn"
 
 [display]

@@ -1,7 +1,9 @@
 {
   "name": "council_vote",
-  "description": "Au conseil, tous les vivants sont réunis en cercle devant le beffroi, débattent puis votent : le joueur vote au doigt, les bots votent seuls, le plus voté monte au bûcher et son camp est révélé.",
+  "description": "Au conseil, tous les vivants sont réunis en cercle devant le beffroi. Au dernier appel, le joueur vote au doigt contre Bastien puis l'accuse avec le bouton « J'accuse ! » ; les bots (réglés pour suivre l'accusation publique) votent seuls, Bastien monte au bûcher et son camp est révélé.",
   "steps": [
+    {"at": 5, "do": "call", "node": "BotVoter", "method": "set", "args": ["abstain_chance", 0.0]},
+    {"at": 5, "do": "call", "node": "BotVoter", "method": "set", "args": ["follow_chance", 1.0]},
     {"at": 10, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
     {"at": 12, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
     {"at": 150, "do": "screenshot", "name": "00_gathering"},
@@ -17,6 +19,9 @@
     {"at": 232, "do": "touch", "x": 480, "y": 425, "pressed": false},
     {"at": 240, "do": "screenshot", "name": "03_player_voted"},
     {"at": 240, "do": "assert", "key": "Council.votes.Player", "equals": "Bot2"},
+    {"at": 242, "do": "touch", "x": 678, "y": 183, "pressed": true},
+    {"at": 244, "do": "touch", "x": 678, "y": 183, "pressed": false},
+    {"at": 250, "do": "assert", "key": "CouncilChat.heard.J'accuse Bastien !", "equals": 1},
     {"at": 600, "do": "screenshot", "name": "04_verdict"},
     {"at": 600, "do": "dump", "name": "04_verdict"},
     {"at": 600, "do": "assert", "key": "Council.stage", "equals": "verdict"},

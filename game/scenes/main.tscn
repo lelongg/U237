@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://atmosphere/atmosphere.tscn" id="atmo1"]
+[ext_resource type="PackedScene" path="res://atmosphere/film.tscn" id="atmo2"]
 [ext_resource type="Script" path="res://district/district.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/touch_controls.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/main.gd" id="5"]
@@ -33,6 +35,8 @@
 [ext_resource type="Resource" path="res://perf/quality_high.tres" id="perf26"]
 [ext_resource type="Script" path="res://council/council_chat.gd" id="chat23"]
 [ext_resource type="Script" path="res://council/bot_chatter.gd" id="chat24"]
+[ext_resource type="Script" path="res://voice/voice_mixer.gd" id="voice1"]
+[ext_resource type="Resource" path="res://voice/voice_settings.tres" id="voice2"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -50,6 +54,10 @@ environment = ExtResource("world_env")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
 shadow_enabled = true
 directional_shadow_max_distance = 60.0
+
+[node name="Atmosphere" parent="." instance=ExtResource("atmo1")]
+
+[node name="Film" parent="." instance=ExtResource("atmo2")]
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("navmesh")
@@ -80,10 +88,11 @@ roster = NodePath("../Roster")
 script = ExtResource("6")
 settings = ExtResource("7")
 
-[node name="PhaseLighting" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment", "glow_root")]
+[node name="PhaseLighting" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment", "glow_root", "atmosphere")]
 script = ExtResource("8")
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
+atmosphere = NodePath("../Atmosphere")
 glow_root = NodePath("../NavigationRegion3D/District")
 day = ExtResource("9")
 night = ExtResource("10")
@@ -97,10 +106,11 @@ roster = NodePath("../Roster")
 characters = NodePath("../Characters")
 cycle = NodePath("../DayNightCycle")
 
-[node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster")]
+[node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster", "chat")]
 script = ExtResource("18")
 council = NodePath("../Council")
 roster = NodePath("../Roster")
+chat = NodePath("../CouncilChat")
 
 [node name="CouncilChat" type="Node" parent="." node_paths=PackedStringArray("council", "roster", "characters")]
 script = ExtResource("chat23")
@@ -168,3 +178,7 @@ high = ExtResource("perf26")
 [node name="ShaderWarmup" parent="." node_paths=PackedStringArray("phase_lighting", "scan_root") instance=ExtResource("warm1")]
 phase_lighting = NodePath("../PhaseLighting")
 scan_root = NodePath("..")
+
+[node name="VoiceMixer" type="Node" parent="."]
+script = ExtResource("voice1")
+settings = ExtResource("voice2")

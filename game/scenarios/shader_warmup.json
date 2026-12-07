@@ -1,4 +1,5 @@
 {
+ "render_every_frame": true,
  "name": "shader_warmup",
  "description": "Préchauffage des shaders (méthode de la doc Godot pour le renderer Compatibility du web) : rideau au lancement pendant que chaque matériau du niveau et chaque personnage passent devant la caméra sous chaque éclairage (jour, crépuscule, nuit, conseil, souterrain), puis tour du village de jour et de nuit. Perf.hitches liste les pires images (ms). Mesure à lancer avec --renderer gl_compatibility et MESA_SHADER_CACHE_DISABLE=true.",
  "steps": [

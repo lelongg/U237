@@ -1,54 +1,16 @@
 {
   "name": "net_vote_server",
-  "description": "Serveur du test net_vote_client : attend un client, passe en nuit puis au conseil, vérifie que le vote du client compte, s'arrête quand le client part.",
+  "description": "Serveur du test net_vote_client : attend un client, passe en nuit puis au conseil, vérifie que le vote du client compte (après changement d'avis) et que le débat s'achève parce que tous ont voté, s'arrête quand le client part.",
   "steps": [
-    {
-      "at": 1,
-      "do": "wait_until",
-      "key": "Network.peers",
-      "gt": 0.5,
-      "timeout_s": 90
-    },
-    {
-      "at": 60,
-      "do": "call",
-      "node": "DayNightCycle",
-      "method": "skip_to_next_phase"
-    },
-    {
-      "at": 61,
-      "do": "call",
-      "node": "DayNightCycle",
-      "method": "skip_to_next_phase"
-    },
-    {
-      "at": 62,
-      "do": "wait_until",
-      "key": "Council.stage",
-      "equals": "verdict",
-      "timeout_s": 180
-    },
-    {
-      "at": 63,
-      "do": "dump",
-      "name": "server_verdict"
-    },
-    {
-      "at": 63,
-      "do": "assert",
-      "key": "Council.ballots",
-      "equals": 6
-    },
-    {
-      "at": 64,
-      "do": "wait_until",
-      "key": "Network.peers",
-      "lt": 0.5,
-      "timeout_s": 180
-    },
-    {
-      "at": 65,
-      "do": "quit"
-    }
+    {"at": 1, "do": "wait_until", "key": "Network.peers", "gt": 0.5, "timeout_s": 90},
+    {"at": 60, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 61, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 62, "do": "wait_until", "key": "Council.stage", "equals": "verdict", "timeout_s": 180},
+    {"at": 63, "do": "dump", "name": "server_verdict"},
+    {"at": 63, "do": "assert", "key": "Council.ballots", "equals": 6},
+    {"at": 63, "do": "assert", "key": "Council.all_voted", "equals": true},
+    {"at": 63, "do": "assert", "key": "Council.tally.Bot1", "gt": 0.5},
+    {"at": 64, "do": "wait_until", "key": "Network.peers", "lt": 0.5, "timeout_s": 180},
+    {"at": 65, "do": "quit"}
   ]
 }
