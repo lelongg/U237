@@ -1,11 +1,24 @@
 {
   "name": "day_tasks",
-  "description": "Le jour, le joueur fait la tâche de son rôle (maintenir T près du poste), puis sa tâche à deux : seul il n'avance pas, avec son binôme bot la tâche se termine. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
+  "description": "Le jour, le joueur fait une tâche à maintenir (poste du Chasseur, le Mineur ayant un mini-jeu) (maintenir T près du poste), puis sa tâche à deux : seul il n'avance pas, avec son binôme bot la tâche se termine. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
   "steps": [
     {
       "at": 10,
       "do": "dump",
       "name": "00_dealt"
+    },
+    {
+      "at": 15,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "assign_tasks",
+      "args": [
+        "Player",
+        [
+          "hunter",
+          "cart"
+        ]
+      ]
     },
     {
       "at": 20,
