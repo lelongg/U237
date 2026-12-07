@@ -12,7 +12,7 @@ from mathutils import Vector  # noqa: E402
 
 HUMP = (1.34, 0.13, 0.17, 0.075)
 CAPE_TOP = 1.42
-CAPE_HEM = 0.4
+CAPE_HEM = 0.52
 CAPE_ARC = (40.0, 140.0)
 SPINE = (("DEF-spine.003", 1.45), ("DEF-spine.002", 1.2), ("DEF-spine.001", 1.0), ("DEF-hips", 0.7))
 BLEND_SPAN = 0.14
@@ -105,13 +105,13 @@ def rope(name, points, radius=0.009, twist=55.0, closed=False):
     return obj
 
 
-def coil(name, center, radius=0.075, turns=3, pitch=0.018, step=0.028):
+def coil(name, center, radius=0.065, turns=3, pitch=0.018, step=0.028):
     points = []
     n = int(turns * math.tau * radius / step)
     for i in range(n + 1):
         a = math.tau * turns * i / n
         r = radius * (1.0 + 0.06 * math.sin(a * 2.3))
-        points.append(center + Vector((math.cos(a) * r, 0.012 * math.sin(a * 0.5) + (i / n - 0.5) * pitch * turns, math.sin(a) * r * 1.15)))
+        points.append(center + Vector((0.012 * math.sin(a * 0.5) + (i / n - 0.5) * pitch * turns, math.cos(a) * r, math.sin(a) * r * 1.15)))
     return rope(name, points, radius=0.011, twist=260.0)
 
 
@@ -149,13 +149,16 @@ def soften_arms(low, ids, keep=0.4):
 
 def finish(rig, b, lows, visible):
     hero.skirt_rig(rig)
+    hero.twist_rig(rig)
+    hero.bake_twist()
     body = b["body"]
+    hero.twist_weights(body, rig)
     bands = hero.armbands(body)
     ref = hero.copy_obj(body, "BodyRef")
     ref.hide_render = True
     hero.hide_body(body, visible)
     names = [o.name.split(".")[0] for o in lows]
-    kinds = ["spring" if o.get("skirt") else "rigid" if o.get("bone") else "tight" for o in lows]
+    kinds = ["loose" if o.get("mantle") else "spring" if o.get("skirt") else "rigid" if o.get("bone") else "tight" for o in lows]
     mantle, soft = [], []
     offset = 0
     for o in lows:
@@ -260,25 +263,45 @@ def inner(offset):
     return clamped
 
 
-def legs(body, lows, trouser_m, boot_m):
-    trousers = shell(body, "Trousers", lambda c: 0.3 < c.z < 1.02, inner(lambda co: 0.014), cuts=(((0, 0, 0.32), (0, 0, 1)),), smooth_iter=15)
-    lows.append(make_part(trousers, lambda o: hero.folds(o, 0.01, 11, 0.35), trouser_m, decimate=0.35))
-    boots = shell(body, "Boots", lambda c: 0.07 < c.z < 0.46, inner(lambda co: 0.022 + 0.012 * max(0.0, co.z - 0.3) / 0.16), cuts=(((0, 0, 0.45), (0, 0, -1)), ((0, 0, 0.09), (0, 0, 1))))
-    lows.append(make_part(boots, lambda o: hero.folds(o, 0.006, 14, 1.6, seed=3.0), boot_m, decimate=0.35))
-    for side in (-1, 1):
-        lows.append(make_part(hero.shoe("Shoe", side), lambda o: hero.folds(o, 0.003, 18, 1.0, seed=5.0), boot_m, decimate=0.35, subdiv=1))
+def clamp_midline(obj, margin=0.012):
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    seen = set()
+    for start in bm.verts:
+        if start.index in seen:
+            continue
+        island, stack = [], [start]
+        seen.add(start.index)
+        while stack:
+            v = stack.pop()
+            island.append(v)
+            for e in v.link_edges:
+                o = e.other_vert(v)
+                if o.index not in seen:
+                    seen.add(o.index)
+                    stack.append(o)
+        side = math.copysign(1.0, sum(v.co.x for v in island))
+        for v in island:
+            if v.co.z < 0.6 and v.co.x * side < margin:
+                v.co.x = side * margin
+    bm.to_mesh(obj.data)
+    bm.free()
 
 
-def boot_straps(body, lows, strap_m, iron_m):
-    for z in (0.24,):
-        band = shell(body, "BootStrap", lambda c, z=z: z - 0.03 < c.z < z + 0.03, inner(lambda co: 0.04), cuts=(((0, 0, z + 0.017), (0, 0, -1)), ((0, 0, z - 0.017), (0, 0, 1))))
-        solidify(band, 0.005)
-        lows.append(make_part(band, None, strap_m, subdiv=0))
-        for s in (-1, 1):
-            lows.append(make_part(box("StrapBuckle", (s * 0.19, -0.01, z), (0.012, 0.03, 0.028), bevel=0.003), None, iron_m, subdiv=0, bone=f"DEF-shin.{'L' if s > 0 else 'R'}"))
-    cuff = shell(body, "BootCuff", lambda c: 0.4 < c.z < 0.5, inner(lambda co: 0.045), cuts=(((0, 0, 0.49), (0, 0, -1)), ((0, 0, 0.42), (0, 0, 1))))
-    solidify(cuff, 0.008)
-    lows.append(make_part(cuff, lambda o: hero.folds(o, 0.004, 20, 1.0, seed=7.0), strap_m, subdiv=1))
+def separate_legs(lows):
+    for low in lows:
+        if low.name.startswith(("Boots", "BootCuff", "BootStrap")):
+            for o in (low, bpy.data.objects[low["high"]]):
+                clamp_midline(o)
+
+
+def replace_trousers(body, lows, trouser_m):
+    old = next(o for o in lows if o.name.startswith("Trousers"))
+    bpy.data.objects.remove(bpy.data.objects[old["high"]])
+    lows.remove(old)
+    bpy.data.objects.remove(old)
+    trousers = shell(body, "Trousers", lambda c: 0.37 < c.z < 1.02 and not (abs(c.x) < 0.03 and c.z < 0.85), inner(lambda co: 0.014), cuts=(((0, 0, 0.39), (0, 0, 1)),), smooth_iter=15)
+    lows.insert(0, make_part(trousers, lambda o: hero.folds(o, 0.01, 11, 0.35), trouser_m, decimate=0.27))
 
 
 def build():
@@ -303,15 +326,17 @@ def build():
     lows = []
 
     welded = weld(body)
-    legs(body, lows, trouser_m, leather_m)
-    boot_straps(body, lows, dark_leather, iron_m)
+    hero.legs(body, lows, trouser_m, leather_m, sole_m=dark_leather, buckle_m=iron_m)
+    replace_trousers(body, lows, trouser_m)
+    separate_legs(lows)
     for low in lows:
-        if not low.name.startswith(("Shoe", "StrapBuckle")):
+        if low.name.startswith(("Trousers", "Boots")):
             prune(low, welded, 0.08)
     tunic = shell(welded, "Tunic", lambda c: 0.88 < c.z < 1.55 and abs(c.x) < 0.5 and not (c.z > 1.5 and abs(c.x) < 0.09) and not (abs(c.x) > 0.3 and c.z < 1.345), lambda co: 0.02, cuts=(((0.49, 0, 0), (-1, 0, 0)), ((-0.49, 0, 0), (1, 0, 0))), smooth_iter=20)
     hero.ragged_hem(tunic, 0.95, depth=0.07, amount=0.45, seed=2.0, freq=16.0)
     lows.append(make_part(tunic, lambda o: hero.folds(o, 0.012, 10, 0.4, seed=3.0), tunic_m, decimate=0.2))
     prune(lows[-1], welded)
+    lows[-1]["smooth"] = True
     head = rig.matrix_world @ rig.data.bones["DEF-head"].head_local
 
     def hooded(c):
@@ -333,11 +358,13 @@ def build():
             v.co.y -= 0.025 * min(1.0, (r.z - 0.06) / 0.06)
     solidify(hood, 0.009)
     lows.append(make_part(hood, lambda o: hero.folds(o, 0.008, 12, 0.8, seed=13.0), hood_m, decimate=0.22))
+    lows[-1]["smooth"] = True
     capelet = shell(welded, "Capelet", lambda c: 1.22 < c.z < 1.5 and abs(c.x) < 0.25 and not (c.z > 1.44 and abs(c.x) < 0.15), lambda co: 0.045 + 0.02 * max(0.0, co.y) / 0.12, smooth_iter=14)
     hero.ragged_hem(capelet, 1.36, depth=0.12, amount=0.55, seed=3.0, freq=14.0)
     solidify(capelet, 0.009)
     lows.append(make_part(capelet, lambda o: hero.folds(o, 0.012, 11, 0.6, seed=14.0), hood_m, decimate=0.3))
     lows[-1]["soft_arm"] = True
+    lows[-1]["smooth"] = True
     drape = cape(body)
     lows.append(make_part(drape, lambda o: hero.folds(o, 0.014, 7, 0.3, seed=9.0), cape_m, decimate=0.15, subdiv=0))
     lows[-1]["skirt"] = True
@@ -345,15 +372,15 @@ def build():
     lows.append(make_part(ring("Belt", 0.98, 0.205, 0.17, 0.05), None, leather_m, subdiv=0))
     lows.append(make_part(box("Buckle", (0.03, -0.175, 0.98), (0.05, 0.012, 0.045)), None, iron_m, subdiv=0))
     lows.append(make_part(hero.strap(body, "Baldric", (0, 0, 1.22), (0.62, 0, -0.78), 0.05, 0.06), None, dark_leather, subdiv=0))
-    satchel = box("Satchel", (0.14, 0.2, 0.88), (0.16, 0.06, 0.15), bevel=0.02)
-    lows.append(make_part(satchel, lambda o: hero.folds(o, 0.004, 20, 1.0, seed=2.0), leather_m, subdiv=1, bone="DEF-hips"))
-    lows.append(make_part(box("Flap", (0.14, 0.235, 0.92), (0.17, 0.012, 0.09), bevel=0.004), None, dark_leather, subdiv=0, bone="DEF-hips"))
-    bell_at = Vector((-0.02, -0.25, 1.24))
+    satchel = box("Satchel", (0.2, -0.01, 0.74), (0.05, 0.15, 0.13), bevel=0.02)
+    lows.append(make_part(satchel, lambda o: hero.folds(o, 0.004, 20, 1.0, seed=2.0), leather_m, subdiv=1, bone="DEF-thigh.L"))
+    lows.append(make_part(box("Flap", (0.229, -0.01, 0.775), (0.012, 0.16, 0.08), bevel=0.004), None, dark_leather, subdiv=0, bone="DEF-thigh.L"))
+    bell_at = Vector((-0.02, -0.25, 1.15))
     for part in bell(bell_at):
         lows.append(make_part(part, None, bronze_m, subdiv=1, bone="DEF-spine.002"))
-    cord = [bell_at + Vector((0, 0.005, 0.1)), bell_at + Vector((0.03, 0.02, 0.14)), Vector((0.08, -0.17, 1.36))]
+    cord = [bell_at + Vector((0, 0.0, 0.095)), bell_at + Vector((0.0, 0.02, 0.115)), bell_at + Vector((0.0, 0.055, 0.1))]
     lows.append(make_part(rope("BellCord", cord, radius=0.008, twist=180.0), None, rope_m, subdiv=0, bone="DEF-spine.002"))
-    lows.append(make_part(coil("RopeCoil", Vector((-0.14, 0.2, 0.9))), None, rope_m, decimate=0.4, subdiv=0, bone="DEF-hips"))
+    lows.append(make_part(coil("RopeCoil", Vector((-0.21, 0.0, 0.76))), None, rope_m, decimate=0.4, subdiv=0, bone="DEF-thigh.R"))
     for s in (-1, 1):
         wrap = shell(body, "Wraps", lambda c, s=s: 0.46 < c.x * s < 0.66 and c.z > 1.3, lambda co: 0.012, cuts=(((s * 0.46, 0, 0), (s, 0, 0)), ((s * 0.65, 0, 0), (-s, 0, 0))))
         lows.append(make_part(wrap, lambda o: hero.folds(o, 0.004, 30, 4.0, seed=6.0, ridged=False), wrap_m, decimate=0.5))

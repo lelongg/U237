@@ -1,6 +1,6 @@
 {
  "name": "hero_sonneur",
- "description": "Sonneur modernisé (corps Quaternius UBC, bosse, une seule cape drapée sur ressorts, tenue cuite en atlas) : cinq vues, visage, cloche, emblème, bottes, nuit, marche et course.",
+ "description": "Sonneur modernisé (bossu, une seule cape sur ressorts, tenue cuite en atlas) : six vues, visage, cloche, emblème, bottes, hanches, nuit ; marche et course animées avec les ressorts, la cape reste hors des capsules des jambes.",
  "scene": "res://gallery/asset_gallery.tscn",
  "steps": [
   {
@@ -105,17 +105,34 @@
    "args": [
     "day",
     "Sonneur",
-    20,
-    1.2
+    270,
+    4.6
    ]
   },
   {
    "at": 66,
    "do": "screenshot",
-   "name": "day_face"
+   "name": "day_side_right"
   },
   {
    "at": 70,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Sonneur",
+    20,
+    1.2
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "day_face"
+  },
+  {
+   "at": 80,
    "do": "call",
    "node": ".",
    "method": "show_member",
@@ -128,12 +145,12 @@
    ]
   },
   {
-   "at": 76,
+   "at": 86,
    "do": "screenshot",
    "name": "day_bell"
   },
   {
-   "at": 80,
+   "at": 90,
    "do": "call",
    "node": ".",
    "method": "show_member",
@@ -146,12 +163,84 @@
    ]
   },
   {
-   "at": 86,
+   "at": 96,
    "do": "screenshot",
    "name": "day_emblem"
   },
   {
    "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Sonneur",
+    30,
+    1.4,
+    -0.6
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "day_boots"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Sonneur",
+    120,
+    1.4,
+    -0.6
+   ]
+  },
+  {
+   "at": 116,
+   "do": "screenshot",
+   "name": "day_boots_back"
+  },
+  {
+   "at": 120,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Sonneur",
+    60,
+    1.3,
+    -0.15
+   ]
+  },
+  {
+   "at": 126,
+   "do": "screenshot",
+   "name": "day_hip_left"
+  },
+  {
+   "at": 130,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Sonneur",
+    300,
+    1.3,
+    -0.15
+   ]
+  },
+  {
+   "at": 136,
+   "do": "screenshot",
+   "name": "day_hip_right"
+  },
+  {
+   "at": 140,
    "do": "call",
    "node": ".",
    "method": "show_member",
@@ -163,12 +252,12 @@
    ]
   },
   {
-   "at": 106,
+   "at": 146,
    "do": "screenshot",
    "name": "night_front"
   },
   {
-   "at": 110,
+   "at": 150,
    "do": "call",
    "node": ".",
    "method": "show_member",
@@ -180,66 +269,53 @@
    ]
   },
   {
-   "at": 116,
+   "at": 156,
    "do": "screenshot",
    "name": "night_back"
   },
   {
-   "at": 120,
+   "at": 160,
    "do": "call",
    "node": ".",
-   "method": "pose_cast",
+   "method": "play_cast",
    "args": [
-    "Walk",
-    0.4
+    "Walk"
    ]
   },
   {
-   "at": 122,
-   "do": "call",
-   "node": ".",
-   "method": "show_member",
-   "args": [
-    "day",
-    "Sonneur",
-    40,
-    4.6
-   ]
-  },
-  {
-   "at": 128,
-   "do": "screenshot",
-   "name": "day_walk_q34"
-  },
-  {
-   "at": 132,
+   "at": 162,
    "do": "call",
    "node": ".",
    "method": "show_member",
    "args": [
     "day",
     "Sonneur",
-    90,
-    4.6
+    140,
+    3.6
    ]
   },
   {
-   "at": 138,
+   "at": 177,
    "do": "screenshot",
-   "name": "day_walk_side"
+   "name": "walk_q34_back_0"
   },
   {
-   "at": 140,
-   "do": "call",
-   "node": ".",
-   "method": "pose_cast",
-   "args": [
-    "Jog_Fwd",
-    0.3
-   ]
+   "at": 189,
+   "do": "screenshot",
+   "name": "walk_q34_back_1"
   },
   {
-   "at": 142,
+   "at": 201,
+   "do": "screenshot",
+   "name": "walk_q34_back_2"
+  },
+  {
+   "at": 213,
+   "do": "screenshot",
+   "name": "walk_q34_back_3"
+  },
+  {
+   "at": 232,
    "do": "call",
    "node": ".",
    "method": "show_member",
@@ -247,33 +323,91 @@
     "day",
     "Sonneur",
     90,
-    4.6
+    3.6
    ]
   },
   {
-   "at": 148,
+   "at": 244,
    "do": "screenshot",
-   "name": "day_jog_side"
+   "name": "walk_side_0"
   },
   {
-   "at": 150,
+   "at": 256,
+   "do": "screenshot",
+   "name": "walk_side_1"
+  },
+  {
+   "at": 268,
+   "do": "screenshot",
+   "name": "walk_side_2"
+  },
+  {
+   "at": 282,
+   "do": "assert",
+   "key": "AssetGallery.clearance",
+   "gt": -0.02
+  },
+  {
+   "at": 284,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Jog_Fwd"
+   ]
+  },
+  {
+   "at": 286,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Sonneur",
+    120,
+    3.6
+   ]
+  },
+  {
+   "at": 298,
+   "do": "screenshot",
+   "name": "jog_0"
+  },
+  {
+   "at": 308,
+   "do": "screenshot",
+   "name": "jog_1"
+  },
+  {
+   "at": 318,
+   "do": "screenshot",
+   "name": "jog_2"
+  },
+  {
+   "at": 331,
    "do": "dump",
    "name": "end"
   },
   {
-   "at": 150,
+   "at": 331,
    "do": "assert",
    "key": "AssetGallery.cast_animation",
    "equals": "Jog_Fwd"
   },
   {
-   "at": 150,
+   "at": 331,
    "do": "assert",
-   "key": "AssetGallery.detailed.1",
-   "equals": "Sonneur"
+   "key": "AssetGallery.clearance",
+   "gt": -0.02
   },
   {
-   "at": 152,
+   "at": 331,
+   "do": "assert",
+   "key": "AssetGallery.detail.Sonneur",
+   "equals": true
+  },
+  {
+   "at": 333,
    "do": "quit"
   }
  ]

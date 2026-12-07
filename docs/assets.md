@@ -90,12 +90,30 @@
   `Jog_Fwd` et `Death01` les sommets de tenue entrés dans le corps (peau visible traversée, accessoire enfoncé, pièce lâche
   qui traverse le pantalon) et écrit `clip_<clé>.json` (pires images et sommets) et `clip_<clé>.blend`. En jeu, `hero_springs.json`
   mesure à chaque image la distance entre les pans et les capsules des jambes (`AssetGallery.clearance`).
+  Contrôle des déformations : le même rapport compte les arêtes de tenue étirées (> 1,6x) ou écrasées (< 0,55x) par rapport
+  à la pose de repos (`stretch`, par pièce). Les pièces marquées `"smooth"` (gilet, col, pourpoint) ont leurs poids lissés après
+  le transfert (`smooth_skin`) : sinon un sommet saute de la colonne au bras et fait un éclat à l'épaule. Les avant-bras ont
+  un os de torsion (`DEF-forearm_twist`, `twist_rig`) qui reprend la rotation du poignet. Un accessoire long sur le dos
+  (`"span"`, le carquois) est pesé entre haut et bas de la colonne pour suivre la cambrure en course.
+  Bottes : tige tirée du corps, revers, sangles et boucles en anneaux ajustés à la jambe par lancer de rayons (`leg_band`),
+  semelle et talon séparés (`legs(..., sole_m=, buckle_m=)`).
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
+  Chaque rôle a son script `tools/blender/hero_<rôle>.py` qui importe `hero` sans le modifier.
+  Petite Fille (`hero_petite_fille.py`, kobolde d'1 m : squelette humain réduit par `scale=1/1.83`) : le corps UBC n'est pas affiché,
+  la tête est sculptée en métaballes (crâne, museau, mâchoire, arcades) puis remaillée en voxels et cuite avec les cornes et des yeux
+  à pupille fendue (couleur par sommet) ; écailles procédurales (Voronoi) sur la tête, les mains, les pieds, le cou et la queue ;
+  griffes épinglées aux dernières phalanges et aux orteils. La queue est pesée sur une chaîne d'os `Tail_<j>` animée en jeu par le
+  même `SpringBoneSimulator3D` que les pans (`HumanVisual._add_tail`). Revue : `hero_petite_fille.json` (solo, face, 3/4, profil,
+  dos, visage, jour et nuit, marche, course, mains, pieds, mort).
   Sonneur : `tools/blender/hero_sonneur.py` (`python3 tools/blender/hero_sonneur.py -- game/assets`, mêmes contrôles avec `HERO_REPORT`),
   bossu (bosse sculptée sur le corps, dos courbé dans les animations), une seule couche drapée : la cape, construite en tombant
   de la bosse (pas de simulation de tissu : le tissu se froissait entre les bras en T), haut pesé sur la colonne, bas sur les ressorts.
   Les coques des jambes ne croisent plus l'axe du corps (genoux et cuisses quasi jointifs : un sommet passé de l'autre côté prenait
-  les poids de l'autre jambe), les sommets envoyés loin du corps par la décimation sont supprimés (`prune`). Revue : `hero_sonneur.json`.
+  les poids de l'autre jambe), les sommets envoyés loin du corps par la décimation sont supprimés (`prune`). Bottes de `legs(..., sole_m=)`
+  dont les anneaux (`leg_band`) sont bornés à l'axe du corps (`separate_legs`). Le rapport `HERO_REPORT` compte aussi la cape (pièce lâche).
+  Besace et rouleau de corde épinglés aux cuisses : hors du balancement des mains et sans percer la cape.
+  Revue : `hero_sonneur.json` (vues fixes, gros plans cloche, emblème, bottes, hanches ; marche et course animées avec les ressorts,
+  `AssetGallery.clearance` > -0,02).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
@@ -147,11 +165,11 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 | Mesure | Budget qualité basse |
 |---|---|
 | Draw calls | ≤ 720 (cible 450 après l'atlas de matériaux) |
-| Triangles (primitives) | ≤ 500 k (cible 250 k) |
+| Triangles (primitives) | ≤ 550 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
 
-Le plafond de triangles est passé de 420 k à 500 k avec les maisons à encorbellements (PR maisons) : un téléphone milieu de gamme
-tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les maisons n'ont pas de biseaux pour rester sous ce plafond.
+Le plafond de triangles est passé de 420 k à 550 k avec les maisons à encorbellements, soubassements et murets détaillés : un téléphone milieu de gamme
+tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les maisons n'ont pas de biseaux ; au-delà de 30 m, `District` affiche la version allégée de chaque quartier (`env_village_<n>_far`, sans petits éléments ni soubassements, `visibility_range`).
 
 Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
 - les ombres du soleil (chaque cascade redessine tout ce qu'elle couvre) ;
