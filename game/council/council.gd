@@ -27,9 +27,7 @@ const PYRE_SCENE := preload("res://council/pyre.tscn")
 @export var roster: Roster
 @export var characters: Node3D
 @export var cycle: DayNightCycle
-@export var bell_position := Vector3.ZERO
-@export var bell_radius := 5.0
-@export var seat_center := Vector3(0, 0, 7)
+@export var seat_center := Vector3(0, 0, 7.8)
 @export var seat_radius := 3.0
 @export var pyre_offset := Vector3(0, 0, -3.8)
 @export_range(0.0, 180.0) var pyre_gap_degrees := 100.0
@@ -274,9 +272,7 @@ func _can_ring(character: Character) -> bool:
 	var role := character.get_node_or_null("Role") as Role
 	if role == null or role.role_id != BELLRINGER:
 		return false
-	var offset := character.global_position - bell_position
-	offset.y = 0
-	return offset.length() <= bell_radius
+	return BelfryTop.contains(character.global_position)
 
 
 func _subject(character: Character) -> String:
