@@ -8,6 +8,13 @@
   Textures sources : Poly Haven CC0, 512 px, dans `tools/blender/textures/polyhaven/` (licence à côté).
   Ne jamais modifier les pixels d'une image dans Blender (ses JPEG réencodés ne se chargent pas dans Godot) :
   la teinte et la crasse passent par la couleur de sommet.
+- Le Rongeur se fait en deux temps : `python3 tools/blender/rongeur.py -- out/rongeur` sculpte la version haute
+  définition (blockout d'ellipsoïdes, remaillage voxel, détails par déplacement, lambeaux), la met en cache dans
+  `out/rongeur/rongeur_high.blend` et en fait un rendu Cycles ; puis
+  `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit à ~12 k triangles,
+  cuit couleur et normales en 1024², pose le squelette (poids automatiques par un proxy étanche) et les animations
+  `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Les deux étapes prennent une dizaine de minutes sans GPU,
+  elles ne sont pas dans `make_assets.py`.
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.

@@ -1,6 +1,6 @@
 {
  "name": "asset_gallery",
- "description": "Galerie des props : jour et nuit, plan large et trois plans rapprochés, à côté d'un survivant de 1,80 m.",
+ "description": "Galerie des props et du Rongeur : jour et nuit, plan large et plans rapprochés, à côté d'un survivant de 1,80 m.",
  "scene": "res://gallery/asset_gallery.tscn",
  "steps": [
   {
@@ -125,17 +125,47 @@
   },
   {
    "at": 116,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur"
+   ]
+  },
+  {
+   "at": 124,
+   "do": "screenshot",
+   "name": "day_rongeur"
+  },
+  {
+   "at": 128,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "rongeur"
+   ]
+  },
+  {
+   "at": 136,
+   "do": "screenshot",
+   "name": "night_rongeur"
+  },
+  {
+   "at": 140,
    "do": "dump",
    "name": "gallery"
   },
   {
-   "at": 116,
+   "at": 140,
    "do": "assert",
    "key": "AssetGallery.props",
    "equals": 8
   },
   {
-   "at": 118,
+   "at": 142,
    "do": "quit"
   }
  ]
