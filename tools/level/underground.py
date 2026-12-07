@@ -14,6 +14,9 @@ PARAPET = 0.9
 LINTEL_T = 0.25
 SHAFT_INDOOR_TOP = -2.2
 SHAFT_OVERLAP = 0.3
+LANTERN_ALONG = 0.9
+LANTERN_BASE = TUNNEL_FLOOR - 0.3
+LANTERN_GLASS = (0.56, 2.28)
 WALL_T = 0.4
 GROUND_TOP = 0.0
 GROUND_BOTTOM = -0.5
@@ -161,9 +164,11 @@ def tunnels():
             if not _is_bottom(p):
                 floors.append(_square(p, TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
                 ceilings.append(_square(p, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
+                indoor.append(_square(p, TUNNEL_WIDTH, TUNNEL_FLOOR, ceiling))
     floors.append(_flat(*OUTLET, TUNNEL_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
     ceilings.append(_flat(*OUTLET, TUNNEL_WIDTH + 0.2, ceiling, GROUND_BOTTOM))
     ladders = {}
+    lanterns, lantern_lights = [], []
     for n in STAIRS:
         top, bottom, d = stair(n)
         floors.append(_flat(top, bottom, STAIR_WIDTH + 0.2, TUNNEL_FLOOR - 0.5, TUNNEL_FLOOR))
@@ -176,12 +181,19 @@ def tunnels():
         for sign in (-1, 1):
             off = (-d[1] * sign * (STAIR_WIDTH + LINTEL_T) / 2, d[0] * sign * (STAIR_WIDTH + LINTEL_T) / 2)
             rails.append(_flat((top[0] + off[0], top[1] + off[1]), (bottom[0] + off[0], bottom[1] + off[1]), LINTEL_T, GROUND_TOP, GROUND_TOP + PARAPET))
+        lx, lz = -d[1], d[0]
+        wall = (bottom[0] + d[0] * LANTERN_ALONG + lx * TUNNEL_WIDTH / 2, bottom[1] + d[1] * LANTERN_ALONG + lz * TUNNEL_WIDTH / 2)
+        lanterns.append([round(wall[0], 3), round(LANTERN_BASE, 3), round(wall[1], 3), round(math.atan2(lx, lz), 4)])
+        reach, height = LANTERN_GLASS
+        lantern_lights.append([round(wall[0] - lx * reach, 3), round(LANTERN_BASE + height, 3), round(wall[1] - lz * reach, 3)])
         ladders[n] = {"edge": [round(top[0], 3), round(top[1], 3)], "dir": [round(d[0], 4), round(d[1], 4)], "width": STAIR_WIDTH, "depth": SHAFT_LENGTH}
     rubble = [OUTLET[1][0] - 0.8, TUNNEL_FLOOR + TUNNEL_HEIGHT / 2, OUTLET[1][1], 1.6, TUNNEL_HEIGHT, TUNNEL_WIDTH, 0.0, 0.0]
     return {
         "ground": ground_boxes(),
         "solids": solids + floors + ceilings + [rubble],
         "rails": rails,
+        "lanterns": lanterns,
+        "lantern_lights": lantern_lights,
         "floors": floors,
         "ceilings": ceilings,
         "indoor": indoor,

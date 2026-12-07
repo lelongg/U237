@@ -51,7 +51,7 @@
       "dy": -33
     },
     {
-      "at": 230,
+      "at": 290,
       "do": "touch",
       "x": 150,
       "y": 300,
@@ -69,36 +69,36 @@
       "equals": true
     },
     {
-      "at": 240,
+      "at": 300,
       "do": "screenshot",
       "name": "02_fond"
     },
     {
-      "at": 240,
+      "at": 300,
       "do": "dump",
       "name": "02_fond"
     },
     {
-      "at": 240,
+      "at": 300,
       "do": "assert",
       "key": "Player.position.1",
       "lt": -1.8
     },
     {
-      "at": 240,
+      "at": 300,
       "do": "assert",
       "key": "Player.ladder",
       "equals": false
     },
     {
-      "at": 245,
+      "at": 365,
       "do": "touch",
       "x": 150,
       "y": 400,
       "pressed": true
     },
     {
-      "at": 246,
+      "at": 366,
       "do": "drag",
       "x": 150,
       "y": 466,
@@ -106,7 +106,7 @@
       "dy": 66
     },
     {
-      "at": 247,
+      "at": 367,
       "do": "drag",
       "x": 150,
       "y": 500,
@@ -114,47 +114,47 @@
       "dy": 34
     },
     {
-      "at": 445,
+      "at": 640,
       "do": "touch",
       "x": 150,
       "y": 500,
       "pressed": false
     },
     {
-      "at": 330,
+      "at": 450,
       "do": "screenshot",
       "name": "03_montee"
     },
     {
-      "at": 330,
+      "at": 450,
       "do": "assert",
       "key": "Player.ladder",
       "equals": true
     },
     {
-      "at": 470,
+      "at": 665,
       "do": "screenshot",
       "name": "04_sortie"
     },
     {
-      "at": 470,
+      "at": 665,
       "do": "dump",
       "name": "04_sortie"
     },
     {
-      "at": 470,
+      "at": 665,
       "do": "assert",
       "key": "Player.position.1",
       "gt": 0.5
     },
     {
-      "at": 470,
+      "at": 665,
       "do": "assert",
       "key": "Player.ladder",
       "equals": false
     },
     {
-      "at": 475,
+      "at": 670,
       "do": "quit"
     }
   ]

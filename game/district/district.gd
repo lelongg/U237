@@ -75,6 +75,8 @@ const TORCH_COLOR := Color(1, 0.6, 0.25)
 const TORCH_RANGE := 8.0
 const LANTERN_GLASS := Vector3(0, 2.28, -0.56)
 const LANTERN_RANGE := 5.5
+const SHAFT_LANTERN_RANGE := 5.0
+const SHAFT_LANTERN_ENERGY := 1.2
 const LANTERN_FLICKER := 0.08
 
 var waypoints: Array[Vector3] = []
@@ -89,6 +91,8 @@ func _ready() -> void:
 	_build_underground(tunnels)
 	for box: Array in tunnels["rails"]:
 		_layout_box("HatchRail", box, PROP_LAYER)
+	for p: Array in tunnels["lantern_lights"]:
+		_shaft_lantern(Vector3(p[0], p[1], p[2]))
 	_build_underground(mine)
 	_build_ladders(tunnels["ladders"])
 	_build_night_gates(tunnels["ladders"], layout.get("mine_portal", []))
@@ -427,6 +431,17 @@ func _lantern(wall: Vector3, facing: float) -> void:
 	light.omni_range = LANTERN_RANGE
 	light.position = wall + LANTERN_GLASS.rotated(Vector3.UP, facing)
 	light.add_to_group(PhaseLighting.TORCH_GROUP)
+	add_child(light, true)
+
+
+func _shaft_lantern(pos: Vector3) -> void:
+	var light := FireLight.new()
+	light.name = "ShaftLantern"
+	light.flicker = LANTERN_FLICKER
+	light.light_color = TORCH_COLOR
+	light.omni_range = SHAFT_LANTERN_RANGE
+	light.light_energy = SHAFT_LANTERN_ENERGY
+	light.position = pos
 	add_child(light, true)
 
 

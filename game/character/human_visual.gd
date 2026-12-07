@@ -12,10 +12,12 @@ const MODELS := {
 	"Mineur": preload("res://assets/char_mineur.gltf"),
 }
 const DEFAULT_MODEL := preload("res://assets/char_villageois.gltf")
+const CLIMB_SCENE := preload("res://assets/anim_climb_ladder.glb")
+const CLIMB := &"ladder/Climb"
+const CLIMB_CYCLE_RISE := 0.6
 const FOOT_OFFSET := -0.9
 const WALK_SPEED := 0.3
 const JOG_SPEED := 2.6
-const CLIMB_SPEED := 0.8
 const JOG_NATURAL_SPEED := 4.0
 const BLEND := 0.2
 const SPEED_WINDOW := 0.15
@@ -31,6 +33,8 @@ const SKIRT_RADIUS := 0.04
 const TAIL_BONE := "Tail_%d"
 const TAIL_RADIUS := 0.05
 
+static var _climb_cache: Animation
+
 var model: Node3D
 var model_title := "-"
 var switches := 0
@@ -40,7 +44,7 @@ var _color_material := StandardMaterial3D.new()
 var _last_position := Vector3.ZERO
 var _dead := false
 var _window_distance := 0.0
-var _window_climb := 0.0
+var _window_rise := 0.0
 var _window_time := 0.0
 var _clearance := INF
 var _skirt_chains := 0
@@ -64,6 +68,7 @@ func show_role(title: String) -> void:
 	model.position.y = FOOT_OFFSET
 	add_child(model)
 	_animation = model.find_children("*", "AnimationPlayer", true, false)[0]
+	_add_climb()
 	_add_springs()
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
@@ -106,25 +111,73 @@ func _process(delta: float) -> void:
 	if _dead or delta <= 0.0 or _animation == null:
 		return
 	_window_distance += Vector2(moved.x, moved.z).length()
-	_window_climb += absf(moved.y)
+	_window_rise += moved.y
 	_window_time += delta
 	if _window_time < SPEED_WINDOW:
 		return
 	var speed := _window_distance / _window_time
-	var climb := _window_climb / _window_time
+	var rise := _window_rise / _window_time
 	_window_distance = 0.0
-	_window_climb = 0.0
+	_window_rise = 0.0
 	_window_time = 0.0
 	var wanted := &"Idle"
 	_animation.speed_scale = 1.0
-	if speed > JOG_SPEED:
+	if _on_rungs() and _animation.has_animation(CLIMB):
+		wanted = CLIMB
+		_animation.speed_scale = rise / CLIMB_CYCLE_RISE
+	elif speed > JOG_SPEED:
 		wanted = &"Jog_Fwd"
 		_animation.speed_scale = speed / (JOG_NATURAL_SPEED * model.scale.x * _rig_scale())
-	elif speed > WALK_SPEED or climb > CLIMB_SPEED:
+	elif speed > WALK_SPEED:
 		wanted = &"Walk"
 	if _animation.current_animation != wanted:
 		_animation.play(wanted, BLEND)
 		switches += 1
+
+
+func _on_rungs() -> bool:
+	var body := get_parent().get_parent() as Character
+	if body == null:
+		return false
+	var ladder := Ladder.around(body)
+	return ladder != null and ladder.on_rungs(body.feet_position())
+
+
+func _add_climb() -> void:
+	var skeleton := _skeleton()
+	if skeleton == null:
+		return
+	var root := _animation.get_node(_animation.root_node)
+	var skeleton_path := str(root.get_path_to(skeleton))
+	var source := _climb_source()
+	var climb := Animation.new()
+	climb.length = source.length
+	climb.loop_mode = Animation.LOOP_LINEAR
+	for i in source.get_track_count():
+		if source.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone := String(source.track_get_path(i).get_concatenated_subnames())
+		if skeleton.find_bone(bone) < 0:
+			continue
+		var track := climb.add_track(Animation.TYPE_ROTATION_3D)
+		climb.track_set_path(track, NodePath(skeleton_path + ":" + bone))
+		for k in source.track_get_key_count(i):
+			climb.rotation_track_insert_key(
+				track, source.track_get_key_time(i, k), source.track_get_key_value(i, k)
+			)
+	var library := AnimationLibrary.new()
+	library.add_animation(&"Climb", climb)
+	_animation.add_animation_library(&"ladder", library)
+
+
+static func _climb_source() -> Animation:
+	if _climb_cache:
+		return _climb_cache
+	var scene := CLIMB_SCENE.instantiate()
+	var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
+	_climb_cache = player.get_animation(player.get_animation_list()[0])
+	scene.free()
+	return _climb_cache
 
 
 func _skeleton() -> Skeleton3D:

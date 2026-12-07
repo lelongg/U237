@@ -63,6 +63,13 @@ var hiding := false:
 		if is_node_ready():
 			_show_form()
 var first_person := false
+var hide_label := false:
+	set(value):
+		if value == hide_label:
+			return
+		hide_label = value
+		if is_node_ready():
+			_show_form()
 var lantern := false:
 	set(value):
 		lantern = value
@@ -286,7 +293,7 @@ func _show_form() -> void:
 	visual.visible = not hiding and not first_person
 	human_visual.visible = form == Form.HUMAN
 	monster_visual.visible = form == Form.MONSTER
-	name_label.visible = form == Form.HUMAN and not hiding and not first_person
+	name_label.visible = form == Form.HUMAN and not hiding and not first_person and not hide_label
 
 
 func _show_corpse() -> void:

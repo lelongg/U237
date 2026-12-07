@@ -2,17 +2,23 @@ class_name Ladder
 extends Node3D
 
 const GROUP := &"ladders"
-const HUG := 0.45
+const HUG := 0.52
 const TOP := 0.35
 const EXIT_HEIGHT := 0.6
 const STEER := 8.0
 const DEAD_ZONE := 0.3
 const STEP_OFF := 0.2
+const RUNG_CLEARANCE := 0.1
+const VIEW_MARGIN := 0.4
+const VIEW_REACH := 1.6
+const VIEW_HEIGHT := 2.3
+const VIEW_TOP := 1.3
+const VIEW_BACK := 0.2
 
 @export var width := 1.4
 @export var depth := 1.4
 @export var drop := 3.0
-@export var climb_speed := 1.8
+@export var climb_speed := 1.2
 
 
 func _ready() -> void:
@@ -37,6 +43,24 @@ static func around(character: Character) -> Ladder:
 	return null
 
 
+static func viewing(character: Character) -> Ladder:
+	var feet := character.feet_position()
+	for node in character.get_tree().get_nodes_in_group(GROUP):
+		var ladder := node as Ladder
+		var p := ladder.to_local(feet)
+		var across := absf(p.x) <= ladder.width / 2 + VIEW_MARGIN
+		var along := p.z >= 0.0 and p.z <= ladder.depth + VIEW_REACH
+		if across and along and p.y < TOP and p.y > -ladder.drop - 0.5:
+			return ladder
+	return null
+
+
+func view_position(feet: Vector3) -> Vector3:
+	var p := to_local(feet)
+	var height := clampf(p.y + VIEW_HEIGHT, -drop + VIEW_HEIGHT - 0.5, VIEW_TOP)
+	return to_global(Vector3(0, height, depth - VIEW_BACK))
+
+
 func grips(feet: Vector3, on_floor: bool) -> bool:
 	var p := to_local(feet)
 	if absf(p.x) > width / 2 or p.z < 0.0 or p.z > depth:
@@ -44,6 +68,10 @@ func grips(feet: Vector3, on_floor: bool) -> bool:
 	if p.y > TOP or p.y < -drop - 0.5:
 		return false
 	return not (on_floor and p.y > -STEP_OFF)
+
+
+func on_rungs(feet: Vector3) -> bool:
+	return to_local(feet).y > -drop + RUNG_CLEARANCE
 
 
 func facing() -> float:
