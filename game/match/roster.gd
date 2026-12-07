@@ -120,10 +120,19 @@ func _broadcast(peer := 0) -> void:
 		public[id] = {
 			"display_name": p["display_name"], "alive": p["alive"], "role": p.get("role", "")
 		}
-	if peer == 0:
-		_apply_snapshot.rpc(public)
-	else:
-		_apply_snapshot.rpc_id(peer, public)
+	var targets: Array = multiplayer.get_peers() if peer == 0 else [peer]
+	for target: int in targets:
+		if _is_open(target):
+			_apply_snapshot.rpc_id(target, public)
+
+
+func _is_open(peer: int) -> bool:
+	var ws := multiplayer.multiplayer_peer as WebSocketMultiplayerPeer
+	if ws == null:
+		return true
+	if not peer in multiplayer.get_peers():
+		return false
+	return ws.get_peer(peer).get_ready_state() == WebSocketPeer.STATE_OPEN
 
 
 @rpc("any_peer", "call_remote", "reliable")

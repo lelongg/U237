@@ -18,6 +18,13 @@
   `hero.py` (corps Quaternius UBC CC0 recalé par `ubc.py`, tenue cuite en atlas, ~2 min par personnage, lancé à part).
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
+- `tools/run_suite.py [noms...] [--shard K/N] [--video]` lance la batterie : chaque `game/scenarios/*.json` est découvert seul et lancé
+  par `run_scenario.sh` sans option. `tools/scenario_suite.json` porte la durée mesurée et les options des entrées qui en ont besoin (`--touch-ui`, `--fps`,
+  renderer, serveur dédié, plusieurs clients) ; un scénario serveur (`*_server.json`) doit y être lancé par une entrée (`--check`).
+  `ci_seconds` (durée mesurée en CI) sert à répartir les parts, les plus longs d'abord ; le mettre à jour quand un scénario change beaucoup.
+- `.github/workflows/scenarios.yml` : la batterie complète en CI, en 14 parts parallèles (matrice), Godot et l'import `.godot/` en cache,
+  résumé par part dans l'onglet du run, captures et rapports dans les artefacts `scenarios-<k>`. Lancement manuel seulement
+  (`workflow_dispatch`) : le dépôt est privé, une passe coûte ~340 minutes Actions et le quota est limité (choix du producteur, 2026-12-07).
 - `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
 
 ## Studio
@@ -38,14 +45,18 @@ rien d'existant ne convient, et dire pourquoi dans la PR. Exemple : collision ca
 ## Règle de livraison (obligatoire)
 Avant de rendre la main après tout changement de gameplay, caméra, scène, asset ou shader :
 1. Si un asset Blender a changé : `python3 tools/blender/make_assets.py -- game/assets`.
-2. Lancer au moins un scénario qui touche la zone modifiée :
-   `tools/run_scenario.sh game/scenarios/<nom>.json --video`
+2. Lancer **seulement** les scénarios qui touchent la zone modifiée (un scénario prend 1 à 3 min en rendu logiciel) :
+   `tools/run_scenario.sh game/scenarios/<nom>.json --video`, ou par nom d'entrée avec ses options :
+   `python3 tools/run_suite.py explore_district net_sync --video`.
+   Ne pas repasser toute la batterie en local (plus d'une heure). Les scénarios de la zone touchée sont le garde-fou avant fusion ;
+   la batterie complète en CI (workflow `Scenarios`) ne se lance qu'à la main.
 3. Lire `out/<nom>/report.json` : `passed` doit être `true`, et `run_meta.json` doit avoir `engine_errors: 0`.
 4. **Ouvrir et regarder** les PNG de `out/<nom>/` et `contact_sheet.png`. Décrire en une phrase ce qu'on voit.
    Une assertion verte ne suffit pas : vérifier cadrage, personnage visible, rien qui traverse un mur,
    pas d'écran noir, assets à la bonne échelle et orientés vers le haut.
 5. `tools/lint.sh` passe.
-6. Si le changement n'est couvert par aucun scénario, en ajouter un (avec au moins une assertion et une capture).
+6. Si le changement n'est couvert par aucun scénario, en ajouter un (avec au moins une assertion et une capture)
+   (il est découvert seul ; l'inscrire dans `tools/scenario_suite.json` seulement s'il lui faut des options ou un serveur).
 7. Dans le message de fin, joindre ou citer la capture regardée et dire ce qui n'a PAS été vérifié.
 
 Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build.
