@@ -28,9 +28,13 @@ var gaze := Vector3.ZERO
 var frozen := false
 var alive := true:
 	set(value):
+		var changed := value != alive
 		alive = value
-		if is_node_ready() and not value:
-			_show_corpse()
+		if is_node_ready() and changed:
+			if value:
+				_show_revived()
+			else:
+				_show_corpse()
 var form := Form.HUMAN:
 	set(value):
 		form = value
@@ -58,6 +62,11 @@ var lantern := false:
 		if is_node_ready():
 			_show_lantern()
 
+var death_cause := &""
+var died_frame := 0
+
+var _living_color := Color.WHITE
+var _living_layer := 0
 var _lantern_light: OmniLight3D
 var _pose_tick := -1
 var _pose_position := Vector3.ZERO
@@ -73,6 +82,7 @@ var _pose_facing := 0.0
 func _ready() -> void:
 	add_to_group("dumpable")
 	add_to_group(GROUP)
+	_living_layer = collision_layer
 	_update_label()
 	human_visual.show_role(role_title)
 	_show_form()
@@ -128,11 +138,24 @@ func set_form(new_form: Form) -> void:
 	form = new_form
 
 
-func die() -> void:
+func die(cause := &"attack") -> void:
 	if not alive:
 		return
+	death_cause = cause
+	died_frame = Engine.get_physics_frames()
 	alive = false
 	died.emit()
+
+
+func revive() -> void:
+	if alive:
+		return
+	death_cause = &""
+	alive = true
+
+
+func seconds_dead() -> float:
+	return (Engine.get_physics_frames() - died_frame) / float(Engine.physics_ticks_per_second)
 
 
 func teleport(x: float, y: float, z: float) -> void:
@@ -238,9 +261,16 @@ func _show_form() -> void:
 
 func _show_corpse() -> void:
 	form = Form.HUMAN
+	_living_color = color
 	set_color(CORPSE_COLOR)
 	human_visual.play_death()
 	collision_layer = 0
+
+
+func _show_revived() -> void:
+	set_color(_living_color)
+	human_visual.play_revive()
+	collision_layer = _living_layer
 
 
 func _show_lantern() -> void:

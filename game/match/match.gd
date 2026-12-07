@@ -21,7 +21,16 @@ const ROLES := {
 		"intro": "Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
 	},
 	"little_girl": {"title": "Petite Fille"},
-	"apothecary": {"title": "Apothicaire"},
+	"apothecary":
+	{
+		"title": "Apothicaire",
+		"script": preload("res://roles/apothecary.gd"),
+		"intro":
+		(
+			"Une fois par partie, relevez une victime du Rongeur encore chaude, "
+			+ "et une fois, empoisonnez quelqu'un la nuit (R)."
+		),
+	},
 	"bellringer": {"title": "Sonneur"},
 	"guard":
 	{
@@ -400,6 +409,9 @@ func _assign_role(character: Character, role_id: String) -> void:
 	role.revealed.connect(_on_role_revealed.bind(character))
 	if role is Hunter:
 		(role as Hunter).shot.connect(_on_hunter_shot)
+	if role is Apothecary:
+		(role as Apothecary).healed.connect(_on_healed)
+		(role as Apothecary).poisoned.connect(_on_poisoned)
 	Carrier.traces_visible = player_role() is Hunter
 	for trace in get_tree().get_nodes_in_group(Carrier.TRACE_GROUP):
 		trace.visible = Carrier.traces_visible
@@ -443,6 +455,15 @@ func _on_role_revealed(text: String, holder: Character) -> void:
 	tell(holder, text)
 
 
+func _on_healed(target: Character) -> void:
+	roster.restore(target.name)
+	tell(target, "L'Apothicaire vous a ramené à la vie.")
+
+
+func _on_poisoned(target: Character) -> void:
+	tell(target, "Vous avez été empoisonné.")
+
+
 func _on_hunter_shot(target: Character) -> void:
 	tell_everyone("Un coup de feu ! Le Rongeur est abattu : c'était %s." % target.display_name)
 
@@ -455,6 +476,6 @@ func _show_notice(text: String) -> void:
 
 func _on_player_eliminated(id: StringName, cause: StringName) -> void:
 	var body := characters.get_node(NodePath(id)) as Character
-	body.die()
+	body.die(cause)
 	if cause == &"pyre":
 		body.hide()

@@ -131,7 +131,7 @@ func attack() -> bool:
 	if Guard.shields(victim):
 		repelled.emit(victim)
 		return false
-	victim.die()
+	victim.die(&"rongeur")
 	if character.monster_visual is MonsterVisual:
 		character.monster_visual.play_attack()
 	kills += 1

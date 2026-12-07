@@ -1,0 +1,80 @@
+class_name Apothecary
+extends Role
+
+signal healed(target: Character)
+signal poisoned(target: Character)
+
+const GROUP := &"apothecary"
+
+@export var reach := 2.5
+@export var poison_angle_degrees := 90.0
+@export var revive_window_seconds := 10.0
+
+var has_potion := true
+var has_poison := true
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+
+
+func power_label() -> String:
+	if _downed() != null:
+		return "Soigner (R)"
+	if _poison_target() != null:
+		return "Empoisonner (R)"
+	return ""
+
+
+func can_use_power() -> bool:
+	return not power_label().is_empty()
+
+
+func use_power() -> bool:
+	var downed := _downed()
+	if downed:
+		has_potion = false
+		downed.revive()
+		healed.emit(downed)
+		revealed.emit("Vous avez ramené %s à la vie." % downed.display_name)
+		return true
+	var target := _poison_target()
+	if target == null:
+		return false
+	has_poison = false
+	target.die(&"poison")
+	poisoned.emit(target)
+	revealed.emit("Vous avez empoisonné %s." % target.display_name)
+	return true
+
+
+func think_as_bot() -> void:
+	if _downed() != null:
+		use_power()
+
+
+func dump_extra() -> Dictionary:
+	return {"apothecary": {"has_potion": has_potion, "has_poison": has_poison}}
+
+
+func _downed() -> Character:
+	if not (charged and has_potion and character.alive):
+		return null
+	for node in character.get_tree().get_nodes_in_group(Character.GROUP):
+		var c := node as Character
+		if c.alive or c.death_cause != &"rongeur":
+			continue
+		if c.seconds_dead() > revive_window_seconds:
+			continue
+		if c.global_position.distance_to(character.global_position) <= reach:
+			return c
+	return null
+
+
+func _poison_target() -> Character:
+	if not (charged and has_poison and night and character.alive):
+		return null
+	for c in targets_in_view(reach, poison_angle_degrees):
+		if c.form == Character.Form.HUMAN:
+			return c
+	return null
