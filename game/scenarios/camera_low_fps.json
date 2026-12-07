@@ -1,6 +1,7 @@
 {
  "name": "camera_low_fps",
- "description": "À lancer avec --fps 24 (téléphone lent) : marche, rotation clavier, glisser tactile, marche dans une rue. Mesure le tremblement du personnage à l'écran (seconde différence de sa position projetée, en pixels) et les sauts de distance de la caméra.",
+ "description": "À lancer avec --fps 24 (téléphone lent) : marche, rotation clavier, glisser tactile, marche dans une rue. Mesure le tremblement du personnage à l'écran (seconde différence de sa position projetée, en pixels) et les sauts de distance de la caméra. Sans bots : un bot qui bouscule le joueur fausserait la mesure de la caméra.",
+ "bots": 0,
  "steps": [
   {
    "at": 8,

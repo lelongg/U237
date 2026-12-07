@@ -5,6 +5,7 @@ const STUCK_GRACE_FRAMES := 5
 const MONKEY_FINGERS := 3
 
 var onboarding := true
+var bots := -1
 
 var _steps: Array = []
 var _frame := 0
@@ -39,6 +40,7 @@ func _ready() -> void:
 		return
 	_scenario_name = data.get("name", path.get_file().get_basename())
 	onboarding = data.get("onboarding", false)
+	bots = data.get("bots", -1)
 	_check_stuck = data.get("check_stuck_input", true)
 	_steps = data.get("steps", [])
 	_steps.sort_custom(func(a, b): return int(a["at"]) < int(b["at"]))

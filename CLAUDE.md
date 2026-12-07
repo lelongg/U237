@@ -72,7 +72,7 @@ Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build
 ```
 Une clé racine `"scene": "res://...tscn"` lance le scénario sur cette scène au lieu de la scène principale.
 Par défaut `run_scenario.sh` passe `--autostart=1` : la partie solo démarre sans salle d'attente (5 bots) et reste sur l'écran de fin, comme une partie unique. `"lobby": true` garde la salle d'attente
-(`lobby_solo.json`). Les chemins `node` d'un `call` partent de la partie en cours (`Main`), ou d'un chemin absolu (`/root/Game/Lobby`).
+(`lobby_solo.json`). `"bots": N` fixe le nombre de bots (`camera_low_fps.json` : 0, pour qu'aucun bot ne bouscule le joueur pendant une mesure de caméra). Les chemins `node` d'un `call` partent de la partie en cours (`Main`), ou d'un chemin absolu (`/root/Game/Lobby`).
 `at` est un numéro de frame (60 fps fixes, simulation déterministe via `--fixed-fps`).
 Un nœud apparaît dans les dumps s'il est dans le groupe `dumpable` et expose `dump_state() -> Dictionary`.
 Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé` (index numérique pour un tableau : `Player.position.2`).
