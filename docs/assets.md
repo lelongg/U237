@@ -8,16 +8,28 @@
   Textures sources : Poly Haven CC0, 512 px, dans `tools/blender/textures/polyhaven/` (licence à côté).
   Ne jamais modifier les pixels d'une image dans Blender (ses JPEG réencodés ne se chargent pas dans Godot) :
   la teinte et la crasse passent par la couleur de sommet.
-- Le Rongeur se fait en deux temps : `python3 tools/blender/rongeur.py -- out/rongeur` sculpte la version haute
-  définition (blockout d'ellipsoïdes, remaillage voxel, détails par déplacement, lambeaux), la met en cache dans
-  `out/rongeur/rongeur_high.blend` et en fait un rendu Cycles ; puis
-  `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit à ~12 k triangles,
-  cuit couleur et normales en 1024², pose le squelette (poids automatiques par un proxy étanche) et les animations
-  `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Le galop (`run`) est posé par IK : des cibles de mains et de pieds
-  restent au sol pendant l'appui et reculent à `RUN_SPEED` (6,5 m/s, la vitesse du monstre), puis la pose est cuite en FK
-  (`nla.bake`). `MonsterVisual` règle la vitesse de lecture sur la vitesse mesurée, donc les appuis ne glissent pas.
-  Aucune bibliothèque libre n'a de course à quatre pattes en appui sur les poings (UAL 2 n'a qu'une marche de zombie). Les deux étapes prennent une dizaine de minutes sans GPU,
-  elles ne sont pas dans `make_assets.py`.
+- Le Rongeur se fait en deux temps. `python3 tools/blender/rongeur.py -- out/rongeur` sculpte la version haute
+  définition (~1,2 M faces) : l'anatomie est un champ de distance signé (`rongeur_sdf.py`, numpy) où chaque muscle,
+  os, côte, vertèbre, doigt et partie du crâne est une primitive (ellipsoïde, cône arrondi) fondue aux autres par union
+  lisse, puis maillée par marching cubes (scikit-image). Viennent ensuite les veines et le grain par déplacement, les
+  plaques de peau qui pèlent en écailles sur le dos et l'extérieur des bras (graines réparties sur la surface, chaque
+  plaque se soulève vers le bas et l'arrière), dents et griffes courbes, yeux, lambeaux pendants, et un matériau de
+  peau procédural (marbrures, craquelures, crinière, mauve aux extrémités, bouche humide). Cache
+  `out/rongeur/rongeur_high.blend`, rendus Cycles nommés dans `SHOTS` (`rongeur.py -- out/rongeur front,side,back,head`).
+  Puis `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit le corps à ~10,5 k
+  triangles (~14 k avec dents, griffes, yeux et lambeaux, un seul matériau), cuit couleur (AO multipliée), normales,
+  rugosité (`rongeur_orm.png`, vert) et émission des yeux en 1024² dans `game/assets/textures/rongeur_*.png`
+  (import Godot : VRAM compressée, mipmaps, normal map), pose le squelette (17 os + `jaw`, poids automatiques sur la
+  coque du corps puis transfert aux pièces) et les animations `idle`, `run`, `attack`, et exporte `char_rongeur.gltf`.
+  Les quatre membres sont tenus par IK (`limb_targets` : mains et pieds gardent leur orientation au sol) : au repos ils
+  restent plantés, au galop les cibles restent au sol pendant l'appui et reculent à `RUN_SPEED` (6,5 m/s, la vitesse du
+  monstre), à l'attaque les pieds restent plantés et les mains frappent devant ; la pose est cuite en FK (`nla.bake`).
+  `MonsterVisual` règle la vitesse de lecture sur la vitesse mesurée, donc les appuis ne glissent pas.
+  Contrôle automatique de déformation à chaque export (`deform_report.json` à côté du `.blend` haut, le script échoue
+  au-delà de `LIMITS`) : étirement et écrasement des arêtes, faces retournées par rapport à la rotation de leur os,
+  sommets sous le sol, intersections entre avant-bras / tibias / mains / pieds et le torse.
+  Aucune bibliothèque libre n'a de course à quatre pattes en appui sur les poings (UAL 2 n'a qu'une marche de zombie).
+  Les deux étapes prennent ~5 min sans GPU, elles ne sont pas dans `make_assets.py`.
 - Le plan du village vient de `tools/level/village.py` (Python + shapely, sans Blender) : rues en polylignes,
   placettes, limites (falaise et mine au nord, fleuve et pont à l'est, rempart et porte au sud, quartier brûlé
   à l'ouest). Les îlots entre les rues sont découpés en parcelles (découpe récursive par le grand axe, comme les
