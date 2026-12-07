@@ -95,6 +95,9 @@
   le transfert (`smooth_skin`) : sinon un sommet saute de la colonne au bras et fait un éclat à l'épaule. Les avant-bras ont
   un os de torsion (`DEF-forearm_twist`, `twist_rig`) qui reprend la rotation du poignet. Un accessoire long sur le dos
   (`"span"`, le carquois) est pesé entre haut et bas de la colonne pour suivre la cambrure en course.
+  Ponts : le rapport donne aussi, par animation, l'arête qui s'allonge le plus (plus de 2x, en cm, champ `bridges`) ; un pont de
+  plusieurs cm signale une pièce accrochée à deux os éloignés (revers de botte pris par l'autre jambe, toile d'entrejambe).
+  Les pièces de jambe (`"legs"`, ou `"side"` pour une pièce d'un seul côté) n'ont pas le droit aux os de l'autre jambe (`one_side`).
   Bottes : tige tirée du corps, revers, sangles et boucles en anneaux ajustés à la jambe par lancer de rayons (`leg_band`),
   semelle et talon séparés (`legs(..., sole_m=, buckle_m=)`).
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).

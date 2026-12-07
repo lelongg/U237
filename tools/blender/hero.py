@@ -1022,11 +1022,14 @@ def skin_outfit(low, lows, body, rig):
     tails = []
     smoothed = []
     spans = []
+    sided = []
     offset = 0
     for o in lows:
         n = len(o.data.vertices)
         if o.get("span"):
             spans.append((range(offset, offset + n), tuple(o["span"])))
+        if o.get("legs") or o.get("side"):
+            sided.append((range(offset, offset + n), float(o.get("side", 0.0))))
         if o.get("smooth"):
             smoothed.extend(range(offset, offset + n))
         if o.get("bone"):
@@ -1058,6 +1061,8 @@ def skin_outfit(low, lows, body, rig):
         for g in low.vertex_groups:
             g.remove(ids)
         low.vertex_groups[bone].add(ids, 1.0, "REPLACE")
+    for ids, side in sided:
+        one_side(low, ids, side)
     for ids, (z0, z1) in spans:
         for i in ids:
             t = min(1.0, max(0.0, (low.data.vertices[i].co.z - z0) / (z1 - z0)))
@@ -1069,6 +1074,23 @@ def skin_outfit(low, lows, body, rig):
         cape_weights(low, capes)
     if tails:
         tail_weights(low, tails, rig)
+
+
+def one_side(low, ids, side):
+    names = {g.index: g.name for g in low.vertex_groups}
+    for i in ids:
+        v = low.data.vertices[i]
+        s = side or (1.0 if v.co.x > 0 else -1.0)
+        wrong = ".R" if s > 0 else ".L"
+        keep = {names[g.group]: g.weight for g in v.groups if g.weight > 0.0 and not names[g.group].endswith(wrong)}
+        for g in list(v.groups):
+            if names[g.group].endswith(wrong):
+                low.vertex_groups[names[g.group]].remove([i])
+        total = sum(keep.values())
+        if total <= 1e-4:
+            keep, total = {("DEF-thigh" if v.co.z > 0.5 else "DEF-shin") + (".L" if s > 0 else ".R"): 1.0}, 1.0
+        for name, w in keep.items():
+            low.vertex_groups[name].add([i], w / total, "REPLACE")
 
 
 def smooth_skin(low, ids, repeat=12):
@@ -1245,30 +1267,33 @@ def ik_hold(rig, grip, axis, fore_u=0.22):
         fingers = -fingers
     want_l = _orient(palm_l, fingers, up)
     want_l.translation = grip + axis * fore_u - up * 0.035 - want_l.col[1].xyz * 0.06
-    for pb in rig.pose.bones:
-        pb.rotation_quaternion = start.get(pb.name, Quaternion())
-    empties = []
-    for side_name, want in (("R", want_r), ("L", want_l)):
-        e = link(bpy.data.objects.new(f"IK_{side_name}", None))
-        e.location = want.translation
-        empties.append(e)
-        c = rig.pose.bones[f"DEF-forearm.{side_name}"].constraints.new("IK")
-        c.target = e
-        c.chain_count = 2
-        c.use_tail = True
-    bpy.context.view_layer.update()
-    quats = dict(start)
-    for name in ("DEF-upper_arm.R", "DEF-forearm.R", "DEF-upper_arm.L", "DEF-forearm.L"):
-        pb = rig.pose.bones[name]
-        quats[name] = rig.convert_space(pose_bone=pb, matrix=pb.matrix, from_space="POSE", to_space="LOCAL").to_quaternion()
-    for side_name in ("R", "L"):
-        pb = rig.pose.bones[f"DEF-forearm.{side_name}"]
-        pb.constraints.remove(pb.constraints[0])
-    for e in empties:
-        bpy.data.objects.remove(e)
-    for name, q in quats.items():
-        rig.pose.bones[name].rotation_quaternion = q
-    bpy.context.view_layer.update()
+    def solve(want_r):
+        for pb in rig.pose.bones:
+            pb.rotation_quaternion = start.get(pb.name, Quaternion())
+        empties = []
+        for side_name, want in (("R", want_r), ("L", want_l)):
+            e = link(bpy.data.objects.new(f"IK_{side_name}", None))
+            e.location = want.translation
+            empties.append(e)
+            c = rig.pose.bones[f"DEF-forearm.{side_name}"].constraints.new("IK")
+            c.target = e
+            c.chain_count = 2
+            c.use_tail = True
+        bpy.context.view_layer.update()
+        solved = dict(start)
+        for name in ("DEF-upper_arm.R", "DEF-forearm.R", "DEF-upper_arm.L", "DEF-forearm.L"):
+            pb = rig.pose.bones[name]
+            solved[name] = rig.convert_space(pose_bone=pb, matrix=pb.matrix, from_space="POSE", to_space="LOCAL").to_quaternion()
+        for side_name in ("R", "L"):
+            pb = rig.pose.bones[f"DEF-forearm.{side_name}"]
+            pb.constraints.remove(pb.constraints[0])
+        for e in empties:
+            bpy.data.objects.remove(e)
+        for name, q in solved.items():
+            rig.pose.bones[name].rotation_quaternion = q
+        bpy.context.view_layer.update()
+        return solved
+
     def local(pb, want):
         m = rig.matrix_world.inverted() @ want
         m.translation = pb.matrix.translation
@@ -1281,6 +1306,18 @@ def ik_hold(rig, grip, axis, fore_u=0.22):
         bend = abs(2.0 * math.acos(min(1.0, abs(swing.w))))
         return twist + 2.0 * max(0.0, bend - math.radians(50))
 
+    pb_r = rig.pose.bones["DEF-hand.R"]
+    chosen = None
+    for roll in range(-90, 91, 15):
+        turn = Matrix.Translation(grip) @ Matrix.Rotation(math.radians(roll), 4, axis) @ Matrix.Translation(-grip)
+        cand = turn @ want_r
+        solved = solve(cand)
+        q = local(pb_r, cand)
+        score = strain(q) + 0.003 * abs(roll)
+        if chosen is None or score < chosen[0]:
+            chosen = (score, cand, roll)
+    want_r = chosen[1]
+    quats = solve(want_r)
     pb_l = rig.pose.bones["DEF-hand.L"]
     best = None
     for roll in range(-80, 81, 10):
@@ -1294,11 +1331,10 @@ def ik_hold(rig, grip, axis, fore_u=0.22):
                 best = (score, q, roll, yaw)
     quats["DEF-hand.L"] = best[1]
     pb_l.rotation_quaternion = best[1]
-    pb_r = rig.pose.bones["DEF-hand.R"]
     quats["DEF-hand.R"] = local(pb_r, want_r)
     pb_r.rotation_quaternion = quats["DEF-hand.R"]
     bpy.context.view_layer.update()
-    print(f"  hold: wrist strain right {math.degrees(strain(quats['DEF-hand.R'])):.0f} deg, left {math.degrees(strain(best[1])):.0f} deg (roll {best[2]}, yaw {best[3]})")
+    print(f"  hold: wrist strain right {math.degrees(strain(quats['DEF-hand.R'])):.0f} deg (roll {chosen[2]}), left {math.degrees(strain(best[1])):.0f} deg (roll {best[2]}, yaw {best[3]})")
     got_r = rig.matrix_world @ rig.pose.bones["DEF-hand.R"].matrix
     got_l = rig.matrix_world @ rig.pose.bones["DEF-hand.L"].matrix
     print(f"  hold: right hand off {(got_r.translation - want_r.translation).length:.3f} m, left hand off {(got_l.translation - want_l.translation).length:.3f} m")
@@ -1380,7 +1416,7 @@ def crossbow(parts_mat, grip, fore):
         for k in range(3):
             objs.append((rod("Prod", pts[k], pts[k + 1], 0.014 - 0.003 * k, 0.011 - 0.003 * k, verts=8), iron_m, 0))
     tips = [prod_c + side * sgn * 0.33 - axis * 0.05 for sgn in (-1, 1)]
-    nut = at(0.06, 0, 0.03)
+    nut = at(0.15, 0, 0.03)
     objs.append((rod("String", tips[0], nut, 0.0022, verts=4), string_m, 0))
     objs.append((rod("String", tips[1], nut, 0.0022, verts=4), string_m, 0))
     stirrup = [at(0.5, 0, 0.03) + axis * 0.02, at(0.58, 0.04, 0.03), at(0.62, 0, 0.03), at(0.58, -0.04, 0.03), at(0.5, 0, 0.03) + axis * 0.02]
@@ -1430,8 +1466,10 @@ def leg_band(body, name, side, levels, seg=20):
             a = math.tau * j / seg
             d = Vector((math.cos(a), math.sin(a), 0.0))
             hit = bvh.ray_cast(c, d, 0.2)[0]
-            r = (hit - c).length if hit else 0.05
-            ring_pts.append(c + d * (r + off))
+            r = min((hit - c).length, 0.085) if hit else 0.05
+            p = c + d * (r + off)
+            p.x = side * max(side * p.x, 0.012)
+            ring_pts.append(p)
         rings.append(ring_pts)
     verts = [tuple(p) for ring_pts in rings for p in ring_pts]
     faces = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(len(rings) - 1) for j in range(seg)]
@@ -1451,7 +1489,8 @@ def leg_band(body, name, side, levels, seg=20):
 
 def legs(body, lows, trouser_m, boot_m, top=1.02, sole_m=None, buckle_m=None):
     tuck = 0.32 if sole_m is None else 0.39
-    lows.append(make_part(shell(body, "Trousers", lambda c: tuck - 0.02 < c.z < top, lambda co: 0.014, cuts=(((0, 0, tuck), (0, 0, 1)),), smooth_iter=15), lambda o: folds(o, 0.01, 11, 0.35), trouser_m, decimate=0.27))
+    lows.append(make_part(shell(body, "Trousers", lambda c: tuck - 0.02 < c.z < top and not (abs(c.x) < 0.03 and c.z < 0.85), lambda co: 0.014 if co.z > 0.8 else min(0.014, 0.6 * abs(co.x)), cuts=(((0, 0, tuck), (0, 0, 1)),), smooth_iter=15), lambda o: folds(o, 0.01, 11, 0.35), trouser_m, decimate=0.27))
+    lows[-1]["legs"] = True
     if sole_m is None:
         boots = shell(body, "Boots", lambda c: 0.07 < c.z < 0.46, lambda co: 0.022 + 0.012 * max(0.0, co.z - 0.3) / 0.16, cuts=(((0, 0, 0.45), (0, 0, -1)), ((0, 0, 0.09), (0, 0, 1))))
         lows.append(make_part(boots, lambda o: folds(o, 0.006, 14, 1.6, seed=3.0), boot_m, decimate=0.35))
@@ -1460,15 +1499,18 @@ def legs(body, lows, trouser_m, boot_m, top=1.02, sole_m=None, buckle_m=None):
         return
     boots = shell(body, "Boots", lambda c: 0.07 < c.z < 0.42, lambda co: 0.022 + 0.008 * max(0.0, co.z - 0.3) / 0.12, cuts=(((0, 0, 0.415), (0, 0, -1)), ((0, 0, 0.09), (0, 0, 1))))
     lows.append(make_part(boots, lambda o: folds(o, 0.005, 16, 1.4, seed=3.0), boot_m, decimate=0.35))
+    lows[-1]["legs"] = True
     for side in (-1, 1):
         cuff = leg_band(body, "BootCuff", side, [(0.375, 0.03), (0.4, 0.036), (0.44, 0.042), (0.47, 0.05)], seg=16)
         ragged_hem(cuff, 0.39, depth=0.015, amount=0.35, seed=9.0 + side, freq=9.0)
         solidify(cuff, 0.006)
         lows.append(make_part(cuff, lambda o: folds(o, 0.004, 20, 1.0, seed=7.0), boot_m, subdiv=2))
+        lows[-1]["side"] = float(side)
         for z, off in ((0.2, 0.029), (0.31, 0.031)):
             band = leg_band(body, "BootStrap", side, [(z - 0.012, off), (z + 0.012, off)], seg=12)
             solidify(band, 0.004)
             lows.append(make_part(band, None, sole_m, subdiv=1))
+            lows[-1]["side"] = float(side)
             out = 0.095 + {0.2: 0.038, 0.31: 0.056}[z] + off + 0.004
             lows.append(make_part(box("BootBuckle", (side * out, 0.037, z), (0.008, 0.032, 0.03), bevel=0.003), None, buckle_m, subdiv=0))
     for side in (-1, 1):
@@ -1552,6 +1594,7 @@ def clip_report(key, rig, outfit, ref, names, kinds, visible, step=3):
     where = {}
     stretch = {}
     stretch_worst = {}
+    bridges = {}
     for action in bpy.data.actions:
         if action.name not in CLIP_ACTIONS:
             continue
@@ -1563,6 +1606,10 @@ def clip_report(key, rig, outfit, ref, names, kinds, visible, step=3):
             sd, faces, length = measure()
             ratio = length / np.maximum(rest_len, 1e-5)
             torn = checked & ((ratio < 0.55) | (ratio > 1.6))
+            gap = np.where(checked & (ratio > 2.0), length - rest_len, 0.0)
+            k = int(np.argmax(gap))
+            if gap[k] > bridges.get(action.name, {}).get("cm", 0.0) / 100.0:
+                bridges[action.name] = {"cm": round(float(gap[k]) * 100.0, 1), "part": names[edge_part[k]], "frame": frame}
             for i in np.unique(edge_part[torn]):
                 entry = stretch.setdefault(names[i], {})
                 entry[action.name] = max(entry.get(action.name, 0), int(np.count_nonzero(torn & (edge_part == i))))
@@ -1589,10 +1636,11 @@ def clip_report(key, rig, outfit, ref, names, kinds, visible, step=3):
     for name, entry in sorted(report.items()):
         print(f"  {name}: {entry}")
     print(f"STRETCH {key}: {stretch_worst}")
+    print(f"BRIDGES {key}: {bridges}")
     for name, entry in sorted(stretch.items()):
         print(f"  {name}: {entry}")
     if REPORT_DIR:
-        (Path(REPORT_DIR) / f"clip_{key}.json").write_text(json.dumps({"worst": worst, "parts": report, "where": where, "stretch": stretch_worst, "stretch_parts": stretch}))
+        (Path(REPORT_DIR) / f"clip_{key}.json").write_text(json.dumps({"worst": worst, "parts": report, "where": where, "stretch": stretch_worst, "stretch_parts": stretch, "bridges": bridges}))
     return worst
 
 
@@ -1647,7 +1695,7 @@ def chasseur():
     coat = shell(body, "Coat", lambda c: 0.92 < c.z < 1.58 and abs(c.x) < 0.21 and not (c.z > 1.48 and abs(c.x) < 0.11), coat_off, cuts=(((0.19, 0, 0), (-1, 0, 0)), ((-0.19, 0, 0), (1, 0, 0))), smooth_iter=20)
     lows.append(make_part(coat, lambda o: folds(o, 0.014, 9, 0.4, seed=1.0), coat_m, decimate=0.2))
     lows[-1]["smooth"] = True
-    skirt = draped_skirt("CoatSkirt", [(0, 0.012, 1.0, 0.19, 0.15), (0, 0.02, 0.85, 0.245, 0.195), (0, 0.03, 0.62, 0.3, 0.23), (0, 0.03, 0.42, 0.32, 0.25)], 0.62, [body], seed=2.0, opening=0.11)
+    skirt = draped_skirt("CoatSkirt", [(0, 0.012, 1.0, 0.19, 0.15), (0, 0.02, 0.85, 0.245, 0.195), (0, 0.03, 0.62, 0.3, 0.23), (0, 0.03, 0.52, 0.31, 0.245)], 0.66, [body], seed=2.0, opening=0.11)
     lows.append(make_part(skirt, lambda o: folds(o, 0.012, 8, 0.3, seed=4.0), coat_m, decimate=0.14, subdiv=0))
     lows[-1]["skirt"] = True
     jerkin = shell(body, "Jerkin", lambda c: 0.95 < c.z < 1.46 and abs(c.x) < 0.2, lambda co: 0.045, cuts=(((0, 0, 0.98), (0, 0, 1)),), smooth_iter=30)
@@ -1666,6 +1714,7 @@ def chasseur():
     lows[-1]["smooth"] = True
     hood = loft("Hood", [(0, 0.12, 1.56, 0.11, 0.05), (0, 0.15, 1.5, 0.15, 0.06), (0, 0.16, 1.42, 0.13, 0.05), (0, 0.14, 1.36, 0.07, 0.03)], seg=20)
     lows.append(make_part(hood, lambda o: folds(o, 0.01, 12, 0.8, seed=12.0), scarf_m, decimate=0.6, subdiv=2))
+    lows[-1]["smooth"] = True
     lows.append(make_part(ring("Belt", 1.0, 0.205, 0.17, 0.05), None, leather_m, subdiv=0))
     buckle = box("Buckle", (0.15, -0.128, 1.0), (0.05, 0.012, 0.045))
     buckle.rotation_euler.z = math.radians(38)
@@ -1711,11 +1760,11 @@ def chasseur():
     for part, m in ponytail(rig, hair_m):
         lows.append(make_part(part, None, m or dark_leather, subdiv=1))
         lows[-1]["tail"] = True
-    grip = Vector((-0.1, -0.31, 1.13))
-    axis = Vector((0.85, -0.45, -0.1)).normalized()
-    quats = ik_hold(rig, grip, axis)
+    grip = Vector((-0.15, -0.2, 1.02))
+    axis = Vector((0.8, -0.45, 0.35)).normalized()
+    quats = ik_hold(rig, grip, axis, fore_u=0.32)
     apply_hold(quats, ("Idle_Loop", "Walk_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop"))
-    apply_hold(ik_hold(rig, Vector((-0.12, -0.3, 1.22)), Vector((0.75, -0.45, 0.4)).normalized()), ("Jog_Fwd_Loop", "Sprint_Loop"))
+    apply_hold(ik_hold(rig, Vector((-0.12, -0.3, 1.22)), Vector((0.75, -0.45, 0.4)).normalized(), fore_u=0.32), ("Jog_Fwd_Loop", "Sprint_Loop"))
 
     lows += pin_to_hand(rig, quats, lambda _hand: crossbow((wood_m, iron_m, linen_m), grip, grip + axis))
     finish("chasseur", "Chasseur", rig, b, lows, lambda c: c.z > 1.575 or (c.y < -0.03 and c.z > 1.53) or abs(c.x) > 0.735, 1.8 / 1.83, body_ratio=0.34, band=0.02)
