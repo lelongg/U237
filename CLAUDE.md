@@ -12,6 +12,11 @@
   affichés par `character/human_visual.gd` selon `role_title` (voir `docs/assets.md`).
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
+- `tools/scenario_suite.json` : la batterie complète, une entrée par scénario avec ses options (`--touch-ui`, `--fps`, serveur...).
+  `tools/run_suite.py [noms...] [--shard K/N] [--video]` la lance ; `--check` vérifie que chaque `game/scenarios/*.json` y figure.
+- `.github/workflows/scenarios.yml` : la batterie complète en CI, en 8 parts parallèles (matrice), sur chaque PR prête à relire
+  (pas en brouillon) qui touche `game/` ou `tools/`. Godot et l'import `.godot/` sont en cache. Résumé par part dans l'onglet
+  du run, captures et rapports dans les artefacts `scenarios-<k>`. Le job `scenarios-ok` est le garde-fou avant fusion.
 - `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
 
 ## Studio
@@ -32,14 +37,19 @@ rien d'existant ne convient, et dire pourquoi dans la PR. Exemple : collision ca
 ## Règle de livraison (obligatoire)
 Avant de rendre la main après tout changement de gameplay, caméra, scène, asset ou shader :
 1. Si un asset Blender a changé : `python3 tools/blender/make_assets.py -- game/assets`.
-2. Lancer au moins un scénario qui touche la zone modifiée :
-   `tools/run_scenario.sh game/scenarios/<nom>.json --video`
+2. Lancer **seulement** les scénarios qui touchent la zone modifiée (un scénario prend 1 à 3 min en rendu logiciel) :
+   `tools/run_scenario.sh game/scenarios/<nom>.json --video`, ou par nom d'entrée avec ses options :
+   `python3 tools/run_suite.py explore_district net_sync --video`.
+   Ne jamais repasser toute la batterie en local : c'est le travail de la CI (workflow `Scenarios`), qui tourne quand la PR
+   sort du brouillon. On fusionne quand `scenarios-ok` est vert ; en cas d'échec, télécharger l'artefact de la part et
+   ne relancer en local que l'entrée en échec.
 3. Lire `out/<nom>/report.json` : `passed` doit être `true`, et `run_meta.json` doit avoir `engine_errors: 0`.
 4. **Ouvrir et regarder** les PNG de `out/<nom>/` et `contact_sheet.png`. Décrire en une phrase ce qu'on voit.
    Une assertion verte ne suffit pas : vérifier cadrage, personnage visible, rien qui traverse un mur,
    pas d'écran noir, assets à la bonne échelle et orientés vers le haut.
 5. `tools/lint.sh` passe.
-6. Si le changement n'est couvert par aucun scénario, en ajouter un (avec au moins une assertion et une capture).
+6. Si le changement n'est couvert par aucun scénario, en ajouter un (avec au moins une assertion et une capture)
+   et l'inscrire dans `tools/scenario_suite.json` (sinon la CI échoue).
 7. Dans le message de fin, joindre ou citer la capture regardée et dire ce qui n'a PAS été vérifié.
 
 Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build.

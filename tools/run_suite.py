@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCENARIOS = ROOT / "game" / "scenarios"
+SUITE = ROOT / "tools" / "scenario_suite.json"
+CI = os.environ.get("GITHUB_ACTIONS") == "true"
+
+
+def load_suite():
+    return json.loads(SUITE.read_text())
+
+
+def check_coverage(suite):
+    listed = {arg for entry in suite for arg in entry["run"] if arg.endswith(".json")}
+    missing = sorted(p.name for p in SCENARIOS.glob("*.json") if p.name not in listed)
+    unknown = sorted(name for name in listed if not (SCENARIOS / name).exists())
+    for name in missing:
+        print(f"scénario absent de tools/scenario_suite.json : {name}", file=sys.stderr)
+    for name in unknown:
+        print(f"scénario introuvable dans game/scenarios : {name}", file=sys.stderr)
+    return not missing and not unknown
+
+
+def command(entry, video):
+    tool, *args = entry["run"]
+    args = [str(SCENARIOS / a) if a.endswith(".json") else a for a in args]
+    if video:
+        args.append("--video")
+    return [str(ROOT / "tools" / tool), *args]
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Lance la batterie de scénarios de tools/scenario_suite.json.")
+    parser.add_argument("names", nargs="*", help="entrées à lancer (toutes par défaut)")
+    parser.add_argument("--shard", help="K/N : ne lance que la K-ième part sur N")
+    parser.add_argument("--video", action="store_true")
+    parser.add_argument("--check", action="store_true", help="vérifie seulement que chaque scénario est listé")
+    parser.add_argument("--list", action="store_true")
+    opts = parser.parse_args()
+
+    suite = load_suite()
+    if not check_coverage(suite):
+        return 1
+    if opts.check:
+        return 0
+    if opts.names:
+        known = {e["name"] for e in suite}
+        bad = [n for n in opts.names if n not in known]
+        if bad:
+            print(f"entrées inconnues : {', '.join(bad)}", file=sys.stderr)
+            return 2
+        suite = [e for e in suite if e["name"] in opts.names]
+    if opts.shard:
+        k, n = (int(x) for x in opts.shard.split("/"))
+        suite = suite[k - 1 :: n]
+    if opts.list:
+        for entry in suite:
+            print(entry["name"])
+        return 0
+
+    results = []
+    for entry in suite:
+        if CI:
+            print(f"::group::{entry['name']}", flush=True)
+        start = time.monotonic()
+        code = subprocess.call(command(entry, opts.video), cwd=ROOT)
+        seconds = round(time.monotonic() - start, 1)
+        if CI:
+            print("::endgroup::", flush=True)
+        results.append({"name": entry["name"], "passed": code == 0, "seconds": seconds})
+        print(f"{'OK  ' if code == 0 else 'FAIL'} {entry['name']} ({seconds} s)", flush=True)
+
+    out = ROOT / "out"
+    out.mkdir(exist_ok=True)
+    (out / "suite_summary.json").write_text(json.dumps(results, indent=2))
+    failed = [r["name"] for r in results if not r["passed"]]
+    print(f"== {len(results) - len(failed)}/{len(results)} entrées passées")
+    if failed:
+        print(f"== échecs : {', '.join(failed)}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -12,7 +12,8 @@ on merge dès que la PR améliore l'état du projet, sans attendre la perfection
 ## Checklist
 **Fonctionnel**
 - [ ] La PR fait ce que dit l'issue, rien de plus.
-- [ ] Scénario lancé, `passed: true`, `engine_errors: 0`.
+- [ ] Scénarios de la zone lancés en local, `passed: true`, `engine_errors: 0`.
+- [ ] CI verte : `scenarios-ok` (batterie complète) et les autres checks.
 - [ ] Capture regardée et décrite ; cadrage, personnage visible, rien ne traverse, pas d'écran noir.
 - [ ] Nouveau comportement ou bug corrigé couvert par un scénario avec assertion.
 
