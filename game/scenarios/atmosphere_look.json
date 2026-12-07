@@ -1,6 +1,6 @@
 {
  "name": "atmosphere_look",
- "description": "Image finale et atmosphère : vues fixes de la ville de jour, de nuit et au conseil (étalonnage, brouillard, brume, particules), à comparer avant/après.",
+ "description": "Image finale et atmosphère : vues fixes de la ville de jour, de nuit et au conseil (étalonnage, brume, poussière, matières patinées et mouillées), à comparer avant/après.",
  "scene": "res://gallery/city_tour.tscn",
  "steps": [
   {
@@ -148,6 +148,24 @@
    "do": "assert",
    "key": "CityTour.children",
    "gt": 150
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "Weathering.surfaces",
+   "gt": 200
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "PhaseLighting.wetness",
+   "gt": 0.4
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "Atmosphere.mist_visible",
+   "equals": true
   },
   {
    "at": 702,

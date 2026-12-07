@@ -12,6 +12,7 @@ const UNLIT_GLASS := Color(0.3, 0.28, 0.27)
 @export var council: LightingPreset
 @export var glow_root: Node
 @export var atmosphere: Atmosphere
+@export var reflection_probes: Array[ReflectionProbe] = []
 @export var underground: LightingPreset
 @export var underground_seconds := 0.6
 @export var transition_seconds := 3.0
@@ -85,6 +86,7 @@ func _blend_to(target: LightingPreset, seconds: float) -> void:
 	_set_sky(from, target)
 	_tween = create_tween()
 	_tween.tween_method(_blend.bind(from, target), 0.0, 1.0, seconds)
+	_tween.tween_callback(_refresh_probes)
 
 
 func dump_state() -> Dictionary:
@@ -94,6 +96,7 @@ func dump_state() -> Dictionary:
 		"fog_density": snappedf(world_environment.environment.fog_density, 0.001),
 		"torch_energy": snappedf(_current.torch_energy, 0.01),
 		"window_glow": snappedf(_current.window_glow, 0.01),
+		"wetness": snappedf(_current.wetness, 0.01),
 		"glow_materials": _glow.size(),
 		"underground": _below,
 	}
@@ -120,8 +123,15 @@ func _blend(weight: float, from: LightingPreset, to: LightingPreset) -> void:
 	_current.mist_opacity = lerpf(from.mist_opacity, to.mist_opacity, weight)
 	_current.dust = lerpf(from.dust, to.dust, weight)
 	_current.exposure = lerpf(from.exposure, to.exposure, weight)
+	_current.wetness = lerpf(from.wetness, to.wetness, weight)
 	_sky_material().set_shader_parameter("weight", weight)
 	_apply(_held if _held else _current)
+
+
+func _refresh_probes() -> void:
+	for probe in reflection_probes:
+		probe.update_mode = ReflectionProbe.UPDATE_ALWAYS
+		probe.set_deferred(&"update_mode", ReflectionProbe.UPDATE_ONCE)
 
 
 func _collect_glow() -> void:
@@ -164,6 +174,7 @@ func _apply(preset: LightingPreset) -> void:
 	var env := world_environment.environment
 	env.ambient_light_color = preset.ambient_color
 	env.tonemap_exposure = preset.exposure
+	RenderingServer.global_shader_parameter_set(&"wetness", preset.wetness)
 	env.ambient_light_energy = preset.ambient_energy
 	env.fog_light_color = preset.fog_color
 	env.fog_density = preset.fog_density

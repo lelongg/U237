@@ -22,3 +22,4 @@ window_glow = 1.0
 mist_color = Color(0.26, 0.31, 0.42, 1)
 mist_opacity = 0.35
 exposure = 1.35
+wetness = 0.75
