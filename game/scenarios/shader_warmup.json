@@ -17,41 +17,47 @@
    "name": "00_curtain"
   },
   {
-   "at": 30,
+   "at": 200,
    "do": "screenshot",
    "name": "00_spawn"
   },
   {
-   "at": 30,
+   "at": 200,
    "do": "dump",
    "name": "00_spawn"
   },
   {
-   "at": 30,
+   "at": 200,
    "do": "assert",
    "key": "ShaderWarmup.done",
    "equals": true
   },
   {
-   "at": 30,
+   "at": 200,
    "do": "assert",
    "key": "ShaderWarmup.presets",
-   "equals": 10
+   "gt": 19
   },
   {
-   "at": 30,
+   "at": 200,
    "do": "assert",
    "key": "ShaderWarmup.copies",
    "gt": 100
   },
   {
-   "at": 30,
+   "at": 200,
    "do": "assert",
    "key": "PhaseLighting.sun_shadows",
    "equals": true
   },
   {
-   "at": 40,
+   "at": 200,
+   "do": "assert",
+   "key": "ShaderWarmup.visits",
+   "gt": 0
+  },
+  {
+   "at": 210,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -62,7 +68,7 @@
    ]
   },
   {
-   "at": 40,
+   "at": 210,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -72,17 +78,17 @@
    ]
   },
   {
-   "at": 80,
+   "at": 250,
    "do": "screenshot",
    "name": "day_square"
   },
   {
-   "at": 80,
+   "at": 250,
    "do": "dump",
    "name": "day_square"
   },
   {
-   "at": 85,
+   "at": 255,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -93,7 +99,7 @@
    ]
   },
   {
-   "at": 85,
+   "at": 255,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -103,17 +109,17 @@
    ]
   },
   {
-   "at": 125,
+   "at": 295,
    "do": "screenshot",
    "name": "day_grand_rue"
   },
   {
-   "at": 125,
+   "at": 295,
    "do": "dump",
    "name": "day_grand_rue"
   },
   {
-   "at": 130,
+   "at": 300,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -124,7 +130,7 @@
    ]
   },
   {
-   "at": 130,
+   "at": 300,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -134,17 +140,17 @@
    ]
   },
   {
-   "at": 170,
+   "at": 340,
    "do": "screenshot",
    "name": "day_mine"
   },
   {
-   "at": 170,
+   "at": 340,
    "do": "dump",
    "name": "day_mine"
   },
   {
-   "at": 175,
+   "at": 345,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -155,7 +161,7 @@
    ]
   },
   {
-   "at": 175,
+   "at": 345,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -165,17 +171,17 @@
    ]
   },
   {
-   "at": 215,
+   "at": 385,
    "do": "screenshot",
    "name": "day_quay"
   },
   {
-   "at": 215,
+   "at": 385,
    "do": "dump",
    "name": "day_quay"
   },
   {
-   "at": 220,
+   "at": 390,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -186,7 +192,7 @@
    ]
   },
   {
-   "at": 220,
+   "at": 390,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -196,24 +202,24 @@
    ]
   },
   {
-   "at": 260,
+   "at": 430,
    "do": "screenshot",
    "name": "day_well"
   },
   {
-   "at": 260,
+   "at": 430,
    "do": "dump",
    "name": "day_well"
   },
   {
-   "at": 265,
+   "at": 435,
    "do": "call",
    "node": "DayNightCycle",
    "method": "skip_to_next_phase",
    "args": []
   },
   {
-   "at": 465,
+   "at": 635,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -224,7 +230,7 @@
    ]
   },
   {
-   "at": 465,
+   "at": 635,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -234,17 +240,17 @@
    ]
   },
   {
-   "at": 505,
+   "at": 675,
    "do": "screenshot",
    "name": "night_square"
   },
   {
-   "at": 505,
+   "at": 675,
    "do": "dump",
    "name": "night_square"
   },
   {
-   "at": 510,
+   "at": 680,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -255,7 +261,7 @@
    ]
   },
   {
-   "at": 510,
+   "at": 680,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -265,17 +271,17 @@
    ]
   },
   {
-   "at": 550,
+   "at": 720,
    "do": "screenshot",
    "name": "night_grand_rue"
   },
   {
-   "at": 550,
+   "at": 720,
    "do": "dump",
    "name": "night_grand_rue"
   },
   {
-   "at": 555,
+   "at": 725,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -286,7 +292,7 @@
    ]
   },
   {
-   "at": 555,
+   "at": 725,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -296,17 +302,17 @@
    ]
   },
   {
-   "at": 595,
+   "at": 765,
    "do": "screenshot",
    "name": "night_mine"
   },
   {
-   "at": 595,
+   "at": 765,
    "do": "dump",
    "name": "night_mine"
   },
   {
-   "at": 600,
+   "at": 770,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -317,7 +323,7 @@
    ]
   },
   {
-   "at": 600,
+   "at": 770,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -327,17 +333,17 @@
    ]
   },
   {
-   "at": 640,
+   "at": 810,
    "do": "screenshot",
    "name": "night_quay"
   },
   {
-   "at": 640,
+   "at": 810,
    "do": "dump",
    "name": "night_quay"
   },
   {
-   "at": 645,
+   "at": 815,
    "do": "call",
    "node": "Characters/Player",
    "method": "teleport",
@@ -348,7 +354,7 @@
    ]
   },
   {
-   "at": 645,
+   "at": 815,
    "do": "call",
    "node": "Characters/Player/PlayerInput",
    "method": "set",
@@ -358,29 +364,29 @@
    ]
   },
   {
-   "at": 685,
+   "at": 855,
    "do": "screenshot",
    "name": "night_well"
   },
   {
-   "at": 685,
+   "at": 855,
    "do": "dump",
    "name": "night_well"
   },
   {
-   "at": 690,
+   "at": 860,
    "do": "assert",
    "key": "DayNightCycle.phase",
    "equals": "night"
   },
   {
-   "at": 690,
+   "at": 860,
    "do": "assert",
    "key": "GraphicsQuality.level",
    "equals": "low"
   },
   {
-   "at": 691,
+   "at": 861,
    "do": "quit"
   }
  ],

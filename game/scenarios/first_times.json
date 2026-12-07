@@ -1,0 +1,309 @@
+{
+ "name": "first_times",
+ "description": "Premières fois après le préchauffage des shaders (rendu Compatibility du web, qualité basse) : nuit dans la ruelle de la mine, au quai et au puits, mue du Rongeur, attaque et indices (décalques), retour en humain, conseil jusqu'au bûcher, puis indices de jour. Aucune image ne doit dépasser Perf.worst_ms. Mesure significative avec --renderer gl_compatibility, caches de shaders vides (CI) ou MESA_SHADER_CACHE_DISABLE=true.",
+ "shader_warmup": true,
+ "steps": [
+  {
+   "at": 1,
+   "do": "call",
+   "node": "GraphicsQuality",
+   "method": "set_level",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "ShaderWarmup.done",
+   "equals": true
+  },
+  {
+   "at": 205,
+   "do": "call",
+   "node": "Perf",
+   "method": "clear_hitches",
+   "args": []
+  },
+  {
+   "at": 300,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -4.5,
+    0,
+    4.5
+   ]
+  },
+  {
+   "at": 300,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    0.6
+   ]
+  },
+  {
+   "at": 360,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10.5,
+    0,
+    -19
+   ]
+  },
+  {
+   "at": 360,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    0.2
+   ]
+  },
+  {
+   "at": 420,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    28.5,
+    0,
+    -2
+   ]
+  },
+  {
+   "at": 420,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    -1.2
+   ]
+  },
+  {
+   "at": 480,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -18,
+    0,
+    13
+   ]
+  },
+  {
+   "at": 480,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    2.4
+   ]
+  },
+  {
+   "at": 540,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    1.5,
+    0,
+    15
+   ]
+  },
+  {
+   "at": 540,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    3.14
+   ]
+  },
+  {
+   "at": 600,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    1.5,
+    0,
+    14.2
+   ]
+  },
+  {
+   "at": 605,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "start_mutation",
+   "args": []
+  },
+  {
+   "at": 700,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    1.5,
+    0,
+    14.2
+   ]
+  },
+  {
+   "at": 702,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "attack",
+   "args": []
+  },
+  {
+   "at": 720,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 800,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 820,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "start_revert",
+   "args": []
+  },
+  {
+   "at": 900,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 1100,
+   "do": "call",
+   "node": "Council",
+   "method": "skip_stage",
+   "args": []
+  },
+  {
+   "at": 1150,
+   "do": "call",
+   "node": "Council",
+   "method": "skip_stage",
+   "args": []
+  },
+  {
+   "at": 1900,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "day"
+  },
+  {
+   "at": 1900,
+   "do": "assert",
+   "key": "DayNightCycle.day",
+   "equals": 2.0
+  },
+  {
+   "at": 1950,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    1.5,
+    0,
+    16
+   ]
+  },
+  {
+   "at": 1950,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    3.14
+   ]
+  },
+  {
+   "at": 2100,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 2100,
+   "do": "assert",
+   "key": "Perf.worst_ms",
+   "lt": 800
+  },
+  {
+   "at": 2100,
+   "do": "assert",
+   "key": "ClueBoard.found",
+   "gt": 0
+  },
+  {
+   "at": 2101,
+   "do": "screenshot",
+   "name": "day2_clues"
+  },
+  {
+   "at": 2105,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10.5,
+    0,
+    -19
+   ]
+  },
+  {
+   "at": 2105,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "yaw",
+    0.2
+   ]
+  },
+  {
+   "at": 2150,
+   "do": "screenshot",
+   "name": "day2_mine_lane"
+  },
+  {
+   "at": 2151,
+   "do": "quit"
+  }
+ ]
+}

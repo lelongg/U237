@@ -28,6 +28,7 @@ var _tween: Tween
 var _phase_preset: LightingPreset
 var _below := false
 var _held: LightingPreset
+var _torches_held_off := false
 
 
 func _ready() -> void:
@@ -67,13 +68,15 @@ func all_presets() -> Array[LightingPreset]:
 	return result
 
 
-func hold(preset: LightingPreset) -> void:
+func hold(preset: LightingPreset, torches := true) -> void:
 	_held = preset
+	_torches_held_off = not torches
 	_apply(preset)
 
 
 func release() -> void:
 	_held = null
+	_torches_held_off = false
 	_apply(_current)
 
 
@@ -170,4 +173,4 @@ func _apply(preset: LightingPreset) -> void:
 			torch.set_level(preset.torch_energy)
 		else:
 			(torch as Light3D).light_energy = preset.torch_energy
-		torch.visible = preset.torch_energy > 0.01
+		torch.visible = preset.torch_energy > 0.01 and not _torches_held_off
