@@ -289,6 +289,7 @@ func dump_state() -> Dictionary:
 		"traces_visible": Carrier.traces_visible,
 		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
 		"local_input": player.get_node("PlayerInput").input_state() if player else {},
+		"local_camera": player.get_node("PlayerInput").camera_state() if player else {},
 	}
 
 

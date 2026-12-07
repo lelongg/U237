@@ -1,6 +1,6 @@
 {
   "name": "net_smooth_move",
-  "description": "Client en temps réel (sans rendu, 60 images/s comme un téléphone) qui rejoint un serveur dédié à travers une latence simulée et se déplace : son personnage doit glisser à vitesse régulière, sans images figées (Match.local_motion, mesuré sur l'horloge réelle). Lancer avec tools/run_net_scenario.sh game/scenarios/net_smooth_move.json --latency 60:20.",
+  "description": "Client en temps réel (sans rendu, 60 images/s comme un téléphone) qui rejoint un serveur dédié à travers une latence simulée et se déplace en diagonale avant-gauche (la caméra le suit) : son personnage doit glisser à vitesse régulière, sans images figées (Match.local_motion, mesuré sur l'horloge réelle). Lancer avec tools/run_net_scenario.sh game/scenarios/net_smooth_move.json --latency 60:20.",
   "realtime": true,
   "steps": [
     {
@@ -24,6 +24,11 @@
       "action": "move_left"
     },
     {
+      "at": 100,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
       "at": 220,
       "do": "dump",
       "name": "01_moved"
@@ -32,6 +37,11 @@
       "at": 220,
       "do": "release",
       "action": "move_left"
+    },
+    {
+      "at": 220,
+      "do": "release",
+      "action": "move_forward"
     },
     {
       "at": 220,

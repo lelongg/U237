@@ -1,0 +1,33 @@
+{
+  "name": "camera_auto_follow",
+  "description": "À lancer avec --touch-ui --fps 30 : joystick poussé en avant-droite, la caméra attend puis se recale derrière la marche ; marche arrière en diagonale sans rotation ; doigt posé sur la caméra suspend le recalage ; réglage « non » le coupe.",
+  "steps": [
+    {"at": 6, "do": "screenshot", "name": "00_start"},
+    {"at": 6, "do": "dump", "name": "00_start"},
+    {"at": 8, "do": "touch", "x": 150, "y": 400, "pressed": true},
+    {"at": 9, "do": "drag", "x": 180, "y": 370, "dx": 30, "dy": -30},
+    {"at": 10, "do": "drag", "x": 210, "y": 340, "dx": 30, "dy": -30},
+    {"at": 25, "do": "assert", "key": "Player.camera.follow_rate", "equals": 0.0},
+    {"at": 25, "do": "screenshot", "name": "01_side_step"},
+    {"at": 25, "do": "dump", "name": "01_side_step"},
+    {"at": 60, "do": "assert", "key": "Player.camera.follow_rate", "lt": -0.4},
+    {"at": 100, "do": "screenshot", "name": "02_following"},
+    {"at": 100, "do": "dump", "name": "02_following"},
+    {"at": 100, "do": "assert", "key": "Player.camera.yaw", "lt": -0.6},
+    {"at": 101, "do": "drag", "x": 210, "y": 460, "dy": 120},
+    {"at": 140, "do": "assert", "key": "Player.camera.follow_rate", "equals": 0.0},
+    {"at": 140, "do": "screenshot", "name": "03_backpedal"},
+    {"at": 140, "do": "dump", "name": "03_backpedal"},
+    {"at": 141, "do": "drag", "x": 210, "y": 340, "dy": -120},
+    {"at": 142, "do": "touch", "index": 1, "x": 700, "y": 270, "pressed": true},
+    {"at": 200, "do": "assert", "key": "Player.camera.follow_rate", "equals": 0.0},
+    {"at": 200, "do": "dump", "name": "04_finger_on_camera"},
+    {"at": 201, "do": "touch", "index": 1, "x": 700, "y": 270, "pressed": false},
+    {"at": 201, "do": "call", "node": "Characters/Player/PlayerInput", "method": "set_follow_level", "args": [0]},
+    {"at": 260, "do": "assert", "key": "Player.camera.follow_rate", "equals": 0.0},
+    {"at": 260, "do": "assert", "key": "Player.camera.follow_level", "equals": 0},
+    {"at": 260, "do": "dump", "name": "05_off"},
+    {"at": 261, "do": "touch", "x": 210, "y": 340, "pressed": false},
+    {"at": 270, "do": "quit"}
+  ]
+}

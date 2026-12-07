@@ -81,14 +81,14 @@
     {
       "at": 155,
       "do": "touch",
-      "x": 490,
+      "x": 632,
       "y": 435,
       "pressed": true
     },
     {
       "at": 157,
       "do": "touch",
-      "x": 490,
+      "x": 632,
       "y": 435,
       "pressed": false
     },
@@ -101,16 +101,36 @@
     {
       "at": 175,
       "do": "touch",
-      "x": 305,
+      "x": 165,
       "y": 435,
       "pressed": true
     },
     {
       "at": 177,
       "do": "touch",
-      "x": 305,
+      "x": 165,
       "y": 435,
       "pressed": false
+    },
+    {
+      "at": 185,
+      "do": "touch",
+      "x": 374,
+      "y": 435,
+      "pressed": true
+    },
+    {
+      "at": 187,
+      "do": "touch",
+      "x": 374,
+      "y": 435,
+      "pressed": false
+    },
+    {
+      "at": 190,
+      "do": "assert",
+      "key": "Player.camera.follow_level",
+      "equals": 3
     },
     {
       "at": 200,
@@ -146,14 +166,14 @@
     {
       "at": 230,
       "do": "touch",
-      "x": 663,
+      "x": 806,
       "y": 435,
       "pressed": true
     },
     {
       "at": 232,
       "do": "touch",
-      "x": 663,
+      "x": 806,
       "y": 435,
       "pressed": false
     },

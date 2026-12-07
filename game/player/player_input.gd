@@ -4,6 +4,10 @@ extends Node3D
 const HEAD_OFFSET := Vector3(0, 0.6, 0)
 const BIG_JUMP := 1.0
 const MOTION_WARMUP := 10
+const LOCAL_GROUP := &"local_camera"
+const PREFS_PATH := "user://settings.cfg"
+const FOLLOW_LEVELS := [["non", 0.0], ["douce", 0.6], ["normale", 1.2], ["rapide", 2.0]]
+const DEFAULT_FOLLOW_LEVEL := 2
 
 @export var key_turn_speed := 2.5
 @export var mouse_sensitivity := 0.005
@@ -13,6 +17,9 @@ const MOTION_WARMUP := 10
 @export var outdoor_distance := 4.0
 @export var indoor_distance := 1.8
 @export var distance_speed := 4.0
+@export var follow_delay := 0.8
+@export var follow_ramp := 0.6
+@export var backpedal_fade := 0.5
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
@@ -21,6 +28,8 @@ var yaw := 0.0
 var pitch := -0.47
 var indoor := false
 var underground := false
+var follow_level := DEFAULT_FOLLOW_LEVEL
+var follow_rate := 0.0
 
 var _camera_touches := {}
 var _screen_history: Array[Vector2] = []
@@ -34,6 +43,9 @@ var _last_usec := 0
 var _last_origin := Vector3.ZERO
 var _speeds: Array[float] = []
 var _areas := {}
+var _since_look := INF
+var _moving_for := 0.0
+var _follow_blend := 0.0
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -47,8 +59,13 @@ func _ready() -> void:
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
+	add_to_group(LOCAL_GROUP)
 	pcam.follow_target = character
 	camera.make_current()
+	if not Harness.is_running():
+		var config := ConfigFile.new()
+		if config.load(PREFS_PATH) == OK:
+			set_follow_level(config.get_value("camera", "follow_level", follow_level))
 
 
 func _process(delta: float) -> void:
@@ -113,6 +130,23 @@ func set_yaw(value: float) -> void:
 	yaw = value
 
 
+func set_follow_level(level: int) -> void:
+	follow_level = clampi(level, 0, FOLLOW_LEVELS.size() - 1)
+
+
+func save_follow_level() -> void:
+	if Harness.is_running():
+		return
+	var config := ConfigFile.new()
+	config.load(PREFS_PATH)
+	config.set_value("camera", "follow_level", follow_level)
+	config.save(PREFS_PATH)
+
+
+func follow_label() -> String:
+	return FOLLOW_LEVELS[follow_level][0]
+
+
 func dump_extra() -> Dictionary:
 	if not is_multiplayer_authority():
 		return {}
@@ -142,9 +176,19 @@ func dump_extra() -> Dictionary:
 			"distance_jump": snappedf(_distance_jump, 0.01),
 			"big_jumps": _big_jumps,
 			"yaw_jump": snappedf(_yaw_jump, 0.001),
+			"follow_level": follow_level,
+			"follow_rate": snappedf(follow_rate, 0.01),
 		},
 		"motion": motion_stats(),
 		"input": input_state(),
+	}
+
+
+func camera_state() -> Dictionary:
+	return {
+		"yaw": snappedf(yaw, 0.01),
+		"follow_level": follow_level,
+		"follow_rate": snappedf(follow_rate, 0.01),
 	}
 
 
@@ -153,6 +197,7 @@ func input_state() -> Dictionary:
 
 
 func _orbit(delta: Vector2) -> void:
+	_hold_follow()
 	yaw -= delta.x
 	pitch = clampf(pitch - delta.y, min_pitch, max_pitch)
 
@@ -208,8 +253,10 @@ func motion_stats() -> Dictionary:
 func _read_input(delta: float) -> void:
 	var turn := Input.get_axis("camera_left", "camera_right")
 	if turn != 0.0:
+		_hold_follow()
 		yaw -= turn * key_turn_speed * delta
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	_follow(input, delta)
 	var view := Basis(Vector3.UP, yaw)
 	direction = view * Vector3(input.x, 0, input.y)
 	gaze = view * Vector3.FORWARD
@@ -219,6 +266,27 @@ func _read_input(delta: float) -> void:
 	working = Input.is_action_pressed("work")
 	if working:
 		direction = Vector3.ZERO
+
+
+func _follow(input: Vector2, delta: float) -> void:
+	_since_look += delta
+	if not _camera_touches.is_empty():
+		_hold_follow()
+	var moving := input != Vector2.ZERO and character.alive and not character.frozen
+	_moving_for = _moving_for + delta if moving else 0.0
+	var waited := minf(_since_look, _moving_for) >= follow_delay
+	var target := 1.0 if moving and waited else 0.0
+	_follow_blend = move_toward(_follow_blend, target, delta / follow_ramp)
+	var local := Basis(Vector3.UP, yaw).inverse() * character.velocity / character.speed
+	var sideways := clampf(local.x, -1.0, 1.0)
+	var forwardness := clampf(1.0 - maxf(local.z, 0.0) / backpedal_fade, 0.0, 1.0)
+	follow_rate = -sideways * forwardness * _follow_blend * FOLLOW_LEVELS[follow_level][1]
+	yaw += follow_rate * delta
+
+
+func _hold_follow() -> void:
+	_since_look = 0.0
+	_follow_blend = 0.0
 
 
 func _act(action: StringName) -> void:
