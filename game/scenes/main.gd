@@ -32,6 +32,7 @@ func _ready() -> void:
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
+	game_match.watch_shown.connect(hud.show_watch)
 	council.finished.connect(_on_council_finished)
 	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
 	council_panel.vote_requested.connect(_on_vote_requested)
@@ -118,6 +119,7 @@ func _receive_hud(state: Dictionary) -> void:
 
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
+	get_tree().call_group(NightGate.GROUP, "set_night", phase == DayNightCycle.Phase.NIGHT)
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)
