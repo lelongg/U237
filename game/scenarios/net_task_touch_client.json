@@ -1,0 +1,22 @@
+{
+  "name": "net_task_touch_client",
+  "description": "Client tactile en ligne (avec net_task_touch_server.json, --touch-ui) : maintient Travailler jusqu'au bout de sa tâche, le bouton disparaît sous son doigt, puis il repart au joystick.",
+  "steps": [
+    {"at": 1, "do": "wait_until", "key": "Network.connected", "equals": true, "timeout_s": 60},
+    {"at": 2, "do": "wait_until", "key": "Hud.work_button", "equals": true, "timeout_s": 120},
+    {"at": 3, "do": "touch", "x": 845, "y": 470, "pressed": true},
+    {"at": 13, "do": "assert", "key": "Match.local_input.working", "equals": true},
+    {"at": 13, "do": "screenshot", "name": "01_working"},
+    {"at": 14, "do": "wait_until", "key": "Hud.work_button", "equals": false, "timeout_s": 30},
+    {"at": 15, "do": "touch", "x": 845, "y": 470, "pressed": false},
+    {"at": 20, "do": "dump", "name": "02_task_done"},
+    {"at": 20, "do": "assert", "key": "Match.local_input.working", "equals": false},
+    {"at": 21, "do": "touch", "index": 1, "x": 150, "y": 400, "pressed": true},
+    {"at": 22, "do": "drag", "index": 1, "x": 150, "y": 340, "dy": -60},
+    {"at": 40, "do": "screenshot", "name": "03_walking_away"},
+    {"at": 40, "do": "dump", "name": "03_walking_away"},
+    {"at": 40, "do": "assert", "key": "Match.local_input.move", "gt": 0.5},
+    {"at": 41, "do": "touch", "index": 1, "x": 150, "y": 340, "pressed": false},
+    {"at": 45, "do": "quit"}
+  ]
+}

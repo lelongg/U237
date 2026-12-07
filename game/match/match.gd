@@ -288,6 +288,7 @@ func dump_state() -> Dictionary:
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
 		"traces_visible": Carrier.traces_visible,
 		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
+		"local_input": player.get_node("PlayerInput").input_state() if player else {},
 	}
 
 
