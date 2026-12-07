@@ -1,6 +1,6 @@
 {
  "name": "cast_gallery",
- "description": "Personnages jouables (squelette et animations Quaternius UAL) : face, dos, gros plan, marche, course et mort, jour et nuit.",
+ "description": "Personnages jouables (squelette et animations Quaternius UAL) : face, dos, gros plan, marche, course et mort, jour et nuit. Galop du Rongeur vu de profil.",
  "scene": "res://gallery/asset_gallery.tscn",
  "steps": [
   {
@@ -157,6 +157,112 @@
   },
   {
    "at": 120,
+   "do": "call",
+   "node": ".",
+   "method": "pose_rongeur",
+   "args": [
+    "run",
+    0.0
+   ]
+  },
+  {
+   "at": 120,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur_side"
+   ]
+  },
+  {
+   "at": 128,
+   "do": "screenshot",
+   "name": "rongeur_run_0"
+  },
+  {
+   "at": 132,
+   "do": "call",
+   "node": ".",
+   "method": "pose_rongeur",
+   "args": [
+    "run",
+    0.1
+   ]
+  },
+  {
+   "at": 132,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur_side"
+   ]
+  },
+  {
+   "at": 140,
+   "do": "screenshot",
+   "name": "rongeur_run_1"
+  },
+  {
+   "at": 144,
+   "do": "call",
+   "node": ".",
+   "method": "pose_rongeur",
+   "args": [
+    "run",
+    0.2
+   ]
+  },
+  {
+   "at": 144,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur_side"
+   ]
+  },
+  {
+   "at": 152,
+   "do": "screenshot",
+   "name": "rongeur_run_2"
+  },
+  {
+   "at": 156,
+   "do": "call",
+   "node": ".",
+   "method": "pose_rongeur",
+   "args": [
+    "run",
+    0.3
+   ]
+  },
+  {
+   "at": 156,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "rongeur_side"
+   ]
+  },
+  {
+   "at": 164,
+   "do": "screenshot",
+   "name": "rongeur_run_3"
+  },
+  {
+   "at": 168,
+   "do": "assert",
+   "key": "AssetGallery.rongeur_animation",
+   "equals": "run"
+  },
+  {
+   "at": 170,
    "do": "quit"
   }
  ]

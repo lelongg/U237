@@ -12,6 +12,12 @@ OUT = Path(ARGS[1] if len(ARGS) > 1 else "game/assets")
 BAKE_SIZE = 1024
 BODY_TRIS = 9000
 FPS = 30
+RUN_FRAMES = 12
+RUN_SPEED = 6.5
+RUN_DUTY = 0.38
+RUN_PHASES = {"hand.L": 0.0, "hand.R": 0.12, "foot.L": 0.5, "foot.R": 0.62}
+RUN_LIFT = {"hand": 0.2, "foot": 0.24}
+RUN_CENTER = {"hand": -0.2, "foot": 0.0}
 
 BONES = {
     "hips": ((0, -0.50, 1.05), (0, -0.22, 1.32), None),
@@ -218,6 +224,61 @@ def mirrored(base, phase_l, phase_r):
     return out
 
 
+def run_cycle(rig, action):
+    action("run", RUN_FRAMES + 1, [])
+    period = RUN_FRAMES / FPS
+    stance = RUN_SPEED * RUN_DUTY * period
+    targets = {}
+    for limb, phase in RUN_PHASES.items():
+        name, side = limb.split(".")
+        bone = rig.pose.bones[("forearm." if name == "hand" else "shin.") + side]
+        empty = bpy.data.objects.new("ik_" + limb, None)
+        bpy.context.collection.objects.link(empty)
+        rest = rig.matrix_world @ bone.bone.tail_local
+        ik = bone.constraints.new("IK")
+        ik.target = empty
+        ik.chain_count = 2
+        targets[limb] = (empty, rest + Vector((0, RUN_CENTER[name], 0)), phase, RUN_LIFT[name])
+    hips = rig.pose.bones["hips"]
+    for frame in range(1, RUN_FRAMES + 2):
+        t = (frame - 1) / RUN_FRAMES
+        for empty, rest, phase, lift in targets.values():
+            u = (t - phase) % 1.0
+            if u < RUN_DUTY:
+                y = stance / 2 - stance * u / RUN_DUTY
+                z = 0.0
+            else:
+                w = (u - RUN_DUTY) / (1.0 - RUN_DUTY)
+                y = -stance / 2 + stance * (0.5 - 0.5 * math.cos(math.pi * w))
+                z = lift * math.sin(math.pi * w)
+            empty.location = rest + Vector((0, y, z))
+            empty.keyframe_insert("location", frame=frame)
+        wave = math.cos(math.tau * t)
+        hips.rotation_mode = "XYZ"
+        hips.location = (0, 0.04 * wave, 0)
+        hips.keyframe_insert("location", frame=frame)
+        for name, amp in (("spine", 7), ("chest", 5), ("head", -9)):
+            pb = rig.pose.bones[name]
+            pb.rotation_mode = "XYZ"
+            pb.rotation_euler = (math.radians(amp * math.sin(math.tau * t)), 0, 0)
+            pb.keyframe_insert("rotation_euler", frame=frame)
+    select_only([rig])
+    bpy.ops.object.mode_set(mode="POSE")
+    bpy.ops.pose.select_all(action="SELECT")
+    bpy.ops.nla.bake(
+        frame_start=1,
+        frame_end=RUN_FRAMES + 1,
+        only_selected=True,
+        visual_keying=True,
+        clear_constraints=True,
+        use_current_action=True,
+        bake_types={"POSE"},
+    )
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for empty, _, _, _ in targets.values():
+        bpy.data.objects.remove(empty)
+
+
 def animate(rig):
     rig.animation_data_create()
     actions = {}
@@ -234,19 +295,7 @@ def animate(rig):
     breath = [(1, {"chest": (0, 0, 0), "neck": (0, 0, 0)}, 0.0), (31, {"chest": (-3, 0, 0), "neck": (4, 0, 3)}, 0.01), (61, {"chest": (0, 0, 0), "neck": (0, 0, 0)}, 0.0)]
     action("idle", 61, breath)
 
-    run = []
-    for i, f in enumerate((1, 6, 11, 16, 21)):
-        s = 1 if i % 2 == 0 else -1
-        if i == 4:
-            s = 1
-        arms_l = {"upper_arm": (30 * s, 0, 0), "forearm": (-20 * s, 0, 0)}
-        arms_r = {"upper_arm": (30 * s, 0, 0), "forearm": (-20 * s, 0, 0)}
-        legs_l = {"thigh": (-35 * s, 0, 0), "shin": (25 * s, 0, 0)}
-        legs_r = {"thigh": (-35 * s, 0, 0), "shin": (25 * s, 0, 0)}
-        base = {"spine": (8 * s, 0, 0), "chest": (6 * s, 0, 0), "head": (-6 * s, 0, 0)}
-        rots = mirrored(base, {**arms_l, **legs_l}, {**arms_r, **legs_r})
-        run.append((f, rots, 0.04 * s))
-    action("run", 21, run)
+    run_cycle(rig, action)
 
     attack = [
         (1, {}, 0.0),

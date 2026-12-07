@@ -13,7 +13,10 @@
   `out/rongeur/rongeur_high.blend` et en fait un rendu Cycles ; puis
   `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit à ~12 k triangles,
   cuit couleur et normales en 1024², pose le squelette (poids automatiques par un proxy étanche) et les animations
-  `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Les deux étapes prennent une dizaine de minutes sans GPU,
+  `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Le galop (`run`) est posé par IK : des cibles de mains et de pieds
+  restent au sol pendant l'appui et reculent à `RUN_SPEED` (6,5 m/s, la vitesse du monstre), puis la pose est cuite en FK
+  (`nla.bake`). `MonsterVisual` règle la vitesse de lecture sur la vitesse mesurée, donc les appuis ne glissent pas.
+  Aucune bibliothèque libre n'a de course à quatre pattes en appui sur les poings (UAL 2 n'a qu'une marche de zombie). Les deux étapes prennent une dizaine de minutes sans GPU,
   elles ne sont pas dans `make_assets.py`.
 - Les bâtiments de la ville (`tools/blender/buildings.py`, lancé par `make_assets.py`) sont un kit modulaire :
   cinq maisons à colombages `env_house_a..e` (3,4 × 10 m, façade et porte vers +Y Blender, donc -Z Godot),
