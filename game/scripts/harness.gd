@@ -188,6 +188,7 @@ func _finish() -> void:
 
 
 func _stop_audio() -> void:
+	get_tree().paused = true
 	for type in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
 		for player in get_tree().root.find_children("*", type, true, false):
 			player.stop()
