@@ -48,6 +48,15 @@ const CARRIER_INTRO := (
 	"Vous portez aussi la Mue, ce rôle est votre couverture. "
 	+ "La nuit, cachez-vous pour muer (F)."
 )
+const VILLAGER_POWER := "Aucun pouvoir : vos yeux et votre langue suffisent."
+const CARRIER_POWER := "La nuit, hors de vue, muez (F) et attaquez (E). Redevenez humain à l'aube."
+const TEAM_TITLES := {Roster.Team.VILLAGE: "Village", Roster.Team.MUE: "Mue"}
+const TEAM_GOALS := {
+	Roster.Team.VILLAGE:
+	"Tenez jusqu'à l'aube de la dernière nuit, ou brûlez le porteur de la Mue au conseil.",
+	Roster.Team.MUE:
+	"Dévorez les survivants jusqu'à être aussi nombreux qu'eux, sans être démasqué.",
+}
 const PALETTE := [
 	Color(0.9, 0.3, 0.2),
 	Color(0.25, 0.45, 0.85),
@@ -196,6 +205,24 @@ func living_characters() -> Array[Character]:
 
 func is_player_carrier() -> bool:
 	return carrier != null and carrier.character == player
+
+
+func role_card(character: Character) -> Dictionary:
+	var role := character.get_node_or_null("Role") as Role
+	if role == null:
+		return {}
+	var team := Roster.Team.VILLAGE
+	var power: String = ROLES.get(role.role_id, {}).get("intro", VILLAGER_POWER)
+	if carrier and carrier.character == character:
+		team = Roster.Team.MUE
+		power = CARRIER_POWER
+	return {
+		"title": role.title,
+		"team": TEAM_TITLES[team],
+		"mue": team == Roster.Team.MUE,
+		"power": power,
+		"goal": TEAM_GOALS[team],
+	}
 
 
 func dump_state() -> Dictionary:
