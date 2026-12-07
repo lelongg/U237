@@ -1,6 +1,6 @@
 {
   "name": "day_tasks",
-  "description": "Le jour, le joueur fait une tâche à maintenir (poste du Chasseur, le Mineur ayant un mini-jeu) (maintenir T près du poste), puis sa tâche à deux : seul il n'avance pas, avec son binôme bot la tâche se termine. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
+  "description": "Le jour, le joueur fait la tâche de son rôle (mini-jeu « Huiler la cloche » du Sonneur), puis sa tâche à deux (« Fendre le bois ») : seul au poste, ses coups ne comptent pas ; dès qu'un autre personnage le rejoint (aucun binôme désigné), la tâche avance. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
   "steps": [
     {
       "at": 10,
@@ -8,20 +8,30 @@
       "name": "00_dealt"
     },
     {
-      "at": 15,
+      "at": 11,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "bellringer"
+      ]
+    },
+    {
+      "at": 12,
       "do": "call",
       "node": "TaskBoard",
       "method": "assign_tasks",
       "args": [
         "Player",
         [
-          "hunter",
-          "cart"
+          "bellringer",
+          "woodpile"
         ]
       ]
     },
     {
-      "at": 20,
+      "at": 13,
       "do": "call",
       "node": "TaskBoard",
       "method": "move_to_task",
@@ -32,33 +42,97 @@
     },
     {
       "at": 30,
-      "do": "press",
-      "action": "work"
+      "do": "call",
+      "node": "Hud/HintPanel",
+      "method": "hide"
     },
     {
-      "at": 200,
-      "do": "screenshot",
-      "name": "01_working_solo"
+      "at": 40,
+      "do": "call",
+      "node": "Hud",
+      "method": "open_minigame"
     },
     {
-      "at": 200,
+      "at": 45,
       "do": "assert",
-      "key": "Hud.work_button",
-      "equals": true
+      "key": "TaskMinigame.station",
+      "equals": "bellringer"
     },
     {
-      "at": 420,
-      "do": "release",
-      "action": "work"
+      "at": 88,
+      "do": "touch",
+      "x": 480,
+      "y": 300,
+      "pressed": true
     },
     {
-      "at": 425,
+      "at": 90,
+      "do": "touch",
+      "x": 480,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 136,
+      "do": "touch",
+      "x": 480,
+      "y": 300,
+      "pressed": true
+    },
+    {
+      "at": 138,
+      "do": "touch",
+      "x": 480,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 184,
+      "do": "touch",
+      "x": 480,
+      "y": 300,
+      "pressed": true
+    },
+    {
+      "at": 186,
+      "do": "touch",
+      "x": 480,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 232,
+      "do": "touch",
+      "x": 480,
+      "y": 300,
+      "pressed": true
+    },
+    {
+      "at": 234,
+      "do": "touch",
+      "x": 480,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 280,
+      "do": "screenshot",
+      "name": "01_bell_done"
+    },
+    {
+      "at": 280,
       "do": "assert",
       "key": "TaskBoard.Player.done",
       "equals": 1
     },
     {
-      "at": 430,
+      "at": 280,
+      "do": "assert",
+      "key": "TaskBoard.Player.charged",
+      "equals": false
+    },
+    {
+      "at": 290,
       "do": "call",
       "node": "TaskBoard",
       "method": "move_to_task",
@@ -68,23 +142,52 @@
       ]
     },
     {
-      "at": 440,
-      "do": "press",
-      "action": "work"
+      "at": 310,
+      "do": "call",
+      "node": "Hud",
+      "method": "open_minigame"
     },
     {
-      "at": 560,
+      "at": 315,
+      "do": "assert",
+      "key": "TaskMinigame.station",
+      "equals": "woodpile"
+    },
+    {
+      "at": 316,
       "do": "screenshot",
-      "name": "02_alone_at_shared"
+      "name": "02_shared_alone"
     },
     {
-      "at": 560,
+      "at": 320,
+      "do": "touch",
+      "x": 480,
+      "y": 180,
+      "pressed": true
+    },
+    {
+      "at": 322,
+      "do": "drag",
+      "x": 482,
+      "y": 420,
+      "dx": 2,
+      "dy": 240
+    },
+    {
+      "at": 323,
+      "do": "touch",
+      "x": 482,
+      "y": 420,
+      "pressed": false
+    },
+    {
+      "at": 330,
       "do": "assert",
       "key": "TaskBoard.Player.done",
       "equals": 1
     },
     {
-      "at": 565,
+      "at": 340,
       "do": "call",
       "node": "TaskBoard",
       "method": "move_to_task",
@@ -95,39 +198,123 @@
       ]
     },
     {
-      "at": 700,
+      "at": 360,
+      "do": "assert",
+      "key": "TaskMinigame.alone",
+      "equals": false
+    },
+    {
+      "at": 370,
+      "do": "touch",
+      "x": 480,
+      "y": 180,
+      "pressed": true
+    },
+    {
+      "at": 372,
+      "do": "drag",
+      "x": 482,
+      "y": 420,
+      "dx": 2,
+      "dy": 240
+    },
+    {
+      "at": 373,
+      "do": "touch",
+      "x": 482,
+      "y": 420,
+      "pressed": false
+    },
+    {
+      "at": 395,
+      "do": "touch",
+      "x": 480,
+      "y": 180,
+      "pressed": true
+    },
+    {
+      "at": 397,
+      "do": "drag",
+      "x": 482,
+      "y": 420,
+      "dx": 2,
+      "dy": 240
+    },
+    {
+      "at": 398,
+      "do": "touch",
+      "x": 482,
+      "y": 420,
+      "pressed": false
+    },
+    {
+      "at": 420,
+      "do": "touch",
+      "x": 480,
+      "y": 180,
+      "pressed": true
+    },
+    {
+      "at": 422,
+      "do": "drag",
+      "x": 482,
+      "y": 420,
+      "dx": 2,
+      "dy": 240
+    },
+    {
+      "at": 423,
+      "do": "touch",
+      "x": 482,
+      "y": 420,
+      "pressed": false
+    },
+    {
+      "at": 445,
+      "do": "touch",
+      "x": 480,
+      "y": 180,
+      "pressed": true
+    },
+    {
+      "at": 447,
+      "do": "drag",
+      "x": 482,
+      "y": 420,
+      "dx": 2,
+      "dy": 240
+    },
+    {
+      "at": 448,
+      "do": "touch",
+      "x": 482,
+      "y": 420,
+      "pressed": false
+    },
+    {
+      "at": 510,
       "do": "screenshot",
-      "name": "03_working_together"
+      "name": "03_charged"
     },
     {
-      "at": 950,
-      "do": "release",
-      "action": "work"
-    },
-    {
-      "at": 955,
-      "do": "screenshot",
-      "name": "04_charged"
-    },
-    {
-      "at": 955,
+      "at": 510,
       "do": "dump",
-      "name": "05_done"
+      "name": "04_done"
     },
     {
-      "at": 955,
+      "at": 510,
       "do": "assert",
       "key": "TaskBoard.Player.done",
       "equals": 2
     },
     {
-      "at": 955,
+      "at": 510,
       "do": "assert",
       "key": "TaskBoard.Player.charged",
       "equals": true
     },
     {
-      "at": 960,
+      "at": 515,
       "do": "quit"
     }
   ]

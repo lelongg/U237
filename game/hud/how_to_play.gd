@@ -6,8 +6,9 @@ const PAGES := [
 		"title": "Le jour",
 		"text":
 		(
-			"On travaille et on enquête. Faites vos deux tâches (maintenez Travailler près du poste) "
-			+ "pour charger votre pouvoir de nuit. Approchez-vous des traces pour trouver des indices : "
+			"On travaille et on enquête. Faites vos deux tâches (touchez Travailler près du "
+			+ "poste ; la tâche à deux se fait avec qui vient au poste) pour charger votre "
+			+ "pouvoir de nuit. Approchez-vous des traces pour trouver des indices : "
 			+ "ils disent où et quand, jamais qui."
 		),
 	},
