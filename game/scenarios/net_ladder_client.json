@@ -1,0 +1,145 @@
+{
+  "name": "net_ladder_client",
+  "description": "En ligne (personnage prédit, recalé par le serveur) : le client, placé par le serveur en haut du puits du quai, descend l'échelle en avançant, joue l'animation d'échelle, sort dans le tunnel, puis remonte en reculant et ressort sur le quai sans rester coincé. Lancer avec tools/run_net_scenario.sh game/scenarios/net_ladder_client.json --server-scenario game/scenarios/net_ladder_server.json --fps 10 --renderer gl_compatibility.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.local.position.2",
+      "lt": -2.5,
+      "timeout_s": 60
+    },
+    {
+      "at": 12,
+      "do": "screenshot",
+      "name": "00_haut"
+    },
+    {
+      "at": 13,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 14,
+      "do": "wait_until",
+      "key": "Match.local.ladder",
+      "equals": true,
+      "timeout_s": 20
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "01_descente"
+    },
+    {
+      "at": 20,
+      "do": "dump",
+      "name": "01_descente"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Match.local.animation",
+      "equals": "ladder/Climb"
+    },
+    {
+      "at": 21,
+      "do": "wait_until",
+      "key": "Match.local.position.1",
+      "lt": -1.8,
+      "timeout_s": 20
+    },
+    {
+      "at": 22,
+      "do": "wait_until",
+      "key": "Match.local.ladder",
+      "equals": false,
+      "timeout_s": 20
+    },
+    {
+      "at": 23,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 30,
+      "do": "screenshot",
+      "name": "02_fond"
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": true
+    },
+    {
+      "at": 31,
+      "do": "press",
+      "action": "move_back"
+    },
+    {
+      "at": 32,
+      "do": "wait_until",
+      "key": "Match.local.ladder",
+      "equals": true,
+      "timeout_s": 20
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "03_montee"
+    },
+    {
+      "at": 41,
+      "do": "wait_until",
+      "key": "Match.local.position.1",
+      "gt": 0.5,
+      "timeout_s": 20
+    },
+    {
+      "at": 42,
+      "do": "wait_until",
+      "key": "Match.local.ladder",
+      "equals": false,
+      "timeout_s": 20
+    },
+    {
+      "at": 43,
+      "do": "release",
+      "action": "move_back"
+    },
+    {
+      "at": 50,
+      "do": "screenshot",
+      "name": "04_sortie"
+    },
+    {
+      "at": 50,
+      "do": "dump",
+      "name": "04_sortie"
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "Match.local.position.1",
+      "gt": 0.5
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": false
+    },
+    {
+      "at": 55,
+      "do": "quit"
+    }
+  ]
+}

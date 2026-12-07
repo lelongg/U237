@@ -37,6 +37,7 @@ var indoor := false
 var underground := false
 var lookout := false
 var stairwell := false
+var shaft := false
 var follow_level := DEFAULT_FOLLOW_LEVEL
 var follow_rate := 0.0
 var follow_gap := 0.0
@@ -64,6 +65,7 @@ var _latched_stairwell := false
 @onready var pcam: PhantomCamera3D = $PlayerCamera
 @onready var stair_pcam: PhantomCamera3D = $StairwellCamera
 @onready var lookout_pcam: PhantomCamera3D = $LookoutCamera
+@onready var shaft_pcam: PhantomCamera3D = $ShaftCamera
 @onready var camera: Camera3D = $Camera3D
 
 
@@ -72,6 +74,7 @@ func _ready() -> void:
 		pcam.queue_free()
 		stair_pcam.queue_free()
 		lookout_pcam.queue_free()
+		shaft_pcam.queue_free()
 		camera.queue_free()
 		set_process(false)
 		set_process_unhandled_input(false)
@@ -81,6 +84,7 @@ func _ready() -> void:
 	($StairwellRail as Path3D).curve = BelfryStairwell.rail()
 	stair_pcam.follow_target = character
 	stair_pcam.look_at_target = character
+	shaft_pcam.look_at_target = character
 	camera.make_current()
 	if not Harness.is_running():
 		var config := ConfigFile.new()
@@ -91,10 +95,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_set_lookout(BelfryTop.contains(character.global_position))
 	_set_stairwell(not lookout and BelfryStairwell.contains(character.global_position))
+	_set_shaft(Ladder.viewing(character))
 	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
 	var distance := indoor_distance if indoor else outdoor_distance
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
-	character.set_first_person(pcam.spring_length < body_hide_distance)
+	character.set_first_person(not shaft and pcam.spring_length < body_hide_distance)
+	character.hide_label = shaft or underground
 	if lookout:
 		_place_lookout()
 	_measure_smoothness()
@@ -121,6 +127,15 @@ func _set_stairwell(value: bool) -> void:
 		return
 	stairwell = value
 	stair_pcam.priority = pcam.priority + 1 if value else 0
+
+
+func _set_shaft(ladder: Ladder) -> void:
+	if ladder:
+		shaft_pcam.global_position = ladder.view_position(character.feet_position())
+	if (ladder != null) == shaft:
+		return
+	shaft = ladder != null
+	shaft_pcam.priority = pcam.priority + 1 if shaft else 0
 
 
 func set_area(area: Node, inside: bool, is_underground: bool) -> void:
@@ -214,6 +229,7 @@ func dump_extra() -> Dictionary:
 			"underground": underground,
 			"lookout": lookout,
 			"stairwell": stairwell,
+			"shaft": shaft,
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
 			"inside_geometry": not inside.is_empty(),
