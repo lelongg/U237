@@ -99,7 +99,7 @@ columns = 3
 
 [node name="RoleIntro" type="Label" parent="LobbyPanel/Backdrop/Box/Columns/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(436, 66)
+custom_minimum_size = Vector2(436, 88)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
 theme_override_font_sizes/font_size = 16

@@ -97,7 +97,7 @@ func _refresh_roles(lobby: Lobby, me: Dictionary, waiting: bool) -> void:
 	if mine == Lobby.RANDOM_ROLE:
 		role_intro.text = RANDOM_INTRO
 	else:
-		role_intro.text = Match.ROLES.get(mine, {}).get("intro", Match.VILLAGER_POWER)
+		role_intro.text = Match.power_text(mine)
 
 
 func _role_title(role_id: String) -> String:
