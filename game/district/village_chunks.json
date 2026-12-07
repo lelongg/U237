@@ -1,17 +1,122 @@
 [
- "res://assets/env_village_0.gltf",
- "res://assets/env_village_1.gltf",
- "res://assets/env_village_2.gltf",
- "res://assets/env_village_3.gltf",
- "res://assets/env_village_4.gltf",
- "res://assets/env_village_5.gltf",
- "res://assets/env_village_6.gltf",
- "res://assets/env_village_7.gltf",
- "res://assets/env_village_8.gltf",
- "res://assets/env_village_9.gltf",
- "res://assets/env_village_10.gltf",
- "res://assets/env_village_11.gltf",
- "res://assets/env_village_12.gltf",
- "res://assets/env_village_13.gltf",
- "res://assets/env_village_14.gltf"
+ {
+  "near": "res://assets/env_village_0.gltf",
+  "far": "res://assets/env_village_0_far.gltf",
+  "origin": [
+   -30.0,
+   -10.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_1.gltf",
+  "far": "res://assets/env_village_1_far.gltf",
+  "origin": [
+   -30.0,
+   10.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_2.gltf",
+  "far": "res://assets/env_village_2_far.gltf",
+  "origin": [
+   -30.0,
+   30.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_3.gltf",
+  "far": "res://assets/env_village_3_far.gltf",
+  "origin": [
+   -10.0,
+   -30.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_4.gltf",
+  "far": "res://assets/env_village_4_far.gltf",
+  "origin": [
+   -10.0,
+   -10.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_5.gltf",
+  "far": "res://assets/env_village_5_far.gltf",
+  "origin": [
+   -10.0,
+   10.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_6.gltf",
+  "far": "res://assets/env_village_6_far.gltf",
+  "origin": [
+   -10.0,
+   30.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_7.gltf",
+  "far": "res://assets/env_village_7_far.gltf",
+  "origin": [
+   10.0,
+   -30.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_8.gltf",
+  "far": "res://assets/env_village_8_far.gltf",
+  "origin": [
+   10.0,
+   -10.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_9.gltf",
+  "far": "res://assets/env_village_9_far.gltf",
+  "origin": [
+   10.0,
+   10.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_10.gltf",
+  "far": "res://assets/env_village_10_far.gltf",
+  "origin": [
+   10.0,
+   30.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_11.gltf",
+  "far": "res://assets/env_village_11_far.gltf",
+  "origin": [
+   30.0,
+   -30.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_12.gltf",
+  "far": "res://assets/env_village_12_far.gltf",
+  "origin": [
+   30.0,
+   -10.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_13.gltf",
+  "far": "res://assets/env_village_13_far.gltf",
+  "origin": [
+   30.0,
+   10.0
+  ]
+ },
+ {
+  "near": "res://assets/env_village_14.gltf",
+  "far": "res://assets/env_village_14_far.gltf",
+  "origin": [
+   30.0,
+   30.0
+  ]
+ }
 ]

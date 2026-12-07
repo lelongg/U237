@@ -2,7 +2,7 @@ extends Node3D
 
 const STYLE: LookdevStyle = preload("res://art_direction/styles/gravure.tres")
 const REFERENCE := preload("res://assets/char_survivor_hooded.glb")
-const RONGEUR := preload("res://assets/char_rongeur.glb")
+const RONGEUR := preload("res://assets/char_rongeur.gltf")
 const PROPS := [
 	["prop_barrel", Vector3(-6.4, 0, 0.6)],
 	["prop_crate", Vector3(-5.0, 0, 0.8)],
@@ -141,6 +141,21 @@ func show_view(lighting: String, shot: String) -> void:
 	_camera.look_at(framing[1])
 
 
+func show_member(
+	lighting: String, title: String, angle_degrees: float, distance: float, lift := NAN
+) -> void:
+	show_view(lighting, "cast")
+	var member: HumanVisual = _cast[CAST.find(title)]
+	if is_nan(lift):
+		lift = 0.0 if distance > 2.5 else 0.55
+	var target := member.global_position + Vector3(0.0, lift, 0.0)
+	var angle := deg_to_rad(angle_degrees)
+	_camera.fov = 35.0
+	_camera.position = target + Vector3(sin(angle), 0.12, cos(angle)) * distance
+	_camera.look_at(target)
+	_view = "%s_%s_%d" % [lighting, title, int(angle_degrees)]
+
+
 func pose_cast(animation: String, at_seconds: float) -> void:
 	cast_animation = animation
 	for member in _cast:
@@ -148,6 +163,19 @@ func pose_cast(animation: String, at_seconds: float) -> void:
 		player.play(animation)
 		player.seek(at_seconds, true)
 		player.pause()
+
+
+func solo(title: String) -> void:
+	for member in _cast:
+		member.visible = member.model_title == title
+
+
+func play_cast(animation: String) -> void:
+	cast_animation = animation
+	for member in _cast:
+		member.reset_clearance()
+		var player: AnimationPlayer = member.model.find_child("AnimationPlayer", true, false)
+		player.play(animation)
 
 
 func pose_rongeur(animation: String, at_seconds: float) -> void:
@@ -166,5 +194,32 @@ func dump_state() -> Dictionary:
 		"props": _instanced,
 		"cast": _cast.map(func(m: HumanVisual) -> String: return m.model_title),
 		"cast_animation": cast_animation,
+		"clearance": _clearance(),
 		"rongeur_animation": rongeur_animation,
+		"detailed":
+		_cast.filter(_has_detail).map(func(m: HumanVisual) -> String: return m.model_title),
+		"detail": _detail_by_title(),
 	}
+
+
+func _clearance() -> float:
+	var best := 1.0
+	for member in _cast:
+		best = minf(best, member.spring_clearance())
+	return snappedf(best, 0.001)
+
+
+func _detail_by_title() -> Dictionary:
+	var out := {}
+	for member in _cast:
+		out[member.model_title] = _has_detail(member)
+	return out
+
+
+func _has_detail(member: HumanVisual) -> bool:
+	for mesh: MeshInstance3D in member.model.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(i) as ShaderMaterial
+			if material and material.get_shader_parameter("detail_mask"):
+				return true
+	return false

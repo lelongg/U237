@@ -1,0 +1,227 @@
+{
+ "name": "hero_chasseur",
+ "description": "Chasseur modernisé (corps Quaternius UBC, vêtements cuits en atlas) : face, 3/4, dos, visage, jour et nuit, et en marche.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    0,
+    4.6
+   ]
+  },
+  {
+   "at": 16,
+   "do": "screenshot",
+   "name": "day_chasseur_front"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 26,
+   "do": "screenshot",
+   "name": "day_chasseur_q34"
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    180,
+    4.6
+   ]
+  },
+  {
+   "at": 36,
+   "do": "screenshot",
+   "name": "day_chasseur_back"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    25,
+    1.5
+   ]
+  },
+  {
+   "at": 46,
+   "do": "screenshot",
+   "name": "day_chasseur_face"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Chasseur",
+    0,
+    4.6
+   ]
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "night_chasseur_front"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Chasseur",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 66,
+   "do": "screenshot",
+   "name": "night_chasseur_q34"
+  },
+  {
+   "at": 70,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Chasseur",
+    180,
+    4.6
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "night_chasseur_back"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Chasseur",
+    25,
+    1.5
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "night_chasseur_face"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Walk",
+    0.4
+   ]
+  },
+  {
+   "at": 92,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    40,
+    4.6
+   ]
+  },
+  {
+   "at": 98,
+   "do": "screenshot",
+   "name": "day_chasseur_walk"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    15,
+    1.1,
+    0.2
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "day_chasseur_hands"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Chasseur",
+    150,
+    1.0,
+    0.3
+   ]
+  },
+  {
+   "at": 116,
+   "do": "screenshot",
+   "name": "day_chasseur_cloth"
+  },
+  {
+   "at": 120,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 120,
+   "do": "assert",
+   "key": "AssetGallery.cast_animation",
+   "equals": "Walk"
+  },
+  {
+   "at": 120,
+   "do": "assert",
+   "key": "AssetGallery.detail.Chasseur",
+   "equals": true
+  },
+  {
+   "at": 122,
+   "do": "quit"
+  }
+ ]
+}

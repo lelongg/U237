@@ -8,16 +8,28 @@
   Textures sources : Poly Haven CC0, 512 px, dans `tools/blender/textures/polyhaven/` (licence à côté).
   Ne jamais modifier les pixels d'une image dans Blender (ses JPEG réencodés ne se chargent pas dans Godot) :
   la teinte et la crasse passent par la couleur de sommet.
-- Le Rongeur se fait en deux temps : `python3 tools/blender/rongeur.py -- out/rongeur` sculpte la version haute
-  définition (blockout d'ellipsoïdes, remaillage voxel, détails par déplacement, lambeaux), la met en cache dans
-  `out/rongeur/rongeur_high.blend` et en fait un rendu Cycles ; puis
-  `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit à ~12 k triangles,
-  cuit couleur et normales en 1024², pose le squelette (poids automatiques par un proxy étanche) et les animations
-  `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Le galop (`run`) est posé par IK : des cibles de mains et de pieds
-  restent au sol pendant l'appui et reculent à `RUN_SPEED` (6,5 m/s, la vitesse du monstre), puis la pose est cuite en FK
-  (`nla.bake`). `MonsterVisual` règle la vitesse de lecture sur la vitesse mesurée, donc les appuis ne glissent pas.
-  Aucune bibliothèque libre n'a de course à quatre pattes en appui sur les poings (UAL 2 n'a qu'une marche de zombie). Les deux étapes prennent une dizaine de minutes sans GPU,
-  elles ne sont pas dans `make_assets.py`.
+- Le Rongeur se fait en deux temps. `python3 tools/blender/rongeur.py -- out/rongeur` sculpte la version haute
+  définition (~1,2 M faces) : l'anatomie est un champ de distance signé (`rongeur_sdf.py`, numpy) où chaque muscle,
+  os, côte, vertèbre, doigt et partie du crâne est une primitive (ellipsoïde, cône arrondi) fondue aux autres par union
+  lisse, puis maillée par marching cubes (scikit-image). Viennent ensuite les veines et le grain par déplacement, les
+  plaques de peau qui pèlent en écailles sur le dos et l'extérieur des bras (graines réparties sur la surface, chaque
+  plaque se soulève vers le bas et l'arrière), dents et griffes courbes, yeux, lambeaux pendants, et un matériau de
+  peau procédural (marbrures, craquelures, crinière, mauve aux extrémités, bouche humide). Cache
+  `out/rongeur/rongeur_high.blend`, rendus Cycles nommés dans `SHOTS` (`rongeur.py -- out/rongeur front,side,back,head`).
+  Puis `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit le corps à ~10,5 k
+  triangles (~14 k avec dents, griffes, yeux et lambeaux, un seul matériau), cuit couleur (AO multipliée), normales,
+  rugosité (`rongeur_orm.png`, vert) et émission des yeux en 1024² dans `game/assets/textures/rongeur_*.png`
+  (import Godot : VRAM compressée, mipmaps, normal map), pose le squelette (17 os + `jaw`, poids automatiques sur la
+  coque du corps puis transfert aux pièces) et les animations `idle`, `run`, `attack`, et exporte `char_rongeur.gltf`.
+  Les quatre membres sont tenus par IK (`limb_targets` : mains et pieds gardent leur orientation au sol) : au repos ils
+  restent plantés, au galop les cibles restent au sol pendant l'appui et reculent à `RUN_SPEED` (6,5 m/s, la vitesse du
+  monstre), à l'attaque les pieds restent plantés et les mains frappent devant ; la pose est cuite en FK (`nla.bake`).
+  `MonsterVisual` règle la vitesse de lecture sur la vitesse mesurée, donc les appuis ne glissent pas.
+  Contrôle automatique de déformation à chaque export (`deform_report.json` à côté du `.blend` haut, le script échoue
+  au-delà de `LIMITS`) : étirement et écrasement des arêtes, faces retournées par rapport à la rotation de leur os,
+  sommets sous le sol, intersections entre avant-bras / tibias / mains / pieds et le torse.
+  Aucune bibliothèque libre n'a de course à quatre pattes en appui sur les poings (UAL 2 n'a qu'une marche de zombie).
+  Les deux étapes prennent ~5 min sans GPU, elles ne sont pas dans `make_assets.py`.
 - Le plan du village vient de `tools/level/village.py` (Python + shapely, sans Blender) : rues en polylignes,
   placettes, limites (falaise et mine au nord, fleuve et pont à l'est, rempart et porte au sud, quartier brûlé
   à l'ouest). Les îlots entre les rues sont découpés en parcelles (découpe récursive par le grand axe, comme les
@@ -73,6 +85,45 @@
   renderer Compatibility) au sol et sur le mur le plus proche par raycast sur le calque 1, réduits s'ils débordent d'une marche ou
   d'un soubassement ; un maillage par indice. `decal_material.tres` est réutilisable pour la boue et les flaques du décor.
   Galerie : scénario `clue_decals.json` (jour et nuit, plusieurs angles).
+- Personnages haute définition (`tools/blender/hero.py`, remplace `survivors.py` rôle par rôle ; le Chasseur est le premier) :
+  le corps vient des Universal Base Characters de Quaternius (CC0, `tools/blender/third_party/quaternius_ubc/` : visage sculpté,
+  mains, yeux, coiffures), recalé sur le squelette UAL par `tools/blender/ubc.py` (os renommés, sommets déplacés selon leurs poids)
+  puis aminci (le modèle libre est bâti en « super-héros »). Les vêtements sont des coques tirées du corps (ourlets coupés au plan,
+  muscles lissés), des jupes drapées par simulation de tissu (`drape`) et des accessoires modelés. Chaque pièce a une version haute
+  (subdivision et plis) cuite sur sa version basse, pièce par pièce, dans un atlas 1024² par personnage : couleur multipliée par l'AO,
+  normales, ORM (rugosité, métal). Le corps et les cheveux gardent les textures Quaternius, partagées et réduites à 1024², teintées par
+  facteur de couleur glTF. Lancement : `python3 tools/blender/hero.py -- game/assets chasseur` (~2 min par personnage, hors `make_assets.py`).
+  Les textures personnage s'importent compressées en VRAM avec mipmaps (`compress/mode=2`, `normal_map=1` pour les normales).
+  Grain du tissu : à l'import, `character/outfit_import.gd` (script d'import du `.gltf`) remplace le matériau de la tenue par
+  `character/outfit.gdshader` : trame albédo et normale qui se répètent (`textures/detail_cloth_{alb,nor}.png`, UV2 en projection
+  boîte de 12 cm) ajoutées aux plis cuits (le détail de `StandardMaterial3D` remplace la normale au lieu de l'ajouter), reflet de
+  tissu (rim), masquées par `<clé>_outfit_mask.png` (1 tissu, 0,5 cuir, 0 métal et bois). Tissus simple face, rendus des deux côtés.
+  Arme tenue : les bras de `Idle`/`Walk`/`Crouch` prennent une pose fixe à deux mains calculée par IK (`ik_hold` : main droite
+  orientée comme sur la poignée d'un pistolet de la UAL, main gauche refermée sous le fût), `Jog_Fwd`/`Sprint` une seconde pose
+  où l'arme est relevée en travers de la poitrine ; l'arme est épinglée à la main droite. Aucune arbalète CC0 de qualité trouvée
+  (OpenGameArt, Poly Haven, Quaternius) : elle est modelée d'après une arbalète de chasse du XVe siècle.
+  Une seule couche drapée par personnage. Les pans (`"skirt"`) sont pesés sur des chaînes d'os `Skirt<i>_<j>` ajoutées au
+  squelette (`skirt_rig`) et animés en jeu par `SpringBoneSimulator3D` avec des capsules sur cuisses et tibias
+  (`HumanVisual._add_springs`).
+  Contrôle des pénétrations : `HERO_REPORT=<dossier> python3 tools/blender/hero.py ...` mesure à chaque 3e image de `Idle`, `Walk`,
+  `Jog_Fwd` et `Death01` les sommets de tenue entrés dans le corps (peau visible traversée, accessoire enfoncé, pièce lâche
+  qui traverse le pantalon) et écrit `clip_<clé>.json` (pires images et sommets) et `clip_<clé>.blend`. En jeu, `hero_springs.json`
+  mesure à chaque image la distance entre les pans et les capsules des jambes (`AssetGallery.clearance`).
+  Contrôle des déformations : le même rapport compte les arêtes de tenue étirées (> 1,6x) ou écrasées (< 0,55x) par rapport
+  à la pose de repos (`stretch`, par pièce). Les pièces marquées `"smooth"` (gilet, col, pourpoint) ont leurs poids lissés après
+  le transfert (`smooth_skin`) : sinon un sommet saute de la colonne au bras et fait un éclat à l'épaule. Les avant-bras ont
+  un os de torsion (`DEF-forearm_twist`, `twist_rig`) qui reprend la rotation du poignet. Un accessoire long sur le dos
+  (`"span"`, le carquois) est pesé entre haut et bas de la colonne pour suivre la cambrure en course.
+  Bottes : tige tirée du corps, revers, sangles et boucles en anneaux ajustés à la jambe par lancer de rayons (`leg_band`),
+  semelle et talon séparés (`legs(..., sole_m=, buckle_m=)`).
+  Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
+  Chaque rôle a son script `tools/blender/hero_<rôle>.py` qui importe `hero` sans le modifier.
+  Petite Fille (`hero_petite_fille.py`, kobolde d'1 m : squelette humain réduit par `scale=1/1.83`) : le corps UBC n'est pas affiché,
+  la tête est sculptée en métaballes (crâne, museau, mâchoire, arcades) puis remaillée en voxels et cuite avec les cornes et des yeux
+  à pupille fendue (couleur par sommet) ; écailles procédurales (Voronoi) sur la tête, les mains, les pieds, le cou et la queue ;
+  griffes épinglées aux dernières phalanges et aux orteils. La queue est pesée sur une chaîne d'os `Tail_<j>` animée en jeu par le
+  même `SpringBoneSimulator3D` que les pans (`HumanVisual._add_tail`). Revue : `hero_petite_fille.json` (solo, face, 3/4, profil,
+  dos, visage, jour et nuit, marche, course, mains, pieds, mort).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
@@ -103,6 +154,19 @@
 
 `make_assets.py` affiche le nombre de triangles de chaque asset généré pour vérifier le budget.
 
+## Barre de qualité (personnages et décor, 2026-12)
+Convenue entre les threads personnages et ville, pour viser un rendu de jeu actuel au lieu de primitives.
+- Source haute définition (remaillage, subdivision, plis, simulation de tissu) cuite sur un modèle bas poly : normales + AO
+  (+ usure des arêtes). Jamais une surface unie sans texture de plus de 0,5 m.
+- Textures cuites en PNG par Blender (jamais de JPEG réencodé) : 1024² par personnage, 512 à 1024² par élément de décor,
+  grain venu de matériaux PBR Poly Haven pendant la cuisson.
+- Visages et mains crédibles : base sculptée (Quaternius UBC, CC0), pas de sphères assemblées.
+- Budgets du tableau ci-dessus inchangés, LOD générés par Godot à l'import. Un personnage = un atlas de tenue + matériaux partagés
+  (peau, cheveux, yeux) + `PlayerColor`.
+- Décor : pas d'arête de boîte parfaitement vive à moins de 5 m (chanfrein), silhouettes irrégulières, trim sheet partagée plutôt
+  que des matériaux en plus (section tenue par le thread ville).
+- Vérification : planche concept art / jeu (Forward+ et Compatibility) dans chaque PR.
+
 ## Budget de rendu par image (téléphone)
 Mesuré par le scénario `perf_village.json` (nœud `Perf`, `game/perf/render_stats.gd`) en qualité basse, renderer
 Compatibility (celui du web) : `tools/run_scenario.sh game/scenarios/perf_village.json --renderer gl_compatibility`.
@@ -111,11 +175,11 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 | Mesure | Budget qualité basse |
 |---|---|
 | Draw calls | ≤ 720 (cible 450 après l'atlas de matériaux) |
-| Triangles (primitives) | ≤ 500 k (cible 250 k) |
+| Triangles (primitives) | ≤ 550 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
 
-Le plafond de triangles est passé de 420 k à 500 k avec les maisons à encorbellements (PR maisons) : un téléphone milieu de gamme
-tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les maisons n'ont pas de biseaux pour rester sous ce plafond.
+Le plafond de triangles est passé de 420 k à 550 k avec les maisons à encorbellements, soubassements et murets détaillés : un téléphone milieu de gamme
+tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les maisons n'ont pas de biseaux ; au-delà de 30 m, `District` affiche la version allégée de chaque quartier (`env_village_<n>_far`, sans petits éléments ni soubassements, `visibility_range`).
 
 Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
 - les ombres du soleil (chaque cascade redessine tout ce qu'elle couvre) ;
