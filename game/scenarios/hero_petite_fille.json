@@ -362,8 +362,8 @@
   {
    "at": 186,
    "do": "assert",
-   "key": "AssetGallery.shown_detailed.0",
-   "equals": "Petite Fille"
+   "key": "AssetGallery.detail.Petite Fille",
+   "equals": true
   },
   {
    "at": 188,

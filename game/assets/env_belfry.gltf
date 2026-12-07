@@ -86,41 +86,51 @@
 		{
 			"doubleSided":true,
 			"name":"glass",
+			"normalTexture":{
+				"index":12
+			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":12
+					"index":13
 				},
 				"metallicFactor":0,
-				"roughnessFactor":0.20000000298023224
+				"metallicRoughnessTexture":{
+					"index":14
+				}
 			}
 		},
 		{
 			"doubleSided":true,
 			"emissiveTexture":{
-				"index":13
+				"index":15
 			},
 			"name":"window_lit",
+			"normalTexture":{
+				"index":16
+			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":14
+					"index":17
 				},
 				"metallicFactor":0,
-				"roughnessFactor":0.4000000059604645
+				"metallicRoughnessTexture":{
+					"index":18
+				}
 			}
 		},
 		{
 			"doubleSided":true,
 			"name":"slate",
 			"normalTexture":{
-				"index":15
+				"index":19
 			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":16
+					"index":20
 				},
 				"metallicFactor":0,
 				"metallicRoughnessTexture":{
-					"index":17
+					"index":21
 				}
 			}
 		},
@@ -128,15 +138,15 @@
 			"doubleSided":true,
 			"name":"bronze",
 			"normalTexture":{
-				"index":18
+				"index":22
 			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":19
+					"index":23
 				},
 				"metallicFactor":0.800000011920929,
 				"metallicRoughnessTexture":{
-					"index":20
+					"index":24
 				}
 			}
 		}
@@ -287,10 +297,6 @@
 		},
 		{
 			"sampler":0,
-			"source":13
-		},
-		{
-			"sampler":0,
 			"source":14
 		},
 		{
@@ -300,6 +306,26 @@
 		{
 			"sampler":0,
 			"source":16
+		},
+		{
+			"sampler":0,
+			"source":15
+		},
+		{
+			"sampler":0,
+			"source":17
+		},
+		{
+			"sampler":0,
+			"source":18
+		},
+		{
+			"sampler":0,
+			"source":19
+		},
+		{
+			"sampler":0,
+			"source":20
 		},
 		{
 			"sampler":0,
@@ -377,13 +403,33 @@
 		},
 		{
 			"mimeType":"image/png",
+			"name":"window_dark_nor",
+			"uri":"textures/window_dark_nor.png"
+		},
+		{
+			"mimeType":"image/png",
 			"name":"window_dark",
 			"uri":"textures/window_dark.png"
 		},
 		{
 			"mimeType":"image/png",
+			"name":"window_dark_rough",
+			"uri":"textures/window_dark_rough.png"
+		},
+		{
+			"mimeType":"image/png",
 			"name":"window_lit",
 			"uri":"textures/window_lit.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"window_lit_nor",
+			"uri":"textures/window_lit_nor.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"window_lit_rough",
+			"uri":"textures/window_lit_rough.png"
 		},
 		{
 			"mimeType":"image/jpeg",
@@ -407,14 +453,14 @@
 			"componentType":5126,
 			"count":6584,
 			"max":[
-				3.0089077949523926,
-				14.007261276245117,
-				3.0098447799682617
+				3.0074944496154785,
+				14.007756233215332,
+				3.0085151195526123
 			],
 			"min":[
-				-3.009885787963867,
+				-3.0065369606018066,
 				-0.22527830302715302,
-				-3.0084850788116455
+				-3.009549140930176
 			],
 			"type":"VEC3"
 		},
@@ -448,14 +494,14 @@
 			"componentType":5126,
 			"count":264,
 			"max":[
-				2.003678321838379,
-				10.403654098510742,
-				2.0033645629882812
+				2.0036520957946777,
+				10.403787612915039,
+				2.0039761066436768
 			],
 			"min":[
 				-2.0038673877716064,
 				-0.002596532925963402,
-				-2.0033702850341797
+				-2.0033938884735107
 			],
 			"type":"VEC3"
 		},
@@ -530,14 +576,14 @@
 			"componentType":5126,
 			"count":3360,
 			"max":[
-				2.408543348312378,
-				16.308156967163086,
-				2.4197487831115723
+				2.4130172729492188,
+				16.309932708740234,
+				2.414607286453247
 			],
 			"min":[
-				-2.4183995723724365,
-				-0.00032624261802993715,
-				-2.415745973587036
+				-2.404430866241455,
+				-0.001351653249002993,
+				-2.418513298034668
 			],
 			"type":"VEC3"
 		},

@@ -17,6 +17,7 @@ OUT = ROOT / "game" / "district" / "village_layout.json"
 MODELS = ROOT / "game" / "district" / "house_models.json"
 SCALE_RANGE = (0.82, 1.18)
 SPOT_RADIUS = 0.4
+TWIN_DISTANCE = 9.0
 
 SEED = 237
 SQUARE_RADIUS = 10.5
@@ -180,6 +181,8 @@ def _line_houses(line, rnd, open_space, region, houses, taken):
             ux, uz = (p1.x - p0.x) / chord, (p1.y - p0.y) / chord
             nx, nz = -uz, ux
             mx, mz = (p0.x + p1.x) / 2, (p0.y + p1.y) / 2
+            if any(h["type"] == kind and h["variant"] == variant and math.hypot(h["x"] - mx, h["z"] - mz) < TWIN_DISTANCE for h in houses):
+                continue
             if Point(mx + nx * 0.6, mz + nz * 0.6).intersects(open_space):
                 nx, nz = -nx, -nz
             inset = 0.1

@@ -8,9 +8,9 @@
       "node": "Characters/Player",
       "method": "teleport",
       "args": [
-        -2.93,
+        -4.32,
         1.0,
-        6.55
+        6.08
       ]
     },
     {

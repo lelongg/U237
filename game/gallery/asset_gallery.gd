@@ -198,7 +198,7 @@ func dump_state() -> Dictionary:
 		"rongeur_animation": rongeur_animation,
 		"detailed":
 		_cast.filter(_has_detail).map(func(m: HumanVisual) -> String: return m.model_title),
-		"shown_detailed": _shown_detailed(),
+		"detail": _detail_by_title(),
 	}
 
 
@@ -209,12 +209,11 @@ func _clearance() -> float:
 	return snappedf(best, 0.001)
 
 
-func _shown_detailed() -> Array:
-	var titles := []
+func _detail_by_title() -> Dictionary:
+	var out := {}
 	for member in _cast:
-		if member.visible and _has_detail(member):
-			titles.append(member.model_title)
-	return titles
+		out[member.model_title] = _has_detail(member)
+	return out
 
 
 func _has_detail(member: HumanVisual) -> bool:

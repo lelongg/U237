@@ -41,5 +41,28 @@ func show_view(phase: String, kind: String) -> void:
 	_camera.look_at(Vector3(0, 5.0, z))
 
 
+func show_face(kind: String, index: int, face: int) -> void:
+	_view = "%s%d_face%d" % [kind, index + 1, face]
+	_lighting.show_phase(PHASES["day"])
+	var target: Node3D
+	var k := 0
+	for row in _rows.size():
+		for i in MODELS.data[_rows[row]].size():
+			var house: Node3D = _houses.get_child(k)
+			house.visible = _rows[row] == kind and i == index
+			if house.visible:
+				target = house
+			k += 1
+	var model: Dictionary = MODELS.data[kind][index]
+	var height: float = model.get("height", 10.0)
+	var reach := maxf(model["w"], model["d"]) * 0.5 + height * 0.8
+	var angle := target.rotation.y + face * PI / 2
+	_lighting.sun_yaw_degrees = rad_to_deg(angle) + 35.0
+	_lighting.show_phase(PHASES["day"])
+	var centre := target.position + Vector3(0, height * 0.45, 0)
+	_camera.position = centre + Vector3(sin(angle), 0.25, cos(angle)) * reach
+	_camera.look_at(centre)
+
+
 func dump_state() -> Dictionary:
 	return {"view": _view, "houses": _houses.get_child_count()}

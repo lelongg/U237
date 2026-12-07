@@ -100,27 +100,32 @@
 		{
 			"doubleSided":true,
 			"name":"glass",
+			"normalTexture":{
+				"index":12
+			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":12
+					"index":13
 				},
 				"metallicFactor":0,
-				"roughnessFactor":0.20000000298023224
+				"metallicRoughnessTexture":{
+					"index":14
+				}
 			}
 		},
 		{
 			"doubleSided":true,
 			"name":"wood",
 			"normalTexture":{
-				"index":13
+				"index":15
 			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":14
+					"index":16
 				},
 				"metallicFactor":0,
 				"metallicRoughnessTexture":{
-					"index":15
+					"index":17
 				}
 			}
 		}
@@ -266,6 +271,14 @@
 		{
 			"sampler":0,
 			"source":15
+		},
+		{
+			"sampler":0,
+			"source":16
+		},
+		{
+			"sampler":0,
+			"source":17
 		}
 	],
 	"images":[
@@ -331,8 +344,18 @@
 		},
 		{
 			"mimeType":"image/png",
+			"name":"window_dark_nor",
+			"uri":"textures/window_dark_nor.png"
+		},
+		{
+			"mimeType":"image/png",
 			"name":"window_dark",
 			"uri":"textures/window_dark.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"window_dark_rough",
+			"uri":"textures/window_dark_rough.png"
 		},
 		{
 			"mimeType":"image/jpeg",
@@ -397,14 +420,14 @@
 			"componentType":5126,
 			"count":1260,
 			"max":[
-				4.8070292472839355,
-				13.014848709106445,
-				2.908813953399658
+				4.807942867279053,
+				13.014699935913086,
+				2.9065232276916504
 			],
 			"min":[
-				-4.807411193847656,
-				-0.009767645038664341,
-				-0.7498853802680969
+				-4.800534725189209,
+				-0.007410839200019836,
+				-0.7498214244842529
 			],
 			"type":"VEC3"
 		},
@@ -520,14 +543,14 @@
 			"componentType":5126,
 			"count":120,
 			"max":[
-				2.118252754211426,
-				4.371206283569336,
-				-0.5620124936103821
+				2.118546962738037,
+				4.3157958984375,
+				-0.5651957988739014
 			],
 			"min":[
-				-2.1157522201538086,
-				0.4198881983757019,
-				-0.7121677398681641
+				-2.116783857345581,
+				0.42305484414100647,
+				-0.7136679291725159
 			],
 			"type":"VEC3"
 		},
@@ -602,14 +625,14 @@
 			"componentType":5126,
 			"count":24,
 			"max":[
-				0.9098345041275024,
-				6.505914211273193,
-				-0.5226826071739197
+				0.9003519415855408,
+				6.502900123596191,
+				-0.5210137367248535
 			],
 			"min":[
-				-0.9042695760726929,
-				5.490044116973877,
-				-0.5963607430458069
+				-0.905260443687439,
+				5.493073463439941,
+				-0.595914363861084
 			],
 			"type":"VEC3"
 		},
