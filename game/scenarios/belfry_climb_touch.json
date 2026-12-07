@@ -1,0 +1,535 @@
+{
+  "name": "belfry_climb_touch",
+  "description": "Même montée que belfry_climb, au joystick tactile (lancer avec --touch-ui) : le Sonneur monte les sept volées du beffroi sans rester coincé.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "bellringer"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -5.5
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.142
+      ]
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "00_door"
+    },
+    {
+      "at": 21,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 22,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 23,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 75,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 80,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.637
+      ]
+    },
+    {
+      "at": 81,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 82,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 83,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 110,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 118,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -3.142
+      ]
+    },
+    {
+      "at": 119,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 120,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 121,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 187,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 195,
+      "do": "dump",
+      "name": "flight0"
+    },
+    {
+      "at": 197,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        1.571
+      ]
+    },
+    {
+      "at": 198,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 199,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 200,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 266,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 274,
+      "do": "dump",
+      "name": "flight1"
+    },
+    {
+      "at": 274,
+      "do": "screenshot",
+      "name": "01_flight1"
+    },
+    {
+      "at": 276,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -0.0
+      ]
+    },
+    {
+      "at": 277,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 278,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 279,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 345,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 353,
+      "do": "dump",
+      "name": "flight2"
+    },
+    {
+      "at": 355,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.571
+      ]
+    },
+    {
+      "at": 356,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 357,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 358,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 424,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 432,
+      "do": "dump",
+      "name": "flight3"
+    },
+    {
+      "at": 434,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -3.142
+      ]
+    },
+    {
+      "at": 435,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 436,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 437,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 503,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 511,
+      "do": "dump",
+      "name": "flight4"
+    },
+    {
+      "at": 511,
+      "do": "screenshot",
+      "name": "04_flight4"
+    },
+    {
+      "at": 513,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        1.571
+      ]
+    },
+    {
+      "at": 514,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 515,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 516,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 582,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 590,
+      "do": "dump",
+      "name": "flight5"
+    },
+    {
+      "at": 592,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -0.0
+      ]
+    },
+    {
+      "at": 593,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 594,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 595,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 661,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 669,
+      "do": "dump",
+      "name": "flight6"
+    },
+    {
+      "at": 671,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.776
+      ]
+    },
+    {
+      "at": 672,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 673,
+      "do": "drag",
+      "x": 150,
+      "y": 360,
+      "dy": -40
+    },
+    {
+      "at": 674,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dy": -60
+    },
+    {
+      "at": 719,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 737,
+      "do": "dump",
+      "name": "top"
+    },
+    {
+      "at": 737,
+      "do": "screenshot",
+      "name": "10_top"
+    },
+    {
+      "at": 737,
+      "do": "assert",
+      "key": "Player.position.1",
+      "gt": 10.5
+    },
+    {
+      "at": 797,
+      "do": "assert",
+      "key": "Player.camera.lookout",
+      "equals": true
+    },
+    {
+      "at": 797,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "lt": 0.5
+    },
+    {
+      "at": 798,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "at": 873,
+      "do": "screenshot",
+      "name": "11_view_north"
+    },
+    {
+      "at": 878,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        1.571
+      ]
+    },
+    {
+      "at": 953,
+      "do": "screenshot",
+      "name": "12_view_west"
+    },
+    {
+      "at": 958,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.142
+      ]
+    },
+    {
+      "at": 1033,
+      "do": "screenshot",
+      "name": "13_view_south"
+    },
+    {
+      "at": 1038,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        4.712
+      ]
+    },
+    {
+      "at": 1113,
+      "do": "screenshot",
+      "name": "14_view_east"
+    },
+    {
+      "at": 1118,
+      "do": "quit"
+    }
+  ]
+}

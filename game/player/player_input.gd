@@ -291,6 +291,8 @@ func _read_input(delta: float) -> void:
 	):
 		_move_yaw = yaw
 		_latched_input = input
+	if input == Vector2.ZERO:
+		_latched_input = Vector2.ZERO
 	_follow(input, delta)
 	direction = Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
 	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD

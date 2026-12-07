@@ -229,7 +229,7 @@ func _build_belfry() -> void:
 	var data: Dictionary = LAYOUT.data["belfry"]
 	var body := StaticBody3D.new()
 	body.name = "Belfry"
-	var boxes: Array = data["walls"] + data["ramps"] + data["landings"] + data["rails"]
+	var boxes: Array = data["walls"] + data["ramps"] + data["landings"] + data["landing_rails"]
 	boxes += data["slab"] + data["stage"] + [data["leaf"]]
 	for box: Array in boxes:
 		var shape := BoxShape3D.new()
@@ -240,6 +240,13 @@ func _build_belfry() -> void:
 		collision.rotation = Vector3(box[7], box[6], 0)
 		body.add_child(collision)
 	add_child(body, true)
+	for box: Array in data["clips"]:
+		_solid(
+			"BelfryClip",
+			Vector3(box[0], box[1], box[2]),
+			Vector3(box[3], box[4], box[5]),
+			PROP_LAYER
+		)
 	var room: Array = data["indoor"]
 	_indoor_area(Vector3.ZERO, 0.0, Vector3(0, room[1], 0), Vector3(room[3], room[4], room[5]))
 	var gate: Array = data["gate"]

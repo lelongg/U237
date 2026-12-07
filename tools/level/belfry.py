@@ -121,6 +121,10 @@ def belfry():
             x = box[0] + (t * (box[3] - 0.06) if box[3] > box[5] else 0.0)
             z = box[2] + (t * (box[5] - 0.06) if box[5] >= box[3] else 0.0)
             posts.append(_box(x - 0.03, box[1] - box[4] / 2, z - 0.03, x + 0.03, box[1] + box[4] / 2, z + 0.03))
+    clips = [
+        _box(-edge, 0, -edge, edge, SHAFT_TOP - SLAB, edge),
+        _box(0, 0, edge, inner, rise - SLAB, inner),
+    ]
     stage = []
     p = half - PIER
     for sx in (-1, 1):
@@ -139,6 +143,8 @@ def belfry():
         "ramps": ramps,
         "landings": landings,
         "rails": rails,
+        "landing_rails": rails[FLIGHTS:],
+        "clips": clips,
         "steps": steps,
         "rail_caps": caps,
         "rail_posts": posts,
