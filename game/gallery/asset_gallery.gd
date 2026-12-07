@@ -198,6 +198,7 @@ func dump_state() -> Dictionary:
 		"rongeur_animation": rongeur_animation,
 		"detailed":
 		_cast.filter(_has_detail).map(func(m: HumanVisual) -> String: return m.model_title),
+		"detail": _detail_by_title(),
 	}
 
 
@@ -206,6 +207,13 @@ func _clearance() -> float:
 	for member in _cast:
 		best = minf(best, member.spring_clearance())
 	return snappedf(best, 0.001)
+
+
+func _detail_by_title() -> Dictionary:
+	var out := {}
+	for member in _cast:
+		out[member.model_title] = _has_detail(member)
+	return out
 
 
 func _has_detail(member: HumanVisual) -> bool:
