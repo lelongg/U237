@@ -1,0 +1,144 @@
+class_name ClueBoard
+extends Node3D
+
+signal notice(text: String)
+
+const GROUP := &"clue_board"
+const BODY := "body"
+const MUD := "mud"
+const GLOW := "glow"
+const LOOKS := {
+	BODY: [Vector3(1.2, 0.02, 1.2), Color(0.45, 0.05, 0.04), false],
+	MUD: [Vector3(0.45, 0.02, 0.6), Color(0.22, 0.16, 0.1), false],
+	GLOW: [Vector3(1.0, 0.03, 1.0), Color(0.55, 0.8, 1.0), true],
+}
+const MOMENTS := ["en début de nuit", "au milieu de la nuit", "en fin de nuit"]
+const FLOOR_OFFSET := 0.88
+
+@export var cycle: DayNightCycle
+@export var mud_spacing := 4.0
+@export var inspect_radius := 2.5
+@export var nights_kept := 2
+
+var local_character: Character
+var night := 0
+var dark := false
+
+var _clues: Array[Dictionary] = []
+var _last_mud := {}
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	add_to_group("dumpable")
+
+
+func _physics_process(_delta: float) -> void:
+	for node in get_tree().get_nodes_in_group(Carrier.GROUP):
+		var carrier := node as Carrier
+		if not _last_mud.has(carrier):
+			_last_mud[carrier] = Vector3.INF
+			carrier.killed.connect(_on_killed)
+			carrier.form_changed.connect(_on_form_changed.bind(carrier))
+		if carrier.state == Carrier.State.MONSTER:
+			_drop_mud(carrier)
+	_inspect()
+
+
+func set_phase(phase: DayNightCycle.Phase, day: int) -> void:
+	dark = phase == DayNightCycle.Phase.NIGHT
+	if not dark:
+		return
+	night = day
+	for clue in _clues.duplicate():
+		if clue["night"] <= night - nights_kept:
+			clue["node"].queue_free()
+			_clues.erase(clue)
+
+
+func summary() -> String:
+	var found := _clues.filter(func(c: Dictionary) -> bool: return c["found"])
+	if found.is_empty():
+		return ""
+	var lines: PackedStringArray = ["Indices trouvés"]
+	for clue: Dictionary in found:
+		lines.append("• " + clue["text"])
+	return "\n".join(lines)
+
+
+func dump_state() -> Dictionary:
+	var state := {"total": _clues.size(), "found": 0, BODY: 0, MUD: 0, GLOW: 0}
+	for clue in _clues:
+		state[clue["kind"]] += 1
+		state["found"] += 1 if clue["found"] else 0
+	return state
+
+
+func _on_killed(victim: Character) -> void:
+	var title := victim.role_title if victim.role_title else "?"
+	_add(
+		BODY,
+		victim.global_position,
+		"Le Rongeur a tué %s (%s) ici, %s." % [victim.display_name, title, _moment()]
+	)
+
+
+func _on_form_changed(form: Character.Form, carrier: Carrier) -> void:
+	if not carrier.night:
+		return
+	var what := (
+		"quelqu'un a mué ici"
+		if form == Character.Form.MONSTER
+		else "quelqu'un a repris forme humaine ici"
+	)
+	_add(
+		GLOW, carrier.character.global_position, "Poussière de Lueur : %s, %s." % [what, _moment()]
+	)
+
+
+func _drop_mud(carrier: Carrier) -> void:
+	var pos := carrier.character.global_position
+	if (_last_mud[carrier] as Vector3).distance_to(pos) < mud_spacing:
+		return
+	_last_mud[carrier] = pos
+	_add(MUD, pos, "Empreintes boueuses du Rongeur, %s." % _moment())
+
+
+func _add(kind: String, pos: Vector3, text: String) -> void:
+	var look: Array = LOOKS[kind]
+	var mesh := BoxMesh.new()
+	mesh.size = look[0]
+	var material := StandardMaterial3D.new()
+	material.albedo_color = look[1]
+	if look[2]:
+		material.emission_enabled = true
+		material.emission = look[1]
+		material.emission_energy_multiplier = 1.5
+	mesh.material = material
+	var marker := MeshInstance3D.new()
+	marker.mesh = mesh
+	add_child(marker)
+	marker.global_position = Vector3(pos.x, pos.y - FLOOR_OFFSET, pos.z)
+	marker.rotation.y = pos.x * 1.7 + pos.z
+	_clues.append({"kind": kind, "node": marker, "text": text, "night": night, "found": false})
+
+
+func _inspect() -> void:
+	if dark or local_character == null or not local_character.alive:
+		return
+	for clue in _clues:
+		if clue["found"]:
+			continue
+		var offset: Vector3 = clue["node"].global_position - local_character.global_position
+		offset.y = 0
+		if offset.length() <= inspect_radius:
+			clue["found"] = true
+			notice.emit("Indice : " + clue["text"])
+
+
+func _moment() -> String:
+	var when := ""
+	if cycle and cycle.phase == DayNightCycle.Phase.NIGHT:
+		var elapsed := 1.0 - cycle.time_left / cycle.settings.night_seconds
+		when = MOMENTS[clampi(int(elapsed * MOMENTS.size()), 0, MOMENTS.size() - 1)]
+	return "nuit %d, %s" % [night, when] if when else "nuit %d" % night

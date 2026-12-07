@@ -7,6 +7,7 @@ signal form_changed(form: Character.Form)
 
 enum State { HUMAN, MUTATING, MONSTER, REVERTING }
 
+const GROUP := &"carrier"
 const TRACE_GROUP := &"monster_trace"
 const TRACE_SIZE := Vector3(0.35, 0.02, 0.5)
 const TRACE_COLOR := Color(0.6, 0.05, 0.04)
@@ -38,6 +39,10 @@ var _cooldown := 0.0
 var _last_trace := Vector3.INF
 
 @onready var character: Character = get_parent()
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
 
 
 func _physics_process(delta: float) -> void:

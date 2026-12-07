@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://council/council_panel.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://hud/game_over_panel.tscn" id="20"]
 [ext_resource type="Script" path="res://tasks/task_board.gd" id="21"]
+[ext_resource type="Script" path="res://clues/clue_board.gd" id="22"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -110,3 +111,7 @@ cycle = NodePath("../DayNightCycle")
 
 [node name="TaskBoard" type="Node3D" parent="."]
 script = ExtResource("21")
+
+[node name="ClueBoard" type="Node3D" parent="." node_paths=PackedStringArray("cycle")]
+script = ExtResource("22")
+cycle = NodePath("../DayNightCycle")
