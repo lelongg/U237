@@ -167,6 +167,12 @@
    "equals": 1
   },
   {
+   "at": 440,
+   "do": "assert",
+   "key": "Sfx.played.ignite",
+   "gt": 0
+  },
+  {
    "at": 445,
    "do": "quit"
   }

@@ -410,6 +410,12 @@
    "equals": false
   },
   {
+   "at": 268,
+   "do": "assert",
+   "key": "Sfx.played.task_hit",
+   "gt": 0
+  },
+  {
    "at": 278,
    "do": "quit"
   }
