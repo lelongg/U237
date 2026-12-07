@@ -9,6 +9,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.affinity import rotate, translate
 from shapely.ops import unary_union
 
+import belfry
 import underground
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -345,6 +346,7 @@ def main():
     bodies = unary_union([house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % 2])["ground"] for h in layout["houses"]]).buffer(0.7)
     layout["props"] = [p for p in street_props(layout["walls"]) if not Point(p[1], p[2]).intersects(bodies)]
     layout["tunnels"] = underground.tunnels()
+    layout["belfry"] = belfry.belfry()
     layout["mine"] = underground.mine()
     OUT.write_text(json.dumps(layout, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(layout['houses'])} houses, {len(layout['waypoints'])} waypoints -> {OUT}")

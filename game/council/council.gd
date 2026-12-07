@@ -5,6 +5,8 @@ signal stage_changed(stage: Stage)
 signal ballot_cast(voter: StringName)
 signal verdict_reached(condemned: StringName, tally: Dictionary)
 signal finished
+signal alarm_started(summons: String)
+signal alarm_raised(caller: StringName)
 
 enum Stage { IDLE, GATHERING, DEBATE, VOTE, VERDICT }
 
@@ -15,13 +17,17 @@ const STAGE_NAMES := {
 	Stage.VOTE: "vote",
 	Stage.VERDICT: "verdict",
 }
+const GROUP := &"council"
+const BELLRINGER := "bellringer"
 const NOBODY := &""
+const BELL_LABEL := "Sonner la cloche (B)"
 const PYRE_SCENE := preload("res://council/pyre.tscn")
 
 @export var settings: CouncilSettings
 @export var roster: Roster
 @export var characters: Node3D
-@export var seat_center := Vector3(0, 0, 7)
+@export var cycle: DayNightCycle
+@export var seat_center := Vector3(0, 0, 7.8)
 @export var seat_radius := 3.0
 @export var pyre_offset := Vector3(0, 0, -3.8)
 @export_range(0.0, 180.0) var pyre_gap_degrees := 100.0
@@ -31,11 +37,19 @@ var time_left := 0.0
 var ballots := {}
 var tally := {}
 var condemned := NOBODY
+var caller := NOBODY
+var summons := ""
+var bells_rung := {}
+var alarm_left := -1.0
+
+var _next_caller := NOBODY
+var _next_summons := ""
 
 var _pyre: Node3D
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	add_to_group("dumpable")
 	set_process(false)
 
@@ -46,10 +60,33 @@ func _process(delta: float) -> void:
 		skip_stage()
 
 
+func _physics_process(delta: float) -> void:
+	if alarm_left < 0.0 or not multiplayer.is_server():
+		return
+	alarm_left = maxf(0.0, alarm_left - delta)
+	if alarm_left > 0.0:
+		return
+	var waiting := false
+	for node in get_tree().get_nodes_in_group(Carrier.GROUP):
+		var carrier := node as Carrier
+		if not carrier.character.alive or carrier.state == Carrier.State.HUMAN:
+			continue
+		waiting = true
+		carrier.start_revert()
+	if not waiting:
+		alarm_left = -1.0
+		alarm_raised.emit(_next_caller)
+
+
 func start() -> void:
 	ballots.clear()
 	tally.clear()
 	condemned = NOBODY
+	caller = _next_caller
+	summons = _next_summons
+	_next_caller = NOBODY
+	_next_summons = ""
+	alarm_left = -1.0
 	_seat_characters()
 	_enter(Stage.GATHERING)
 
@@ -79,6 +116,21 @@ func skip_stage() -> void:
 			if condemned != NOBODY:
 				roster.eliminate(condemned, &"pyre")
 			finished.emit()
+
+
+func alarm_label(character: Character) -> String:
+	return BELL_LABEL if _can_ring(character) else ""
+
+
+func raise_alarm(character: Character) -> bool:
+	if not multiplayer.is_server() or not _can_ring(character):
+		return false
+	bells_rung[character.name] = cycle.day
+	_next_summons = "%s sonné la cloche du beffroi !" % _subject(character)
+	_next_caller = character.name
+	alarm_left = settings.alarm_seconds
+	alarm_started.emit(_next_summons)
+	return true
 
 
 func request_vote(target: StringName) -> void:
@@ -115,6 +167,10 @@ func dump_state() -> Dictionary:
 		"votes": ballots.duplicate(),
 		"tally": tally.duplicate(),
 		"condemned": String(condemned),
+		"caller": String(caller),
+		"summons": summons,
+		"bells_rung": bells_rung.size(),
+		"alarm_left": snappedf(alarm_left, 0.1),
 	}
 
 
@@ -124,7 +180,7 @@ func _enter(next: Stage) -> void:
 	set_process(next != Stage.IDLE)
 	stage_changed.emit(next)
 	if _online():
-		_mirror_stage.rpc(next, time_left)
+		_mirror_stage.rpc(next, time_left, caller, summons)
 
 
 func _resolve() -> void:
@@ -198,6 +254,33 @@ func _duration(s: Stage) -> float:
 	return 0.0
 
 
+func _can_act(character: Character) -> bool:
+	if character == null or not character.alive or stage != Stage.IDLE or alarm_left >= 0.0:
+		return false
+	var carrier := character.get_node_or_null("Carrier") as Carrier
+	return (
+		character.form == Character.Form.HUMAN
+		and (carrier == null or carrier.state == Carrier.State.HUMAN)
+	)
+
+
+func _can_ring(character: Character) -> bool:
+	if not _can_act(character) or cycle == null or cycle.phase != DayNightCycle.Phase.NIGHT:
+		return false
+	if bells_rung.get(character.name, 0) == cycle.day:
+		return false
+	var role := character.get_node_or_null("Role") as Role
+	if role == null or role.role_id != BELLRINGER:
+		return false
+	return BelfryTop.contains(character.global_position)
+
+
+func _subject(character: Character) -> String:
+	if character.display_name == Match.LOCAL_LABEL:
+		return "Vous avez"
+	return character.display_name + " a"
+
+
 func _online() -> bool:
 	return multiplayer.is_server() and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 
@@ -218,7 +301,9 @@ func _request_vote(target: StringName) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _mirror_stage(next: Stage, remaining: float) -> void:
+func _mirror_stage(next: Stage, remaining: float, who: StringName, reason: String) -> void:
+	caller = who
+	summons = reason
 	if next == Stage.GATHERING:
 		ballots.clear()
 		tally.clear()

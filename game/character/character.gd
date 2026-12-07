@@ -61,6 +61,7 @@ var hiding := false:
 		hiding = value
 		if is_node_ready():
 			_show_form()
+var first_person := false
 var lantern := false:
 	set(value):
 		lantern = value
@@ -260,11 +261,18 @@ func _setup_netcode() -> void:
 	add_child(interpolator)
 
 
+func set_first_person(value: bool) -> void:
+	if value == first_person:
+		return
+	first_person = value
+	_show_form()
+
+
 func _show_form() -> void:
-	visual.visible = not hiding
+	visual.visible = not hiding and not first_person
 	human_visual.visible = form == Form.HUMAN
 	monster_visual.visible = form == Form.MONSTER
-	name_label.visible = form == Form.HUMAN and not hiding
+	name_label.visible = form == Form.HUMAN and not hiding and not first_person
 
 
 func _show_corpse() -> void:
