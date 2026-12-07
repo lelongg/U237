@@ -513,6 +513,18 @@ def dress(layout):
     layout["clutter"] = clutter(layout, bodies, blocked_area())
     layout["lanterns"] = lanterns(layout)
     layout["mud"] = mud(layout, bodies)
+    layout["chimneys"] = chimneys(layout)
+
+
+def chimneys(layout):
+    found = []
+    for h in layout["houses"]:
+        model = MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])]
+        top = model.get("chimney")
+        if top is not None:
+            x, z = _local_to_world(h, top[0] * h.get("sx", 1.0), top[2] * h.get("sz", 1.0))
+            found.append([round(x, 3), round(top[1], 3), round(z, 3)])
+    return found
 
 
 def main():
