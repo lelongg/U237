@@ -224,6 +224,4 @@ func _perform(action: StringName) -> void:
 			if role:
 				role.use_power()
 		&"alarm":
-			var council := get_tree().get_first_node_in_group(Council.GROUP) as Council
-			if council:
-				council.raise_alarm(character)
+			get_tree().call_group(&"council", &"raise_alarm", character)
