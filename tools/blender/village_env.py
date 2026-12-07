@@ -651,6 +651,11 @@ _templates = {}
 
 
 def _load(path):
+    if path in _templates:
+        try:
+            _templates[path].name
+        except ReferenceError:
+            del _templates[path]
     if path not in _templates:
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=str(path))

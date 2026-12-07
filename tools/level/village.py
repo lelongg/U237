@@ -277,6 +277,7 @@ CLUTTER_GAP = 0.12
 DOOR_CLEAR = (1.8, 1.6)
 PASSAGE = 2.2
 SPOT_CLEAR = 1.0
+SQUARE_CLEAR = 2.5
 
 
 def clutter_shape(kind, x, z, yaw, sizes, grow=0.0):
@@ -321,7 +322,7 @@ def clutter(layout, bodies, blocked):
     holes = unary_union([Polygon(p) for p in layout["tunnels"]["holes"]]).buffer(0.6)
     walls = unary_union([LineString([(w[0], w[1]), (w[2], w[3])]).buffer(0.4) for w in layout["walls"]])
     spots_ = unary_union([Point(x, z).buffer(SPOT_CLEAR) for _, x, z in spots()] + [Point(p).buffer(0.9) for p in layout["waypoints"]])
-    taken = [Point(p[1], p[2]).buffer(0.9) for p in layout["props"]]
+    taken = [Point(p[1], p[2]).buffer(0.9) for p in layout["props"]] + [square_polygon().buffer(SQUARE_CLEAR)]
     items = []
     for i, h in enumerate(layout["houses"]):
         model = MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])]

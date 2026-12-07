@@ -1279,42 +1279,42 @@
 		{
 			"bufferView":63,
 			"componentType":5126,
-			"count":4909,
+			"count":7521,
 			"max":[
 				-2.6006221771240234,
 				2.5,
 				9.100828170776367
 			],
 			"min":[
-				-5.807899475097656,
+				-8.99000358581543,
 				0,
-				-5.7241058349609375
+				-9.50952434539795
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":64,
 			"componentType":5126,
-			"count":4909,
+			"count":7521,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":65,
 			"componentType":5126,
-			"count":4909,
+			"count":7521,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":66,
 			"componentType":5123,
-			"count":4909,
+			"count":7521,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":67,
 			"componentType":5123,
-			"count":6078,
+			"count":9075,
 			"type":"SCALAR"
 		},
 		{
@@ -1740,62 +1740,62 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":58908,
+			"byteLength":90252,
 			"byteOffset":1025760,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":58908,
-			"byteOffset":1084668,
+			"byteLength":90252,
+			"byteOffset":1116012,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":39272,
-			"byteOffset":1143576,
+			"byteLength":60168,
+			"byteOffset":1206264,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":39272,
-			"byteOffset":1182848,
+			"byteLength":60168,
+			"byteOffset":1266432,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":12156,
-			"byteOffset":1222120,
+			"byteLength":18150,
+			"byteOffset":1326600,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":768,
-			"byteOffset":1234276,
+			"byteOffset":1344752,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":768,
-			"byteOffset":1235044,
+			"byteOffset":1345520,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":512,
-			"byteOffset":1235812,
+			"byteOffset":1346288,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":512,
-			"byteOffset":1236324,
+			"byteOffset":1346800,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":192,
-			"byteOffset":1236836,
+			"byteOffset":1347312,
 			"target":34963
 		}
 	],
@@ -1807,7 +1807,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":1237028,
+			"byteLength":1347504,
 			"uri":"env_village_13.bin"
 		}
 	]
