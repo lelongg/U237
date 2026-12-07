@@ -242,6 +242,10 @@ func humans() -> Array[Character]:
 	return _humans()
 
 
+func all_characters() -> Array[Character]:
+	return _characters()
+
+
 func living_characters() -> Array[Character]:
 	return _characters().filter(func(c: Character) -> bool: return c.alive)
 
