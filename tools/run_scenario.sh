@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui] [--fps N] [--quality low|high] [--join ws://host:port] [--online-menu ws://host:port]" >&2; exit 2; }
+usage() { echo "usage: $0 <scenario.json> [--video] [--renderer forward_plus|mobile|gl_compatibility] [--touch-ui] [--fps N] [--resolution WxH] [--quality low|high] [--join ws://host:port] [--online-menu ws://host:port]" >&2; exit 2; }
 [ $# -ge 1 ] || usage
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,6 +10,7 @@ VIDEO=0
 EXTRA=()
 RENDERER="${GODOT_RENDERER:-forward_plus}"
 FPS=60
+RESOLUTION=960x540
 SPARSE="${SPARSE_RENDER:-1}"
 NET=0
 while [ $# -gt 0 ]; do
@@ -20,6 +21,7 @@ while [ $# -gt 0 ]; do
     --online-menu) EXTRA+=(--online-ui=1 --server-url="$2"); NET=1; shift ;;
     --renderer) RENDERER="$2"; shift ;;
     --fps) FPS="$2"; shift ;;
+    --resolution) RESOLUTION="$2"; shift ;;
     --quality) EXTRA+=(--quality="$2"); shift ;;
     *) usage ;;
   esac
@@ -62,9 +64,9 @@ if [ "$REALTIME" = 1 ]; then
   godot --headless --path "$ROOT/game" --audio-driver Dummy --max-fps "$FPS" "${SCENE[@]}" \
     -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1
 else
-  xvfb-run -a -s "-screen 0 1280x720x24" \
+  xvfb-run -a -s "-screen 0 $(python3 -c 'import sys; w, h = map(int, sys.argv[1].split("x")); print(f"{max(w, 1280)}x{max(h, 720)}x24")' "$RESOLUTION")" \
     godot --path "$ROOT/game" --audio-driver Dummy --rendering-method "$RENDERER" "${DRIVER[@]}" \
-    --fixed-fps "$FPS" --resolution 960x540 "${MOVIE[@]}" "${SCENE[@]}" \
+    --fixed-fps "$FPS" --resolution "$RESOLUTION" "${MOVIE[@]}" "${SCENE[@]}" \
     -- --scenario="$SCENARIO" --out="$OUT" "${EXTRA[@]}" >"$OUT/godot.log" 2>&1 &
   GODOT=$!
   while kill -0 "$GODOT" 2>/dev/null && ! grep -q "^harness: done" "$OUT/godot.log"; do sleep 1; done
