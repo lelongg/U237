@@ -1,0 +1,281 @@
+{
+  "name": "mine_to_tunnels",
+  "description": "Au joystick tactile (lancer avec --touch-ui) : depuis la chambre du fond de la mine, le joueur descend l'échelle du puits creusé dans le sol, suit le tunnel jusqu'au réseau souterrain, puis remonte par le puits de la rue de la mine et ressort dans la rue.",
+  "steps": [
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -10.5,
+        1.0,
+        -49.5
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.5708
+      ]
+    },
+    {
+      "at": 30,
+      "do": "screenshot",
+      "name": "00_chambre"
+    },
+    {
+      "at": 31,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 32,
+      "do": "drag",
+      "x": 150,
+      "y": 333,
+      "dx": 0,
+      "dy": -67
+    },
+    {
+      "at": 33,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dx": 0,
+      "dy": -33
+    },
+    {
+      "at": 100,
+      "do": "screenshot",
+      "name": "01_descente"
+    },
+    {
+      "at": 100,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": true
+    },
+    {
+      "at": 260,
+      "do": "screenshot",
+      "name": "02_fond"
+    },
+    {
+      "at": 260,
+      "do": "dump",
+      "name": "02_fond"
+    },
+    {
+      "at": 260,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -1.8
+    },
+    {
+      "at": 260,
+      "do": "assert",
+      "key": "Player.position.0",
+      "gt": -7.8
+    },
+    {
+      "at": 270,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 272,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.1416
+      ]
+    },
+    {
+      "at": 274,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 275,
+      "do": "drag",
+      "x": 150,
+      "y": 333,
+      "dx": 0,
+      "dy": -67
+    },
+    {
+      "at": 276,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dx": 0,
+      "dy": -33
+    },
+    {
+      "at": 370,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 372,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        2.694
+      ]
+    },
+    {
+      "at": 374,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 375,
+      "do": "drag",
+      "x": 150,
+      "y": 333,
+      "dx": 0,
+      "dy": -67
+    },
+    {
+      "at": 376,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dx": 0,
+      "dy": -33
+    },
+    {
+      "at": 510,
+      "do": "screenshot",
+      "name": "03_galerie"
+    },
+    {
+      "at": 510,
+      "do": "dump",
+      "name": "03_galerie"
+    },
+    {
+      "at": 510,
+      "do": "assert",
+      "key": "Player.position.1",
+      "lt": -1.8
+    },
+    {
+      "at": 510,
+      "do": "assert",
+      "key": "Player.position.2",
+      "gt": -40.0
+    },
+    {
+      "at": 680,
+      "do": "dump",
+      "name": "03b_carrefour"
+    },
+    {
+      "at": 681,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 683,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -2.729
+      ]
+    },
+    {
+      "at": 685,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 686,
+      "do": "drag",
+      "x": 150,
+      "y": 333,
+      "dx": 0,
+      "dy": -67
+    },
+    {
+      "at": 687,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dx": 0,
+      "dy": -33
+    },
+    {
+      "at": 804,
+      "do": "screenshot",
+      "name": "04_montee"
+    },
+    {
+      "at": 804,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": true
+    },
+    {
+      "at": 1004,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 1024,
+      "do": "screenshot",
+      "name": "05_rue"
+    },
+    {
+      "at": 1024,
+      "do": "dump",
+      "name": "05_rue"
+    },
+    {
+      "at": 1024,
+      "do": "assert",
+      "key": "Player.position.1",
+      "gt": 0.5
+    },
+    {
+      "at": 1024,
+      "do": "assert",
+      "key": "Player.position.2",
+      "gt": -22.5
+    },
+    {
+      "at": 1024,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": false
+    },
+    {
+      "at": 1029,
+      "do": "quit"
+    }
+  ]
+}

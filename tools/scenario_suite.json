@@ -65,6 +65,7 @@
   {"name": "touch_joystick", "ci_seconds": 30, "run": ["run_scenario.sh", "touch_joystick.json", "--touch-ui"]},
   {"name": "touch_monkey", "ci_seconds": 36, "run": ["run_scenario.sh", "touch_monkey.json", "--touch-ui"]},
   {"name": "tunnel_ladders", "ci_seconds": 160, "run": ["run_scenario.sh", "tunnel_ladders.json"]},
+  {"name": "mine_to_tunnels", "ci_seconds": 150, "run": ["run_scenario.sh", "mine_to_tunnels.json", "--touch-ui"]},
   {"name": "tunnel_ladder_touch", "ci_seconds": 90, "run": ["run_scenario.sh", "tunnel_ladder_touch.json", "--touch-ui"]},
   {"name": "two_thumbs", "ci_seconds": 63, "run": ["run_scenario.sh", "two_thumbs.json", "--touch-ui"]},
   {"name": "underground", "ci_seconds": 46, "run": ["run_scenario.sh", "underground.json"]},
