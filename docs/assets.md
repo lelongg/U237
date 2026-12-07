@@ -98,6 +98,13 @@
   Bottes : tige tirée du corps, revers, sangles et boucles en anneaux ajustés à la jambe par lancer de rayons (`leg_band`),
   semelle et talon séparés (`legs(..., sole_m=, buckle_m=)`).
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
+  Chaque rôle a son script `tools/blender/hero_<rôle>.py` qui importe `hero` sans le modifier.
+  Petite Fille (`hero_petite_fille.py`, kobolde d'1 m : squelette humain réduit par `scale=1/1.83`) : le corps UBC n'est pas affiché,
+  la tête est sculptée en métaballes (crâne, museau, mâchoire, arcades) puis remaillée en voxels et cuite avec les cornes et des yeux
+  à pupille fendue (couleur par sommet) ; écailles procédurales (Voronoi) sur la tête, les mains, les pieds, le cou et la queue ;
+  griffes épinglées aux dernières phalanges et aux orteils. La queue est pesée sur une chaîne d'os `Tail_<j>` animée en jeu par le
+  même `SpringBoneSimulator3D` que les pans (`HumanVisual._add_tail`). Revue : `hero_petite_fille.json` (solo, face, 3/4, profil,
+  dos, visage, jour et nuit, marche, course, mains, pieds, mort).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),

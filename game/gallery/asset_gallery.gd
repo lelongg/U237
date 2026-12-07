@@ -142,11 +142,11 @@ func show_view(lighting: String, shot: String) -> void:
 
 
 func show_member(
-	lighting: String, title: String, angle_degrees: float, distance: float, lift := -1.0
+	lighting: String, title: String, angle_degrees: float, distance: float, lift := NAN
 ) -> void:
 	show_view(lighting, "cast")
 	var member: HumanVisual = _cast[CAST.find(title)]
-	if lift < 0.0:
+	if is_nan(lift):
 		lift = 0.0 if distance > 2.5 else 0.55
 	var target := member.global_position + Vector3(0.0, lift, 0.0)
 	var angle := deg_to_rad(angle_degrees)

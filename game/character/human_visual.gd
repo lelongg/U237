@@ -27,6 +27,8 @@ const LEG_COLLIDERS := {
 	"DEF-shin.R": 0.065,
 }
 const SKIRT_RADIUS := 0.04
+const TAIL_BONE := "Tail_%d"
+const TAIL_RADIUS := 0.05
 
 var model: Node3D
 var model_title := "-"
@@ -39,6 +41,7 @@ var _dead := false
 var _window_distance := 0.0
 var _window_time := 0.0
 var _clearance := INF
+var _skirt_chains := 0
 
 
 func _ready() -> void:
@@ -126,7 +129,10 @@ func _skeleton() -> Skeleton3D:
 
 func _add_springs() -> void:
 	var skeleton := _skeleton()
-	if skeleton == null or skeleton.find_bone(SKIRT_BONE % [0, 0]) < 0:
+	if skeleton == null:
+		return
+	var has_tail := skeleton.find_bone(TAIL_BONE % 0) >= 0
+	if skeleton.find_bone(SKIRT_BONE % [0, 0]) < 0 and not has_tail:
 		return
 	var springs := SpringBoneSimulator3D.new()
 	springs.name = "Springs"
@@ -142,7 +148,8 @@ func _add_springs() -> void:
 	var chains := 0
 	while skeleton.find_bone(SKIRT_BONE % [chains, 0]) >= 0:
 		chains += 1
-	springs.setting_count = chains
+	_skirt_chains = chains
+	springs.setting_count = chains + (1 if has_tail else 0)
 	for i in chains:
 		var last := 0
 		while skeleton.find_bone(SKIRT_BONE % [i, last + 1]) >= 0:
@@ -158,7 +165,24 @@ func _add_springs() -> void:
 		springs.set_drag(i, 0.6)
 		springs.set_gravity(i, 1.0)
 		springs.set_enable_all_child_collisions(i, true)
+	if has_tail:
+		_add_tail(skeleton, springs, chains)
 	skeleton.skeleton_updated.connect(_measure_clearance)
+
+
+func _add_tail(skeleton: Skeleton3D, springs: SpringBoneSimulator3D, index: int) -> void:
+	var last := 0
+	while skeleton.find_bone(TAIL_BONE % (last + 1)) >= 0:
+		last += 1
+	springs.set_root_bone_name(index, TAIL_BONE % 0)
+	springs.set_end_bone_name(index, TAIL_BONE % last)
+	springs.set_extend_end_bone(index, true)
+	springs.set_end_bone_length(index, _bone_length(skeleton, skeleton.find_bone(TAIL_BONE % last)))
+	springs.set_radius(index, TAIL_RADIUS)
+	springs.set_stiffness(index, 4.0)
+	springs.set_drag(index, 0.5)
+	springs.set_gravity(index, 0.1)
+	springs.set_enable_all_child_collisions(index, true)
 
 
 func spring_clearance() -> float:
@@ -174,7 +198,7 @@ func _measure_clearance() -> void:
 	var springs := skeleton.get_node("Springs") as SpringBoneSimulator3D
 	var scale := skeleton.global_basis.get_scale().x
 	var joints: Array[Vector3] = []
-	for i in springs.setting_count:
+	for i in _skirt_chains:
 		var bone := skeleton.get_bone_children(skeleton.find_bone(springs.get_root_bone_name(i)))[0]
 		while bone >= 0:
 			joints.append(skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin)
