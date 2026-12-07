@@ -129,7 +129,8 @@ func dump_state() -> Dictionary:
 			"trees": trees(c),
 			"taken": c.upgrades,
 			"taken_count": c.upgrades.size(),
-			"mue_offered": offer(c).any(func(id: StringName) -> bool: return _is_mue(catalog.find(id))),
+			"mue_offered":
+			offer(c).any(func(id: StringName) -> bool: return _is_mue(catalog.find(id))),
 		}
 	return state
 
