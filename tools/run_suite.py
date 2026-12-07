@@ -10,23 +10,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "game" / "scenarios"
 SUITE = ROOT / "tools" / "scenario_suite.json"
-DEFAULT_SECONDS = 120
+DEFAULT_SECONDS = 300
+SERVER_SUFFIX = "_server"
 CI = os.environ.get("GITHUB_ACTIONS") == "true"
 
 
 def load_suite():
-    return json.loads(SUITE.read_text())
+    suite = json.loads(SUITE.read_text())
+    listed = {arg for entry in suite for arg in entry["run"] if arg.endswith(".json")}
+    for path in sorted(SCENARIOS.glob("*.json")):
+        if path.name not in listed and not path.stem.endswith(SERVER_SUFFIX):
+            suite.append({"name": path.stem, "run": ["run_scenario.sh", path.name]})
+    return suite
 
 
 def check_coverage(suite):
     listed = {arg for entry in suite for arg in entry["run"] if arg.endswith(".json")}
-    missing = sorted(p.name for p in SCENARIOS.glob("*.json") if p.name not in listed)
+    orphans = sorted(p.name for p in SCENARIOS.glob(f"*{SERVER_SUFFIX}.json") if p.name not in listed)
     unknown = sorted(name for name in listed if not (SCENARIOS / name).exists())
-    for name in missing:
-        print(f"scénario absent de tools/scenario_suite.json : {name}", file=sys.stderr)
+    for name in orphans:
+        print(f"scénario serveur lancé par aucune entrée de tools/scenario_suite.json : {name}", file=sys.stderr)
     for name in unknown:
         print(f"scénario introuvable dans game/scenarios : {name}", file=sys.stderr)
-    return not missing and not unknown
+    return not orphans and not unknown
 
 
 def shard(suite, k, n):
@@ -52,7 +58,7 @@ def main():
     parser.add_argument("names", nargs="*", help="entrées à lancer (toutes par défaut)")
     parser.add_argument("--shard", help="K/N : ne lance que la K-ième part sur N")
     parser.add_argument("--video", action="store_true")
-    parser.add_argument("--check", action="store_true", help="vérifie seulement que chaque scénario est listé")
+    parser.add_argument("--check", action="store_true", help="vérifie seulement la liste (fichiers présents, scénarios serveur lancés)")
     parser.add_argument("--list", action="store_true")
     opts = parser.parse_args()
 

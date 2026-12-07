@@ -18,8 +18,9 @@
   `hero.py` (corps Quaternius UBC CC0 recalé par `ubc.py`, tenue cuite en atlas, ~2 min par personnage, lancé à part).
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
-- `tools/scenario_suite.json` : la batterie complète, une entrée par scénario avec ses options (`--touch-ui`, `--fps`, serveur...).
-  `tools/run_suite.py [noms...] [--shard K/N] [--video]` la lance ; `--check` vérifie que chaque `game/scenarios/*.json` y figure.
+- `tools/run_suite.py [noms...] [--shard K/N] [--video]` lance la batterie : chaque `game/scenarios/*.json` est découvert seul et lancé
+  par `run_scenario.sh` sans option. `tools/scenario_suite.json` porte la durée mesurée et les options des entrées qui en ont besoin (`--touch-ui`, `--fps`,
+  renderer, serveur dédié, plusieurs clients) ; un scénario serveur (`*_server.json`) doit y être lancé par une entrée (`--check`).
   `ci_seconds` (durée mesurée en CI) sert à répartir les parts, les plus longs d'abord ; le mettre à jour quand un scénario change beaucoup.
 - `.github/workflows/scenarios.yml` : la batterie complète en CI, en 14 parts parallèles (matrice), sur chaque PR prête à relire
   (pas en brouillon) qui touche `game/` ou `tools/`. Godot et l'import `.godot/` sont en cache. Résumé par part dans l'onglet
@@ -56,7 +57,7 @@ Avant de rendre la main après tout changement de gameplay, caméra, scène, ass
    pas d'écran noir, assets à la bonne échelle et orientés vers le haut.
 5. `tools/lint.sh` passe.
 6. Si le changement n'est couvert par aucun scénario, en ajouter un (avec au moins une assertion et une capture)
-   et l'inscrire dans `tools/scenario_suite.json` (sinon la CI échoue).
+   (il est découvert seul ; l'inscrire dans `tools/scenario_suite.json` seulement s'il lui faut des options ou un serveur).
 7. Dans le message de fin, joindre ou citer la capture regardée et dire ce qui n'a PAS été vérifié.
 
 Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build.
