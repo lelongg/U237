@@ -31,6 +31,8 @@ BEVEL_MIN = 0.07
 DOOR_W = 1.3
 DOOR_H = 2.3
 SHUTTER_INSET = 1.3
+LANTERN_GAP = 0.4
+LANTERN_CORBEL_GAP = 0.22
 ORIEL_CAP = 1.5
 
 WALL_SEGMENT = 6.25
@@ -504,12 +506,14 @@ def hip_ends(b, w, length, eave_z, ridge, mat, depth=0.32):
         b.poly(top + bottom, faces, mat)
 
 
-def corbels(b, y_wall, jetty, sy, z, w, rnd, openings=()):
+def corbel_xs(w, openings=()):
     bays = max(2, round(w / 1.15))
-    for i in range(bays + 1):
-        x = -w / 2 + i * w / bays + (0.1 if i == 0 else -0.1 if i == bays else 0.0)
-        if any(abs(x - c) < half + 0.12 for c, half in openings):
-            continue
+    xs = [-w / 2 + i * w / bays + (0.1 if i == 0 else -0.1 if i == bays else 0.0) for i in range(bays + 1)]
+    return [x for x in xs if not any(abs(x - c) < half + 0.12 for c, half in openings)]
+
+
+def corbels(b, y_wall, jetty, sy, z, w, rnd, openings=()):
+    for x in corbel_xs(w, openings):
         b.beam((x, y_wall, z - 0.95), (x, y_wall + sy * (jetty - 0.06), z - 0.12), X, 0.13, 0.13, "timber", jitter=0.008)
         b.box((x, y_wall + sy * (jetty / 2 - 0.05), z - 0.06), (0.15, jetty + 0.2, 0.15), "timber", jitter=0.006)
 
@@ -577,27 +581,31 @@ def house_sign(b, w, length):
     b.obox(f.at(s, 2.2, 0.6), f.n, Z, f.u, (0.3, 0.22, 0.03), "wood_dark", jitter=0.01)
 
 
-def wall_lantern(b, w, length, rnd):
-    f = Facade((-w / 2, length / 2, 0), X, Y)
-    s = rnd.choice((0.35, w - 0.35))
-    b.beam(f.at(s, 2.45, 0.0), f.at(s, 2.45, 0.5), Z, 0.04, 0.04, "iron")
-    lantern_body(f.at(s, 2.2, 0.5))
+def lantern_slot(w, door_x, openings, sign):
+    reach = DOOR_W / 2 + LANTERN_GAP
+    order = (-1, 1) if door_x < 0 else (1, -1)
+    for side in order:
+        x = door_x + side * reach
+        if abs(x) > w / 2 - 0.3:
+            continue
+        if sign and abs(x - (w / 2 - 0.3)) < 0.6:
+            continue
+        if any(abs(x - c) < half + 0.12 for c, half in openings[1:]):
+            continue
+        if any(abs(x - c) < LANTERN_CORBEL_GAP for c in corbel_xs(w, openings)):
+            continue
+        return x
+    return None
 
 
-def lantern_body(p):
-    x, y, z = p
-    box((x, y, z), (0.16, 0.16, 0.24), "glass_warm")
-    segment((x, y, z + 0.12), (x, y, z + 0.24), 0.13, "iron", r1=0.02, verts=4)
-    box((x, y, z - 0.13), (0.2, 0.2, 0.03), "iron")
-
-
-def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", jetty=0.3, back_jetty=0.08, stone=True, shop=False, sign=False, lantern=False, chimney_at=None, dormers=0, oriel_side=0, ruined=False, lean=0.012):
+def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", jetty=0.3, back_jetty=0.08, stone=True, shop=False, sign=False, chimney_at=None, dormers=0, oriel_side=0, ruined=False, lean=0.012):
     kit.reset(seed=seed)
     rnd = random.Random(seed)
     b = Builder(rnd, bevel=0.0)
     solids = []
     furniture = []
     openings = ground_floor(b, w, length, GROUND_FLOOR, rnd, w * rnd.choice((0.3, 0.7)), rnd.random() < 0.5, shop, stone, solids, furniture)
+    lantern_x = lantern_slot(w, solids[0], openings["front"], sign)
     z = GROUND_FLOOR
     y0, y1 = -length / 2, length / 2
     for k in range(uppers):
@@ -631,13 +639,15 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
         sag_axis = 1
     if chimney_at is not None:
         cx = w * 0.2 * (1 if chimney_at > 0 else -1)
-        chimney(b, cx, yc + chimney_at * depth / 2 * 0.6, eave - 0.5, ridge + 0.5, rnd)
+        cy = yc + chimney_at * depth / 2 * 0.6
+        chimney(b, cx, cy, eave - 0.5, ridge + 0.5, rnd)
+        flue = [round(cx + (ridge + 0.62 - GROUND_FLOOR) * lean, 3), round(ridge + 0.62, 3), round(-cy, 3)]
+    else:
+        flue = None
     if oriel_side and uppers >= 1:
         oriel(b, rnd, oriel_side * (w / 2 - 0.15), length / 2 + jetty - 0.1, GROUND_FLOOR + 0.55, eave - ORIEL_CAP - 0.35, roof_mat)
     if sign:
         house_sign(b, w, length)
-    if lantern:
-        wall_lantern(b, w, length, rnd)
     obj = b.build(name)
     half_span = (w if sag_axis == 0 else depth) / 2 + 0.4
     for v in obj.data.vertices:
@@ -652,7 +662,8 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
     export_far(bpy.data.objects[name], f"{name}_far.gltf")
     door = [round(solids.pop(0), 3), 0.0, -length / 2]
     room = (0, 0, GROUND_FLOOR / 2, w - 2 * WALL_T, length - 2 * WALL_T, GROUND_FLOOR)
-    return eave, door, _godot_boxes([room])[0], _godot_boxes(solids), _godot_boxes(furniture), extents
+    lantern = None if lantern_x is None else [round(lantern_x, 3), 0.0, -length / 2]
+    return eave, door, lantern, flue, _godot_boxes([room])[0], _godot_boxes(solids), _godot_boxes(furniture), extents
 
 
 def _extents(obj, eave):
@@ -993,34 +1004,34 @@ def rubble():
 
 HOUSE_VARIANTS = {
     "s": [
-        dict(uppers=2, roof_type="gable", roof_mat="slate", chimney_at=-0.4, stone=False, dormers=1, lantern=True),
+        dict(uppers=2, roof_type="gable", roof_mat="slate", chimney_at=-0.4, stone=False, dormers=1),
         dict(uppers=3, roof_type="jerkin", roof_mat="tiles", chimney_at=0.3, shop=True, oriel_side=1),
         dict(uppers=1, roof_type="gable", roof_mat="tiles", ruined=True, stone=False, lean=-0.02),
     ],
     "m": [
         dict(uppers=2, roof_type="gable", roof_mat="slate", sign=True, lean=-0.012, dormers=2, oriel_side=-1),
         dict(uppers=3, roof_type="gable", roof_mat="slate", stone=False, chimney_at=0.35, jetty=0.35),
-        dict(uppers=2, roof_type="jerkin", roof_mat="tiles", chimney_at=-0.3, lantern=True),
+        dict(uppers=2, roof_type="jerkin", roof_mat="tiles", chimney_at=-0.3),
     ],
     "l": [
-        dict(uppers=2, roof_type="cross", roof_mat="tiles", chimney_at=-0.3, lantern=True),
+        dict(uppers=2, roof_type="cross", roof_mat="tiles", chimney_at=-0.3),
         dict(uppers=3, roof_type="cross", roof_mat="slate", stone=False, chimney_at=0.35, lean=0.01, oriel_side=1),
         dict(uppers=2, roof_type="gable", roof_mat="slate", dormers=2, sign=True),
     ],
     "n": [
         dict(uppers=3, roof_type="gable", roof_mat="slate", stone=False, lean=-0.015, jetty=0.32),
-        dict(uppers=2, roof_type="jerkin", roof_mat="tiles", chimney_at=0.2, shop=True, lantern=True),
+        dict(uppers=2, roof_type="jerkin", roof_mat="tiles", chimney_at=0.2, shop=True),
         dict(uppers=3, roof_type="gable", roof_mat="tiles", chimney_at=-0.25, oriel_side=-1),
     ],
     "t": [
-        dict(uppers=1, roof_type="gable", roof_mat="slate", jetty=0.25, chimney_at=0.0, shop=True, lantern=True),
+        dict(uppers=1, roof_type="gable", roof_mat="slate", jetty=0.25, chimney_at=0.0, shop=True),
         dict(uppers=2, roof_type="gable", roof_mat="tiles", stone=False, jetty=0.28),
         dict(uppers=2, roof_type="jerkin", roof_mat="slate", stone=False, sign=True),
     ],
     "w": [
         dict(uppers=2, roof_type="cross", roof_mat="slate", chimney_at=-0.25, sign=True, oriel_side=1),
         dict(uppers=1, roof_type="cross", roof_mat="tiles", stone=False, chimney_at=0.25, dormers=0),
-        dict(uppers=3, roof_type="cross", roof_mat="tiles", chimney_at=0.3, lantern=True),
+        dict(uppers=3, roof_type="cross", roof_mat="tiles", chimney_at=0.3),
     ],
 }
 HOUSE_SIZES = {"s": (5.0, 6.0), "m": (5.5, 7.0), "l": (6.5, 8.0), "n": (4.5, 6.5), "t": (4.0, 5.0), "w": (7.5, 6.0)}
@@ -1035,9 +1046,9 @@ def houses():
         for i, params in enumerate(variants):
             seed += 1
             name = f"env_house_{kind}{i + 1}"
-            eave, door, room, solids, furniture, extents = house(name, w, length, seed=seed, **params)
+            eave, door, lantern, flue, room, solids, furniture, extents = house(name, w, length, seed=seed, **params)
             manifest[kind].append(
-                {"model": f"res://assets/{name}.gltf", "eave": round(eave, 3), "w": w, "d": length, "door": door, "room": room, "solids": solids, "furniture": furniture, **extents}
+                {"model": f"res://assets/{name}.gltf", "eave": round(eave, 3), "w": w, "d": length, "door": door, "lantern": lantern, "chimney": flue, "room": room, "solids": solids, "furniture": furniture, **extents}
             )
     MANIFEST.write_text(json.dumps(manifest, indent=1) + "\n")
 

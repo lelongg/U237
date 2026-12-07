@@ -1,73 +1,22 @@
 {
   "name": "net_vote_client",
-  "description": "À lancer avec --server-scenario net_vote_server.json. Le client suit le conseil du serveur (étapes, bulletins, verdict), vote contre Agnès par RPC, et voit le décompte et le verdict.",
+  "description": "À lancer avec --server-scenario net_vote_server.json. Le client vote dès le débat par RPC (Bastien puis il change d'avis pour Agnès) ; il voit qui a voté mais jamais pour qui tant que le verdict n'est pas tombé ; le débat s'achève quand tous ont voté et le client reçoit le décompte et le verdict.",
   "steps": [
-    {
-      "at": 1,
-      "do": "wait_until",
-      "key": "Network.connected",
-      "equals": true,
-      "timeout_s": 60
-    },
-    {
-      "at": 2,
-      "do": "wait_until",
-      "key": "Council.stage",
-      "equals": "vote",
-      "timeout_s": 180
-    },
-    {
-      "at": 3,
-      "do": "screenshot",
-      "name": "01_vote"
-    },
-    {
-      "at": 4,
-      "do": "call",
-      "node": "Council",
-      "method": "request_vote",
-      "args": [
-        "Bot1"
-      ]
-    },
-    {
-      "at": 5,
-      "do": "wait_until",
-      "key": "Council.stage",
-      "equals": "verdict",
-      "timeout_s": 120
-    },
-    {
-      "at": 6,
-      "do": "assert",
-      "key": "Council.stage",
-      "equals": "verdict"
-    },
-    {
-      "at": 6,
-      "do": "assert",
-      "key": "Council.tally.Bot1",
-      "gt": 0.5
-    },
-    {
-      "at": 6,
-      "do": "assert",
-      "key": "Council.ballots",
-      "equals": 6
-    },
-    {
-      "at": 8,
-      "do": "screenshot",
-      "name": "02_verdict"
-    },
-    {
-      "at": 8,
-      "do": "dump",
-      "name": "02_verdict"
-    },
-    {
-      "at": 10,
-      "do": "quit"
-    }
+    {"at": 1, "do": "wait_until", "key": "Network.connected", "equals": true, "timeout_s": 60},
+    {"at": 2, "do": "wait_until", "key": "Council.stage", "equals": "debate", "timeout_s": 180},
+    {"at": 3, "do": "screenshot", "name": "01_debate"},
+    {"at": 4, "do": "call", "node": "Council", "method": "request_vote", "args": ["Bot2"]},
+    {"at": 5, "do": "call", "node": "Council", "method": "request_vote", "args": ["Bot1"]},
+    {"at": 6, "do": "wait_until", "key": "Council.voted", "gt": 1.5, "timeout_s": 60},
+    {"at": 7, "do": "assert", "key": "Council.stage", "equals": "debate"},
+    {"at": 7, "do": "assert", "key": "Council.visible_targets", "equals": 0},
+    {"at": 7, "do": "screenshot", "name": "02_votes_hidden"},
+    {"at": 7, "do": "dump", "name": "02_votes_hidden"},
+    {"at": 8, "do": "wait_until", "key": "Council.stage", "equals": "verdict", "timeout_s": 120},
+    {"at": 9, "do": "assert", "key": "Council.tally.Bot1", "gt": 0.5},
+    {"at": 9, "do": "assert", "key": "Council.ballots", "equals": 6},
+    {"at": 10, "do": "screenshot", "name": "03_verdict"},
+    {"at": 10, "do": "dump", "name": "03_verdict"},
+    {"at": 12, "do": "quit"}
   ]
 }

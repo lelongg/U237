@@ -269,8 +269,18 @@ Props de rue : `fetch_models.py` télécharge les modèles Poly Haven (glTF 1k, 
 métal assombri dans l'albédo), `street_props.py` les allège (décimation), les pose au sol et exporte `street_<nom>.gltf`
 et leurs tailles (`district/street_props.json`). `village.py` place le bric-à-brac le long des façades (`clutter`),
 fusionné dans les quartiers (un seul matériau) ; `district.gd` lui donne une boîte de collision.
-Un modèle trop fin pour être allégé (osier, grillage) est écarté : il se défait.
-Galeries de review : `house_gallery.json` (toutes les maisons, jour et nuit), `city_tour.json` (la ville).
+Les objets composés (sacs en toile de jute, bois de chauffe, caisses empilées) sont montés par `street_props.py` sur des
+cases de l'atlas tirées de textures Poly Haven (`hessian_230`, `bark_brown_01`, répétées dans la case) ; pioche et pelle
+sont inclinées contre le mur. Un objet de plus de 700 triangles se justifie : la vue de départ est à 534k pour 550k.
+Lanternes sur potence : `street_wall_lantern.gltf` (lanterne Poly Haven, vitre en `glass_warm`, potence en fer),
+emplacement par modèle de maison (`house_models.json` → `lantern`, à côté de la porte, entre deux corbeaux),
+choisies par `village.py` (`lanterns`, une tous les 6,5 m au plus) et fusionnées dans les quartiers ; `district.gd` y met
+une `FireLight` du groupe `torch` (éteinte le jour). Boue et flaques : atlas `tools/textures/ground_decals.py`,
+taches posées dans les rues par `village.py` (`mud`), un seul mesh transparent (`district/street_mud.gd`).
+`python3 tools/level/village.py --dress` refait bric-à-brac, lanternes et boue sans déplacer les maisons
+(sans `--dress`, tout le village est replanifié : les maisons peuvent bouger).
+Galeries de review : `house_gallery.json` (toutes les maisons, jour et nuit), `city_tour.json` (la ville),
+`street_dressing.json` (rues à hauteur de porte, jour et nuit).
 
 ## Review d'un asset
 Avant merge, la PR contient une capture in-game de l'asset (scénario dédié si besoin) et on vérifie :

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://atmosphere/weathering.tscn" id="atmo3"]
 [ext_resource type="PackedScene" path="res://atmosphere/atmosphere.tscn" id="atmo1"]
 [ext_resource type="PackedScene" path="res://atmosphere/film.tscn" id="atmo2"]
 [ext_resource type="Script" path="res://district/district.gd" id="1"]
@@ -88,11 +89,21 @@ roster = NodePath("../Roster")
 script = ExtResource("6")
 settings = ExtResource("7")
 
-[node name="PhaseLighting" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment", "glow_root", "atmosphere")]
+[node name="Weathering" parent="." node_paths=PackedStringArray("root") instance=ExtResource("atmo3")]
+root = NodePath("../NavigationRegion3D/District")
+
+[node name="SquareReflection" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+size = Vector3(44, 14, 44)
+origin_offset = Vector3(0, 0, 0)
+box_projection = true
+
+[node name="PhaseLighting" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment", "glow_root", "atmosphere", "reflection_probes")]
 script = ExtResource("8")
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
 atmosphere = NodePath("../Atmosphere")
+reflection_probes = [NodePath("../SquareReflection")]
 glow_root = NodePath("../NavigationRegion3D/District")
 day = ExtResource("9")
 night = ExtResource("10")
@@ -106,10 +117,11 @@ roster = NodePath("../Roster")
 characters = NodePath("../Characters")
 cycle = NodePath("../DayNightCycle")
 
-[node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster")]
+[node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster", "chat")]
 script = ExtResource("18")
 council = NodePath("../Council")
 roster = NodePath("../Roster")
+chat = NodePath("../CouncilChat")
 
 [node name="CouncilChat" type="Node" parent="." node_paths=PackedStringArray("council", "roster", "characters")]
 script = ExtResource("chat23")

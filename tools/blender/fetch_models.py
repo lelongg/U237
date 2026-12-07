@@ -15,6 +15,9 @@ MODELS = [
     "ceramic_pot",
     "wooden_bucket_02",
     "wooden_crate_01",
+    "picke_dirty_01",
+    "rusted_spade_01",
+    "WoodenTable_01",
 ]
 
 

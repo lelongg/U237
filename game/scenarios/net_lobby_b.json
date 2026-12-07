@@ -1,7 +1,7 @@
 {
   "name": "net_lobby_b",
   "lobby": true,
-  "description": "Client Bruno : rejoint la salle d'attente du serveur dédié avec un autre joueur, demande à lancer (seul l'hôte est écouté), joue, revient en salle après la fin forcée par net_lobby_server.json, retrouve le spectateur arrivé en cours de partie, se dit prêt et enchaîne une seconde partie à trois.",
+  "description": "Client Bruno : rejoint la salle d'attente du serveur dédié avec un autre joueur, veut la Voyante déjà prise par Alice (refusée), prend le Chasseur, demande à lancer (seul l'hôte est écouté), joue, revient en salle après la fin forcée par net_lobby_server.json, retrouve le spectateur arrivé en cours de partie, se dit prêt et enchaîne une seconde partie à trois.",
   "steps": [
     {
       "at": 1,
@@ -18,6 +18,54 @@
       "args": [
         "Bruno"
       ]
+    },
+    {
+      "at": 12,
+      "do": "wait_until",
+      "key": "Lobby.roles.seer",
+      "equals": "Alice",
+      "timeout_s": 60
+    },
+    {
+      "at": 13,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_role",
+      "args": [
+        "seer"
+      ]
+    },
+    {
+      "at": 14,
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "at": 15,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": ""
+    },
+    {
+      "at": 16,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_role",
+      "args": [
+        "hunter"
+      ]
+    },
+    {
+      "at": 17,
+      "do": "wait_until",
+      "key": "Lobby.role",
+      "equals": "hunter",
+      "timeout_s": 30
+    },
+    {
+      "at": 18,
+      "do": "screenshot",
+      "name": "00_lobby_roles"
     },
     {
       "at": 40,
@@ -55,6 +103,13 @@
       "key": "Match.humans",
       "equals": 2,
       "timeout_s": 60
+    },
+    {
+      "at": 53,
+      "do": "wait_until",
+      "key": "Match.local.role",
+      "equals": "Chasseur",
+      "timeout_s": 30
     },
     {
       "at": 56,
@@ -150,6 +205,12 @@
       "at": 150,
       "do": "dump",
       "name": "03_second_match"
+    },
+    {
+      "at": 150,
+      "do": "assert",
+      "key": "Match.local.role",
+      "equals": "Chasseur"
     },
     {
       "at": 200,

@@ -21,7 +21,14 @@ TILES = [
     "ceramic_pot",
     "wooden_bucket_02",
     "wooden_crate_01",
+    "picke_dirty_01",
+    "rusted_spade_01",
+    "WoodenTable_01",
+    "hessian_230",
+    "bark_brown_01",
 ]
+LOCAL = Path(__file__).resolve().parent / "textures" / "polyhaven"
+REPEAT = {"hessian_230": 3, "bark_brown_01": 2}
 
 
 def tile_rect(index):
@@ -37,6 +44,9 @@ def uv_transform(index):
 
 
 def _source(name, kind):
+    if (LOCAL / f"{name}_diff.jpg").exists():
+        img = Image.open(LOCAL / f"{name}_{kind.removesuffix('_gl')}.jpg")
+        return img.convert("L" if kind == "rough" else "RGB")
     asset = name.removesuffix("_glass")
     folder = fetch_models.DEST / asset / "textures"
     path = folder / f"{name}_{kind}_1k.jpg"
@@ -60,8 +70,14 @@ def _iron(diff, metal):
     return Image.merge("RGB", [ImageChops.multiply(c, dark) for c in diff.split()])
 
 
-def _padded(img):
+def _padded(img, repeat=1):
     inner = TILE - 2 * PAD
+    if repeat > 1:
+        cell = img.resize((inner // repeat + 1, inner // repeat + 1), Image.LANCZOS)
+        img = Image.new(img.mode, (inner, inner))
+        for i in range(repeat):
+            for j in range(repeat):
+                img.paste(cell, (i * (inner // repeat), j * (inner // repeat)))
     small = img.resize((inner, inner), Image.LANCZOS)
     out = small.resize((TILE, TILE), Image.NEAREST)
     out.paste(small, (PAD, PAD))
@@ -80,7 +96,7 @@ def build():
             metal = _metal(name)
             if kind == "diff" and metal is not None:
                 src = _iron(src, metal)
-            atlas.paste(_padded(src), tile_rect(index))
+            atlas.paste(_padded(src, REPEAT.get(name, 1)), tile_rect(index))
         suffix = "" if kind == "diff" else f"_{kind}"
         atlas.save(OUT / f"props_atlas{suffix}.png", optimize=True)
         print(OUT / f"props_atlas{suffix}.png")

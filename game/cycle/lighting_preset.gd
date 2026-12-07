@@ -19,3 +19,4 @@ extends Resource
 @export_range(0.0, 1.0) var mist_opacity := 0.0
 @export_range(0.0, 1.0) var dust := 0.0
 @export var exposure := 1.1
+@export_range(0.0, 1.0) var wetness := 0.0

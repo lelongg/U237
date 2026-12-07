@@ -23,6 +23,10 @@ const SHOTS := {
 	"cliff_side": [Vector3(22, 2.2, -28.3), Vector3(-5, 6, -33), 70.0],
 	"overview_east": [Vector3(70, 50, 80), Vector3(10, 0, -10), 60.0],
 	"overview_north": [Vector3(-4, 20, -38), Vector3(20, 0, 15), 70.0],
+	"doorstep_east": [Vector3(26.1, 1.7, 0.3), Vector3(23.3, 1.2, 4.2), 62.0],
+	"doorstep_west": [Vector3(-27.8, 1.7, 3.0), Vector3(-31.0, 1.2, 7.4), 62.0],
+	"doorstep_south": [Vector3(3.5, 1.7, 19.8), Vector3(0.2, 1.2, 16.0), 62.0],
+	"doorstep_mine": [Vector3(-18.1, 1.7, -18.7), Vector3(-22.0, 1.2, -17.8), 62.0],
 }
 const REFERENCE_SPOTS := [
 	Vector3(-4.5, 0, 4.5),
@@ -62,7 +66,16 @@ func dump_state() -> Dictionary:
 	return {
 		"view": _view,
 		"children": $District.get_child_count(),
+		"lanterns": $District.find_children("Lantern*", "OmniLight3D", false, false).size(),
+		"mud_quads": _mud_quads(),
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		"objects": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 	}
+
+
+func _mud_quads() -> int:
+	var mud := $District.get_node_or_null("StreetMud") as MeshInstance3D
+	if mud == null:
+		return 0
+	return mud.mesh.surface_get_array_len(0) / 6
