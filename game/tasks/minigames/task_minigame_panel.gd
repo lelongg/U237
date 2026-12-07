@@ -9,7 +9,7 @@ const GAMES := {
 	"villager": preload("res://tasks/minigames/sweep_square.gd"),
 	"seer": preload("res://tasks/minigames/read_ashes.gd"),
 	"little_girl": preload("res://tasks/minigames/listen_doors.gd"),
-	"hunter": preload("res://tasks/minigames/grease_crossbow.gd"),
+	"hunter": preload("res://tasks/minigames/shooting_gallery.gd"),
 	"well": preload("res://tasks/minigames/crank_well.gd"),
 	"woodpile": preload("res://tasks/minigames/chop_wood.gd"),
 	"cart": preload("res://tasks/minigames/stack_crates.gd"),

@@ -1,0 +1,222 @@
+{
+ "name": "task_shooting_gallery",
+ "description": "Mini-jeu « Tirer les rats » (Chasseur, lancer avec --touch-ui) : rats et villageois surgissent aux fenêtres ; toucher un rat compte, toucher un villageois est un raté ; cinq rats terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "hunter"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.station",
+   "equals": "hunter"
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "01_rat"
+  },
+  {
+   "at": 86,
+   "do": "assert",
+   "key": "TaskMinigame.game.rat",
+   "equals": true
+  },
+  {
+   "at": 86,
+   "do": "assert",
+   "key": "TaskMinigame.game.window",
+   "equals": 4
+  },
+  {
+   "at": 88,
+   "do": "touch",
+   "x": 480,
+   "y": 400,
+   "pressed": true
+  },
+  {
+   "at": 90,
+   "do": "touch",
+   "x": 480,
+   "y": 400,
+   "pressed": false
+  },
+  {
+   "at": 95,
+   "do": "screenshot",
+   "name": "02_hit"
+  },
+  {
+   "at": 95,
+   "do": "assert",
+   "key": "TaskMinigame.game.hits",
+   "equals": 1
+  },
+  {
+   "at": 152,
+   "do": "assert",
+   "key": "TaskMinigame.game.rat",
+   "equals": false
+  },
+  {
+   "at": 154,
+   "do": "touch",
+   "x": 244,
+   "y": 254,
+   "pressed": true
+  },
+  {
+   "at": 156,
+   "do": "touch",
+   "x": 244,
+   "y": 254,
+   "pressed": false
+  },
+  {
+   "at": 160,
+   "do": "screenshot",
+   "name": "03_villager_shot"
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "TaskMinigame.game.misses",
+   "equals": 1
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "TaskMinigame.game.hits",
+   "equals": 1
+  },
+  {
+   "at": 220,
+   "do": "touch",
+   "x": 716,
+   "y": 254,
+   "pressed": true
+  },
+  {
+   "at": 222,
+   "do": "touch",
+   "x": 716,
+   "y": 254,
+   "pressed": false
+  },
+  {
+   "at": 286,
+   "do": "touch",
+   "x": 716,
+   "y": 400,
+   "pressed": true
+  },
+  {
+   "at": 288,
+   "do": "touch",
+   "x": 716,
+   "y": 400,
+   "pressed": false
+  },
+  {
+   "at": 418,
+   "do": "touch",
+   "x": 244,
+   "y": 400,
+   "pressed": true
+  },
+  {
+   "at": 420,
+   "do": "touch",
+   "x": 244,
+   "y": 400,
+   "pressed": false
+  },
+  {
+   "at": 550,
+   "do": "touch",
+   "x": 480,
+   "y": 400,
+   "pressed": true
+  },
+  {
+   "at": 552,
+   "do": "touch",
+   "x": 480,
+   "y": 400,
+   "pressed": false
+  },
+  {
+   "at": 540,
+   "do": "assert",
+   "key": "TaskMinigame.game.hits",
+   "equals": 4
+  },
+  {
+   "at": 640,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 640,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 640,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 640,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 645,
+   "do": "quit"
+  }
+ ]
+}

@@ -6,7 +6,7 @@ signal character_notice(character: Character, text: String)
 const GROUP := &"task_board"
 const STATIONS := {
 	"seer": ["Lire les cendres", Vector3(-25.5, 0, 2), 1],
-	"hunter": ["Graisser l'arbalète", Vector3(28.5, 0, -12), 1],
+	"hunter": ["Tirer les rats", Vector3(28.5, 0, -12), 1],
 	"little_girl": ["Écouter aux portes", Vector3(-12, 0, 21.5), 1],
 	"apothecary": ["Distiller la Lueur", Vector3(22, 0, 14), 1],
 	"bellringer": ["Huiler la cloche", Vector3(2.6, 0, -3.4), 1],
@@ -27,7 +27,7 @@ const MINIGAME_STEPS := {
 	"little_girl": 3,
 	"guard": 5,
 	"bellringer": 4,
-	"hunter": 3,
+	"hunter": 5,
 	"well": 4,
 	"woodpile": 4,
 	"cart": 5,
