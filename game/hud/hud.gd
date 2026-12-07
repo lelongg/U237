@@ -34,6 +34,7 @@ var _notice_tween: Tween
 @onready var help_button: Button = %HelpButton
 @onready var how_to_play: HowToPlay = %HowToPlay
 @onready var hint_panel: HintPanel = %HintPanel
+@onready var watch_map: WatchMap = %WatchMap
 
 
 func _ready() -> void:
@@ -87,6 +88,10 @@ func show_power(text: String) -> void:
 	power_button.text = text
 
 
+func show_watch(torches: Array[Vector2]) -> void:
+	watch_map.show_torches(torches)
+
+
 func show_tasks(text: String) -> void:
 	tasks_label.text = text
 
@@ -118,6 +123,7 @@ func dump_state() -> Dictionary:
 		"attack_button": attack_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
+		"watch_torches": watch_map.torches.size() if watch_map.visible else -1,
 		"tasks": tasks_label.text,
 		"objective": objective_label.text,
 		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
