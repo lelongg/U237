@@ -15,13 +15,25 @@
   cuit couleur et normales en 1024², pose le squelette (poids automatiques par un proxy étanche) et les animations
   `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Les deux étapes prennent une dizaine de minutes sans GPU,
   elles ne sont pas dans `make_assets.py`.
-- Les bâtiments de la ville (`tools/blender/buildings.py`, lancé par `make_assets.py`) sont un kit modulaire :
-  cinq maisons à colombages `env_house_a..e` (3,4 × 10 m, façade et porte vers +Y Blender, donc -Z Godot),
-  le beffroi, trois tronçons de rempart de 6,25 m, la tour d'angle, la porte murée, les gravats, les pavés
-  du quartier et la silhouette de la ville au-delà du rempart (`env_skyline`, sans collision).
-  `district.gd` les place sur ses cases et garde ses propres boîtes de collision : le navmesh ne dépend
-  que des collisions, les visuels peuvent déborder un peu (encorbellements, avant-toits).
-  Les LOD sont générés à l'import par Godot (`meshes/generate_lods`).
+- Le plan du village vient de `tools/level/village.py` (Python + shapely, sans Blender) : rues en polylignes,
+  placettes, limites (falaise et mine au nord, fleuve et pont à l'est, rempart et porte au sud, quartier brûlé
+  à l'ouest). Les îlots entre les rues sont découpés en parcelles (découpe récursive par le grand axe, comme les
+  générateurs de villes procéduraux) et chaque parcelle reçoit une maison alignée sur sa rue ; le reste de la
+  façade devient un mur de jardin. Il écrit `game/district/village_layout.json` (maisons, murs, props, points de
+  passage des bots) et, avec un chemin en argument, un plan PNG.
+  `python3 tools/level/village.py plan.png` puis `make_assets.py` (la falaise, le fleuve, les ruines, le sol et la
+  silhouette lisent ce JSON).
+- Les bâtiments (`tools/blender/buildings.py`) : 12 maisons à colombages sur 6 gabarits `env_house_<gabarit><n>`
+  (façade et porte vers -Z Godot), le beffroi, les tronçons de rempart et la porte murée, les gravats.
+  `game/district/house_models.json` (écrit par le script) donne pour chaque gabarit les modèles, leur hauteur
+  d'avant-toit, la porte, la pièce et les boîtes de collision (`solids` : murs et étages, `furniture` : meubles).
+  Le rez-de-chaussée est creux : porte ouverte de 1,3 x 2,3 m, foyer, table et bancs, lit, étagères. Le décor du village (`tools/blender/village_env.py`) : falaise et entrée de mine, fleuve, quai et
+  pont, quartier brûlé, sol pavé, murs de jardin, puits, silhouette de la ville au loin (sans collision).
+  Pour limiter les draw calls sur téléphone, `village_env.py` fusionne ensuite les maisons et les murs de jardin
+  placés par quartier de 20 m (`env_village_<n>`, liste dans `game/district/village_chunks.json`) : un appel de
+  rendu par matériau et par quartier au lieu d'un par matériau et par maison.
+  `district.gd` instancie ces quartiers et pose ses propres boîtes de collision : le navmesh ne
+  dépend que des collisions. Les LOD sont générés à l'import par Godot (`meshes/generate_lods`).
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
