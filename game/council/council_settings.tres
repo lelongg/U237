@@ -9,3 +9,5 @@ debate_seconds = 45.0
 vote_seconds = 30.0
 verdict_seconds = 6.0
 alarm_seconds = 10.0
+chat_max_length = 120
+chat_cooldown = 1.5
