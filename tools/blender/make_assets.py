@@ -68,9 +68,9 @@ bpy.ops.object.shade_flat()
 report_triangles("pillar.glb")
 bpy.ops.export_scene.gltf(filepath=str(out_dir / "pillar.glb"), export_format="GLB", export_apply=True)
 
-runpy.run_path(str(Path(__file__).with_name("props.py")), run_name="__main__")
 runpy.run_path(str(Path(__file__).with_name("buildings.py")), run_name="__main__")
 runpy.run_path(str(Path(__file__).with_name("street_props.py")), run_name="__main__")
+runpy.run_path(str(Path(__file__).with_name("props.py")), run_name="__main__")
 runpy.run_path(str(Path(__file__).with_name("village_env.py")), run_name="__main__")
 runpy.run_path(str(Path(__file__).with_name("survivors.py")), run_name="__main__")
 

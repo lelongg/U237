@@ -68,6 +68,9 @@ const BRAZIERS := [
 ]
 const TORCH_COLOR := Color(1, 0.6, 0.25)
 const TORCH_RANGE := 8.0
+const LANTERN_GLASS := Vector3(0, 2.28, -0.56)
+const LANTERN_RANGE := 5.5
+const LANTERN_FLICKER := 0.08
 
 var waypoints: Array[Vector3] = []
 
@@ -114,6 +117,9 @@ func _ready() -> void:
 			_crate(pos, prop[3])
 	for item: Array in layout.get("clutter", []):
 		_clutter(item[0], Vector3(item[1], 0, item[2]), item[3])
+	for lantern: Array in layout.get("lanterns", []):
+		_lantern(Vector3(lantern[0], 0, lantern[1]), lantern[2])
+	add_child(StreetMud.build(layout.get("mud", [])))
 	for p in STALLS:
 		_stall(p)
 	for p in BRAZIERS:
@@ -387,6 +393,17 @@ func _clutter(kind: String, pos: Vector3, yaw: float) -> void:
 	body.rotation.y = yaw
 	add_child(body, true)
 	_add_box(body, Vector3(0, size[1] / 2.0, 0), Vector3(size[0], size[1], size[2]))
+
+
+func _lantern(wall: Vector3, facing: float) -> void:
+	var light := FireLight.new()
+	light.name = "Lantern"
+	light.flicker = LANTERN_FLICKER
+	light.light_color = TORCH_COLOR
+	light.omni_range = LANTERN_RANGE
+	light.position = wall + LANTERN_GLASS.rotated(Vector3.UP, facing)
+	light.add_to_group(PhaseLighting.TORCH_GROUP)
+	add_child(light, true)
 
 
 func _brazier(pos: Vector3) -> void:

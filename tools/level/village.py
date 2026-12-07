@@ -259,13 +259,25 @@ CLUTTER_GROUPS = [
     ["barrel", "barrel"],
     ["pot", "bucket"],
     ["ladder"],
+    ["sacks"],
+    ["sacks", "bucket"],
+    ["firewood"],
+    ["firewood", "spade"],
+    ["crate_stack", "sacks"],
+    ["pickaxe", "barrel"],
+    ["crate_stack"],
+    ["table", "stool"],
 ]
+LEANING = ("pickaxe", "spade")
+LEAN_GAP = 0.02
 CLUTTER_SPACING = 0.1
-CLUTTER_SHARE = 0.75
+CLUTTER_SHARE = 0.9
+CLUTTER_TRIES = 6
 CLUTTER_GAP = 0.12
 DOOR_CLEAR = (1.8, 1.6)
 PASSAGE = 2.2
 SPOT_CLEAR = 1.0
+SQUARE_CLEAR = 2.5
 
 
 def clutter_shape(kind, x, z, yaw, sizes, grow=0.0):
@@ -276,6 +288,23 @@ def clutter_shape(kind, x, z, yaw, sizes, grow=0.0):
 def _local_to_world(h, lx, lz):
     f = h["facing"]
     return h["x"] + lx * math.cos(f) + lz * math.sin(f), h["z"] - lx * math.sin(f) + lz * math.cos(f)
+
+
+def _clutter_group(h, group, start, half_w, front, sizes, rnd):
+    turns = [(math.pi / 2 if kind == "crate_long" else 0.0) + rnd.uniform(-0.25, 0.25) * (0.3 if kind in LEANING else 1.0) for kind in group]
+    extents = []
+    for kind, turn in zip(group, turns):
+        w, _, d = sizes[kind]
+        extents.append((w * abs(math.cos(turn)) + d * abs(math.sin(turn)), w * abs(math.sin(turn)) + d * abs(math.cos(turn))))
+    span = sum(e[0] for e in extents) + CLUTTER_SPACING * (len(group) - 1)
+    lx = half_w - 0.35 - span if start is None else start
+    placed = []
+    for kind, turn, (along, across) in zip(group, turns, extents):
+        lz = front - (LEAN_GAP if kind in LEANING else CLUTTER_GAP) - across / 2
+        x, z = _local_to_world(h, lx + along / 2, lz)
+        placed.append([kind, round(x, 3), round(z, 3), round(h["facing"] + turn, 3)])
+        lx += along + CLUTTER_SPACING
+    return placed
 
 
 def clutter(layout, bodies, blocked):
@@ -293,44 +322,85 @@ def clutter(layout, bodies, blocked):
     holes = unary_union([Polygon(p) for p in layout["tunnels"]["holes"]]).buffer(0.6)
     walls = unary_union([LineString([(w[0], w[1]), (w[2], w[3])]).buffer(0.4) for w in layout["walls"]])
     spots_ = unary_union([Point(x, z).buffer(SPOT_CLEAR) for _, x, z in spots()] + [Point(p).buffer(0.9) for p in layout["waypoints"]])
-    taken = [Point(p[1], p[2]).buffer(0.9) for p in layout["props"]]
+    taken = [Point(p[1], p[2]).buffer(0.9) for p in layout["props"]] + [square_polygon().buffer(SQUARE_CLEAR)]
     items = []
     for i, h in enumerate(layout["houses"]):
-        if rnd.random() > CLUTTER_SHARE:
-            continue
         model = MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])]
         half_w = model["w"] * h.get("sx", 1.0) / 2
         front = -model["d"] * h.get("sz", 1.0) / 2
         others = unary_union([g for j, g in enumerate(grounds) if j != i] + [blocked])
-        group = rnd.choice(CLUTTER_GROUPS)
-        turns = [(math.pi / 2 if kind == "crate_long" else 0.0) + rnd.uniform(-0.25, 0.25) for kind in group]
-        extents = []
-        for kind, turn in zip(group, turns):
-            w, _, d = sizes[kind]
-            extents.append((w * abs(math.cos(turn)) + d * abs(math.sin(turn)), w * abs(math.sin(turn)) + d * abs(math.cos(turn))))
-        span = sum(e[0] for e in extents) + CLUTTER_SPACING * (len(group) - 1)
-        starts = [-half_w + 0.35, half_w - 0.35 - span]
+        starts = [-half_w + 0.35, None]
         rnd.shuffle(starts)
         for start in starts:
-            placed = []
-            lx = start
-            for kind, turn, (along, across) in zip(group, turns, extents):
-                lz = front - CLUTTER_GAP - across / 2
-                x, z = _local_to_world(h, lx + along / 2, lz)
-                placed.append([kind, round(x, 3), round(z, 3), round(h["facing"] + turn, 3)])
-                lx += along + CLUTTER_SPACING
-            shapes = [clutter_shape(k, x, z, y, sizes) for k, x, z, y in placed]
-            shape = unary_union(shapes)
-            if any(shape.intersects(g) for g in grounds) or any(shape.intersects(d) for d in doors):
+            if rnd.random() > CLUTTER_SHARE:
                 continue
-            if shape.intersects(holes) or shape.intersects(walls) or shape.intersects(spots_) or any(shape.intersects(t) for t in taken):
-                continue
-            if shape.distance(others) < PASSAGE or shape.intersects(blocked):
-                continue
-            items.extend(placed)
-            taken.append(shape.buffer(0.5))
-            break
+            for group in rnd.sample(CLUTTER_GROUPS, CLUTTER_TRIES):
+                placed = _clutter_group(h, group, start, half_w, front, sizes, rnd)
+                shape = unary_union([clutter_shape(k, x, z, y, sizes) for k, x, z, y in placed])
+                if any(shape.intersects(g) for g in grounds) or any(shape.intersects(d) for d in doors):
+                    continue
+                if shape.intersects(holes) or shape.intersects(walls) or shape.intersects(spots_) or any(shape.intersects(t) for t in taken):
+                    continue
+                if shape.distance(others) < PASSAGE or shape.intersects(blocked):
+                    continue
+                items.extend(placed)
+                taken.append(shape.buffer(0.5))
+                break
     return items
+
+
+LANTERN_SPACING = 6.5
+LANTERN_REACH = 0.7
+
+
+def lanterns(layout):
+    rnd = random.Random(SEED + 13)
+    found = []
+    order = list(layout["houses"])
+    rnd.shuffle(order)
+    for h in order:
+        model = MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])]
+        slot = model.get("lantern")
+        if slot is None:
+            continue
+        x, z = _local_to_world(h, slot[0] * h.get("sx", 1.0), slot[2] * h.get("sz", 1.0))
+        tip = _local_to_world(h, slot[0] * h.get("sx", 1.0), slot[2] * h.get("sz", 1.0) - LANTERN_REACH)
+        if any(math.dist(tip, (q[0], q[1])) < LANTERN_SPACING for q in found):
+            continue
+        found.append([round(x, 3), round(z, 3), round(h["facing"], 3)])
+    return found
+
+
+MUD_COUNT = 100
+MUD_KINDS = ("mud_a", "mud_b", "mud_c", "puddle_a", "puddle_b", "puddle_c")
+MUD_SIZE = (1.4, 3.0)
+MUD_CLEAR = 0.9
+
+
+def mud(layout, bodies):
+    rnd = random.Random(SEED + 17)
+    lines = [(LineString(pts), width) for pts, width in STREETS.values()]
+    lengths = [line.length for line, _ in lines]
+    holes = unary_union([Polygon(p) for p in layout["tunnels"]["holes"]]).buffer(0.5)
+    keep_out = unary_union([bodies.buffer(MUD_CLEAR - 0.7), holes, Point(-19.5, 12.5).buffer(1.6)] + [Point(p[1], p[2]).buffer(0.8) for p in layout["props"]])
+    found = []
+    tries = 0
+    while len(found) < MUD_COUNT and tries < MUD_COUNT * 40:
+        tries += 1
+        line, width = rnd.choices(lines, weights=lengths)[0]
+        p = line.interpolate(rnd.random(), normalized=True)
+        q = line.interpolate(min(line.length, line.project(p) + 0.5))
+        dx, dz = q.x - p.x, q.y - p.y
+        n = math.hypot(dx, dz) or 1.0
+        side = rnd.uniform(-0.45, 0.45) * width
+        x, z = p.x - dz / n * side, p.y + dx / n * side
+        size = rnd.uniform(*MUD_SIZE) * (0.8 if width < 4 else 1.0)
+        kind = rnd.choice(MUD_KINDS)
+        disc = Point(x, z).buffer(size * 0.42)
+        if disc.intersects(keep_out) or any(math.dist((x, z), (m[1], m[2])) < (size + m[4]) * 0.45 for m in found):
+            continue
+        found.append([kind, round(x, 2), round(z, 2), round(rnd.uniform(0, math.tau), 3), round(size, 2)])
+    return found
 
 
 def waypoints():
@@ -409,7 +479,7 @@ def plan_png(layout, path):
     fig.savefig(path)
 
 
-def main():
+def plan_layout():
     layout = {
         "seed": SEED,
         "square": [[round(x, 2), round(z, 2)] for x, z in square_polygon().exterior.coords[:-1]],
@@ -427,16 +497,45 @@ def main():
         "waypoints": waypoints(),
     }
     layout["houses"], layout["walls"] = place_houses()
-    bodies = unary_union([house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])])["ground"] for h in layout["houses"]]).buffer(0.7)
+    bodies = house_bodies(layout)
     layout["props"] = [p for p in street_props(layout["walls"]) if not Point(p[1], p[2]).intersects(bodies)]
     layout["tunnels"] = underground.tunnels()
     layout["belfry"] = belfry.belfry()
     layout["mine"] = underground.mine()
+    return layout
+
+
+def house_bodies(layout):
+    return unary_union([house_footprints(h, MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])])["ground"] for h in layout["houses"]]).buffer(0.7)
+
+
+def dress(layout):
+    bodies = house_bodies(layout)
     layout["clutter"] = clutter(layout, bodies, blocked_area())
+    layout["lanterns"] = lanterns(layout)
+    layout["mud"] = mud(layout, bodies)
+    layout["chimneys"] = chimneys(layout)
+
+
+def chimneys(layout):
+    found = []
+    for h in layout["houses"]:
+        model = MODEL_DATA[h["type"]][h["variant"] % len(MODEL_DATA[h["type"]])]
+        top = model.get("chimney")
+        if top is not None:
+            x, z = _local_to_world(h, top[0] * h.get("sx", 1.0), top[2] * h.get("sz", 1.0))
+            found.append([round(x, 3), round(top[1], 3), round(z, 3)])
+    return found
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "--dress"]
+    layout = json.loads(OUT.read_text()) if "--dress" in sys.argv else plan_layout()
+    dress(layout)
     OUT.write_text(json.dumps(layout, indent=1, ensure_ascii=False) + "\n")
-    print(f"{len(layout['houses'])} houses, {len(layout['clutter'])} clutter props, {len(layout['waypoints'])} waypoints -> {OUT}")
-    if len(sys.argv) > 1:
-        plan_png(layout, sys.argv[1])
+    print(f"{len(layout['houses'])} houses, {len(layout['clutter'])} clutter props, {len(layout['lanterns'])} lanterns, {len(layout['mud'])} mud patches, {len(layout['waypoints'])} waypoints -> {OUT}")
+    if args:
+        plan_png(layout, args[0])
 
 
 if __name__ == "__main__":

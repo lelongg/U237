@@ -1,0 +1,178 @@
+{
+ "name": "street_dressing",
+ "description": "Habillage des rues vu à hauteur de porte : bric-à-brac devant les maisons, lanternes sur potence allumées la nuit, boue et flaques au sol, de jour et de nuit.",
+ "scene": "res://gallery/city_tour.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "doorstep_east"
+   ]
+  },
+  {
+   "at": 22,
+   "do": "screenshot",
+   "name": "day_doorstep_east"
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "doorstep_west"
+   ]
+  },
+  {
+   "at": 38,
+   "do": "screenshot",
+   "name": "day_doorstep_west"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "doorstep_south"
+   ]
+  },
+  {
+   "at": 54,
+   "do": "screenshot",
+   "name": "day_doorstep_south"
+  },
+  {
+   "at": 58,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "doorstep_mine"
+   ]
+  },
+  {
+   "at": 70,
+   "do": "screenshot",
+   "name": "day_doorstep_mine"
+  },
+  {
+   "at": 74,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "grand_rue"
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "day_grand_rue"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "doorstep_east"
+   ]
+  },
+  {
+   "at": 102,
+   "do": "screenshot",
+   "name": "night_doorstep_east"
+  },
+  {
+   "at": 106,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "doorstep_west"
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "night_doorstep_west"
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "doorstep_south"
+   ]
+  },
+  {
+   "at": 134,
+   "do": "screenshot",
+   "name": "night_doorstep_south"
+  },
+  {
+   "at": 138,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "doorstep_mine"
+   ]
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "night_doorstep_mine"
+  },
+  {
+   "at": 154,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "grand_rue"
+   ]
+  },
+  {
+   "at": 166,
+   "do": "screenshot",
+   "name": "night_grand_rue"
+  },
+  {
+   "at": 170,
+   "do": "dump",
+   "name": "street"
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "CityTour.lanterns",
+   "gt": 10
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "CityTour.mud_quads",
+   "gt": 40
+  },
+  {
+   "at": 174,
+   "do": "quit"
+  }
+ ]
+}
