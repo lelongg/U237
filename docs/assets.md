@@ -58,6 +58,12 @@
   `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
   Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
+- Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
+  d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
+  les coupe, les mixe, les met en boucle et les normalise, et synthétise la cloche du beffroi. Les sources, auteurs
+  et URL sont dans `game/assets/sounds/LICENSE.txt`. Préfixes : `amb_` (boucles d'ambiance, `loop=true` dans leur
+  `.import`), `sfx_` (ponctuels), `ui_`. Ogg Vorbis mono 44,1 kHz, ~1,2 Mo pour toute la banque (budget web).
+  Les réglages (bus, volumes, sons de chaque événement, ambiances par phase) sont dans `game/audio/audio_settings.tres`.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.
 
