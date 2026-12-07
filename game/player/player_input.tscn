@@ -51,6 +51,14 @@ script = ExtResource("2")
 tween_resource = SubResource("camera_cut")
 tween_on_load = false
 
+[node name="ShaftCamera" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("2")
+look_at_mode = 2
+tween_resource = SubResource("camera_cut")
+tween_on_load = false
+look_at_offset = Vector3(0, 0.3, 0)
+
 [node name="Camera3D" type="Camera3D" parent="."]
 physics_interpolation_mode = 2
 top_level = true

@@ -173,6 +173,12 @@ func force_carrier_on_human() -> void:
 		_announce_role(people[0])
 
 
+func teleport_first_human(x: float, y: float, z: float) -> void:
+	var people := _humans()
+	if not people.is_empty():
+		people[0].teleport(x, y, z)
+
+
 func carrier_of(character: Character) -> Carrier:
 	return character.get_node_or_null("Carrier") as Carrier if character else null
 
@@ -324,6 +330,9 @@ func dump_state() -> Dictionary:
 			"has_role": player != null and not player.role_title.is_empty(),
 			"form": "monster" if player and player.form == Character.Form.MONSTER else "human",
 			"alive": player != null and player.alive,
+			"position": Character.vec_to_array(player.global_position) if player else [],
+			"ladder": player != null and Ladder.around(player) != null,
+			"animation": player.human_visual.current_animation() if player else "",
 		},
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
 		"traces_visible": Carrier.traces_visible,

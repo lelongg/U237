@@ -123,23 +123,23 @@
       "action": "move_forward"
     },
     {
-      "at": 445,
+      "at": 505,
       "do": "release",
       "action": "move_forward"
     },
     {
-      "at": 450,
+      "at": 510,
       "do": "screenshot",
       "name": "01_miner_through"
     },
     {
-      "at": 450,
+      "at": 510,
       "do": "assert",
       "key": "Player.position.1",
       "lt": -1.5
     },
     {
-      "at": 460,
+      "at": 520,
       "do": "call",
       "node": "Match",
       "method": "force_role",
@@ -149,7 +149,7 @@
       ]
     },
     {
-      "at": 462,
+      "at": 522,
       "do": "call",
       "node": "Characters/Player",
       "method": "teleport",
@@ -160,13 +160,13 @@
       ]
     },
     {
-      "at": 650,
+      "at": 710,
       "do": "assert",
       "key": "Bot1.form",
       "equals": "monster"
     },
     {
-      "at": 652,
+      "at": 712,
       "do": "call",
       "node": "Characters/Bot1",
       "method": "teleport",
@@ -177,19 +177,19 @@
       ]
     },
     {
-      "at": 656,
+      "at": 716,
       "do": "assert",
       "key": "TunnelGate_quai.broken",
       "equals": true
     },
     {
-      "at": 656,
+      "at": 716,
       "do": "assert",
       "key": "ClueBoard.forced",
       "equals": 1
     },
     {
-      "at": 658,
+      "at": 718,
       "do": "call",
       "node": "Characters/Bot1",
       "method": "teleport",
@@ -200,7 +200,7 @@
       ]
     },
     {
-      "at": 660,
+      "at": 720,
       "do": "call",
       "node": "Characters/Player",
       "method": "teleport",
@@ -211,33 +211,33 @@
       ]
     },
     {
-      "at": 662,
+      "at": 722,
       "do": "press",
       "action": "move_forward"
     },
     {
-      "at": 822,
+      "at": 882,
       "do": "release",
       "action": "move_forward"
     },
     {
-      "at": 827,
+      "at": 887,
       "do": "screenshot",
       "name": "02_forced"
     },
     {
-      "at": 827,
+      "at": 887,
       "do": "dump",
       "name": "02_forced"
     },
     {
-      "at": 827,
+      "at": 887,
       "do": "assert",
       "key": "Player.position.1",
       "lt": -1.5
     },
     {
-      "at": 830,
+      "at": 890,
       "do": "quit"
     }
   ]

@@ -30,7 +30,7 @@ WALL_HEIGHT = 8.0
 TERRAIN_BUDGET = 14000
 FAR_BANK_X = 47.0
 CHUNK = 20.0
-TUNNELS_BUDGET = 9000
+TUNNELS_BUDGET = 9600
 MINE_BUDGET = 9000
 GARDEN_WALL_MODULE = 2.0
 GARDEN_WALL_PATTERN = [0, 0, 3, 0, 2, 0, 0, 1, 0, 4, 4, 0, 3]
@@ -757,6 +757,11 @@ def ground():
         bpy.context.view_layer.objects.active = ground_obj
         bpy.ops.object.modifier_apply(modifier=mod.name)
         bpy.data.objects.remove(cutter)
+    bm = bmesh.new()
+    bm.from_mesh(ground_obj.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.01], context="VERTS")
+    bm.to_mesh(ground_obj.data)
+    bm.free()
     holes = unary_union([Polygon(h) for h in LAYOUT["tunnels"]["holes"]]).buffer(0.05)
     skirt = contact_skirt(lines, holes)
     skirt_lookup = {(round(v.co.x, 3), round(v.co.y, 3)): k for v, k in zip(skirt.data.vertices, skirt["shade"])}
@@ -841,7 +846,7 @@ def _hatch(b, ladder, floor_y):
     axis = Vector((lx, -lz, 0.0)) * 0.05
     segment(wheel - axis, wheel + axis, 0.16, "wood_dark", verts=10)
     segment(wheel + Vector((0, 0, 0.18)), wheel, 0.02, "iron", verts=5)
-    bucket = g2b(beam_x, beam_z, 1.35)
+    bucket = g2b(beam_x, beam_z, 1.85)
     segment(wheel, bucket + Vector((0, 0, 0.32)), 0.015, "wood_dark", verts=4, cap=False)
     segment(bucket, bucket + Vector((0, 0, 0.3)), 0.15, "wood_dark", r1=0.18, verts=10)
 
@@ -865,6 +870,8 @@ def tunnels():
         _plank_rail(b, box)
     for ladder in data["ladders"].values():
         _hatch(b, ladder, floor_y)
+    for x, y, z, facing in data["lanterns"]:
+        _place(_load(out_dir / "street_wall_lantern.gltf").copy(), x, z, facing).location.z = y
     for line in data["lines"]:
         for a, c in zip(line, line[1:]):
             length, (ux, uz) = _along(a, c)
