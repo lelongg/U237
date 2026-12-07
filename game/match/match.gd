@@ -672,12 +672,21 @@ func _on_trace_dropped(at: Vector3, angle: float, carrier: Carrier) -> void:
 	for c in _humans():
 		var peer := human_peer(c)
 		if c.get_node_or_null("Role") is Hunter and peer != multiplayer.get_unique_id():
-			_show_trace.rpc_id(peer, at, angle, carrier.trace_lifetime)
+			_show_trace.rpc_id(
+				peer,
+				at,
+				angle,
+				carrier.trace_seconds(),
+				carrier.trace_glow(),
+				carrier.fresh_trace_seconds
+			)
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _show_trace(at: Vector3, angle: float, lifetime: float) -> void:
-	Carrier.make_trace(characters, at, angle, lifetime)
+func _show_trace(
+	at: Vector3, angle: float, lifetime: float, glow: float, glow_seconds: float
+) -> void:
+	Carrier.make_trace(characters, at, angle, lifetime, glow, glow_seconds)
 
 
 func _on_role_revealed(text: String, holder: Character) -> void:

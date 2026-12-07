@@ -112,6 +112,7 @@ func _process(delta: float) -> void:
 		state.get("upgrades", {}).get("ids", []).has("seer_hear_dead")
 	)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
+	hud.show_scream(state.get("scream", false))
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
@@ -134,6 +135,7 @@ func hud_state(character: Character) -> Dictionary:
 	if carrier:
 		var monster := carrier.state == Carrier.State.MONSTER
 		state["attack"] = monster
+		state["scream"] = carrier.can_scream()
 		if carrier.can_mutate():
 			state["mutate"] = "Muer (F)"
 		elif monster:
