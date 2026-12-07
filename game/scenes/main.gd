@@ -3,6 +3,12 @@ extends Node3D
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
 const LEVEL_GROUP := &"level"
+const OBJECTIVE_TASKS := "Faites vos tâches et cherchez des indices."
+const OBJECTIVE_CLUES := "Cherchez des indices et surveillez les autres."
+const OBJECTIVE_NIGHT := "Rentrez près d'un feu et restez groupés."
+const OBJECTIVE_HUNT := "Cachez-vous pour muer, puis chassez."
+const OBJECTIVE_COUNCIL := "Débattez et votez : qui porte la Mue ?"
+const OBJECTIVE_DEAD := "Vous êtes mort : observez en silence."
 
 var _remote_hud := {}
 var _hud_push_left := 0.0
@@ -19,6 +25,8 @@ var _hud_push_left := 0.0
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
+@onready var debug_commands: DebugCommands = $DebugCommands
+@onready var debug_panel: DebugPanel = $DebugPanel
 @onready var spectator_camera: Camera3D = $SpectatorCamera
 
 
@@ -27,12 +35,14 @@ func _ready() -> void:
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
+	game_match.watch_shown.connect(hud.show_watch)
 	council.finished.connect(_on_council_finished)
 	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
 	council_panel.vote_requested.connect(_on_vote_requested)
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
+	debug_panel.command_requested.connect(debug_commands.request)
 	if not multiplayer.is_server():
 		return
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
@@ -55,6 +65,9 @@ func _process(delta: float) -> void:
 	hud.show_power(state.get("power", ""))
 	hud.show_tasks(state.get("panel", ""))
 	hud.show_work(state.get("work", false))
+	hud.show_objective(state.get("objective", ""))
+	hud.show_role_card(state.get("role_card", {}))
+	hud.show_clues_found(state.get("clues", 0))
 	var pending: Array[String] = []
 	pending.assign(state.get("pending", []))
 	task_board.highlighted = pending
@@ -77,10 +90,24 @@ func hud_state(character: Character) -> Dictionary:
 		state["power"] = role.power_label()
 	var tasks := task_board.summary(character)
 	var clues := clue_board.summary(character)
+	state["clues"] = clue_board.found_count(character)
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
 	state["work"] = not task_board.station_in_reach(character).is_empty()
 	state["pending"] = task_board.pending(character)
+	state["role_card"] = game_match.role_card(character)
+	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
 	return state
+
+
+func _objective(character: Character, is_carrier: bool, has_tasks: bool) -> String:
+	if not character.alive:
+		return OBJECTIVE_DEAD
+	match cycle.phase:
+		DayNightCycle.Phase.NIGHT:
+			return OBJECTIVE_HUNT if is_carrier else OBJECTIVE_NIGHT
+		DayNightCycle.Phase.COUNCIL:
+			return OBJECTIVE_COUNCIL
+	return OBJECTIVE_TASKS if has_tasks else OBJECTIVE_CLUES
 
 
 func _push_remote_huds(delta: float) -> void:

@@ -153,7 +153,7 @@
       "args": [
         0,
         1,
-        -12
+        -4.5
       ]
     },
     {
@@ -162,7 +162,7 @@
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
       "args": [
-        3.14
+        0
       ]
     },
     {

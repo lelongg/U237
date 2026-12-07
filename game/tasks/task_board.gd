@@ -5,20 +5,20 @@ signal character_notice(character: Character, text: String)
 
 const GROUP := &"task_board"
 const STATIONS := {
-	"seer": ["Lire les cendres", Vector3(-8.5, 0, -10), 1],
-	"hunter": ["Graisser l'arbalète", Vector3(17, 0, -17), 1],
-	"little_girl": ["Écouter aux portes", Vector3(-17, 0, 17), 1],
-	"mage": ["Veiller les morts", Vector3(-23, 0, -23), 1],
-	"apothecary": ["Distiller la Lueur", Vector3(17, 0, 17), 1],
+	"seer": ["Lire les cendres", Vector3(-25.5, 0, 2), 1],
+	"hunter": ["Graisser l'arbalète", Vector3(28.5, 0, -12), 1],
+	"little_girl": ["Écouter aux portes", Vector3(-12, 0, 21.5), 1],
+	"apothecary": ["Distiller la Lueur", Vector3(22, 0, 14), 1],
 	"bellringer": ["Huiler la cloche", Vector3(0, 0, -3.5), 1],
-	"guard": ["Faire la ronde", Vector3(23, 0, 10), 1],
-	"miner": ["Trier le minerai", Vector3(-10, 0, -23), 1],
+	"guard": ["Faire la ronde", Vector3(14, 0, 30), 1],
+	"miner": ["Trier le minerai", Vector3(-13, 0, -37), 1],
 	"villager": ["Balayer la place", Vector3(-5, 0, 0), 1],
-	"cart": ["Décharger la charrette", Vector3(-10, 0, 0), 2],
-	"well": ["Remonter le puits", Vector3(3.17, 0, 17), 2],
-	"woodpile": ["Fendre le bois", Vector3(-3.17, 0, -17), 2],
+	"cart": ["Décharger la charrette", Vector3(18, 0, 4.5), 2],
+	"well": ["Remonter le puits", Vector3(-17.8, 0, 11.6), 2],
+	"woodpile": ["Fendre le bois", Vector3(4, 0, -19.8), 2],
 }
 const SHARED_STATIONS := ["cart", "well", "woodpile"]
+const LUEUR_STATIONS := ["miner", "apothecary", "cart"]
 
 @export var work_seconds := 6.0
 @export var shared_work_seconds := 5.0
@@ -30,6 +30,7 @@ var highlighted: Array[String] = []
 var _stations := {}
 var _tasks := {}
 var _working := {}
+var _lueur: Array[Character] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -67,6 +68,7 @@ func _physics_process(delta: float) -> void:
 func deal(characters: Array[Character], seed_value: int) -> void:
 	_rng.seed = seed_value
 	_tasks.clear()
+	_lueur.clear()
 	var living := characters.filter(func(c: Character) -> bool: return c.alive)
 	for c: Character in living:
 		var role := c.get_node_or_null("Role") as Role
@@ -97,6 +99,10 @@ func work(character: Character) -> bool:
 		return false
 	_working[character] = id
 	return true
+
+
+func has_lueur(character: Character) -> bool:
+	return character in _lueur
 
 
 func station_in_reach(character: Character) -> String:
@@ -159,6 +165,7 @@ func complete_all(character_name: String) -> void:
 		if String(character.name) == character_name:
 			for id: String in _tasks[character]:
 				_tasks[character][id] = _duration(id)
+				_touch_lueur(character, id)
 			_charge(character)
 
 
@@ -185,6 +192,7 @@ func dump_state() -> Dictionary:
 			"pending": pending(character),
 			"done": _tasks[character].size() - pending(character).size(),
 			"charged": role != null and role.charged,
+			"lueur": has_lueur(character),
 		}
 	return state
 
@@ -193,12 +201,18 @@ func _advance(character: Character, id: String, delta: float) -> void:
 	var tasks: Dictionary = _tasks[character]
 	if tasks[id] >= _duration(id):
 		return
+	_touch_lueur(character, id)
 	tasks[id] += delta
 	if tasks[id] < _duration(id):
 		return
 	character_notice.emit(character, "Tâche terminée : %s" % _stations[id].title)
 	if pending(character).is_empty():
 		_charge(character)
+
+
+func _touch_lueur(character: Character, id: String) -> void:
+	if id in LUEUR_STATIONS and character not in _lueur:
+		_lueur.append(character)
 
 
 func _charge(character: Character) -> void:

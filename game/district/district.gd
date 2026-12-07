@@ -1,210 +1,283 @@
 class_name District
 extends Node3D
 
-const HALF_SIZE := 24.0
+const LAYOUT: JSON = preload("res://district/village_layout.json")
+const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
+const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
+const PROP_LAYER := 4
+const INDOOR_GROUP := &"indoor"
+const CHARACTER_LAYER := 2
+const BELFRY_SIZE := Vector3(4, 14, 4)
+const GROUND_EXTENT := Rect2(-46, -40, 78, 84)
+const BOUNDARY_HEIGHT := 6.0
+const CLIFF_DEPTH := 8.0
+const CLIFF_HEIGHT := 20.0
 const WALL_HEIGHT := 8.0
 const WALL_THICKNESS := 1.0
-const SQUARE_HALF := 8.0
-const RING_STREET := 4.0
-const WALL_LANE := 2.0
-const ALLEY := 3.0
-const BELFRY_SIZE := Vector3(4, 14, 4)
-const LAYOUT_SEED := 237
-const PROP_LAYER := 4
+const WALL_SEGMENT := 6.25
+const WALL_FIRST_X := -31.25
+const WALL_PATTERN := [2, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0]
+const GATE_INDEX := 5
+const GARDEN_WALL_SIZE := Vector2(2.3, 0.45)
+const BRIDGE_LENGTH := 7.0
+const BRIDGE_WIDTH := 4.4
+const MINE_ROOF := 3.7
+const SEWER_LIGHT := Color(1, 0.62, 0.3)
+const MINE_LIGHT := Color(0.45, 0.68, 1)
+const UNDERGROUND_LIGHT_RANGE := 7.0
+const UNDERGROUND_LIGHT_ENERGY := 1.2
 
-const HOUSE_MODEL_SIZE := Vector2(3.4, 10.0)
-const HOUSES := [
-	[preload("res://assets/env_house_a.gltf"), 5.3, 4],
-	[preload("res://assets/env_house_b.gltf"), 7.8, 3],
-	[preload("res://assets/env_house_c.gltf"), 5.3, 1],
-	[preload("res://assets/env_house_d.gltf"), 7.8, 3],
-	[preload("res://assets/env_house_e.gltf"), 2.8, 1],
-]
 const GROUND_SCENE := preload("res://assets/env_ground.gltf")
 const BELFRY_SCENE := preload("res://assets/env_belfry.gltf")
+const CLIFF_SCENE := preload("res://assets/env_cliff.gltf")
+const RIVER_SCENE := preload("res://assets/env_river.gltf")
+const RUINS_SCENE := preload("res://assets/env_ruins.gltf")
+const SEWERS_SCENE := preload("res://assets/env_sewers.gltf")
+const MINE_SCENE := preload("res://assets/env_mine.gltf")
+const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
 const WALL_SCENES := [
 	preload("res://assets/env_wall_0.gltf"),
 	preload("res://assets/env_wall_1.gltf"),
 	preload("res://assets/env_wall_2.gltf"),
 ]
-const WALL_PATTERN := [0, 0, 1, 0, 2, 0, 0, 1]
-const WALL_SEGMENT := 6.25
 const GATE_SCENE := preload("res://assets/env_wall_gate.gltf")
-const GATE_SEGMENT := 4
-const TOWER_SCENE := preload("res://assets/env_wall_tower.gltf")
-const TOWER_SIZE := 5.0
-const RUBBLE_SCENE := preload("res://assets/env_rubble.gltf")
-const RUBBLE_MODEL_SIZE := Vector3(2.6, 1.4, 3.0)
-const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
 const STALL_SCENE := preload("res://assets/prop_stall.gltf")
 const BARREL_SCENE := preload("res://assets/prop_barrel.gltf")
 const CRATE_SCENE := preload("res://assets/prop_crate.gltf")
 const BRAZIER_SCENE := preload("res://assets/prop_brazier.gltf")
+const WELL_SCENE := preload("res://assets/prop_well.gltf")
+const WELL_POSITION := Vector3(-19.5, 0, 12.5)
 const CRATE_SIZE := 0.9
 
 const STALLS := [Vector3(-5, 0, -5), Vector3(5, 0, -5), Vector3(-5.5, 0, 4.5)]
-const BARRELS := [
-	Vector3(12.6, 0, 3.17),
-	Vector3(13.5, 0, 3.17),
-	Vector3(-12.6, 0, -9.4),
-	Vector3(3.17, 0, 12.6),
-	Vector3(-23, 0, 20.5),
-	Vector3(7, 0, 7),
-]
-const CRATES := [
-	Vector3(-12.7, 0, 3.17),
-	Vector3(20.6, 0, -17),
-	Vector3(-3.17, 0, -12.7),
-	Vector3(6.5, 0, 6.2),
-	Vector3(-16.8, 0, 22.9),
-]
 const BRAZIERS := [
 	Vector3(-3.5, 0, 3.5),
 	Vector3(3.5, 0, 3.5),
-	Vector3(-10, 0, -10),
-	Vector3(10, 0, -10),
-	Vector3(-10, 0, 10),
-	Vector3(10, 0, 10),
+	Vector3(-17, 0, 10),
+	Vector3(-10, 0, -26),
+	Vector3(20.5, 0, 13),
+	Vector3(26, 0, 3.5),
+	Vector3(3, 0, 21),
+	Vector3(-21, 0, 4.5),
+	Vector3(-2, 0, -19.8),
 ]
 const TORCH_COLOR := Color(1, 0.6, 0.25)
 const TORCH_RANGE := 8.0
-const WAYPOINTS := [
-	Vector3(-5, 0, 0),
-	Vector3(5, 0, 0),
-	Vector3(0, 0, 6),
-	Vector3(0, 0, -6),
-	Vector3(-10, 0, 0),
-	Vector3(10, 0, 0),
-	Vector3(0, 0, -10),
-	Vector3(0, 0, 10),
-	Vector3(-10, 0, -10),
-	Vector3(10, 0, -10),
-	Vector3(-10, 0, 10),
-	Vector3(10, 0, 10),
-	Vector3(17, 0, 3.17),
-	Vector3(-17, 0, 3.17),
-	Vector3(3.17, 0, 17),
-	Vector3(-3.17, 0, -17),
-	Vector3(17, 0, 17),
-	Vector3(-17, 0, 17),
-	Vector3(17, 0, -17),
-	Vector3(-17, 0, -17),
-	Vector3(23, 0, 10),
-	Vector3(-23, 0, -10),
-	Vector3(10, 0, 23),
-	Vector3(-10, 0, -23),
-	Vector3(23, 0, 23),
-	Vector3(-23, 0, -23),
-]
-const RUBBLE := [
-	[Vector3(23, 0, 0), Vector3(2, 1.6, 2.5)],
-	[Vector3(-6, 0, -23), Vector3(2.5, 1.8, 2)],
-]
 
-var _rng := RandomNumberGenerator.new()
+var waypoints: Array[Vector3] = []
 
 
 func _ready() -> void:
-	_rng.seed = LAYOUT_SEED
-	var extent := HALF_SIZE * 2 + WALL_THICKNESS * 2
-	_solid("Ground", Vector3(0, -0.25, 0), Vector3(extent, 0.5, extent))
-	_visual(GROUND_SCENE, Vector3.ZERO)
-	_visual(SKYLINE_SCENE, Vector3.ZERO)
-	_build_city_wall()
-	_build_houses()
+	var layout: Dictionary = LAYOUT.data
+	var sewers: Dictionary = layout["sewers"]
+	var mine: Dictionary = layout["mine"]
+	for box: Array in sewers["ground"]:
+		_layout_box("Ground", box)
+	_build_underground(sewers, SEWER_LIGHT)
+	_build_underground(mine, MINE_LIGHT)
+	for scene: PackedScene in [
+		GROUND_SCENE, SKYLINE_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE, SEWERS_SCENE, MINE_SCENE
+	]:
+		_visual(scene, Vector3.ZERO)
 	_solid("Belfry", Vector3(0, BELFRY_SIZE.y / 2, 0), BELFRY_SIZE)
 	_visual(BELFRY_SCENE, Vector3.ZERO)
+	_build_cliff(layout["cliff"], mine["cut"])
+	_build_river(layout["river_x"], layout["bridge_z"])
+	_build_plague_wall(layout["wall_z"], layout["river_x"])
+	_build_ruins_edge(layout["ruins_x"], layout["wall_z"])
+	for chunk: String in VILLAGE_CHUNKS.data:
+		_visual(load(chunk), Vector3.ZERO)
+	for house: Dictionary in layout["houses"]:
+		_house(house)
+	for piece: Array in layout["walls"]:
+		_garden_wall(Vector2(piece[0], piece[1]), Vector2(piece[2], piece[3]))
+	for prop: Array in layout["props"]:
+		var pos := Vector3(prop[1], 0, prop[2])
+		if prop[0] == "barrel":
+			_barrel(pos)
+		else:
+			_crate(pos, prop[3])
 	for p in STALLS:
 		_stall(p)
-	for p in BARRELS:
-		_barrel(p)
-	for p in CRATES:
-		_crate(p)
 	for p in BRAZIERS:
 		_brazier(p)
-	for r in RUBBLE:
-		_solid("Rubble", r[0] + Vector3(0, r[1].y / 2, 0), r[1], PROP_LAYER)
-		_visual(RUBBLE_SCENE, r[0], 0.0, r[1] / RUBBLE_MODEL_SIZE)
+	_cylinder_prop("Well", WELL_POSITION, WELL_SCENE, 1.0, 1.0)
+	for p: Array in layout["waypoints"]:
+		waypoints.append(Vector3(p[0], 0, p[1]))
 
 
-func _build_city_wall() -> void:
-	var span := HALF_SIZE * 2 + WALL_THICKNESS * 2
-	var offset := HALF_SIZE + WALL_THICKNESS / 2
-	var y := WALL_HEIGHT / 2
-	var along_x := Vector3(span, WALL_HEIGHT, WALL_THICKNESS)
-	var along_z := Vector3(WALL_THICKNESS, WALL_HEIGHT, span)
-	_solid("WallNorth", Vector3(0, y, -offset), along_x)
-	_solid("WallSouth", Vector3(0, y, offset), along_x)
-	_solid("WallEast", Vector3(offset, y, 0), along_z)
-	_solid("WallWest", Vector3(-offset, y, 0), along_z)
-	_wall_side(Vector3(0, 0, -offset), Vector3.RIGHT, PI, false)
-	_wall_side(Vector3(0, 0, offset), Vector3.RIGHT, 0.0, true)
-	_wall_side(Vector3(offset, 0, 0), Vector3.BACK, PI / 2, false)
-	_wall_side(Vector3(-offset, 0, 0), Vector3.BACK, -PI / 2, false)
-	var corner := HALF_SIZE + TOWER_SIZE / 2
-	for sx in [-1, 1]:
-		for sz in [-1, 1]:
-			_visual(TOWER_SCENE, Vector3(sx * corner, 0, sz * corner))
+func _house(house: Dictionary) -> void:
+	var models: Array = HOUSE_MODELS.data[house["type"]]
+	var model: Dictionary = models[int(house["variant"]) % models.size()]
+	var walls := _house_body(house, 1)
+	for box: Array in model["solids"]:
+		_add_box(walls, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+	var furniture := _house_body(house, PROP_LAYER)
+	for box: Array in model["furniture"]:
+		_add_box(furniture, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+	var room: Array = model["room"]
+	_indoor_area(
+		walls.position,
+		walls.rotation.y,
+		Vector3(room[0], room[1], room[2]),
+		Vector3(room[3], room[4], room[5])
+	)
 
 
-func _wall_side(center: Vector3, along: Vector3, facing: float, gate: bool) -> void:
-	var count := WALL_PATTERN.size()
-	for i in count:
-		var shift := (i - (count - 1) / 2.0) * WALL_SEGMENT
-		var scene: PackedScene = WALL_SCENES[WALL_PATTERN[posmod(i + roundi(facing * 3), count)]]
-		if gate and i == GATE_SEGMENT:
-			scene = GATE_SCENE
-		_visual(scene, center + along * shift, facing)
+func _indoor_area(pos: Vector3, facing: float, offset: Vector3, size: Vector3) -> void:
+	var indoor := Area3D.new()
+	indoor.name = "Indoor"
+	indoor.add_to_group(INDOOR_GROUP)
+	indoor.collision_layer = 0
+	indoor.collision_mask = CHARACTER_LAYER
+	indoor.position = pos
+	indoor.rotation.y = facing
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position = offset
+	indoor.add_child(collision)
+	indoor.body_entered.connect(_set_indoor.bind(true))
+	indoor.body_exited.connect(_set_indoor.bind(false))
+	add_child(indoor, true)
 
 
-func _build_houses() -> void:
-	var inner := SQUARE_HALF + RING_STREET
-	var outer := HALF_SIZE - WALL_LANE
-	for sx in [-1, 1]:
-		for sz in [-1, 1]:
-			_house_row(_span(inner, outer, sx), _span(inner, outer, sz), Vector3.AXIS_Z, 2)
-	for s in [-1, 1]:
-		var side := _span(inner, outer, s)
-		var mid := Vector2(-SQUARE_HALF, SQUARE_HALF)
-		_house_row(side, mid, Vector3.AXIS_Z, 3)
-		_house_row(mid, side, Vector3.AXIS_X, 3)
+func _set_indoor(body: Node3D, value: bool) -> void:
+	var input := body.get_node_or_null("PlayerInput") as PlayerInput
+	if input:
+		input.indoor = value
 
 
-func _span(a: float, b: float, side: int) -> Vector2:
-	return Vector2(a, b) if side > 0 else Vector2(-b, -a)
+func _house_body(house: Dictionary, layer: int) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "House" if layer == 1 else "Furniture"
+	body.collision_layer = layer
+	body.position = Vector3(house["x"], 0, house["z"])
+	body.rotation.y = house["facing"]
+	add_child(body, true)
+	return body
 
 
-func _house_row(xs: Vector2, zs: Vector2, axis: int, count: int) -> void:
-	var range_v := zs if axis == Vector3.AXIS_Z else xs
-	var length := (range_v.y - range_v.x - ALLEY * (count - 1)) / count
-	for i in count:
-		var a := range_v.x + i * (length + ALLEY)
-		var cell_x := xs if axis == Vector3.AXIS_Z else Vector2(a, a + length)
-		var cell_z := Vector2(a, a + length) if axis == Vector3.AXIS_Z else zs
-		var house: Array = _pick_house()
-		var size := Vector3(cell_x.y - cell_x.x, house[1], cell_z.y - cell_z.x)
-		var center := Vector3((cell_x.x + cell_x.y) / 2, size.y / 2, (cell_z.x + cell_z.y) / 2)
-		_solid("House", center, size)
-		var base := Vector3(center.x, 0, center.z)
-		if size.z > size.x:
-			var facing := 0.0 if center.z > 0 else PI
-			var scale_z := Vector3(size.x / HOUSE_MODEL_SIZE.x, 1, size.z / HOUSE_MODEL_SIZE.y)
-			_visual(house[0], base, facing, scale_z)
+func _garden_wall(a: Vector2, b: Vector2) -> void:
+	var length := a.distance_to(b)
+	var dir := (b - a) / length
+	var facing := atan2(-dir.y, dir.x)
+	var centre := (a + b) / 2
+	var height := GARDEN_WALL_SIZE.x
+	_oriented_solid(
+		"GardenWall",
+		Vector3(centre.x, height / 2, centre.y),
+		Vector3(length, height, GARDEN_WALL_SIZE.y),
+		facing
+	)
+
+
+func _build_cliff(points: Array, cut: Array) -> void:
+	for i in points.size() - 1:
+		var a := Vector2(points[i][0], points[i][1])
+		var b := Vector2(points[i + 1][0], points[i + 1][1])
+		if a.x < cut[0] and b.x > cut[1]:
+			var y := lerpf(a.y, b.y, (cut[0] - a.x) / (b.x - a.x))
+			var y2 := lerpf(a.y, b.y, (cut[1] - a.x) / (b.x - a.x))
+			_cliff_piece(a, Vector2(cut[0], y), 0.0, CLIFF_HEIGHT)
+			_cliff_piece(Vector2(cut[1], y2), b, 0.0, CLIFF_HEIGHT)
+			_cliff_piece(Vector2(cut[0], y), Vector2(cut[1], y2), MINE_ROOF, CLIFF_HEIGHT)
 		else:
-			var scale_x := Vector3(size.z / HOUSE_MODEL_SIZE.x, 1, size.x / HOUSE_MODEL_SIZE.y)
-			_visual(house[0], base, PI / 2 * signf(center.x), scale_x)
+			_cliff_piece(a, b, 0.0, CLIFF_HEIGHT)
 
 
-func _pick_house() -> Array:
-	var total := 0
-	for house: Array in HOUSES:
-		total += house[2]
-	var roll := _rng.randi_range(1, total)
-	for house: Array in HOUSES:
-		roll -= house[2]
-		if roll <= 0:
-			return house
-	return HOUSES[0]
+func _cliff_piece(a: Vector2, b: Vector2, bottom: float, top: float) -> void:
+	var dir := (b - a).normalized()
+	var north := Vector2(dir.y, -dir.x)
+	var centre := (a + b) / 2 + north * (CLIFF_DEPTH / 2 + 0.3)
+	var pad := 1.0 if bottom == 0.0 else 0.0
+	_oriented_solid(
+		"Cliff",
+		Vector3(centre.x, (bottom + top) / 2, centre.y),
+		Vector3(a.distance_to(b) + pad, top - bottom, CLIFF_DEPTH),
+		atan2(-dir.y, dir.x)
+	)
+
+
+func _build_underground(data: Dictionary, light_color: Color) -> void:
+	for box: Array in data["solids"]:
+		_layout_box("Underground", box)
+	for box: Array in data["indoor"]:
+		_indoor_area(
+			Vector3(box[0], 0, box[2]),
+			box[6],
+			Vector3(0, box[1], 0),
+			Vector3(box[3], box[4], box[5])
+		)
+	for p: Array in data["lights"]:
+		var light := OmniLight3D.new()
+		light.name = "UndergroundLight"
+		light.light_color = light_color
+		light.omni_range = UNDERGROUND_LIGHT_RANGE
+		light.light_energy = UNDERGROUND_LIGHT_ENERGY
+		light.position = Vector3(p[0], p[1], p[2])
+		add_child(light, true)
+
+
+func _layout_box(node_name: String, box: Array) -> void:
+	_solid(node_name, Vector3(box[0], box[1], box[2]), Vector3(box[3], box[4], box[5]))
+	get_child(get_child_count() - 1).rotation = Vector3(box[7], box[6], 0)
+
+
+func _build_river(river_x: float, bridge_z: float) -> void:
+	var z0 := GROUND_EXTENT.position.y
+	var z1 := GROUND_EXTENT.end.y
+	var x := river_x + 0.3
+	var gap := BRIDGE_WIDTH / 2
+	_solid(
+		"QuayNorth",
+		Vector3(x, BOUNDARY_HEIGHT / 2, (z0 + bridge_z - gap) / 2),
+		Vector3(0.6, BOUNDARY_HEIGHT, bridge_z - gap - z0)
+	)
+	_solid(
+		"QuaySouth",
+		Vector3(x, BOUNDARY_HEIGHT / 2, (bridge_z + gap + z1) / 2),
+		Vector3(0.6, BOUNDARY_HEIGHT, z1 - bridge_z - gap)
+	)
+	var deck_x := river_x + BRIDGE_LENGTH / 2
+	_solid("Bridge", Vector3(deck_x, -0.25, bridge_z), Vector3(BRIDGE_LENGTH, 0.5, BRIDGE_WIDTH))
+	for side in [-1, 1]:
+		_solid(
+			"BridgeParapet",
+			Vector3(deck_x, BOUNDARY_HEIGHT / 2, bridge_z + side * (gap - 0.2)),
+			Vector3(BRIDGE_LENGTH, BOUNDARY_HEIGHT, 0.4)
+		)
+	_solid(
+		"BridgeBreak",
+		Vector3(river_x + BRIDGE_LENGTH - 0.3, BOUNDARY_HEIGHT / 2, bridge_z),
+		Vector3(0.6, BOUNDARY_HEIGHT, BRIDGE_WIDTH)
+	)
+
+
+func _build_plague_wall(wall_z: float, river_x: float) -> void:
+	var z := wall_z + WALL_THICKNESS / 2
+	var x0 := WALL_FIRST_X - WALL_SEGMENT / 2
+	var x1 := maxf(river_x + 2.0, WALL_FIRST_X + WALL_SEGMENT * (WALL_PATTERN.size() - 0.5))
+	_solid(
+		"PlagueWall",
+		Vector3((x0 + x1) / 2, WALL_HEIGHT / 2, z),
+		Vector3(x1 - x0, WALL_HEIGHT, WALL_THICKNESS)
+	)
+	for i in WALL_PATTERN.size():
+		var scene: PackedScene = WALL_SCENES[WALL_PATTERN[i]]
+		if i == GATE_INDEX:
+			scene = GATE_SCENE
+		_visual(scene, Vector3(WALL_FIRST_X + i * WALL_SEGMENT, 0, z))
+
+
+func _build_ruins_edge(ruins_x: float, wall_z: float) -> void:
+	var z0 := GROUND_EXTENT.position.y
+	_solid(
+		"RuinsEdge",
+		Vector3(ruins_x - 0.5, BOUNDARY_HEIGHT / 2, (z0 + wall_z) / 2),
+		Vector3(1.0, BOUNDARY_HEIGHT, wall_z - z0)
+	)
 
 
 func _stall(pos: Vector3) -> void:
@@ -220,8 +293,9 @@ func _barrel(pos: Vector3) -> void:
 	_cylinder_prop("Barrel", pos, BARREL_SCENE, 0.4, 1.1)
 
 
-func _crate(pos: Vector3) -> void:
+func _crate(pos: Vector3, facing := 0.0) -> void:
 	var body := _prop_body("Crate", pos, CRATE_SCENE)
+	body.rotation.y = facing
 	_add_box(body, Vector3(0, CRATE_SIZE / 2, 0), Vector3.ONE * CRATE_SIZE)
 
 
@@ -279,6 +353,11 @@ func _solid(node_name: String, pos: Vector3, size: Vector3, layer := 1) -> void:
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body, true)
+
+
+func _oriented_solid(node_name: String, pos: Vector3, size: Vector3, facing: float) -> void:
+	_solid(node_name, pos, size)
+	get_child(get_child_count() - 1).rotation.y = facing
 
 
 func _visual(scene: PackedScene, pos: Vector3, facing := 0.0, scale_by := Vector3.ONE) -> void:
