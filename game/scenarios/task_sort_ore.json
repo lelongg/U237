@@ -1,6 +1,6 @@
 {
  "name": "task_sort_ore",
- "description": "Mini-jeu « Trier le minerai » (Mineur, lancer avec --touch-ui) : au poste, toucher Travailler ouvre le tri ; on glisse au doigt les pierres de Lueur au coffre de plomb et les cailloux au tas. Une erreur renvoie la pierre ; les six pierres triées, la tâche est faite, le pouvoir chargé et le mineur porte la poussière de Lueur.",
+ "description": "Mini-jeu « Trier le minerai » (Mineur, lancer avec --touch-ui) : au poste, toucher Travailler ouvre le tri ; on glisse au doigt les pierres de Lueur au coffre de plomb et les cailloux au tas. Une erreur renvoie la pierre ; les six pierres triées, la tâche est faite et le pouvoir chargé.",
  "steps": [
   {
    "at": 10,

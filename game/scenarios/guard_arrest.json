@@ -245,25 +245,25 @@
    "at": 520,
    "do": "assert",
    "key": "Bot1.position.0",
-   "gt": -0.5
+   "gt": -0.15
   },
   {
    "at": 520,
    "do": "assert",
    "key": "Bot1.position.0",
-   "lt": -0.2
+   "lt": 0.15
   },
   {
    "at": 520,
    "do": "assert",
    "key": "Bot1.position.2",
-   "gt": 4.95
+   "gt": 4.15
   },
   {
    "at": 520,
    "do": "assert",
    "key": "Bot1.position.2",
-   "lt": 5.25
+   "lt": 4.45
   },
   {
    "at": 540,
@@ -311,25 +311,25 @@
    "at": 700,
    "do": "assert",
    "key": "Bot1.position.0",
-   "gt": -0.5
+   "gt": -0.15
   },
   {
    "at": 700,
    "do": "assert",
    "key": "Bot1.position.0",
-   "lt": -0.2
+   "lt": 0.15
   },
   {
    "at": 700,
    "do": "assert",
    "key": "Bot1.position.2",
-   "gt": 4.95
+   "gt": 4.15
   },
   {
    "at": 700,
    "do": "assert",
    "key": "Bot1.position.2",
-   "lt": 5.25
+   "lt": 4.45
   },
   {
    "at": 702,

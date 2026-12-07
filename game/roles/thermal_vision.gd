@@ -25,9 +25,7 @@ func _ready() -> void:
 
 
 func update(viewer: Character, everyone: Array[Character]) -> void:
-	active = (
-		viewer != null and viewer.alive and viewer.hiding and viewer.role_title == GIRL_TITLE
-	)
+	active = (viewer != null and viewer.alive and viewer.hiding and viewer.role_title == GIRL_TITLE)
 	tint.visible = active
 	shown.clear()
 	for c in everyone:
