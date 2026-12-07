@@ -44,6 +44,7 @@ func show_time(seconds: float) -> void:
 
 
 func notify(text: String) -> void:
+	Sfx.play(&"ui_notice")
 	notice_label.text = text
 	if _notice_tween:
 		_notice_tween.kill()
@@ -85,6 +86,7 @@ func dump_state() -> Dictionary:
 
 
 func _press_action(action: StringName) -> void:
+	Sfx.play(&"ui_click")
 	Input.action_press(action)
 	await get_tree().physics_frame
 	await get_tree().physics_frame

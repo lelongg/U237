@@ -182,6 +182,7 @@ func _raise_pyre(id: StringName) -> void:
 	_pyre = PYRE_SCENE.instantiate()
 	_pyre.position = spot
 	characters.get_parent().add_child(_pyre)
+	Sfx.play_at(&"ignite", spot)
 
 
 func _duration(s: Stage) -> float:
@@ -246,4 +247,5 @@ func _mirror_verdict(verdict: StringName, counts: Dictionary, was_mue: bool) -> 
 		_pyre = PYRE_SCENE.instantiate()
 		_pyre.position = seat_center + pyre_offset
 		characters.get_parent().add_child(_pyre)
+		Sfx.play_at(&"ignite", _pyre.position)
 	verdict_reached.emit(condemned, tally.duplicate())

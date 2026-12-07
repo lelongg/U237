@@ -1,0 +1,21 @@
+Sons du jeu, construits par tools/audio/make_sounds.py.
+Toutes les sources sont dans le domaine public (CC0 1.0) :
+https://creativecommons.org/publicdomain/zero/1.0/
+Les fichiers ont été coupés, mixés, mis en boucle et normalisés.
+sfx_bell est synthétisé par le script (pas de source).
+
+wind_mild: bashar3a, https://opengameart.org/content/mild-wind-background-noise (wind%20background%20noise%202.wav)
+wind_strong: some-weirdo, https://opengameart.org/content/windy-ambient-noise (windy_ambiance.ogg)
+horror: techiew, https://opengameart.org/content/ambient-horror (ambient_horror.wav)
+crowd: starninjas, https://opengameart.org/content/crowd-shoutingspeaking-ambience (crowd_shouting.ogg)
+crow: fvcalderan, https://opengameart.org/content/crow (crow.ogg)
+crow_caw: zeroisnotnull, https://opengameart.org/content/crow-caw (crow_caw.wav)
+rat: qubodup, https://opengameart.org/content/squeaky-rat (montage-sfx-20130922%40153659.ogg)
+fire: pagdev, https://opengameart.org/content/fireplace-sound-loop (fire.wav)
+flame: themightyglider, https://opengameart.org/content/catching-fire (flame.ogg)
+rip: eldritch-grim, https://opengameart.org/content/ripping-into-meat (rippingintomeat.mp3)
+snarl_attack: darsycho, https://opengameart.org/content/monster-snarls (monster-snarl-attack.ogg)
+growls: starninjas, https://opengameart.org/content/16-monster-growls (monster_-_starninjas.zip)
+rpg: Kenney, https://opengameart.org/content/50-rpg-sound-effects (RPGsounds_Kenney.zip)
+ui: Kenney, https://opengameart.org/content/interface-sounds (kenney_interfaceSounds.zip)
+medieval: Ben Jaszczak & Brian Nelson (Still North Media), https://opengameart.org/content/medieval-sound-effects-weapon-textures (medieval_sfx_textures_1_of_2.7z)

@@ -7,6 +7,10 @@ run/main_scene="res://scenes/main.tscn"
 run/flush_stdout_on_print=true
 config/features=PackedStringArray("4.7")
 
+[audio]
+
+buses/default_bus_layout="res://audio/default_bus_layout.tres"
+
 [autoload]
 
 Harness="*res://scripts/harness.gd"
@@ -24,6 +28,7 @@ NetworkCommandServer="*res://addons/netfox/servers/network-command-server.gd"
 RollbackLivenessServer="*res://addons/netfox/servers/rollback-liveness-server.gd"
 InterpolationServer="*res://addons/netfox/servers/interpolation-server.gd"
 Network="*res://net/network.gd"
+Sfx="*res://audio/sfx.gd"
 
 [display]
 
