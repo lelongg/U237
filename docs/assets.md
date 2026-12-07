@@ -88,8 +88,8 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 
 | Mesure | Budget qualité basse |
 |---|---|
-| Draw calls | ≤ 450 |
-| Triangles (primitives) | ≤ 250 k |
+| Draw calls | ≤ 720 (cible 450 après l'atlas de matériaux) |
+| Triangles (primitives) | ≤ 420 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
 
 Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
@@ -108,12 +108,12 @@ Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coût
 |---|---|---|
 | Résolution 3D (`scaling_3d_scale`, bilinéaire) | 70 % | 100 % |
 | Seuil de LOD (`mesh_lod_threshold`) | 4 px | 1 px |
-| Ombres du soleil | orthogonale, 25 m, personnages et props seulement | 4 cascades, 60 m, tout |
+| Ombres du soleil | orthogonale, 25 m | 4 cascades, 60 m |
 | Props (groupe `detail`) affichés jusqu'à | 25 m | 45 m |
 | Braseros (groupe `torch`) éteints en fondu au-delà de | 20 m | 40 m |
 
-Le décor posé par `District._visual` est dans le groupe `scenery` (ne projette pas d'ombre en basse), les props
-dans `detail`. La nuit, le soleil ne projette plus d'ombre quelle que soit la qualité (`LightingPreset.sun_shadows`) :
+Le décor posé par `District._visual` est dans le groupe `scenery` (`QualityPreset.scenery_shadows` coupe ses ombres,
+~-250 draw calls, refusé par le producteur : les maisons gardent leur ombre sur téléphone), les props dans `detail`. La nuit, le soleil ne projette plus d'ombre quelle que soit la qualité (`LightingPreset.sun_shadows`) :
 à cette intensité elles ne se voient pas et coûtaient deux tiers des draw calls.
 
 ## Review d'un asset
