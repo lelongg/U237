@@ -26,10 +26,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -240.0
-offset_right = 260.0
-offset_bottom = 240.0
+offset_left = -450.0
+offset_top = -250.0
+offset_right = 450.0
+offset_bottom = 250.0
 grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
@@ -42,16 +42,25 @@ theme_override_font_sizes/font_size = 36
 text = "Salle d'attente"
 horizontal_alignment = 1
 
-[node name="NameRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box"]
+[node name="Columns" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Left" type="VBoxContainer" parent="LobbyPanel/Backdrop/Box/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="NameRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box/Columns/Left"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="NameLabel" type="Label" parent="LobbyPanel/Backdrop/Box/NameRow"]
+[node name="NameLabel" type="Label" parent="LobbyPanel/Backdrop/Box/Columns/Left/NameRow"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Votre nom"
 
-[node name="NameEdit" type="LineEdit" parent="LobbyPanel/Backdrop/Box/NameRow"]
+[node name="NameEdit" type="LineEdit" parent="LobbyPanel/Backdrop/Box/Columns/Left/NameRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -60,14 +69,45 @@ theme_override_font_sizes/font_size = 20
 placeholder_text = "Votre nom"
 max_length = 16
 
-[node name="PlayerList" type="VBoxContainer" parent="LobbyPanel/Backdrop/Box"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 150)
+[node name="PlayerScroll" type="ScrollContainer" parent="LobbyPanel/Backdrop/Box/Columns/Left"]
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
-theme_override_constants/separation = 4
+horizontal_scroll_mode = 0
+
+[node name="PlayerList" type="VBoxContainer" parent="LobbyPanel/Backdrop/Box/Columns/Left/PlayerScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Right" type="VBoxContainer" parent="LobbyPanel/Backdrop/Box/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="RoleLabel" type="Label" parent="LobbyPanel/Backdrop/Box/Columns/Right"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Votre rôle"
+
+[node name="RoleGrid" type="GridContainer" parent="LobbyPanel/Backdrop/Box/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="RoleIntro" type="Label" parent="LobbyPanel/Backdrop/Box/Columns/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(436, 66)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
 
 [node name="StatusLabel" type="Label" parent="LobbyPanel/Backdrop/Box"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(860, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
 theme_override_font_sizes/font_size = 18
