@@ -196,13 +196,13 @@ def orb_staff(mats, hand, side):
     return parts
 
 
-def welded_shell(body, name, keep, offset, smooth_iter):
+def welded_shell(body, name, keep, offset, smooth_iter, cuts=()):
     import bmesh
 
-    obj = hero.shell(body, name, keep, lambda co: 0.0)
+    obj = hero.shell(body, name, keep, lambda co: 0.0, cuts=cuts)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
     seen = set()
     for f in list(bm.faces):
         if f in seen:
@@ -224,7 +224,20 @@ def welded_shell(body, name, keep, offset, smooth_iter):
     bm.to_mesh(obj.data)
     bm.free()
     if smooth_iter:
-        hero.relax(obj, smooth_iter)
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        border = {v.index for e in bm.edges if e.is_boundary for v in e.verts}
+        bm.free()
+        inner = obj.vertex_groups.new(name="Inner")
+        inner.add([i for i in range(len(obj.data.vertices)) if i not in border], 1.0, "REPLACE")
+        mod = obj.modifiers.new("Relax", "LAPLACIANSMOOTH")
+        mod.iterations = smooth_iter
+        mod.lambda_factor = 0.6
+        mod.use_volume_preserve = True
+        mod.use_normalized = True
+        mod.vertex_group = "Inner"
+        hero.apply_mods(obj)
+        obj.vertex_groups.remove(obj.vertex_groups["Inner"])
     return obj
 
 
@@ -241,12 +254,14 @@ HOOD = (
 )
 
 
-def push_out(obj, body, clearance):
+def push_out(obj, body, clearance, skip=lambda loc: False):
     from mathutils.bvhtree import BVHTree
 
     bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
     for v in obj.data.vertices:
         loc, normal, _, _ = bvh.find_nearest(v.co)
+        if skip(loc):
+            continue
         gap = (v.co - loc).dot(normal)
         if gap < clearance:
             v.co += normal * (clearance - gap)
@@ -263,8 +278,7 @@ def hood(body, head):
     for f in bm.faces:
         r = f.calc_center_median() - head
         front = r.y < -0.04 and abs(math.atan2(r.x, -r.y)) < math.radians(62) and r.z < 0.17
-        ear = abs(r.x) > 0.1 and abs(r.z - 0.075) < 0.026 and abs(r.y - 0.03) < 0.034
-        if front or ear:
+        if front:
             cut.append(f)
     bmesh.ops.delete(bm, geom=cut, context="FACES")
     for v in bm.verts:
@@ -276,16 +290,19 @@ def hood(body, head):
     sub = obj.modifiers.new("Sub", "SUBSURF")
     sub.levels = 1
     hero.apply_mods(obj)
-    hero.ragged_hem(obj, head.z - 0.09, depth=0.05, amount=0.45, seed=5.0, freq=16.0)
-    push_out(obj, body, 0.05)
+
+    def is_ear(loc):
+        return abs(loc.x - head.x) > 0.105 and -0.03 < loc.z - head.z < 0.2
+
+    push_out(obj, body, 0.05, skip=is_ear)
     hero.relax(obj, 3, 0.3)
     hero.solidify(obj, 0.008)
     return obj
 
 
 def mantle(body, head):
-    obj = welded_shell(body, "Mantle", lambda c: 1.28 < c.z < 1.52 and abs(c.x) < 0.3 and (c - head).z < -0.08, lambda co: 0.035 + 0.01 * max(0.0, co.y) / 0.1, 12)
-    hero.ragged_hem(obj, 1.4, depth=0.1, amount=0.5, seed=3.0, freq=14.0)
+    obj = welded_shell(body, "Mantle", lambda c: 1.33 < c.z < 1.52 and abs(c.x) < 0.23 and (c - head).z < -0.08, lambda co: 0.035 + 0.01 * max(0.0, co.y) / 0.1, 12)
+    hero.ragged_hem(obj, 1.36, depth=0.03, amount=0.45, seed=3.0, freq=14.0)
     hero.solidify(obj, 0.008)
     return obj
 
@@ -349,18 +366,18 @@ def voyante():
     glass_m = hero.fabric("Glass", (0.45, 0.32, 0.55), None, roughness=0.1, dirt=0.1)
     lows = []
 
-    robe = welded_shell(body, "Robe", lambda c: 0.9 < c.z < 1.5 and abs(c.x) < 0.45 and not (c.z > 1.42 and abs(c.x) < 0.09), lambda co: 0.02, 20)
+    robe = welded_shell(body, "Robe", lambda c: 0.9 < c.z < 1.5 and abs(c.x) < 0.47 and not (c.z > 1.42 and abs(c.x) < 0.09), lambda co: 0.022, 20, cuts=(((0.44, 0, 0), (-1, 0, 0)), ((-0.44, 0, 0), (1, 0, 0))))
     lows.append(hero.make_part(robe, lambda o: hero.folds(o, 0.014, 9, 0.4, seed=3.0), robe_m, decimate=0.3))
     skirt = hero.draped_skirt("Skirt", [(0, 0.012, 1.0, 0.18, 0.15), (0, 0.02, 0.82, 0.235, 0.19), (0, 0.03, 0.52, 0.28, 0.225), (0, 0.03, 0.2, 0.3, 0.24)], 0.55, [body], seed=7.0, slit=0.03)
     lows.append(hero.make_part(skirt, lambda o: hero.folds(o, 0.013, 8, 0.3, seed=7.0), skirt_m, decimate=0.18, subdiv=0))
     lows[-1]["skirt"] = True
 
-    lows.append(hero.make_part(hood(body, head), lambda o: hero.folds(o, 0.01, 12, 0.8, seed=13.0), hood_m, decimate=0.38))
-    lows.append(hero.make_part(mantle(body, head), lambda o: hero.folds(o, 0.012, 11, 0.6, seed=14.0), hood_m, decimate=0.35))
+    lows.append(hero.make_part(hood(body, head), lambda o: hero.folds(o, 0.01, 12, 0.8, seed=13.0), hood_m, decimate=0.5))
+    lows.append(hero.make_part(mantle(body, head), lambda o: hero.folds(o, 0.012, 11, 0.6, seed=14.0), hood_m, decimate=0.45))
 
     for s in (-1, 1):
-        wrap = hero.shell(body, "Wraps", lambda c, s=s: 0.43 < c.x * s < 0.65 and c.z > 1.3, lambda co: 0.01, cuts=(((s * 0.43, 0, 0), (s, 0, 0)), ((s * 0.645, 0, 0), (-s, 0, 0))))
-        lows.append(hero.make_part(wrap, lambda o: hero.twist(o, 160.0, 0.004), wrap_m, decimate=0.5))
+        wrap = welded_shell(body, "Wraps", lambda c, s=s: 0.39 < c.x * s < 0.65 and c.z > 1.3, lambda co: 0.011, 4, cuts=(((s * 0.4, 0, 0), (s, 0, 0)), ((s * 0.645, 0, 0), (-s, 0, 0))))
+        lows.append(hero.make_part(wrap, lambda o: hero.twist(o, 160.0, 0.0025), wrap_m, decimate=0.6))
     legwrap = hero.shell(body, "LegWraps", lambda c: 0.07 < c.z < 0.44, lambda co: 0.01, cuts=(((0, 0, 0.43), (0, 0, -1)), ((0, 0, 0.08), (0, 0, 1))))
     lows.append(hero.make_part(legwrap, lambda o: hero.twist(o, 160.0, 0.004), wrap_m, decimate=0.4))
     for s in (-1, 1):

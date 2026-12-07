@@ -257,24 +257,60 @@
    "name": "day_voyante_feet"
   },
   {
-   "at": 164,
+   "at": 162,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    70,
+    0.75,
+    0.05
+   ]
+  },
+  {
+   "at": 168,
+   "do": "screenshot",
+   "name": "day_voyante_sleeve_l"
+  },
+  {
+   "at": 172,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    -70,
+    0.75,
+    0.05
+   ]
+  },
+  {
+   "at": 178,
+   "do": "screenshot",
+   "name": "day_voyante_sleeve_r"
+  },
+  {
+   "at": 188,
    "do": "dump",
    "name": "end"
   },
   {
-   "at": 164,
+   "at": 188,
    "do": "assert",
    "key": "AssetGallery.cast_animation",
    "equals": "Walk"
   },
   {
-   "at": 164,
+   "at": 188,
    "do": "assert",
    "key": "AssetGallery.detailed.0",
    "equals": "Voyante"
   },
   {
-   "at": 166,
+   "at": 190,
    "do": "quit"
   }
  ]
