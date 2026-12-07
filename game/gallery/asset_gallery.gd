@@ -4,7 +4,7 @@ const STYLE: LookdevStyle = preload("res://art_direction/styles/gravure.tres")
 const REFERENCE := preload("res://assets/char_survivor_hooded.glb")
 const RONGEUR := preload("res://assets/char_rongeur.glb")
 const PROPS := [
-	["prop_barrel", Vector3(-6.4, 0, 0.6)],
+	["street_barrel", Vector3(-6.4, 0, 0.6)],
 	["prop_crate", Vector3(-5.0, 0, 0.8)],
 	["prop_lueur_ore", Vector3(-3.6, 0, 1.2)],
 	["prop_brazier", Vector3(-2.4, 0, 0.8)],

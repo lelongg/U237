@@ -4,8 +4,9 @@ extends Node3D
 const LAYOUT: JSON = preload("res://district/village_layout.json")
 const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
+const STREET_PROPS: JSON = preload("res://district/street_props.json")
 const PROP_LAYER := 4
-const FAR_CHUNK_DISTANCE := 30.0
+const FAR_CHUNK_DISTANCE := 26.0
 const DETAIL_GROUP := &"detail"
 const SCENERY_GROUP := &"scenery"
 const INDOOR_GROUP := &"indoor"
@@ -45,7 +46,7 @@ const WALL_SCENES := [
 ]
 const GATE_SCENE := preload("res://assets/env_wall_gate.gltf")
 const STALL_SCENE := preload("res://assets/prop_stall.gltf")
-const BARREL_SCENE := preload("res://assets/prop_barrel.gltf")
+const BARREL_SCENE := preload("res://assets/street_barrel.gltf")
 const CRATE_SCENE := preload("res://assets/prop_crate.gltf")
 const BRAZIER_SCENE := preload("res://assets/prop_brazier.gltf")
 const WELL_SCENE := preload("res://assets/prop_well.gltf")
@@ -99,7 +100,8 @@ func _ready() -> void:
 	for chunk: Dictionary in VILLAGE_CHUNKS.data:
 		var origin := Vector3(chunk["origin"][0], 0, chunk["origin"][1])
 		_chunk_visual(load(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
-		_chunk_visual(load(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
+		if chunk["far"] != null:
+			_chunk_visual(load(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
 	for house: Dictionary in layout["houses"]:
 		_house(house)
 	for piece: Array in layout["walls"]:
@@ -110,6 +112,8 @@ func _ready() -> void:
 			_barrel(pos)
 		else:
 			_crate(pos, prop[3])
+	for item: Array in layout.get("clutter", []):
+		_clutter(item[0], Vector3(item[1], 0, item[2]), item[3])
 	for p in STALLS:
 		_stall(p)
 	for p in BRAZIERS:
@@ -364,6 +368,17 @@ func _crate(pos: Vector3, facing := 0.0) -> void:
 	var body := _prop_body("Crate", pos, CRATE_SCENE)
 	body.rotation.y = facing
 	_add_box(body, Vector3(0, CRATE_SIZE / 2, 0), Vector3.ONE * CRATE_SIZE)
+
+
+func _clutter(kind: String, pos: Vector3, yaw: float) -> void:
+	var size: Array = STREET_PROPS.data[kind]
+	var body := StaticBody3D.new()
+	body.name = "Clutter"
+	body.collision_layer = PROP_LAYER
+	body.position = pos
+	body.rotation.y = yaw
+	add_child(body, true)
+	_add_box(body, Vector3(0, size[1] / 2.0, 0), Vector3(size[0], size[1], size[2]))
 
 
 func _brazier(pos: Vector3) -> void:

@@ -12,6 +12,7 @@ import kit  # noqa: E402
 from buildings import PITCH, Builder, Facade, X, Y, Z, finish_building, out_dir  # noqa: E402
 from kit import export, join_all, lathe, rock, segment  # noqa: E402
 from mathutils import Vector  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
 from shapely.geometry import LineString, Point, Polygon  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
@@ -32,6 +33,9 @@ GARDEN_WALL_MODULE = 2.0
 GARDEN_WALL_PATTERN = [0, 0, 3, 0, 2, 0, 0, 1, 0, 4, 4, 0, 3]
 GARDEN_WALL_VARIANTS = 5
 MODELS = Path(__file__).resolve().parents[2] / "game" / "district" / "house_models.json"
+AO_RAYS = 14
+AO_DISTANCE = 1.4
+AO_STRENGTH = 0.6
 CHUNKS = Path(__file__).resolve().parents[2] / "game" / "district" / "village_chunks.json"
 
 
@@ -660,15 +664,71 @@ def village():
                 target.setdefault(key, []).append(_place(mesh, x, z, facing, (stretch, 1.0, 1.0)))
     for old in [*out_dir.glob("env_village_*.gltf"), *out_dir.glob("env_village_*.bin")]:
         old.unlink()
+    for kind, x, z, yaw in LAYOUT.get("clutter", []):
+        key = (math.floor(x / CHUNK), math.floor(z / CHUNK))
+        chunks.setdefault(key, []).append(_place(_load(out_dir / f"street_{kind}.gltf"), x, z, yaw))
+    bpy.context.view_layer.update()
+    tree = _occluders([o for objs in chunks.values() for o in objs])
     names = []
     for i, key in enumerate(sorted(chunks)):
         centre = ((key[0] + 0.5) * CHUNK, (key[1] + 0.5) * CHUNK)
-        names.append({"near": _export_chunk(chunks[key], f"env_village_{i}", centre), "far": _export_chunk(far[key], f"env_village_{i}_far", centre), "origin": list(centre)})
+        names.append({"near": _export_chunk(chunks[key], f"env_village_{i}", centre, tree), "far": _export_chunk(far[key], f"env_village_{i}_far", centre, tree) if key in far else None, "origin": list(centre)})
     CHUNKS.write_text(json.dumps(names, indent=1) + "\n")
     print(f"village: {len(names)} chunks")
 
 
-def _export_chunk(objs, name, centre):
+def _occluders(objs):
+    verts, polys = [], []
+    for o in objs:
+        base = len(verts)
+        m = o.matrix_world
+        verts.extend(m @ v.co for v in o.data.vertices)
+        polys.extend([base + i for i in p.vertices] for p in o.data.polygons)
+    return BVHTree.FromPolygons(verts, polys)
+
+
+def _ao_directions():
+    dirs = []
+    golden = math.pi * (3 - math.sqrt(5))
+    for i in range(AO_RAYS):
+        u = (i + 0.5) / AO_RAYS
+        r = math.sqrt(u)
+        dirs.append(Vector((r * math.cos(i * golden), r * math.sin(i * golden), math.sqrt(1 - u))))
+    return dirs
+
+
+def _bake_ao(obj, tree):
+    mesh = obj.data
+    layer = mesh.color_attributes.active_color
+    dirs = _ao_directions()
+    cache = {}
+    for poly_ in mesh.polygons:
+        n = poly_.normal
+        t = n.orthogonal().normalized()
+        bt = n.cross(t)
+        for li in poly_.loop_indices:
+            vi = mesh.loops[li].vertex_index
+            key = (vi, round(n.x, 2), round(n.y, 2), round(n.z, 2))
+            if key not in cache:
+                p = mesh.vertices[vi].co + n * 0.03
+                occ = 0.0
+                for d in dirs:
+                    dw = t * d.x + bt * d.y + n * d.z
+                    hit = tree.ray_cast(p, dw, AO_DISTANCE)
+                    dist = hit[3] if hit[0] is not None else None
+                    if dw.z < -1e-3 and p.z > 0.0:
+                        tg = -p.z / dw.z
+                        if tg < AO_DISTANCE and (dist is None or tg < dist):
+                            dist = tg
+                    if dist is not None:
+                        occ += 1.0 - dist / AO_DISTANCE
+                cache[key] = 1.0 - AO_STRENGTH * occ / len(dirs)
+            k = cache[key]
+            c = layer.data[li].color
+            layer.data[li].color = (c[0] * k, c[1] * k, c[2] * k, c[3])
+
+
+def _export_chunk(objs, name, centre, tree=None):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.data = o.data.copy()
@@ -680,6 +740,8 @@ def _export_chunk(objs, name, centre):
     bpy.ops.object.join()
     chunk = bpy.context.active_object
     chunk.name = name
+    if tree is not None:
+        _bake_ao(chunk, tree)
     shift = Vector(g2b(*centre))
     for v in chunk.data.vertices:
         v.co -= shift

@@ -191,7 +191,18 @@ Un élément de décor est refusé s'il ressemble à un assemblage de boîtes. O
 - des feux animés (`district/fire.tscn` : flammes en particules, lumière `FireLight` qui vacille), éteints le jour
   (`LightingPreset.torch_energy`) ;
 - aucune interpénétration ni trou : `tools/level/check_village.py` doit afficher « village OK » ;
-- pour les props de rue, des modèles CC0 tout faits (Poly Haven, Quaternius, Kenney) plutôt qu'un modèle maison.
+- pour les props de rue, des modèles CC0 tout faits (Poly Haven, Quaternius, Kenney) plutôt qu'un modèle maison ;
+- aucun élément d'architecture devant une ouverture : corbeaux, poteaux et volets laissent libres portes et fenêtres
+  (`ground_floor()` renvoie les ouvertures que `corbels()` évite) ; un volet couvre la moitié de sa fenêtre ;
+- des contacts crédibles : occlusion ambiante cuite par sommet dans les quartiers (`village_env._bake_ao`, rayons sur
+  les maisons, murets, props et le sol, visible aussi en Compatibility) et SSAO en qualité haute.
+
+Props de rue : `fetch_models.py` télécharge les modèles Poly Haven (glTF 1k, cache non versionné
+`third_party/polyhaven_models/`), `prop_atlas.py` range leurs textures dans un atlas 2048 commun (`props_atlas*`,
+métal assombri dans l'albédo), `street_props.py` les allège (décimation), les pose au sol et exporte `street_<nom>.gltf`
+et leurs tailles (`district/street_props.json`). `village.py` place le bric-à-brac le long des façades (`clutter`),
+fusionné dans les quartiers (un seul matériau) ; `district.gd` lui donne une boîte de collision.
+Un modèle trop fin pour être allégé (osier, grillage) est écarté : il se défait.
 Galeries de review : `house_gallery.json` (toutes les maisons, jour et nuit), `city_tour.json` (la ville).
 
 ## Review d'un asset

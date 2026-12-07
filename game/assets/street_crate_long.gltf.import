@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://brh6pag4t7sxh"
-path="res://.godot/imported/prop_barrel.gltf-2319311ff5998b85f75fbbfdfeba83b3.scn"
+uid="uid://cr7y22wrb127w"
+path="res://.godot/imported/street_crate_long.gltf-97c098269aa70fa749eb218981f08f59.scn"
 
 [deps]
 
-source_file="res://assets/prop_barrel.gltf"
-dest_files=["res://.godot/imported/prop_barrel.gltf-2319311ff5998b85f75fbbfdfeba83b3.scn"]
+source_file="res://assets/street_crate_long.gltf"
+dest_files=["res://.godot/imported/street_crate_long.gltf-97c098269aa70fa749eb218981f08f59.scn"]
 
 [params]
 

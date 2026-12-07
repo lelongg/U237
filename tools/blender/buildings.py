@@ -30,6 +30,8 @@ WALL_T = 0.3
 BEVEL_MIN = 0.07
 DOOR_W = 1.3
 DOOR_H = 2.3
+SHUTTER_INSET = 1.3
+ORIEL_CAP = 1.5
 
 WALL_SEGMENT = 6.25
 WALL_HEIGHT = 8.0
@@ -332,6 +334,13 @@ def footing(b, f, width, height, proud, rnd, start=0.0):
     b.detail = False
 
 
+def planks(b, f, s, z, width, height, depth, count):
+    pw = width / count
+    for i in range(count):
+        c = s - width / 2 + pw * (i + 0.5)
+        b.box(f.at(c, z + height / 2, depth / 2), _sized(f, pw - 0.008, height, depth), "timber", jitter=0.004)
+
+
 def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, furniture):
     sides = [Facade((sx * w / 2, -sx * length / 2, 0), sx * Y, sx * X) for sx in (-1, 1)]
     front = Facade((-w / 2, length / 2, 0), X, Y)
@@ -361,8 +370,13 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
                 frame_member(b, f, a, 0.55, c, 0.55, 0.16)
             for s_ in (0.0, w):
                 frame_member(b, f, s_, 0.5, s_, h - 0.1, 0.2)
+    openings = {"front": [], "back": []}
     for f, has_door in ((front, True), (back, door_front)):
         s = door_s if has_door else w - door_s
+        side = "front" if f is front else "back"
+        to_x = (lambda s_: -w / 2 + s_) if f is front else (lambda s_: w / 2 - s_)
+        if has_door:
+            openings[side].append((to_x(s), DOOR_W / 2 + 0.25 if f is front else 0.75))
         if has_door and f is front:
             for ds in (-1, 1):
                 b.box(f.at(s + ds * (DOOR_W / 2 + 0.08), 1.15, 0.06), _sized(f, 0.16, 2.3, 0.14), "timber", jitter=0.006)
@@ -372,7 +386,8 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
             pivot = Vector((door_x + hinge * DOOR_W / 2, length / 2 - WALL_T - 0.03, 0))
             b.box(pivot + Vector((-hinge * 0.04, -DOOR_W * 0.45, 1.1)), (0.06, DOOR_W * 0.9, 2.15), "wood_dark", jitter=0.004)
         elif has_door:
-            b.box(f.at(s, 1.05, 0.02), _sized(f, 0.95, 2.1, 0.06), "wood_dark", jitter=0.004)
+            planks(b, f, s, 0.03, 0.95, 2.1, 0.06, 5)
+            b.box(f.at(s + 0.32, 1.05, 0.07), _sized(f, 0.06, 0.06, 0.04), "iron")
             for ds in (-0.55, 0.55):
                 b.box(f.at(s + ds, 1.1, 0.06), _sized(f, 0.16, 2.2, 0.14), "timber", jitter=0.006)
             b.box(f.at(s, 2.28, 0.08), _sized(f, 1.5, 0.22, 0.18), "stone", jitter=0.01)
@@ -382,14 +397,27 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
         if shop and f is front:
             pane(b, f, ws, 0.9, 1.0, 1.1, "glass")
             b.box(f.at(ws, 0.85, 0.25), _sized(f, 1.2, 0.08, 0.5), "wood_dark", jitter=0.005)
+            openings[side].append((to_x(ws), 0.62))
         else:
+            ws = w - SHUTTER_INSET if s < w / 2 else SHUTTER_INSET
             pane(b, f, ws, 1.2, 0.55, 0.7, "window_lit" if rnd.random() < 0.3 else "glass", trim="stone", size=0.12)
-            for side in (-1, 1):
-                b.box(f.at(ws + side * 0.54, 1.55, 0.05), _sized(f, 0.28, 0.75, 0.05), "wood_dark", jitter=0.005)
+            leaf = 0.55 / 2 + 0.06
+            reach = 0.55 / 2 + 0.12 + 2 * leaf
+            door_half = (DOOR_W / 2 + 0.25 if f is front else 0.75) if has_door else 0.0
+            if not has_door or abs(ws - s) > reach + door_half + 0.05:
+                for k in (-1, 1):
+                    c = ws + k * (0.55 / 2 + 0.12 + leaf / 2)
+                    planks(b, f, c, 1.11, leaf, 0.88, 0.04, 3)
+                    for zz in (1.27, 1.83):
+                        b.box(f.at(c - k * 0.04, zz, 0.075), _sized(f, leaf * 0.85, 0.04, 0.01), "iron")
+            else:
+                reach = 0.55 / 2 + 0.12
+            openings[side].append((to_x(ws), reach))
     for f in sides if stone else ():
         for k in range(2):
             s = length * (0.3 + 0.4 * k) + rnd.uniform(-0.6, 0.6)
             pane(b, f, s, 1.425, 0.4, 0.55, "glass", trim="stone", size=0.12)
+    return openings
 
 
 def roof(b, w, length, eave_z, mat, rnd, ruined=False, pitch=PITCH):
@@ -476,10 +504,12 @@ def hip_ends(b, w, length, eave_z, ridge, mat, depth=0.32):
         b.poly(top + bottom, faces, mat)
 
 
-def corbels(b, y_wall, jetty, sy, z, w, rnd):
+def corbels(b, y_wall, jetty, sy, z, w, rnd, openings=()):
     bays = max(2, round(w / 1.15))
     for i in range(bays + 1):
         x = -w / 2 + i * w / bays + (0.1 if i == 0 else -0.1 if i == bays else 0.0)
+        if any(abs(x - c) < half + 0.12 for c, half in openings):
+            continue
         b.beam((x, y_wall, z - 0.95), (x, y_wall + sy * (jetty - 0.06), z - 0.12), X, 0.13, 0.13, "timber", jitter=0.008)
         b.box((x, y_wall + sy * (jetty / 2 - 0.05), z - 0.06), (0.15, jetty + 0.2, 0.15), "timber", jitter=0.006)
 
@@ -524,9 +554,8 @@ def oriel(b, rnd, x, y, z0, z1, mat):
     lathe("oriel_body", [(0.0, z0), (r, z0), (r, z1), (0.0, z1)], "plaster", segments=6, location=loc, smooth=False)
     lathe("oriel_corbel", [(0.0, z0 - 0.9), (0.12, z0 - 0.9), (r + 0.06, z0 - 0.02), (r + 0.06, z0 + 0.08), (0.0, z0 + 0.08)], "timber", segments=6, location=loc, smooth=False)
     lathe("oriel_band", [(r + 0.04, z1 - 0.12), (r + 0.06, z1 + 0.02), (0.0, z1 + 0.02), (0.0, z1 - 0.12)], "timber", segments=6, location=loc, smooth=False)
-    lathe("oriel_cap", [(0.0, z1), (r + 0.22, z1), (r + 0.18, z1 + 0.1), (0.05, z1 + 2.6), (0.0, z1 + 2.6)], mat, segments=6, location=loc, smooth=False)
-    segment((x, y, z1 + 2.5), (x, y, z1 + 3.3), 0.025, "iron", verts=4)
-    rock((x, y, z1 + 3.0), 0.06, "iron", subdiv=1, squash=1.0, jitter=0.0)
+    lathe("oriel_cap", [(0.0, z1), (r + 0.22, z1), (r + 0.18, z1 + 0.1), (0.05, z1 + ORIEL_CAP), (0.0, z1 + ORIEL_CAP)], mat, segments=6, location=loc, smooth=False)
+    segment((x, y, z1 + ORIEL_CAP - 0.1), (x, y, z1 + ORIEL_CAP + 0.12), 0.025, "iron", verts=4)
     lit = rnd.random() < 0.5
     for k in range(6):
         a = math.tau * (k + 0.5) / 6
@@ -568,13 +597,13 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
     b = Builder(rnd, bevel=0.0)
     solids = []
     furniture = []
-    ground_floor(b, w, length, GROUND_FLOOR, rnd, w * rnd.choice((0.3, 0.7)), rnd.random() < 0.5, shop, stone, solids, furniture)
+    openings = ground_floor(b, w, length, GROUND_FLOOR, rnd, w * rnd.choice((0.3, 0.7)), rnd.random() < 0.5, shop, stone, solids, furniture)
     z = GROUND_FLOOR
     y0, y1 = -length / 2, length / 2
     for k in range(uppers):
-        corbels(b, y1, jetty, 1, z, w, rnd)
+        corbels(b, y1, jetty, 1, z, w, rnd, openings["front"] if k == 0 else ())
         if back_jetty > 0.0:
-            corbels(b, y0, back_jetty + 0.12, -1, z, w, rnd)
+            corbels(b, y0, back_jetty + 0.12, -1, z, w, rnd, openings["back"] if k == 0 else ())
         y1 += jetty
         y0 -= back_jetty
         upper_floor(b, w, y0, y1, z, rnd, 0.3, 0.3 if k == 0 else 0.2, oriel_side if uppers >= 1 else 0)
@@ -604,7 +633,7 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
         cx = w * 0.2 * (1 if chimney_at > 0 else -1)
         chimney(b, cx, yc + chimney_at * depth / 2 * 0.6, eave - 0.5, ridge + 0.5, rnd)
     if oriel_side and uppers >= 1:
-        oriel(b, rnd, oriel_side * (w / 2 - 0.15), length / 2 + jetty - 0.1, GROUND_FLOOR + 0.55, eave - 0.15, roof_mat)
+        oriel(b, rnd, oriel_side * (w / 2 - 0.15), length / 2 + jetty - 0.1, GROUND_FLOOR + 0.55, eave - ORIEL_CAP - 0.35, roof_mat)
     if sign:
         house_sign(b, w, length)
     if lantern:

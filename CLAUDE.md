@@ -16,6 +16,7 @@
   Personnages jouables : `survivors.py` sur le squelette et les animations Quaternius UAL (CC0, `tools/blender/third_party/`),
   affichés par `character/human_visual.gd` selon `role_title` (voir `docs/assets.md`). Version haute définition en cours, rôle par rôle :
   `hero.py` (corps Quaternius UBC CC0 recalé par `ubc.py`, tenue cuite en atlas, ~2 min par personnage, lancé à part).
+  Props de rue : modèles Poly Haven CC0 allégés par `street_props.py` (atlas commun, voir `docs/assets.md`).
 - `tools/run_scenario.sh` : lance le jeu (rendu logiciel sous Xvfb), écrit tout dans `out/<scenario>/`.
 - `tools/setup_cloud.sh` : installe Godot, bpy, Xvfb, Mesa (lavapipe), ffmpeg.
 - `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
