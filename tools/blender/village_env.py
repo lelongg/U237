@@ -723,6 +723,9 @@ def village():
     for kind, x, z, yaw in LAYOUT.get("clutter", []):
         key = (math.floor(x / CHUNK), math.floor(z / CHUNK))
         chunks.setdefault(key, []).append(_place(_load(out_dir / f"street_{kind}.gltf"), x, z, yaw))
+    for x, z, facing in LAYOUT.get("lanterns", []):
+        key = (math.floor(x / CHUNK), math.floor(z / CHUNK))
+        chunks.setdefault(key, []).append(_place(_load(out_dir / "street_wall_lantern.gltf"), x, z, facing))
     bpy.context.view_layer.update()
     tree = _occluders([o for objs in chunks.values() for o in objs])
     names = []

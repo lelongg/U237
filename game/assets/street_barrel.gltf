@@ -38,7 +38,7 @@
 	],
 	"meshes":[
 		{
-			"name":"DiameterSmall.012",
+			"name":"Plane.006",
 			"primitives":[
 				{
 					"attributes":{
@@ -88,74 +88,74 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":2637,
+			"count":1174,
 			"max":[
 				0.42996543645858765,
-				0.9923547506332397,
-				0.43088942766189575
+				1.0024199485778809,
+				0.43437182903289795
 			],
 			"min":[
 				-0.42996543645858765,
 				0,
-				-0.43088942766189575
+				-0.43437182903289795
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":2637,
+			"count":1174,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":2637,
+			"count":1174,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":2637,
+			"count":1174,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":4800,
+			"count":2100,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":31644,
+			"byteLength":14088,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":31644,
-			"byteOffset":31644,
+			"byteLength":14088,
+			"byteOffset":14088,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":21096,
-			"byteOffset":63288,
+			"byteLength":9392,
+			"byteOffset":28176,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":21096,
-			"byteOffset":84384,
+			"byteLength":9392,
+			"byteOffset":37568,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":9600,
-			"byteOffset":105480,
+			"byteLength":4200,
+			"byteOffset":46960,
 			"target":34963
 		}
 	],
@@ -167,7 +167,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":115080,
+			"byteLength":51160,
 			"uri":"street_barrel.bin"
 		}
 	]

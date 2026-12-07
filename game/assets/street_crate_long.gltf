@@ -88,74 +88,74 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":833,
+			"count":624,
 			"max":[
 				0.26455047726631165,
 				0.4637332558631897,
-				0.5822274684906006
+				0.5807405114173889
 			],
 			"min":[
 				-0.26455047726631165,
 				0,
-				-0.5822274684906006
+				-0.5807405114173889
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":833,
+			"count":624,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":833,
+			"count":624,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":833,
+			"count":624,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":2100,
+			"count":1497,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":9996,
+			"byteLength":7488,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":9996,
-			"byteOffset":9996,
+			"byteLength":7488,
+			"byteOffset":7488,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6664,
-			"byteOffset":19992,
+			"byteLength":4992,
+			"byteOffset":14976,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6664,
-			"byteOffset":26656,
+			"byteLength":4992,
+			"byteOffset":19968,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":4200,
-			"byteOffset":33320,
+			"byteLength":2994,
+			"byteOffset":24960,
 			"target":34963
 		}
 	],
@@ -167,7 +167,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":37520,
+			"byteLength":27956,
 			"uri":"street_crate_long.bin"
 		}
 	]
