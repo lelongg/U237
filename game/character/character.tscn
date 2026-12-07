@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://character/character.gd" id="1"]
 [ext_resource type="Script" path="res://character/monster_visual.gd" id="monster_script"]
 [ext_resource type="Script" path="res://character/human_visual.gd" id="human_script"]
-[ext_resource type="PackedScene" path="res://assets/char_rongeur.glb" id="rongeur"]
+[ext_resource type="PackedScene" path="res://assets/char_rongeur.gltf" id="rongeur"]
 [ext_resource type="Script" path="res://character/character_sounds.gd" id="sounds_script"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]

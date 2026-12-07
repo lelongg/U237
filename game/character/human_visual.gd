@@ -167,7 +167,7 @@ func _add_springs() -> void:
 		springs.set_enable_all_child_collisions(i, true)
 	if has_tail:
 		_add_tail(skeleton, springs, chains)
-	skeleton.skeleton_updated.connect(_measure_clearance)
+	skeleton.skeleton_updated.connect(_measure_clearance.bind(skeleton))
 
 
 func _add_tail(skeleton: Skeleton3D, springs: SpringBoneSimulator3D, index: int) -> void:
@@ -193,8 +193,9 @@ func reset_clearance() -> void:
 	_clearance = INF
 
 
-func _measure_clearance() -> void:
-	var skeleton := _skeleton()
+func _measure_clearance(skeleton: Skeleton3D) -> void:
+	if not skeleton.is_inside_tree():
+		return
 	var springs := skeleton.get_node("Springs") as SpringBoneSimulator3D
 	var scale := skeleton.global_basis.get_scale().x
 	var joints: Array[Vector3] = []

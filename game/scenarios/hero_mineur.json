@@ -1,0 +1,315 @@
+{
+ "name": "hero_mineur",
+ "description": "Mineur modernisé (nain trapu sur corps Quaternius UBC, barbe tressée, casque à lunettes, pioche au dos, lanterne de Lueur en main, tenue cuite en atlas) : toutes les faces jour et nuit, visage, lanterne, marche et course avec les pans sur ressorts qui ne traversent pas les jambes.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 8,
+   "do": "call",
+   "node": ".",
+   "method": "solo",
+   "args": [
+    "Mineur"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mineur",
+    0,
+    3.8
+   ]
+  },
+  {
+   "at": 16,
+   "do": "screenshot",
+   "name": "day_mineur_front"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mineur",
+    40,
+    3.8
+   ]
+  },
+  {
+   "at": 26,
+   "do": "screenshot",
+   "name": "day_mineur_q34"
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mineur",
+    90,
+    3.8
+   ]
+  },
+  {
+   "at": 36,
+   "do": "screenshot",
+   "name": "day_mineur_side"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mineur",
+    180,
+    3.8
+   ]
+  },
+  {
+   "at": 46,
+   "do": "screenshot",
+   "name": "day_mineur_back"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mineur",
+    25,
+    1.1,
+    0.28
+   ]
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "day_mineur_face"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mineur",
+    0,
+    3.8
+   ]
+  },
+  {
+   "at": 66,
+   "do": "screenshot",
+   "name": "night_mineur_front"
+  },
+  {
+   "at": 70,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mineur",
+    40,
+    3.8
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "night_mineur_q34"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mineur",
+    90,
+    3.8
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "night_mineur_side"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mineur",
+    180,
+    3.8
+   ]
+  },
+  {
+   "at": 96,
+   "do": "screenshot",
+   "name": "night_mineur_back"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Mineur",
+    25,
+    1.1,
+    0.28
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "night_mineur_face"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mineur",
+    35,
+    1.4,
+    0.0
+   ]
+  },
+  {
+   "at": 116,
+   "do": "screenshot",
+   "name": "day_mineur_lantern"
+  },
+  {
+   "at": 120,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mineur",
+    90,
+    3.4
+   ]
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Walk"
+   ]
+  },
+  {
+   "at": 172,
+   "do": "screenshot",
+   "name": "walk_side_0"
+  },
+  {
+   "at": 187,
+   "do": "screenshot",
+   "name": "walk_side_1"
+  },
+  {
+   "at": 202,
+   "do": "screenshot",
+   "name": "walk_side_2"
+  },
+  {
+   "at": 232,
+   "do": "dump",
+   "name": "walk"
+  },
+  {
+   "at": 232,
+   "do": "assert",
+   "key": "AssetGallery.clearance",
+   "gt": -0.02
+  },
+  {
+   "at": 234,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Jog_Fwd"
+   ]
+  },
+  {
+   "at": 282,
+   "do": "screenshot",
+   "name": "jog_side_0"
+  },
+  {
+   "at": 290,
+   "do": "screenshot",
+   "name": "jog_side_1"
+  },
+  {
+   "at": 298,
+   "do": "screenshot",
+   "name": "jog_side_2"
+  },
+  {
+   "at": 304,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Mineur",
+    20,
+    3.4
+   ]
+  },
+  {
+   "at": 314,
+   "do": "screenshot",
+   "name": "jog_front"
+  },
+  {
+   "at": 344,
+   "do": "dump",
+   "name": "jog"
+  },
+  {
+   "at": 344,
+   "do": "assert",
+   "key": "AssetGallery.clearance",
+   "gt": -0.02
+  },
+  {
+   "at": 344,
+   "do": "assert",
+   "key": "AssetGallery.cast_animation",
+   "equals": "Jog_Fwd"
+  },
+  {
+   "at": 346,
+   "do": "quit"
+  }
+ ]
+}
