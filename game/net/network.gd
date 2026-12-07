@@ -76,6 +76,13 @@ func join_online() -> void:
 		get_tree().reload_current_scene.call_deferred()
 
 
+func leave() -> void:
+	if mode != Mode.CLIENT:
+		return
+	print("network: leaving %s" % server_url)
+	_go_solo()
+
+
 func is_online() -> bool:
 	return mode != Mode.SOLO
 
@@ -137,11 +144,15 @@ func _on_connection_failed() -> void:
 func _fall_back_to_solo() -> void:
 	if mode == Mode.SOLO:
 		return
+	fell_back = true
+	push_warning("network: lost %s, back to solo" % server_url)
+	_go_solo()
+
+
+func _go_solo() -> void:
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	mode = Mode.SOLO
-	fell_back = true
-	push_warning("network: lost %s, back to solo" % server_url)
 	get_tree().reload_current_scene.call_deferred()
 
 

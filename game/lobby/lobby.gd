@@ -45,7 +45,9 @@ func _ready() -> void:
 	panel.start_pressed.connect(start)
 	panel.role_chosen.connect(set_role)
 	panel.invite_pressed.connect(invite)
+	panel.leave_pressed.connect(Network.leave)
 	changed.connect(panel.refresh.bind(self))
+	level_root.child_entered_tree.connect(_on_level_added)
 	if not multiplayer.is_server():
 		if (
 			multiplayer.multiplayer_peer.get_connection_status()
@@ -139,6 +141,13 @@ func back_to_lobby() -> void:
 		level_root.remove_child(child)
 		child.queue_free()
 	_broadcast()
+
+
+func leave_match() -> void:
+	if Network.mode == Network.Mode.CLIENT:
+		Network.leave()
+	else:
+		back_to_lobby()
 
 
 func is_solo() -> bool:
@@ -430,3 +439,8 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	room_code = snapshot.get("room_code", "")
 	players = snapshot["players"]
 	changed.emit()
+
+
+func _on_level_added(level: Node) -> void:
+	if level.has_signal(&"quit_requested"):
+		level.connect(&"quit_requested", leave_match)
