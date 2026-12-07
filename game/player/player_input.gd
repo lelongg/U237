@@ -13,9 +13,10 @@ const MOTION_WARMUP := 10
 @export var outdoor_distance := 4.0
 @export var indoor_distance := 1.8
 @export var distance_speed := 4.0
-@export var lookout_distance := 6.0
-@export var lookout_min_pitch := -0.3
-@export var lookout_max_pitch := 0.15
+@export var lookout_distance := 0.0
+@export var lookout_min_pitch := -0.8
+@export var lookout_max_pitch := 0.35
+@export var body_hide_distance := 0.6
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
@@ -65,6 +66,7 @@ func _process(delta: float) -> void:
 	if lookout:
 		distance = lookout_distance
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
+	character.set_first_person(pcam.spring_length < body_hide_distance)
 	_measure_smoothness()
 
 

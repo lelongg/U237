@@ -1,6 +1,6 @@
 {
   "name": "belfry_climb",
-  "description": "Le Sonneur entre dans le beffroi, monte l'escalier tournant contre les murs jusqu'à la chambre des cloches ; en haut, la caméra de guet recule hors des arcades et il fait le tour de la ville du regard.",
+  "description": "Le Sonneur entre dans le beffroi, monte l'escalier tournant contre les murs jusqu'à la chambre des cloches ; en haut, la vue de guet passe à hauteur d'yeux (corps masqué, caméra sans collision) et il fait le tour de la ville du regard.",
   "steps": [
     {
       "at": 2,
@@ -289,7 +289,7 @@
       "at": 797,
       "do": "assert",
       "key": "Player.camera.distance_to_head",
-      "gt": 5.0
+      "lt": 0.5
     },
     {
       "at": 798,
