@@ -19,6 +19,7 @@ var _press_time := 0.0
 @onready var role_buttons: GridContainer = %RoleButtons
 @onready var fps_button: Button = %FpsButton
 @onready var carrier_button: Button = %CarrierButton
+@onready var follow_button: Button = %FollowButton
 @onready var close_button: Button = %CloseButton
 
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 		_add_button(role_buttons, Match.ROLES[id]["title"], &"role", id)
 	carrier_button.pressed.connect(command_requested.emit.bind(&"carrier", ""))
 	fps_button.pressed.connect(_cycle_fps)
+	follow_button.pressed.connect(_cycle_follow)
 	close_button.pressed.connect(toggle)
 	_update_fps_label()
 
@@ -78,6 +80,7 @@ func _process(delta: float) -> void:
 func toggle() -> void:
 	panel.visible = not panel.visible
 	_update_fps_label()
+	_update_follow_label()
 
 
 func dump_state() -> Dictionary:
@@ -106,6 +109,26 @@ func _add_button(parent: Container, text: String, command: StringName, arg: Stri
 func _cycle_fps() -> void:
 	DebugMenu.style = wrapi(DebugMenu.style + 1, 0, DebugMenu.Style.MAX)
 	_update_fps_label()
+
+
+func _local_input() -> PlayerInput:
+	return get_tree().get_first_node_in_group(PlayerInput.LOCAL_GROUP) as PlayerInput
+
+
+func _cycle_follow() -> void:
+	var input := _local_input()
+	if input == null:
+		return
+	input.set_follow_level(wrapi(input.follow_level + 1, 0, PlayerInput.FOLLOW_LEVELS.size()))
+	input.save_follow_level()
+	_update_follow_label()
+
+
+func _update_follow_label() -> void:
+	var input := _local_input()
+	follow_button.visible = input != null
+	if input:
+		follow_button.text = "Caméra auto : %s" % input.follow_label()
 
 
 func _update_fps_label() -> void:

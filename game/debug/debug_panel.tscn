@@ -59,6 +59,14 @@ size_flags_horizontal = 3
 focus_mode = 0
 text = "FPS"
 
+[node name="FollowButton" type="Button" parent="Panel/VBox/Tools"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Caméra auto"
+
 [node name="CarrierButton" type="Button" parent="Panel/VBox/Tools"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)

@@ -29,6 +29,8 @@
 [ext_resource type="Script" path="res://perf/graphics_quality.gd" id="perf24"]
 [ext_resource type="Resource" path="res://perf/quality_low.tres" id="perf25"]
 [ext_resource type="Resource" path="res://perf/quality_high.tres" id="perf26"]
+[ext_resource type="Script" path="res://council/council_chat.gd" id="chat23"]
+[ext_resource type="Script" path="res://council/bot_chatter.gd" id="chat24"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -99,16 +101,28 @@ night = ExtResource("10")
 council = ExtResource("11")
 underground = ExtResource("10")
 
-[node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters", "clue_board", "cycle")]
+[node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters", "cycle")]
 script = ExtResource("16")
 settings = ExtResource("17")
 roster = NodePath("../Roster")
 characters = NodePath("../Characters")
-clue_board = NodePath("../ClueBoard")
 cycle = NodePath("../DayNightCycle")
 
 [node name="BotVoter" type="Node" parent="." node_paths=PackedStringArray("council", "roster")]
 script = ExtResource("18")
+council = NodePath("../Council")
+roster = NodePath("../Roster")
+
+[node name="CouncilChat" type="Node" parent="." node_paths=PackedStringArray("council", "roster", "characters")]
+script = ExtResource("chat23")
+settings = ExtResource("17")
+council = NodePath("../Council")
+roster = NodePath("../Roster")
+characters = NodePath("../Characters")
+
+[node name="BotChatter" type="Node" parent="." node_paths=PackedStringArray("chat", "council", "roster")]
+script = ExtResource("chat24")
+chat = NodePath("../CouncilChat")
 council = NodePath("../Council")
 roster = NodePath("../Roster")
 

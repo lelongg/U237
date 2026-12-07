@@ -20,28 +20,13 @@ const STAGE_NAMES := {
 const GROUP := &"council"
 const BELLRINGER := "bellringer"
 const NOBODY := &""
-const REPORT_LABEL := "Signaler le corps (B)"
 const BELL_LABEL := "Sonner la cloche (B)"
-const NEAR_BELFRY := 10.0
-const VOWELS := "aeiouyàâéèêëîïôûü"
-const DIRECTIONS := [
-	"au nord",
-	"au nord-est",
-	"à l'est",
-	"au sud-est",
-	"au sud",
-	"au sud-ouest",
-	"à l'ouest",
-	"au nord-ouest"
-]
 const PYRE_SCENE := preload("res://council/pyre.tscn")
 
 @export var settings: CouncilSettings
 @export var roster: Roster
 @export var characters: Node3D
-@export var clue_board: ClueBoard
 @export var cycle: DayNightCycle
-@export var bell_position := Vector3.ZERO
 @export var seat_center := Vector3(0, 0, 7.8)
 @export var seat_radius := 3.0
 @export var pyre_offset := Vector3(0, 0, -3.8)
@@ -102,8 +87,6 @@ func start() -> void:
 	_next_caller = NOBODY
 	_next_summons = ""
 	alarm_left = -1.0
-	if clue_board:
-		clue_board.mark_bodies_reported()
 	_seat_characters()
 	_enter(Stage.GATHERING)
 
@@ -136,34 +119,14 @@ func skip_stage() -> void:
 
 
 func alarm_label(character: Character) -> String:
-	if _can_report(character):
-		return REPORT_LABEL
-	if _can_ring(character):
-		return BELL_LABEL
-	return ""
+	return BELL_LABEL if _can_ring(character) else ""
 
 
 func raise_alarm(character: Character) -> bool:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not _can_ring(character):
 		return false
-	if _can_report(character):
-		var body := clue_board.reportable_body(character)
-		clue_board.mark_bodies_reported()
-		var victim: String = body["victim"]
-		_next_summons = (
-			"%s signalé le corps %s%s, %s du beffroi."
-			% [
-				_subject(character),
-				"d'" if victim.left(1).to_lower() in VOWELS else "de ",
-				victim,
-				_where(body["node"].global_position)
-			]
-		)
-	elif _can_ring(character):
-		bells_rung[character.name] = cycle.day
-		_next_summons = "%s sonné la cloche du beffroi !" % _subject(character)
-	else:
-		return false
+	bells_rung[character.name] = cycle.day
+	_next_summons = "%s sonné la cloche du beffroi !" % _subject(character)
 	_next_caller = character.name
 	alarm_left = settings.alarm_seconds
 	alarm_started.emit(_next_summons)
@@ -301,14 +264,6 @@ func _can_act(character: Character) -> bool:
 	)
 
 
-func _can_report(character: Character) -> bool:
-	return (
-		_can_act(character)
-		and clue_board != null
-		and not clue_board.reportable_body(character).is_empty()
-	)
-
-
 func _can_ring(character: Character) -> bool:
 	if not _can_act(character) or cycle == null or cycle.phase != DayNightCycle.Phase.NIGHT:
 		return false
@@ -324,15 +279,6 @@ func _subject(character: Character) -> String:
 	if character.display_name == Match.LOCAL_LABEL:
 		return "Vous avez"
 	return character.display_name + " a"
-
-
-func _where(spot: Vector3) -> String:
-	var offset := spot - bell_position
-	offset.y = 0
-	if offset.length() < NEAR_BELFRY:
-		return "tout près"
-	var angle := fposmod(atan2(offset.x, -offset.z), TAU)
-	return DIRECTIONS[roundi(angle / (TAU / DIRECTIONS.size())) % DIRECTIONS.size()]
 
 
 func _online() -> bool:
