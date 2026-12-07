@@ -87,54 +87,30 @@
 			"doubleSided":true,
 			"name":"glass",
 			"pbrMetallicRoughness":{
-				"baseColorFactor":[
-					0.05000000074505806,
-					0.05999999865889549,
-					0.07000000029802322,
-					1
-				],
+				"baseColorTexture":{
+					"index":12
+				},
 				"metallicFactor":0,
-				"roughnessFactor":0.25
+				"roughnessFactor":0.20000000298023224
 			}
 		},
 		{
 			"doubleSided":true,
-			"emissiveFactor":[
-				0.7650000011920923,
-				0.3779999781847003,
-				0.12599999719858168
-			],
+			"emissiveTexture":{
+				"index":13
+			},
 			"name":"window_lit",
 			"pbrMetallicRoughness":{
-				"baseColorFactor":[
-					0.8500000238418579,
-					0.41999998688697815,
-					0.14000000059604645,
-					1
-				],
+				"baseColorTexture":{
+					"index":14
+				},
 				"metallicFactor":0,
-				"roughnessFactor":0.5
+				"roughnessFactor":0.4000000059604645
 			}
 		},
 		{
 			"doubleSided":true,
 			"name":"slate",
-			"normalTexture":{
-				"index":12
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":13
-				},
-				"metallicFactor":0,
-				"metallicRoughnessTexture":{
-					"index":14
-				}
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"bronze",
 			"normalTexture":{
 				"index":15
 			},
@@ -142,9 +118,25 @@
 				"baseColorTexture":{
 					"index":16
 				},
-				"metallicFactor":0.800000011920929,
+				"metallicFactor":0,
 				"metallicRoughnessTexture":{
 					"index":17
+				}
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"bronze",
+			"normalTexture":{
+				"index":18
+			},
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":19
+				},
+				"metallicFactor":0.800000011920929,
+				"metallicRoughnessTexture":{
+					"index":20
 				}
 			}
 		}
@@ -295,7 +287,19 @@
 		},
 		{
 			"sampler":0,
+			"source":13
+		},
+		{
+			"sampler":0,
 			"source":14
+		},
+		{
+			"sampler":0,
+			"source":15
+		},
+		{
+			"sampler":0,
+			"source":16
 		},
 		{
 			"sampler":0,
@@ -372,19 +376,29 @@
 			"uri":"textures/rough_wood_rough.png"
 		},
 		{
-			"mimeType":"image/jpeg",
-			"name":"roof_slates_02_nor",
-			"uri":"textures/roof_slates_02_nor.jpg"
-		},
-		{
-			"mimeType":"image/jpeg",
-			"name":"roof_slates_02_diff",
-			"uri":"textures/roof_slates_02_diff.jpg"
+			"mimeType":"image/png",
+			"name":"window_dark",
+			"uri":"textures/window_dark.png"
 		},
 		{
 			"mimeType":"image/png",
-			"name":"roof_slates_02_rough",
-			"uri":"textures/roof_slates_02_rough.png"
+			"name":"window_lit",
+			"uri":"textures/window_lit.png"
+		},
+		{
+			"mimeType":"image/jpeg",
+			"name":"grey_roof_tiles_02_nor",
+			"uri":"textures/grey_roof_tiles_02_nor.jpg"
+		},
+		{
+			"mimeType":"image/jpeg",
+			"name":"grey_roof_tiles_02_diff",
+			"uri":"textures/grey_roof_tiles_02_diff.jpg"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"grey_roof_tiles_02_rough",
+			"uri":"textures/grey_roof_tiles_02_rough.png"
 		}
 	],
 	"accessors":[

@@ -7,6 +7,7 @@ signal watch_shown(torches: Array[Vector2])
 const PLAYER_SCENE := preload("res://player/player.tscn")
 const BOT_SCENE := preload("res://bot/bot.tscn")
 const CARRIER_SCRIPT := preload("res://roles/carrier.gd")
+const PARTY_TABLE: PartyTable = preload("res://match/party_table.tres")
 const ROLE_SCRIPT := preload("res://roles/role.gd")
 const ROLES := {
 	"seer":
@@ -74,6 +75,7 @@ const CARRIER_INTRO := (
 	+ "La nuit, cachez-vous pour muer (F)."
 )
 const VILLAGER_POWER := "Aucun pouvoir : vos yeux et votre langue suffisent."
+const ALLIES_TEXT := "Vous la portez avec %s : épargnez-vous, gagnez ensemble."
 const CARRIER_POWER := "La nuit, hors de vue, muez (F) et attaquez (E). Redevenez humain à l'aube."
 const TEAM_TITLES := {Roster.Team.VILLAGE: "Village", Roster.Team.MUE: "Mue"}
 const TEAM_GOALS := {
@@ -113,7 +115,8 @@ const NIGHT_GATHER_POINTS := [Vector3(0, 0, 5), Vector3(-19, 0, 12), Vector3(22,
 
 var participants: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
-var carrier: Carrier
+var carriers: Array[Carrier] = []
+var party := PartySize.new()
 var player: Character
 
 var _notices := 0
@@ -132,6 +135,8 @@ func begin() -> void:
 		participants.append({"peer": HOST_PEER, "name": "Joueur 1", "slot": 0})
 	for p in participants:
 		_add_player(p)
+	if Harness.bots >= 0:
+		bot_count = Harness.bots
 	for i in bot_count:
 		_add_bot(i)
 	var all := _characters()
@@ -139,14 +144,21 @@ func begin() -> void:
 		roster.add_player(c.name, c.display_name, Roster.Team.VILLAGE, c != player)
 		c.died.connect(roster.eliminate.bind(c.name, &"attack"))
 	roster.player_eliminated.connect(_on_player_eliminated)
+	party = PARTY_TABLE.for_count(all.size())
 	_deal_roles(all)
-	_assign_carrier(all[rng.randi() % all.size()])
+	var seats := all.duplicate()
+	for i in mini(party.carriers, all.size() - 1):
+		_add_carrier(seats.pop_at(rng.randi() % seats.size()))
 	for c in _humans():
 		_announce_role(c)
 
 
 func force_carrier(character_name: String) -> void:
-	_assign_carrier(characters.get_node(character_name) as Character)
+	_move_carrier(characters.get_node(character_name) as Character)
+	announce_roles()
+
+
+func announce_roles() -> void:
 	for c in _humans():
 		_announce_role(c)
 
@@ -154,8 +166,12 @@ func force_carrier(character_name: String) -> void:
 func force_carrier_on_human() -> void:
 	var people := _humans()
 	if not people.is_empty():
-		_assign_carrier(people[0])
+		_move_carrier(people[0])
 		_announce_role(people[0])
+
+
+func carrier_of(character: Character) -> Carrier:
+	return character.get_node_or_null("Carrier") as Carrier if character else null
 
 
 func force_role(character_name: String, role_id: String) -> void:
@@ -175,19 +191,20 @@ func player_role() -> Role:
 
 
 func set_phase(phase: DayNightCycle.Phase) -> void:
-	if carrier == null:
+	if carriers.is_empty():
 		return
 	var night := phase == DayNightCycle.Phase.NIGHT
-	if night:
-		carrier.night = true
-	elif carrier.night:
-		carrier.end_night()
-		if carrier.exposed_at_dawn:
-			for c in _humans():
-				if c == carrier.character:
-					tell(c, "L'aube vous a surpris en Rongeur !")
-				else:
-					tell(c, "L'aube a surpris %s en Rongeur !" % carrier.character.display_name)
+	for carrier in carriers:
+		if night:
+			carrier.night = true
+		elif carrier.night:
+			carrier.end_night()
+			if carrier.exposed_at_dawn:
+				for c in _humans():
+					if c == carrier.character:
+						tell(c, "L'aube vous a surpris en Rongeur !")
+					else:
+						tell(c, "L'aube a surpris %s en Rongeur !" % carrier.character.display_name)
 	for c in _characters():
 		var brain := c.get_node_or_null("BotBrain") as BotBrain
 		if brain:
@@ -196,7 +213,8 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 		if role:
 			role.set_night(night)
 	if night:
-		tell(carrier.character, "La nuit tombe. Cachez-vous pour muer (F).")
+		for carrier in carriers:
+			tell(carrier.character, "La nuit tombe. Cachez-vous pour muer (F).")
 
 
 func tell(character: Character, text: String) -> void:
@@ -229,7 +247,7 @@ func living_characters() -> Array[Character]:
 
 
 func is_player_carrier() -> bool:
-	return carrier != null and carrier.character == player
+	return carrier_of(player) != null
 
 
 func role_card(character: Character) -> Dictionary:
@@ -238,7 +256,7 @@ func role_card(character: Character) -> Dictionary:
 		return {}
 	var team := Roster.Team.VILLAGE
 	var power: String = ROLES.get(role.role_id, {}).get("intro", VILLAGER_POWER)
-	if carrier and carrier.character == character:
+	if carrier_of(character):
 		team = Roster.Team.MUE
 		power = CARRIER_POWER
 	return {
@@ -267,15 +285,30 @@ func dump_state() -> Dictionary:
 		others_moved = maxf(
 			others_moved, Vector2(c.position.x - start.x, c.position.z - start.z).length()
 		)
+	var carrier: Carrier = carriers[0] if not carriers.is_empty() else null
 	return {
 		"carrier": String(carrier.character.name) if carrier else "",
+		"carriers": carriers.map(func(c: Carrier) -> String: return String(c.character.name)),
+		"carrier_count": carriers.size(),
+		"party":
+		{
+			"min_characters": party.min_characters,
+			"day_seconds": party.day_seconds,
+			"night_seconds": party.night_seconds,
+			"day_count": party.day_count,
+			"attack_cooldown": party.attack_cooldown,
+		},
 		"alive_count": alive.size(),
 		"humans": humans.size(),
 		"characters": all.size(),
 		"others_moved": snappedf(others_moved, 0.01),
 		"roles": roles,
 		"roles_dealt": roles.size(),
-		"carrier_has_role": carrier != null and carrier.character.has_node("Role"),
+		"carrier_has_role":
+		(
+			not carriers.is_empty()
+			and carriers.all(func(c: Carrier) -> bool: return c.character.has_node("Role"))
+		),
 		"carrier_state": Carrier.STATE_NAMES[carrier.state] if carrier else "",
 		"notices": _notices,
 		"local":
@@ -317,12 +350,18 @@ func _remove_player(peer: int) -> void:
 	var node := characters.get_node_or_null("Player%d" % peer) as Character
 	if node == null:
 		return
-	if carrier:
+	for carrier in carriers:
 		carrier.witnesses.erase(node)
-		if carrier.character == node:
-			var others := _characters().filter(func(c: Character) -> bool: return c != node)
-			_assign_carrier(others[rng.randi() % others.size()])
-			_announce_role(carrier.character)
+	var leaving := carrier_of(node)
+	if leaving:
+		var others := _characters().filter(
+			func(c: Character) -> bool: return c != node and c.alive and carrier_of(c) == null
+		)
+		_remove_carrier(leaving)
+		if not others.is_empty():
+			var heir: Character = others[rng.randi() % others.size()]
+			_add_carrier(heir)
+			_announce_role(heir)
 	roster.eliminate(node.name, &"left")
 	node.queue_free()
 
@@ -364,24 +403,42 @@ func _spawn_character(data: Dictionary) -> Node:
 	return character
 
 
-func _assign_carrier(character: Character) -> void:
-	if carrier:
-		var old_brain := carrier.character.get_node_or_null("BotBrain") as BotBrain
-		if old_brain:
-			old_brain.carrier = null
-		roster.set_team(carrier.character.name, Roster.Team.VILLAGE)
-		carrier.queue_free()
-		carrier.get_parent().remove_child(carrier)
-	carrier = CARRIER_SCRIPT.new()
+func transfer_carrier(from: Carrier, to: Character) -> void:
+	if carrier_of(to):
+		return
+	if from:
+		_remove_carrier(from)
+	_add_carrier(to)
+	carrier_of(to).night = from != null and from.night
+
+
+func _move_carrier(character: Character) -> void:
+	transfer_carrier(carriers[0] if not carriers.is_empty() else null, character)
+
+
+func _add_carrier(character: Character) -> void:
+	var carrier: Carrier = CARRIER_SCRIPT.new()
 	carrier.name = "Carrier"
+	carrier.attack_cooldown = party.attack_cooldown
 	character.add_child(carrier)
+	carriers.append(carrier)
 	var brain := character.get_node_or_null("BotBrain") as BotBrain
 	if brain:
 		brain.carrier = carrier
 	roster.set_team(character.name, Roster.Team.MUE)
-	carrier.witnessed.connect(_on_carrier_witnessed)
-	carrier.killed.connect(_on_carrier_killed)
-	carrier.repelled.connect(_on_carrier_repelled)
+	carrier.witnessed.connect(_on_carrier_witnessed.bind(carrier))
+	carrier.killed.connect(_on_carrier_killed.bind(carrier))
+	carrier.repelled.connect(_on_carrier_repelled.bind(carrier))
+
+
+func _remove_carrier(carrier: Carrier) -> void:
+	var brain := carrier.character.get_node_or_null("BotBrain") as BotBrain
+	if brain:
+		brain.carrier = null
+	roster.set_team(carrier.character.name, Roster.Team.VILLAGE)
+	carriers.erase(carrier)
+	carrier.get_parent().remove_child(carrier)
+	carrier.queue_free()
 
 
 func _deal_roles(all: Array[Character]) -> void:
@@ -393,7 +450,7 @@ func _deal_roles(all: Array[Character]) -> void:
 		var swap: String = extra[i]
 		extra[i] = extra[j]
 		extra[j] = swap
-	var deck: Array = GUARANTEED_ROLES + extra
+	var deck: Array = (GUARANTEED_ROLES + extra).slice(0, party.special_roles)
 	var seats := all.duplicate()
 	for role_id: String in deck:
 		if seats.is_empty():
@@ -410,8 +467,12 @@ func _announce_role(character: Character) -> void:
 	var title := role.title if role else VILLAGER_TITLE
 	var intro: String = ROLES.get(role.role_id if role else "", {}).get("intro", "")
 	var text := "Votre rôle : %s." % title
-	if carrier and carrier.character == character:
+	if carrier_of(character):
 		text += " " + CARRIER_INTRO
+		var allies := carriers.filter(func(c: Carrier) -> bool: return c.character != character)
+		if not allies.is_empty():
+			var names := allies.map(func(c: Carrier) -> String: return c.character.display_name)
+			text += " " + ALLIES_TEXT % ", ".join(names)
 	elif intro:
 		text += " " + intro
 	else:
@@ -465,18 +526,18 @@ func _characters() -> Array[Character]:
 	return result
 
 
-func _on_carrier_witnessed(witness: Character) -> void:
+func _on_carrier_witnessed(witness: Character, carrier: Carrier) -> void:
 	tell(witness, "Vous avez vu %s muer !" % carrier.character.display_name)
 	tell(carrier.character, "%s vous a vu muer !" % witness.display_name)
 
 
-func _on_carrier_killed(victim: Character) -> void:
+func _on_carrier_killed(victim: Character, carrier: Carrier) -> void:
 	Sfx.broadcast_at(&"attack", victim.global_position)
 	tell(carrier.character, "Vous avez tué %s." % victim.display_name)
 	tell(victim, "Le Rongeur vous a tué.")
 
 
-func _on_carrier_repelled(target: Character) -> void:
+func _on_carrier_repelled(target: Character, carrier: Carrier) -> void:
 	tell(carrier.character, "La lanterne du Garde protège %s." % target.display_name)
 
 

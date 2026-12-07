@@ -75,30 +75,6 @@
 				"metallicFactor":0,
 				"roughnessFactor":0.949999988079071
 			}
-		},
-		{
-			"doubleSided":true,
-			"emissiveFactor":[
-				1,
-				0.5,
-				0.14000000059604645
-			],
-			"extensions":{
-				"KHR_materials_emissive_strength":{
-					"emissiveStrength":4
-				}
-			},
-			"name":"flame",
-			"pbrMetallicRoughness":{
-				"baseColorFactor":[
-					1,
-					0.5,
-					0.14000000059604645,
-					1
-				],
-				"metallicFactor":0,
-				"roughnessFactor":0.5
-			}
 		}
 	],
 	"meshes":[
@@ -134,16 +110,6 @@
 					},
 					"indices":14,
 					"material":2
-				},
-				{
-					"attributes":{
-						"POSITION":15,
-						"NORMAL":16,
-						"TEXCOORD_0":17,
-						"COLOR_0":18
-					},
-					"indices":19,
-					"material":3
 				}
 			]
 		}
@@ -302,47 +268,6 @@
 			"componentType":5123,
 			"count":60,
 			"type":"SCALAR"
-		},
-		{
-			"bufferView":15,
-			"componentType":5126,
-			"count":41,
-			"max":[
-				0.14957518875598907,
-				1.2699999809265137,
-				0.15053203701972961
-			],
-			"min":[
-				-0.15035168826580048,
-				0.8765003085136414,
-				-0.15006595849990845
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":16,
-			"componentType":5126,
-			"count":41,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":17,
-			"componentType":5126,
-			"count":41,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":18,
-			"componentType":5123,
-			"count":41,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":19,
-			"componentType":5123,
-			"count":126,
-			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
@@ -435,36 +360,6 @@
 			"byteLength":120,
 			"byteOffset":23648,
 			"target":34963
-		},
-		{
-			"buffer":0,
-			"byteLength":492,
-			"byteOffset":23768,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":492,
-			"byteOffset":24260,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":328,
-			"byteOffset":24752,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":328,
-			"byteOffset":25080,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":252,
-			"byteOffset":25408,
-			"target":34963
 		}
 	],
 	"samplers":[
@@ -475,7 +370,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":25660,
+			"byteLength":23768,
 			"uri":"prop_brazier.bin"
 		}
 	]
