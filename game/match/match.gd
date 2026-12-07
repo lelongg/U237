@@ -299,6 +299,7 @@ func dump_state() -> Dictionary:
 			others_moved, Vector2(c.position.x - start.x, c.position.z - start.z).length()
 		)
 	var carrier: Carrier = carriers[0] if not carriers.is_empty() else null
+	var placed := player != null and player.is_inside_tree()
 	return {
 		"carrier": String(carrier.character.name) if carrier else "",
 		"carriers": carriers.map(func(c: Carrier) -> String: return String(c.character.name)),
@@ -330,8 +331,8 @@ func dump_state() -> Dictionary:
 			"has_role": player != null and not player.role_title.is_empty(),
 			"form": "monster" if player and player.form == Character.Form.MONSTER else "human",
 			"alive": player != null and player.alive,
-			"position": Character.vec_to_array(player.global_position) if player else [],
-			"ladder": player != null and Ladder.around(player) != null,
+			"position": Character.vec_to_array(player.global_position) if placed else [],
+			"ladder": placed and Ladder.around(player) != null,
 			"animation": player.human_visual.current_animation() if player else "",
 		},
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
