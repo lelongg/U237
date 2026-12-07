@@ -5,6 +5,7 @@ signal stage_changed(stage: Stage)
 signal ballot_cast(voter: StringName)
 signal verdict_reached(condemned: StringName, tally: Dictionary)
 signal finished
+signal alarm_started(summons: String)
 signal alarm_raised(caller: StringName)
 
 enum Stage { IDLE, GATHERING, DEBATE, VOTE, VERDICT }
@@ -17,6 +18,7 @@ const STAGE_NAMES := {
 	Stage.VERDICT: "verdict",
 }
 const GROUP := &"council"
+const BELLRINGER := "bellringer"
 const NOBODY := &""
 const REPORT_LABEL := "Signaler le corps (B)"
 const BELL_LABEL := "Sonner la cloche (B)"
@@ -53,6 +55,7 @@ var condemned := NOBODY
 var caller := NOBODY
 var summons := ""
 var bells_rung := {}
+var alarm_left := -1.0
 
 var _next_caller := NOBODY
 var _next_summons := ""
@@ -72,6 +75,24 @@ func _process(delta: float) -> void:
 		skip_stage()
 
 
+func _physics_process(delta: float) -> void:
+	if alarm_left < 0.0 or not multiplayer.is_server():
+		return
+	alarm_left = maxf(0.0, alarm_left - delta)
+	if alarm_left > 0.0:
+		return
+	var waiting := false
+	for node in get_tree().get_nodes_in_group(Carrier.GROUP):
+		var carrier := node as Carrier
+		if not carrier.character.alive or carrier.state == Carrier.State.HUMAN:
+			continue
+		waiting = true
+		carrier.start_revert()
+	if not waiting:
+		alarm_left = -1.0
+		alarm_raised.emit(_next_caller)
+
+
 func start() -> void:
 	ballots.clear()
 	tally.clear()
@@ -80,6 +101,7 @@ func start() -> void:
 	summons = _next_summons
 	_next_caller = NOBODY
 	_next_summons = ""
+	alarm_left = -1.0
 	if clue_board:
 		clue_board.mark_bodies_reported()
 	_seat_characters()
@@ -143,7 +165,8 @@ func raise_alarm(character: Character) -> bool:
 	else:
 		return false
 	_next_caller = character.name
-	alarm_raised.emit(_next_caller)
+	alarm_left = settings.alarm_seconds
+	alarm_started.emit(_next_summons)
 	return true
 
 
@@ -184,6 +207,7 @@ func dump_state() -> Dictionary:
 		"caller": String(caller),
 		"summons": summons,
 		"bells_rung": bells_rung.size(),
+		"alarm_left": snappedf(alarm_left, 0.1),
 	}
 
 
@@ -267,7 +291,7 @@ func _duration(s: Stage) -> float:
 
 
 func _can_act(character: Character) -> bool:
-	if character == null or not character.alive or stage != Stage.IDLE:
+	if character == null or not character.alive or stage != Stage.IDLE or alarm_left >= 0.0:
 		return false
 	var carrier := character.get_node_or_null("Carrier") as Carrier
 	return (
@@ -286,6 +310,9 @@ func _can_report(character: Character) -> bool:
 
 func _can_ring(character: Character) -> bool:
 	if not _can_act(character) or bells_rung.has(character.name):
+		return false
+	var role := character.get_node_or_null("Role") as Role
+	if role == null or role.role_id != BELLRINGER:
 		return false
 	var offset := character.global_position - bell_position
 	offset.y = 0

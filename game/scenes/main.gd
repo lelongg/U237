@@ -25,6 +25,7 @@ func _ready() -> void:
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
 	council.finished.connect(_on_council_finished)
+	council.alarm_started.connect(_on_alarm_started)
 	council.alarm_raised.connect(_on_alarm_raised)
 	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
 	council_panel.vote_requested.connect(_on_vote_requested)
@@ -116,6 +117,16 @@ func _on_vote_requested(target: StringName) -> void:
 		council.cast_vote(game_match.player.name if game_match.player else LOCAL_PLAYER, target)
 	else:
 		council.request_vote(target)
+
+
+func _on_alarm_started(summons: String) -> void:
+	var delay := ceili(council.settings.alarm_seconds)
+	game_match.tell_everyone("%s Le conseil se réunit dans %d s." % [summons, delay])
+	var carrier := game_match.carrier
+	if carrier and carrier.state != Carrier.State.HUMAN:
+		game_match.tell(
+			carrier.character, "Vous redevenez humain dans %d s : cachez-vous !" % delay
+		)
 
 
 func _on_alarm_raised(_caller: StringName) -> void:
