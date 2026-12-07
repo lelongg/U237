@@ -8,6 +8,7 @@
     {"at": 30, "do": "assert", "key": "Network.mode", "equals": "solo"},
     {"at": 30, "do": "assert", "key": "Match.characters", "equals": 6},
     {"at": 40, "do": "call", "node": "/root/Network/OnlineMenu", "method": "go_online"},
+    {"at": 299, "do": "wait_until", "key": "Match.characters", "equals": 6, "timeout_s": 60},
     {"at": 300, "do": "screenshot", "name": "01_online"},
     {"at": 300, "do": "dump", "name": "01_online"},
     {"at": 300, "do": "assert", "key": "Network.connected", "equals": true},
