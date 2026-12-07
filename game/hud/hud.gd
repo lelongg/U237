@@ -27,6 +27,7 @@ var _notice_tween: Tween
 @onready var attack_button: Button = %AttackButton
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
+@onready var alarm_button: Button = %AlarmButton
 @onready var tasks_label: Label = %TasksLabel
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var role_button: Button = %RoleButton
@@ -43,6 +44,7 @@ func _ready() -> void:
 	mutate_button.pressed.connect(_press_action.bind(&"mutate"))
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
 	power_button.pressed.connect(_press_action.bind(&"power"))
+	alarm_button.pressed.connect(_press_action.bind(&"alarm"))
 	work_button.button_down.connect(Input.action_press.bind(&"work"))
 	work_button.button_up.connect(Input.action_release.bind(&"work"))
 	work_button.hidden.connect(Input.action_release.bind(&"work"))
@@ -52,6 +54,7 @@ func _ready() -> void:
 	role_card.how_to_play_requested.connect(how_to_play.open)
 	show_work(false)
 	show_power("")
+	show_alarm("")
 	show_actions("", false)
 
 
@@ -90,6 +93,11 @@ func show_power(text: String) -> void:
 	power_button.text = text
 
 
+func show_alarm(text: String) -> void:
+	alarm_button.visible = not text.is_empty()
+	alarm_button.text = text
+
+
 func show_watch(torches: Array[Vector2]) -> void:
 	watch_map.show_torches(torches)
 
@@ -125,6 +133,7 @@ func dump_state() -> Dictionary:
 		"attack_button": attack_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
+		"alarm_button": alarm_button.text if alarm_button.visible else "",
 		"watch_torches": watch_map.torches.size() if watch_map.visible else -1,
 		"tasks": tasks_label.text,
 		"objective": objective_label.text,

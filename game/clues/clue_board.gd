@@ -87,7 +87,13 @@ func found_count(character: Character) -> int:
 
 func dump_state() -> Dictionary:
 	var state := {
-		"total": _clues.size(), "found": 0, BODY: 0, MUD: 0, GLOW: 0, POISON: 0, FORCED: 0
+		"total": _clues.size(),
+		"found": 0,
+		BODY: 0,
+		MUD: 0,
+		GLOW: 0,
+		POISON: 0,
+		FORCED: 0,
 	}
 	for clue in _clues:
 		state[clue["kind"]] += 1

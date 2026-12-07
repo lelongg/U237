@@ -1,0 +1,14 @@
+{
+  "name": "net_chat_server",
+  "description": "Serveur du test net_chat_sender + net_chat_reader : attend deux clients, ouvre le conseil, vérifie qu'il a relayé le message du client émetteur, s'arrête quand les clients partent.",
+  "steps": [
+    {"at": 1, "do": "wait_until", "key": "Network.peers", "gt": 1.5, "timeout_s": 120},
+    {"at": 60, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 61, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 62, "do": "wait_until", "key": "CouncilChat.heard.Le Rongeur est parmi nous", "equals": 1, "timeout_s": 180},
+    {"at": 63, "do": "dump", "name": "server_chat"},
+    {"at": 63, "do": "assert", "key": "CouncilChat.heard.Le Rongeur est parmi nous", "equals": 1},
+    {"at": 64, "do": "wait_until", "key": "Network.peers", "lt": 0.5, "timeout_s": 180},
+    {"at": 65, "do": "quit"}
+  ]
+}

@@ -98,14 +98,14 @@
     {
       "at": 103,
       "do": "touch",
-      "x": 490,
+      "x": 632,
       "y": 435,
       "pressed": true
     },
     {
       "at": 113,
       "do": "touch",
-      "x": 490,
+      "x": 632,
       "y": 435,
       "pressed": false
     },
