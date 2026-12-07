@@ -78,6 +78,15 @@ def materials(seed: int = 237) -> None:
             tree.links.new(diff.outputs["Color"], bsdf.inputs["Base Color"])
             if name in EMISSIVE:
                 tree.links.new(diff.outputs["Color"], bsdf.inputs["Emission Color"])
+            if (GENERATED / f"{texture}_rough.png").exists():
+                rough = tree.nodes.new("ShaderNodeTexImage")
+                rough.image = _image(GENERATED / f"{texture}_rough.png", non_color=True)
+                tree.links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
+                nor = tree.nodes.new("ShaderNodeTexImage")
+                nor.image = _image(GENERATED / f"{texture}_nor.png", non_color=True)
+                nmap = tree.nodes.new("ShaderNodeNormalMap")
+                tree.links.new(nor.outputs["Color"], nmap.inputs["Color"])
+                tree.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
         elif texture:
             diff = tree.nodes.new("ShaderNodeTexImage")
             diff.image = _image(TEXTURES / f"{texture}_diff.jpg")
