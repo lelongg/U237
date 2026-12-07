@@ -24,6 +24,8 @@ var last_result := ""
 var players := {}
 var local_name := ""
 
+var min_characters := SETTINGS.min_characters
+
 var _next_order := 0
 var _autostart := 0
 var _return_left := -1.0
@@ -92,6 +94,12 @@ func start() -> void:
 		_request_start.rpc_id(1)
 
 
+func set_min_characters(value: int) -> void:
+	if multiplayer.is_server():
+		min_characters = clampi(value, 1, Network.SETTINGS.max_players)
+		_broadcast()
+
+
 func back_to_lobby() -> void:
 	if not multiplayer.is_server():
 		return
@@ -121,7 +129,7 @@ func is_spectating() -> bool:
 
 func bots_needed() -> int:
 	var count := players.values().filter(func(p: Dictionary) -> bool: return not p["spectator"])
-	return maxi(SETTINGS.min_characters - count.size(), 0)
+	return maxi(min_characters - count.size(), 0)
 
 
 func dump_state() -> Dictionary:
@@ -277,6 +285,7 @@ func _snapshot() -> Dictionary:
 		"matches": matches,
 		"host": host,
 		"last_result": last_result,
+		"min_characters": min_characters,
 		"players": players,
 	}
 
@@ -341,5 +350,6 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	matches = snapshot["matches"]
 	host = snapshot["host"]
 	last_result = snapshot["last_result"]
+	min_characters = snapshot["min_characters"]
 	players = snapshot["players"]
 	changed.emit()

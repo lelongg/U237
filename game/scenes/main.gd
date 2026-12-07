@@ -56,7 +56,21 @@ func _ready() -> void:
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		await get_tree().process_frame
 	game_match.begin()
+	_apply_party(game_match.party)
 	cycle.start()
+
+
+func _apply_party(party: PartySize) -> void:
+	var timing := cycle.settings.duplicate() as CycleSettings
+	timing.day_seconds = party.day_seconds
+	timing.night_seconds = party.night_seconds
+	timing.day_count = party.day_count
+	cycle.settings = timing
+	var debate := council.settings.duplicate() as CouncilSettings
+	debate.debate_seconds = party.debate_seconds
+	debate.vote_seconds = party.vote_seconds
+	council.settings = debate
+	clue_board.mud_spacing = party.mud_spacing
 
 
 func _process(delta: float) -> void:
@@ -179,11 +193,11 @@ func _on_vote_requested(target: StringName) -> void:
 func _on_alarm_started(summons: String) -> void:
 	var delay := ceili(council.settings.alarm_seconds)
 	game_match.tell_everyone("%s Le conseil se réunit dans %d s." % [summons, delay])
-	var carrier := game_match.carrier
-	if carrier and carrier.state != Carrier.State.HUMAN:
-		game_match.tell(
-			carrier.character, "Vous redevenez humain dans %d s : cachez-vous !" % delay
-		)
+	for carrier in game_match.carriers:
+		if carrier.state != Carrier.State.HUMAN:
+			game_match.tell(
+				carrier.character, "Vous redevenez humain dans %d s : cachez-vous !" % delay
+			)
 
 
 func _on_alarm_raised(_caller: StringName) -> void:

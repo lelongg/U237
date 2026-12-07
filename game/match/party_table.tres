@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PartyTable" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://match/party_table.gd" id="1"]
+[ext_resource type="Script" path="res://match/party_size.gd" id="2"]
+
+[sub_resource type="Resource" id="small"]
+script = ExtResource("2")
+min_characters = 4
+carriers = 1
+special_roles = 6
+day_seconds = 90.0
+night_seconds = 60.0
+debate_seconds = 45.0
+vote_seconds = 30.0
+day_count = 3
+attack_cooldown = 20.0
+mud_spacing = 4.0
+
+[sub_resource type="Resource" id="large"]
+script = ExtResource("2")
+min_characters = 7
+carriers = 2
+special_roles = 7
+day_seconds = 120.0
+night_seconds = 75.0
+debate_seconds = 60.0
+vote_seconds = 35.0
+day_count = 4
+attack_cooldown = 25.0
+mud_spacing = 4.0
+
+[resource]
+script = ExtResource("1")
+sizes = Array[ExtResource("2")]([SubResource("small"), SubResource("large")])
