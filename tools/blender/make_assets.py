@@ -69,5 +69,6 @@ report_triangles("pillar.glb")
 bpy.ops.export_scene.gltf(filepath=str(out_dir / "pillar.glb"), export_format="GLB", export_apply=True)
 
 runpy.run_path(str(Path(__file__).with_name("props.py")), run_name="__main__")
+runpy.run_path(str(Path(__file__).with_name("buildings.py")), run_name="__main__")
 
 print(f"exported: {sorted(p.name for p in out_dir.glob('*.glb'))}")

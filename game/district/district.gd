@@ -8,17 +8,34 @@ const SQUARE_HALF := 8.0
 const RING_STREET := 4.0
 const WALL_LANE := 2.0
 const ALLEY := 3.0
-const HOUSE_MIN_HEIGHT := 4.0
-const HOUSE_MAX_HEIGHT := 8.0
-const ROOF_HEIGHT := 1.8
 const BELFRY_SIZE := Vector3(4, 14, 4)
 const LAYOUT_SEED := 237
 const PROP_LAYER := 4
 
-const GROUND_COLOR := Color(0.32, 0.3, 0.27)
-const HOUSE_COLOR := Color(0.62, 0.6, 0.56)
-const ROOF_COLOR := Color(0.3, 0.3, 0.32)
-const WALL_COLOR := Color(0.48, 0.46, 0.43)
+const HOUSE_MODEL_SIZE := Vector2(3.4, 10.0)
+const HOUSES := [
+	[preload("res://assets/env_house_a.gltf"), 5.3, 4],
+	[preload("res://assets/env_house_b.gltf"), 7.8, 3],
+	[preload("res://assets/env_house_c.gltf"), 5.3, 1],
+	[preload("res://assets/env_house_d.gltf"), 7.8, 3],
+	[preload("res://assets/env_house_e.gltf"), 2.8, 1],
+]
+const GROUND_SCENE := preload("res://assets/env_ground.gltf")
+const BELFRY_SCENE := preload("res://assets/env_belfry.gltf")
+const WALL_SCENES := [
+	preload("res://assets/env_wall_0.gltf"),
+	preload("res://assets/env_wall_1.gltf"),
+	preload("res://assets/env_wall_2.gltf"),
+]
+const WALL_PATTERN := [0, 0, 1, 0, 2, 0, 0, 1]
+const WALL_SEGMENT := 6.25
+const GATE_SCENE := preload("res://assets/env_wall_gate.gltf")
+const GATE_SEGMENT := 4
+const TOWER_SCENE := preload("res://assets/env_wall_tower.gltf")
+const TOWER_SIZE := 5.0
+const RUBBLE_SCENE := preload("res://assets/env_rubble.gltf")
+const RUBBLE_MODEL_SIZE := Vector3(2.6, 1.4, 3.0)
+const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
 const STALL_SCENE := preload("res://assets/prop_stall.gltf")
 const BARREL_SCENE := preload("res://assets/prop_barrel.gltf")
 const CRATE_SCENE := preload("res://assets/prop_crate.gltf")
@@ -84,18 +101,19 @@ const RUBBLE := [
 	[Vector3(-6, 0, -23), Vector3(2.5, 1.8, 2)],
 ]
 
-var _materials := {}
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_rng.seed = LAYOUT_SEED
 	var extent := HALF_SIZE * 2 + WALL_THICKNESS * 2
-	_solid("Ground", Vector3(0, -0.25, 0), Vector3(extent, 0.5, extent), GROUND_COLOR)
+	_solid("Ground", Vector3(0, -0.25, 0), Vector3(extent, 0.5, extent))
+	_visual(GROUND_SCENE, Vector3.ZERO)
+	_visual(SKYLINE_SCENE, Vector3.ZERO)
 	_build_city_wall()
 	_build_houses()
-	_solid("Belfry", Vector3(0, BELFRY_SIZE.y / 2, 0), BELFRY_SIZE, WALL_COLOR)
-	_roof("BelfryRoof", Vector3(0, BELFRY_SIZE.y, 0), Vector3(4.6, 3, 4.6))
+	_solid("Belfry", Vector3(0, BELFRY_SIZE.y / 2, 0), BELFRY_SIZE)
+	_visual(BELFRY_SCENE, Vector3.ZERO)
 	for p in STALLS:
 		_stall(p)
 	for p in BARRELS:
@@ -105,25 +123,38 @@ func _ready() -> void:
 	for p in BRAZIERS:
 		_brazier(p)
 	for r in RUBBLE:
-		_solid("Rubble", r[0] + Vector3(0, r[1].y / 2, 0), r[1], WALL_COLOR, PROP_LAYER)
+		_solid("Rubble", r[0] + Vector3(0, r[1].y / 2, 0), r[1], PROP_LAYER)
+		_visual(RUBBLE_SCENE, r[0], 0.0, r[1] / RUBBLE_MODEL_SIZE)
 
 
 func _build_city_wall() -> void:
 	var span := HALF_SIZE * 2 + WALL_THICKNESS * 2
 	var offset := HALF_SIZE + WALL_THICKNESS / 2
 	var y := WALL_HEIGHT / 2
-	_solid(
-		"WallNorth", Vector3(0, y, -offset), Vector3(span, WALL_HEIGHT, WALL_THICKNESS), WALL_COLOR
-	)
-	_solid(
-		"WallSouth", Vector3(0, y, offset), Vector3(span, WALL_HEIGHT, WALL_THICKNESS), WALL_COLOR
-	)
-	_solid(
-		"WallEast", Vector3(offset, y, 0), Vector3(WALL_THICKNESS, WALL_HEIGHT, span), WALL_COLOR
-	)
-	_solid(
-		"WallWest", Vector3(-offset, y, 0), Vector3(WALL_THICKNESS, WALL_HEIGHT, span), WALL_COLOR
-	)
+	var along_x := Vector3(span, WALL_HEIGHT, WALL_THICKNESS)
+	var along_z := Vector3(WALL_THICKNESS, WALL_HEIGHT, span)
+	_solid("WallNorth", Vector3(0, y, -offset), along_x)
+	_solid("WallSouth", Vector3(0, y, offset), along_x)
+	_solid("WallEast", Vector3(offset, y, 0), along_z)
+	_solid("WallWest", Vector3(-offset, y, 0), along_z)
+	_wall_side(Vector3(0, 0, -offset), Vector3.RIGHT, PI, false)
+	_wall_side(Vector3(0, 0, offset), Vector3.RIGHT, 0.0, true)
+	_wall_side(Vector3(offset, 0, 0), Vector3.BACK, PI / 2, false)
+	_wall_side(Vector3(-offset, 0, 0), Vector3.BACK, -PI / 2, false)
+	var corner := HALF_SIZE + TOWER_SIZE / 2
+	for sx in [-1, 1]:
+		for sz in [-1, 1]:
+			_visual(TOWER_SCENE, Vector3(sx * corner, 0, sz * corner))
+
+
+func _wall_side(center: Vector3, along: Vector3, facing: float, gate: bool) -> void:
+	var count := WALL_PATTERN.size()
+	for i in count:
+		var shift := (i - (count - 1) / 2.0) * WALL_SEGMENT
+		var scene: PackedScene = WALL_SCENES[WALL_PATTERN[posmod(i + roundi(facing * 3), count)]]
+		if gate and i == GATE_SEGMENT:
+			scene = GATE_SCENE
+		_visual(scene, center + along * shift, facing)
 
 
 func _build_houses() -> void:
@@ -150,11 +181,30 @@ func _house_row(xs: Vector2, zs: Vector2, axis: int, count: int) -> void:
 		var a := range_v.x + i * (length + ALLEY)
 		var cell_x := xs if axis == Vector3.AXIS_Z else Vector2(a, a + length)
 		var cell_z := Vector2(a, a + length) if axis == Vector3.AXIS_Z else zs
-		var size := Vector3(cell_x.y - cell_x.x, 0, cell_z.y - cell_z.x)
-		size.y = _rng.randf_range(HOUSE_MIN_HEIGHT, HOUSE_MAX_HEIGHT)
+		var house: Array = _pick_house()
+		var size := Vector3(cell_x.y - cell_x.x, house[1], cell_z.y - cell_z.x)
 		var center := Vector3((cell_x.x + cell_x.y) / 2, size.y / 2, (cell_z.x + cell_z.y) / 2)
-		_solid("House", center, size, HOUSE_COLOR)
-		_roof("Roof", Vector3(center.x, size.y, center.z), Vector3(size.x, ROOF_HEIGHT, size.z))
+		_solid("House", center, size)
+		var base := Vector3(center.x, 0, center.z)
+		if size.z > size.x:
+			var facing := 0.0 if center.z > 0 else PI
+			var scale_z := Vector3(size.x / HOUSE_MODEL_SIZE.x, 1, size.z / HOUSE_MODEL_SIZE.y)
+			_visual(house[0], base, facing, scale_z)
+		else:
+			var scale_x := Vector3(size.z / HOUSE_MODEL_SIZE.x, 1, size.x / HOUSE_MODEL_SIZE.y)
+			_visual(house[0], base, PI / 2 * signf(center.x), scale_x)
+
+
+func _pick_house() -> Array:
+	var total := 0
+	for house: Array in HOUSES:
+		total += house[2]
+	var roll := _rng.randi_range(1, total)
+	for house: Array in HOUSES:
+		roll -= house[2]
+		if roll <= 0:
+			return house
+	return HOUSES[0]
 
 
 func _stall(pos: Vector3) -> void:
@@ -218,47 +268,22 @@ func _add_box(body: StaticBody3D, offset: Vector3, size: Vector3) -> void:
 	body.add_child(collision)
 
 
-func _solid(node_name: String, pos: Vector3, size: Vector3, color: Color, layer := 1) -> void:
+func _solid(node_name: String, pos: Vector3, size: Vector3, layer := 1) -> void:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.collision_layer = layer
 	body.position = pos
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh.material = _material(color)
 	var shape := BoxShape3D.new()
 	shape.size = size
-	_attach(body, mesh, shape)
-
-
-func _roof(node_name: String, base: Vector3, size: Vector3) -> void:
-	var roof := MeshInstance3D.new()
-	roof.name = node_name
-	var mesh := PrismMesh.new()
-	mesh.material = _material(ROOF_COLOR)
-	if size.x > size.z:
-		mesh.size = Vector3(size.z, size.y, size.x)
-		roof.rotation.y = PI / 2
-	else:
-		mesh.size = size
-	roof.mesh = mesh
-	roof.position = base + Vector3(0, size.y / 2, 0)
-	add_child(roof, true)
-
-
-func _attach(body: StaticBody3D, mesh: Mesh, shape: Shape3D) -> void:
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.mesh = mesh
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
-	body.add_child(mesh_instance)
 	body.add_child(collision)
 	add_child(body, true)
 
 
-func _material(color: Color) -> StandardMaterial3D:
-	if not _materials.has(color):
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = color
-		_materials[color] = mat
-	return _materials[color]
+func _visual(scene: PackedScene, pos: Vector3, facing := 0.0, scale_by := Vector3.ONE) -> void:
+	var node: Node3D = scene.instantiate()
+	node.position = pos
+	node.rotation.y = facing
+	node.scale = scale_by
+	add_child(node, true)

@@ -15,6 +15,14 @@
   cuit couleur et normales en 1024², pose le squelette (poids automatiques par un proxy étanche) et les animations
   `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Les deux étapes prennent une dizaine de minutes sans GPU,
   elles ne sont pas dans `make_assets.py`.
+- Les bâtiments de la ville (`tools/blender/buildings.py`, lancé par `make_assets.py`) sont un kit modulaire :
+  cinq maisons à colombages `env_house_a..e` (3,4 × 10 m, façade et porte vers +Y Blender, donc -Z Godot),
+  le beffroi, trois tronçons de rempart de 6,25 m, la tour d'angle, la porte murée, les gravats, les pavés
+  du quartier et la silhouette de la ville au-delà du rempart (`env_skyline`, sans collision).
+  `district.gd` les place sur ses cases et garde ses propres boîtes de collision : le navmesh ne dépend
+  que des collisions, les visuels peuvent déborder un peu (encorbellements, avant-toits).
+  Les LOD sont générés à l'import par Godot (`meshes/generate_lods`).
+  Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.
