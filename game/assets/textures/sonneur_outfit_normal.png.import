@@ -2,29 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d11qsgocklwj2"
-path="res://.godot/imported/char_rongeur_char_rongeur_color.png-7dcb64f5e0f42d7a0486a49c3be8320d.ctex"
+uid="uid://dl321fg48dhsl"
+path.s3tc="res://.godot/imported/sonneur_outfit_normal.png-f20a12f6c5e13ea5c440cae2e8740ac2.s3tc.ctex"
+path.etc2="res://.godot/imported/sonneur_outfit_normal.png-f20a12f6c5e13ea5c440cae2e8740ac2.etc2.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "3c6119e3de14f71cf1c0031a682e8ea1"
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/char_rongeur_char_rongeur_color.png"
-dest_files=["res://.godot/imported/char_rongeur_char_rongeur_color.png-7dcb64f5e0f42d7a0486a49c3be8320d.ctex"]
+source_file="res://assets/textures/sonneur_outfit_normal.png"
+dest_files=["res://.godot/imported/sonneur_outfit_normal.png-f20a12f6c5e13ea5c440cae2e8740ac2.s3tc.ctex", "res://.godot/imported/sonneur_outfit_normal.png-f20a12f6c5e13ea5c440cae2e8740ac2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

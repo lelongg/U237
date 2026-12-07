@@ -1,0 +1,274 @@
+{
+ "name": "clue_decals",
+ "description": "Décalques des indices au pied du beffroi : flaque de sang, éclaboussures, traînée et coulures sur le mur (corps), empreintes de pattes et traînées de boue (Rongeur), poussière de Lueur, bile (poison), griffures (grille forcée). Gros plans sous plusieurs angles, de jour et de nuit.",
+ "scene": "res://gallery/clue_gallery.tscn",
+ "steps": [
+  {
+   "at": 5,
+   "do": "call",
+   "node": ".",
+   "method": "place_clues"
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "plan"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "screenshot",
+   "name": "day_plan"
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "wide"
+   ]
+  },
+  {
+   "at": 20,
+   "do": "screenshot",
+   "name": "day_wide"
+  },
+  {
+   "at": 24,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "body"
+   ]
+  },
+  {
+   "at": 32,
+   "do": "screenshot",
+   "name": "day_body"
+  },
+  {
+   "at": 36,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "body_top"
+   ]
+  },
+  {
+   "at": 44,
+   "do": "screenshot",
+   "name": "day_body_top"
+  },
+  {
+   "at": 48,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "body_low"
+   ]
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "day_body_low"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "wall"
+   ]
+  },
+  {
+   "at": 68,
+   "do": "screenshot",
+   "name": "day_wall"
+  },
+  {
+   "at": 72,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "mud"
+   ]
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "day_mud"
+  },
+  {
+   "at": 84,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "mud_close"
+   ]
+  },
+  {
+   "at": 92,
+   "do": "screenshot",
+   "name": "day_mud_close"
+  },
+  {
+   "at": 96,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "glow"
+   ]
+  },
+  {
+   "at": 104,
+   "do": "screenshot",
+   "name": "day_glow"
+  },
+  {
+   "at": 108,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "poison"
+   ]
+  },
+  {
+   "at": 116,
+   "do": "screenshot",
+   "name": "day_poison"
+  },
+  {
+   "at": 120,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "forced"
+   ]
+  },
+  {
+   "at": 128,
+   "do": "screenshot",
+   "name": "day_forced"
+  },
+  {
+   "at": 132,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "wide"
+   ]
+  },
+  {
+   "at": 140,
+   "do": "screenshot",
+   "name": "night_wide"
+  },
+  {
+   "at": 144,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "body"
+   ]
+  },
+  {
+   "at": 152,
+   "do": "screenshot",
+   "name": "night_body"
+  },
+  {
+   "at": 156,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "body_low"
+   ]
+  },
+  {
+   "at": 164,
+   "do": "screenshot",
+   "name": "night_body_low"
+  },
+  {
+   "at": 168,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "mud_close"
+   ]
+  },
+  {
+   "at": 176,
+   "do": "screenshot",
+   "name": "night_mud_close"
+  },
+  {
+   "at": 180,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "night",
+    "glow"
+   ]
+  },
+  {
+   "at": 188,
+   "do": "screenshot",
+   "name": "night_glow"
+  },
+  {
+   "at": 192,
+   "do": "dump",
+   "name": "clues"
+  },
+  {
+   "at": 192,
+   "do": "assert",
+   "key": "ClueBoard.total",
+   "equals": 7
+  },
+  {
+   "at": 192,
+   "do": "assert",
+   "key": "ClueBoard.decals",
+   "equals": 7
+  },
+  {
+   "at": 194,
+   "do": "quit"
+  }
+ ]
+}

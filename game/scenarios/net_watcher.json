@@ -15,6 +15,13 @@
     },
     {
       "at": 600,
+      "do": "wait_until",
+      "key": "Match.others_moved",
+      "gt": 1.0,
+      "timeout_s": 120
+    },
+    {
+      "at": 600,
       "do": "screenshot",
       "name": "01_watcher_after"
     },
@@ -40,6 +47,13 @@
       "do": "assert",
       "key": "Match.others_moved",
       "gt": 1.0
+    },
+    {
+      "at": 1200,
+      "do": "wait_until",
+      "key": "Match.characters",
+      "equals": 6,
+      "timeout_s": 120
     },
     {
       "at": 1200,

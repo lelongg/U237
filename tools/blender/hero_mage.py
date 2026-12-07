@@ -7,7 +7,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
 import hero  # noqa: E402
 from hero import box, draped_skirt, fabric, finish, folds, legs, make_part, ragged_hem, ring, rod, shell, solidify  # noqa: E402
-from hero_villageois import smooth_skin  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 ELF = {**hero.LEAN, "DEF-spine.002": 0.92, "DEF-spine.003": 0.94}
@@ -65,7 +64,6 @@ def grimoire(center, cover_m, page_m, gold_m, angle=0.0):
 
 
 def mage():
-    hero.skin_outfit = smooth_skin
     rig = hero.start()
     b = hero.base(rig, "Male", "Hair_Long", "Eyebrows_Regular", slim=ELF, skin=(0.98, 0.88, 0.8), hair_rgb=(0.78, 0.66, 0.42))
     body = b["body"]

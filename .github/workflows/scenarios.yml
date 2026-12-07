@@ -1,0 +1,121 @@
+name: Scenarios
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: scenarios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.1-stable
+  SHARDS: 14
+
+jobs:
+  import:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    outputs:
+      import-key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint and suite coverage
+        run: |
+          tools/lint.sh
+          python3 tools/run_suite.py --check
+
+      - name: Cache Godot
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-editor-${{ env.GODOT_VERSION }}
+
+      - name: Install Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+
+      - id: key
+        run: echo "key=godot-import-${GODOT_VERSION}-${{ hashFiles('game/**/*.import', 'game/assets/**', 'game/project.godot') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Cache import
+        uses: actions/cache@v4
+        with:
+          path: game/.godot
+          key: ${{ steps.key.outputs.key }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+
+      - name: Import project
+        run: ~/godot/godot --headless --path game --import
+
+  scenarios:
+    needs: import
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install software rendering
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libvulkan1 bc
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/godot
+          key: godot-editor-${{ env.GODOT_VERSION }}
+          fail-on-cache-miss: true
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: game/.godot
+          key: ${{ needs.import.outputs.import-key }}
+          fail-on-cache-miss: true
+
+      - name: Prepare
+        run: |
+          sudo ln -sf ~/godot/godot /usr/local/bin/godot
+          godot --headless --path game --import
+          touch game/.godot
+
+      - name: Run shard ${{ matrix.shard }}/${{ env.SHARDS }}
+        run: python3 tools/run_suite.py --shard ${{ matrix.shard }}/${{ env.SHARDS }}
+
+      - name: Summary
+        if: always()
+        run: |
+          [ -f out/suite_summary.json ] || exit 0
+          python3 -c "
+          import json
+          rows = json.load(open('out/suite_summary.json'))
+          print('| Scénario | Résultat | Durée |')
+          print('|---|---|---|')
+          for r in rows:
+              print(f\"| {r['name']} | {'✅' if r['passed'] else '❌'} | {r['seconds']} s |\")
+          " >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scenarios-${{ matrix.shard }}
+          path: |
+            out/
+            !out/**/frames/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  scenarios-ok:
+    if: always() && needs.import.result != 'skipped'
+    needs: [import, scenarios]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.scenarios.result }}" = success

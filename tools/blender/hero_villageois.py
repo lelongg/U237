@@ -10,33 +10,6 @@ from hero import box, draped_skirt, fabric, finish, folds, legs, make_part, ragg
 from mathutils import Vector  # noqa: E402
 
 GAUNT = {**hero.LEAN, "DEF-spine.002": 0.88, "DEF-spine.003": 0.9}
-_skin_outfit = hero.skin_outfit
-
-
-def smooth_skin(low, lows, body, rig, repeat=12):
-    ids, offset = [], 0
-    for o in lows:
-        n = len(o.data.vertices)
-        if o.get("smooth"):
-            ids.extend(range(offset, offset + n))
-        offset += n
-    _skin_outfit(low, lows, body, rig)
-    if not ids:
-        return
-    bpy.ops.object.select_all(action="DESELECT")
-    low.select_set(True)
-    bpy.context.view_layer.objects.active = low
-    for v in low.data.vertices:
-        v.select = False
-    for i in ids:
-        low.data.vertices[i].select = True
-    low.data.use_paint_mask_vertex = True
-    bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
-    bpy.ops.object.vertex_group_smooth(group_select_mode="ALL", factor=0.5, repeat=repeat)
-    bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
-    bpy.ops.object.mode_set(mode="OBJECT")
-    low.data.use_paint_mask_vertex = False
-
 
 
 def bowl(name, center, radius=0.07, depth=0.045):
@@ -54,7 +27,6 @@ def bowl(name, center, radius=0.07, depth=0.045):
 
 
 def villageois():
-    hero.skin_outfit = smooth_skin
     rig = hero.start()
     b = hero.base(rig, "Male", "Hair_SimpleParted", "Eyebrows_Regular", beard="Hair_Beard", slim=GAUNT, skin=(0.9, 0.74, 0.63), hair_rgb=(0.17, 0.12, 0.08))
     body = b["body"]

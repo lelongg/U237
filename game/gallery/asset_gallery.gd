@@ -2,7 +2,7 @@ extends Node3D
 
 const STYLE: LookdevStyle = preload("res://art_direction/styles/gravure.tres")
 const REFERENCE := preload("res://assets/char_survivor_hooded.glb")
-const RONGEUR := preload("res://assets/char_rongeur.glb")
+const RONGEUR := preload("res://assets/char_rongeur.gltf")
 const PROPS := [
 	["street_barrel", Vector3(-6.4, 0, 0.6)],
 	["prop_crate", Vector3(-5.0, 0, 0.8)],
@@ -142,11 +142,11 @@ func show_view(lighting: String, shot: String) -> void:
 
 
 func show_member(
-	lighting: String, title: String, angle_degrees: float, distance: float, lift := -1.0
+	lighting: String, title: String, angle_degrees: float, distance: float, lift := NAN
 ) -> void:
 	show_view(lighting, "cast")
 	var member: HumanVisual = _cast[CAST.find(title)]
-	if lift < 0.0:
+	if is_nan(lift):
 		lift = 0.0 if distance > 2.5 else 0.55
 	var target := member.global_position + Vector3(0.0, lift, 0.0)
 	var angle := deg_to_rad(angle_degrees)
