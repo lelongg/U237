@@ -1,0 +1,13 @@
+{
+  "name": "hud_touch",
+  "description": "HUD en tactile (lancer avec --touch-ui) : thème commun, joystick, phase et bouton Travailler près d'un poste ; les boutons visibles font au moins 48 px.",
+  "steps": [
+    {"at": 10, "do": "screenshot", "name": "00_start"},
+    {"at": 20, "do": "call", "node": "TaskBoard", "method": "move_to_task", "args": ["Player", 0]},
+    {"at": 90, "do": "screenshot", "name": "01_work_button"},
+    {"at": 90, "do": "dump", "name": "01_work_button"},
+    {"at": 90, "do": "assert", "key": "Hud.work_button", "equals": true},
+    {"at": 90, "do": "assert", "key": "Hud.min_button_px", "gt": 47.9},
+    {"at": 95, "do": "quit"}
+  ]
+}
