@@ -24,6 +24,7 @@ var _hud_push_left := 0.0
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
+@onready var soundscape: Soundscape = $Soundscape
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
 
@@ -48,6 +49,8 @@ func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
+		var input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
+		lighting.set_underground(input != null and input.underground)
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
@@ -123,6 +126,7 @@ func _receive_hud(state: Dictionary) -> void:
 
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
+	soundscape.show_phase(phase)
 	get_tree().call_group(NightGate.GROUP, "set_night", phase == DayNightCycle.Phase.NIGHT)
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
@@ -141,6 +145,7 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 
 
 func _on_vote_requested(target: StringName) -> void:
+	Sfx.play(&"ui_vote")
 	if multiplayer.is_server():
 		council.cast_vote(game_match.player.name if game_match.player else LOCAL_PLAYER, target)
 	else:

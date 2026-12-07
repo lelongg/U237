@@ -37,11 +37,16 @@
   rendu par matériau et par quartier au lieu d'un par matériau et par maison.
   `district.gd` instancie ces quartiers et pose ses propres boîtes de collision : le navmesh ne
   dépend que des collisions. Les LOD sont générés à l'import par Godot (`meshes/generate_lods`).
-  Sous-sol (`tools/level/underground.py`, appelé par `village.py`) : égouts voûtés à -3 m sous le village, trois
-  escaliers à parapets (rue basse, rue de la mine, quai), sortie grillagée sur le fleuve, et galerie de mine depuis
-  l'entrée de la falaise jusqu'à une salle de Lueur. Le script écrit les boîtes de collision, les zones intérieures
-  et les lumières dans `village_layout.json` ; `village_env.py` construit `env_sewers` et `env_mine` à partir des
-  mêmes boîtes et perce le sol et la falaise. Scénario : `underground.json`.
+  Sous-sol (`tools/level/underground.py`, appelé par `village.py`) : tunnels miniers boisés à -3 m sous le village
+  (roche, cadres de bois, rails), trois escaliers à garde-corps (rue basse, rue de la mine, quai), un cul-de-sac
+  éboulé côté fleuve, et galerie de mine depuis l'entrée de la falaise jusqu'à une salle de Lueur. Le script écrit
+  les boîtes de collision, les zones intérieures et les lueurs dans `village_layout.json` (clé `tunnels`) ;
+  `village_env.py` construit `env_tunnels` et `env_mine` à partir des mêmes boîtes et perce le sol et la falaise.
+  Un mur n'est prolongé au-delà de son arête qu'à un angle saillant (sinon il dépasse dans le passage).
+  Sous terre, `PhaseLighting.set_underground` passe l'éclairage local à la nuit quelle que soit la phase.
+  Scénarios : `underground.json`, `tunnel_stairs.json` (descente des trois escaliers).
+  Le beffroi (`buildings.py` `belfry()`) a une salle basse ouverte au nord (corde de la cloche, échelle, banc) ;
+  `district.gd` `_build_belfry()` en pose les murs et une grille de nuit réservée au Sonneur. Scénario : `belfry_room.json`.
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - Les personnages jouables (`tools/blender/survivors.py`, lancé par `make_assets.py`) partagent le squelette et les
   animations de la Universal Animation Library de Quaternius (CC0, `tools/blender/third_party/quaternius_ual/`) :
@@ -58,6 +63,12 @@
   `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
   Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
+- Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
+  d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
+  les coupe, les mixe, les met en boucle et les normalise, et synthétise la cloche du beffroi. Les sources, auteurs
+  et URL sont dans `game/assets/sounds/LICENSE.txt`. Préfixes : `amb_` (boucles d'ambiance, `loop=true` dans leur
+  `.import`), `sfx_` (ponctuels), `ui_`. Ogg Vorbis mono 44,1 kHz, ~1,2 Mo pour toute la banque (budget web).
+  Les réglages (bus, volumes, sons de chaque événement, ambiances par phase) sont dans `game/audio/audio_settings.tres`.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
   avec sa licence et son URL d'origine dans un `LICENSE.txt` à côté.
 
@@ -80,6 +91,41 @@
 | Scène entière visible | ≤ 150 k | |
 
 `make_assets.py` affiche le nombre de triangles de chaque asset généré pour vérifier le budget.
+
+## Budget de rendu par image (téléphone)
+Mesuré par le scénario `perf_village.json` (nœud `Perf`, `game/perf/render_stats.gd`) en qualité basse, renderer
+Compatibility (celui du web) : `tools/run_scenario.sh game/scenarios/perf_village.json --renderer gl_compatibility`.
+Les chiffres comptent toutes les passes (image + ombres) et les personnages.
+
+| Mesure | Budget qualité basse |
+|---|---|
+| Draw calls | ≤ 720 (cible 450 après l'atlas de matériaux) |
+| Triangles (primitives) | ≤ 420 k (cible 250 k) |
+| Lumières omni visibles | ≤ 16, sans ombre |
+
+Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
+- les ombres du soleil (chaque cascade redessine tout ce qu'elle couvre) ;
+- les matériaux : un quartier fusionné `env_village_<n>` compte 15 matériaux, un personnage 10 à 12.
+  Un matériau de plus dans `kit.py` ou `survivors.py` coûte un draw call par quartier ou par personnage et par passe :
+  préférer la couleur de sommet.
+
+## Qualité graphique
+`GraphicsQuality` (`game/perf/`, nœud de `main.tscn`) applique un `QualityPreset` : `quality_low.tres` ou
+`quality_high.tres`. Basse sur téléphone (`web_android`, `web_ios`, `mobile`), haute ailleurs. Forcer :
+`--quality=low` après `--` (`run_scenario.sh --quality low`), `?quality=low` dans l'URL du build web, ou
+`GraphicsQuality.set_level()`.
+
+| Réglage | Basse | Haute |
+|---|---|---|
+| Résolution 3D (`scaling_3d_scale`, bilinéaire) | 70 % | 100 % |
+| Seuil de LOD (`mesh_lod_threshold`) | 4 px | 1 px |
+| Ombres du soleil | orthogonale, 25 m | 4 cascades, 60 m |
+| Props (groupe `detail`) affichés jusqu'à | 25 m | 45 m |
+| Braseros (groupe `torch`) éteints en fondu au-delà de | 20 m | 40 m |
+
+Le décor posé par `District._visual` est dans le groupe `scenery` (`QualityPreset.scenery_shadows` coupe ses ombres,
+~-250 draw calls, refusé par le producteur : les maisons gardent leur ombre sur téléphone), les props dans `detail`. La nuit, le soleil ne projette plus d'ombre quelle que soit la qualité (`LightingPreset.sun_shadows`) :
+à cette intensité elles ne se voient pas et coûtaient deux tiers des draw calls.
 
 ## Review d'un asset
 Avant merge, la PR contient une capture in-game de l'asset (scénario dédié si besoin) et on vérifie :

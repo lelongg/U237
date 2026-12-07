@@ -47,6 +47,7 @@ func _ready() -> void:
 	alarm_button.pressed.connect(_press_action.bind(&"alarm"))
 	work_button.button_down.connect(Input.action_press.bind(&"work"))
 	work_button.button_up.connect(Input.action_release.bind(&"work"))
+	work_button.hidden.connect(Input.action_release.bind(&"work"))
 	role_button.pressed.connect(role_card.show)
 	role_button.hide()
 	help_button.pressed.connect(how_to_play.open)
@@ -71,6 +72,7 @@ func show_time(seconds: float) -> void:
 
 
 func notify(text: String) -> void:
+	Sfx.play(&"ui_notice")
 	notice_label.text = text
 	if _notice_tween:
 		_notice_tween.kill()
@@ -152,6 +154,7 @@ func _smallest_visible_button_side() -> float:
 
 
 func _press_action(action: StringName) -> void:
+	Sfx.play(&"ui_click")
 	Input.action_press(action)
 	await get_tree().physics_frame
 	await get_tree().physics_frame

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QualityPreset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://perf/quality_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sun_shadows = true
+scenery_shadows = true
+scale_3d = 1.0
+mesh_lod_threshold = 1.0
+sun_shadow_mode = 2
+sun_shadow_distance = 60.0
+shadow_atlas_size = 4096
+detail_visibility_end = 45.0
+light_fade_begin = 40.0
+light_fade_length = 6.0
