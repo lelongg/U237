@@ -5,6 +5,7 @@ const LAYOUT: JSON = preload("res://district/village_layout.json")
 const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
 const PROP_LAYER := 4
+const FAR_CHUNK_DISTANCE := 30.0
 const DETAIL_GROUP := &"detail"
 const SCENERY_GROUP := &"scenery"
 const INDOOR_GROUP := &"indoor"
@@ -95,8 +96,10 @@ func _ready() -> void:
 	_build_river(layout["river_x"], layout["bridge_z"])
 	_build_plague_wall(layout["wall_z"], layout["river_x"])
 	_build_ruins_edge(layout["ruins_x"], layout["wall_z"])
-	for chunk: String in VILLAGE_CHUNKS.data:
-		_visual(load(chunk), Vector3.ZERO)
+	for chunk: Dictionary in VILLAGE_CHUNKS.data:
+		var origin := Vector3(chunk["origin"][0], 0, chunk["origin"][1])
+		_chunk_visual(load(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
+		_chunk_visual(load(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
 	for house: Dictionary in layout["houses"]:
 		_house(house)
 	for piece: Array in layout["walls"]:
@@ -423,6 +426,16 @@ func _solid(node_name: String, pos: Vector3, size: Vector3, layer := 1) -> void:
 func _oriented_solid(node_name: String, pos: Vector3, size: Vector3, facing: float) -> void:
 	_solid(node_name, pos, size)
 	get_child(get_child_count() - 1).rotation.y = facing
+
+
+func _chunk_visual(scene: PackedScene, origin: Vector3, begin: float, end: float) -> void:
+	var node: Node3D = scene.instantiate()
+	node.position = origin
+	for geometry: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
+		geometry.visibility_range_begin = begin
+		geometry.visibility_range_end = end
+	node.add_to_group(SCENERY_GROUP)
+	add_child(node, true)
 
 
 func _visual(scene: PackedScene, pos: Vector3, facing := 0.0, scale_by := Vector3.ONE) -> void:

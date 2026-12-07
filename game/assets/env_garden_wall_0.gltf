@@ -88,74 +88,74 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":72,
+			"count":264,
 			"max":[
-				1.020969033241272,
-				2.4245681762695312,
-				0.28872695565223694
+				1.0143555402755737,
+				2.2060136795043945,
+				0.3181323707103729
 			],
 			"min":[
-				-1.019736409187317,
-				-0.009308997541666031,
-				-0.2942730486392975
+				-1.0341864824295044,
+				-0.07499116659164429,
+				-0.33006587624549866
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":72,
+			"count":264,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":72,
+			"count":264,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":72,
+			"count":264,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":108,
+			"count":396,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":864,
+			"byteLength":3168,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":864,
-			"byteOffset":864,
+			"byteLength":3168,
+			"byteOffset":3168,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":576,
-			"byteOffset":1728,
+			"byteLength":2112,
+			"byteOffset":6336,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":576,
-			"byteOffset":2304,
+			"byteLength":2112,
+			"byteOffset":8448,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":216,
-			"byteOffset":2880,
+			"byteLength":792,
+			"byteOffset":10560,
 			"target":34963
 		}
 	],
@@ -167,7 +167,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":3096,
+			"byteLength":11352,
 			"uri":"env_garden_wall_0.bin"
 		}
 	]
