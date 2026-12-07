@@ -180,6 +180,7 @@ func _apply(preset: LightingPreset) -> void:
 	RenderingServer.global_shader_parameter_set(&"wetness", preset.wetness)
 	env.ambient_light_energy = preset.ambient_energy
 	env.fog_light_color = preset.fog_color
+	_sky_material().set_shader_parameter("horizon_color", preset.fog_color)
 	env.fog_density = preset.fog_density
 	env.fog_height_density = preset.fog_height_density
 	env.volumetric_fog_density = preset.volumetric_fog_density
