@@ -30,7 +30,6 @@ KEEP_ACTIONS = [
 BUDGET = 15000
 
 
-
 def linear(rgb):
     return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb)
 
@@ -275,18 +274,6 @@ def human_head(rig, skin, hair=None, ears="round", nose=1.0, jaw=1.0, beard=None
     return parts
 
 
-def goblin_head(rig, skin):
-    h = head_point(rig)
-    c = h + Vector((0, -0.03, 0.08))
-    parts = [ellipsoid("Skull", c, (0.075, 0.09, 0.09), skin)]
-    parts.append(cone("Nose", c + Vector((0, -0.08, 0.0)), c + Vector((0, -0.2, -0.06)), 0.03, 0.006, skin))
-    parts.append(ellipsoid("Jaw", c + Vector((0, -0.05, -0.05)), (0.055, 0.06, 0.04), skin))
-    for s in (-1, 1):
-        parts.append(cone("Ear", c + Vector((s * 0.06, 0.0, 0.01)), c + Vector((s * 0.26, 0.05, 0.05)), 0.04, 0.004, skin))
-        parts.append(ellipsoid("Eye", c + Vector((s * 0.032, -0.075, 0.02)), (0.014, 0.01, 0.01), EYE))
-    return parts
-
-
 def kobold_head(rig, skin, horn):
     h = head_point(rig)
     c = h + Vector((0, -0.02, 0.09))
@@ -296,25 +283,6 @@ def kobold_head(rig, skin, horn):
         parts.append(cone("Horn", c + Vector((s * 0.04, 0.04, 0.05)), c + Vector((s * 0.07, 0.2, 0.1)), 0.02, 0.002, horn))
         parts.append(cone("Frill", c + Vector((s * 0.06, 0.02, 0.0)), c + Vector((s * 0.12, 0.12, 0.03)), 0.018, 0.002, horn))
         parts.append(ellipsoid("Eye", c + Vector((s * 0.05, -0.05, 0.03)), (0.016, 0.012, 0.012), EYE_YELLOW))
-    return parts
-
-
-def staff_lantern(p0, p1, wood, brass, glow):
-    p0, p1 = Vector(p0), Vector(p1)
-    axis = (p1 - p0).normalized()
-    parts = [kit.segment(p0, p1, 0.018, "timber", r1=0.014, verts=6)]
-    parts[0].data.materials.clear()
-    parts[0].data.materials.append(wood)
-    top = p1 + axis * 0.1
-    parts.append(ellipsoid("Orb", top, (0.05, 0.05, 0.05), glow, seg=10, rings=6))
-    tilt = axis.to_track_quat("Z", "Y")
-    for a in range(4):
-        ring = tube("Cage", [(0, 0, 0.07, 0.008, 0.008), (0, 0, -0.07, 0.008, 0.008)], brass, seg=6)
-        ring.rotation_mode = "QUATERNION"
-        ring.rotation_quaternion = tilt @ Vector((0, 0, 1)).rotation_difference(Vector((math.cos(a * math.pi / 4), math.sin(a * math.pi / 4), 0)))
-        ring.location = top
-        parts.append(ring)
-    parts.append(ellipsoid("Finial", top + axis * 0.09, (0.015, 0.015, 0.02), brass, seg=8, rings=5))
     return parts
 
 
@@ -451,37 +419,6 @@ def common_mats():
     global EYE, EYE_YELLOW
     EYE = material("Eye", (0.05, 0.04, 0.035), roughness=0.3)
     EYE_YELLOW = material("EyeYellow", (0.85, 0.6, 0.1), roughness=0.3, emission=0.3)
-
-
-def voyante():
-    rig, man = load_library()
-    common_mats()
-    skin = material("SkinGoblin", (0.36, 0.38, 0.2), roughness=0.7)
-    robe = material("RobeVoyante", (0.62, 0.5, 0.36), "linen_grey", 0.5)
-    plum = material("CapeVoyante", (0.55, 0.26, 0.45), "wool_grey", 0.6)
-    wood = material("StaffWood", (0.75, 0.62, 0.5), "rough_wood", 1.0)
-    brass = material("Brass", (0.55, 0.38, 0.15), roughness=0.4, metallic=0.9)
-    glow = material("OrbGlow", (1.0, 0.6, 0.25), emission=3.0)
-    lueur = material("Amulet", (0.4, 0.7, 1.0), emission=2.0)
-    parts = [base_body(man, skin)]
-    parts.append(shell(man, "Robe", lambda c: 0.75 < c.z < 1.52 and abs(c.x) < 0.24, lambda co: 0.03, robe, noise_amp=0.01))
-    parts.append(shell(man, "Sleeves", lambda c: 1.3 < c.z < 1.6 and 0.2 < abs(c.x) < 0.6, lambda co: 0.035, robe, noise_amp=0.01))
-    skirt = tube("Skirt", [(0, 0.0, 1.0, 0.2, 0.15), (0, 0.0, 0.6, 0.27, 0.22), (0, 0.0, 0.18, 0.32, 0.26)], robe, jag=0.12)
-    tatter(skirt, 0.45, 0.45)
-    parts.append(skirt)
-    cape = sheet("Cape", 1.5, 0.3, 0.26, 0.42, 0.1, plum, jag=0.12)
-    tatter(cape, 0.6, 0.5, seed=3.0)
-    parts.append(cape)
-    parts.append(tube("Mantle", [(0, 0.02, 1.53, 0.12, 0.1), (0, 0.02, 1.4, 0.3, 0.2), (0, 0.02, 1.22, 0.36, 0.24)], plum, jag=0.08))
-    parts += goblin_head(rig, skin)
-    h = head_point(rig)
-    parts.append(hood("Hood", h + Vector((0, 0.0, 0.1)), 0.13, plum, tip=0.06))
-    parts.append(ellipsoid("Amulet", Vector((0, -0.17, 1.32)), (0.018, 0.008, 0.03), lueur, seg=6, rings=4))
-    parts += bell(Vector((0.09, -0.15, 1.05)), brass, 0.03)
-    parts += satchel(Vector((-0.24, -0.02, 0.92)), material("Leather", (0.75, 0.7, 0.65), "fabric_leather_02", 0.4, roughness=0.7))
-    parts += pin(staff_lantern((-0.28, 0.25, 0.55), (0.3, 0.25, 1.85), wood, brass, glow), "DEF-spine.003")
-    finalize("Voyante", rig, man, parts, scale=1.2 / 1.83)
-    export("char_voyante.gltf", rig)
 
 
 def sonneur():
@@ -730,7 +667,7 @@ def mineur():
     export("char_mineur.gltf", rig)
 
 
-BUILDERS = {"villageois": villageois, "voyante": voyante, "sonneur": sonneur, "petite_fille": petite_fille, "mage": mage, "apothicaire": apothicaire, "garde": garde, "mineur": mineur}
+BUILDERS = {"villageois": villageois, "sonneur": sonneur, "petite_fille": petite_fille, "mage": mage, "apothicaire": apothicaire, "garde": garde, "mineur": mineur}
 
 if __name__ == "__main__":
     for key, build in BUILDERS.items():

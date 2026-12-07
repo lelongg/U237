@@ -1,0 +1,281 @@
+{
+ "name": "hero_voyante",
+ "description": "Voyante modernis\u00e9e (gobeline, corps Quaternius UBC, tenue cuite en atlas, b\u00e2ton-orbe) : face, 3/4, profil, dos, visage, jour et nuit, marche, mains, orbe et tissu.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 8,
+   "do": "call",
+   "node": ".",
+   "method": "solo",
+   "args": [
+    "Voyante"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    0,
+    3.4,
+    0.0
+   ]
+  },
+  {
+   "at": 16,
+   "do": "screenshot",
+   "name": "day_voyante_front"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    40,
+    3.4,
+    0.0
+   ]
+  },
+  {
+   "at": 26,
+   "do": "screenshot",
+   "name": "day_voyante_q34"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    180,
+    3.4,
+    0.0
+   ]
+  },
+  {
+   "at": 46,
+   "do": "screenshot",
+   "name": "day_voyante_back"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    -35,
+    0.75,
+    0.12
+   ]
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "day_voyante_face"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Voyante",
+    0,
+    3.4,
+    0.0
+   ]
+  },
+  {
+   "at": 66,
+   "do": "screenshot",
+   "name": "night_voyante_front"
+  },
+  {
+   "at": 70,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Voyante",
+    40,
+    3.4,
+    0.0
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "night_voyante_q34"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Voyante",
+    180,
+    3.4,
+    0.0
+   ]
+  },
+  {
+   "at": 96,
+   "do": "screenshot",
+   "name": "night_voyante_back"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Voyante",
+    -35,
+    0.75,
+    0.12
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "night_voyante_face"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Walk",
+    0.4
+   ]
+  },
+  {
+   "at": 112,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    40,
+    3.4,
+    0.0
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "day_voyante_walk"
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    -40,
+    0.8,
+    -0.15
+   ]
+  },
+  {
+   "at": 128,
+   "do": "screenshot",
+   "name": "day_voyante_hands"
+  },
+  {
+   "at": 132,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    -35,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "at": 138,
+   "do": "screenshot",
+   "name": "day_voyante_orb"
+  },
+  {
+   "at": 142,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    150,
+    1.0,
+    -0.0
+   ]
+  },
+  {
+   "at": 148,
+   "do": "screenshot",
+   "name": "day_voyante_cloth"
+  },
+  {
+   "at": 152,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Voyante",
+    20,
+    1.0,
+    -0.7
+   ]
+  },
+  {
+   "at": 158,
+   "do": "screenshot",
+   "name": "day_voyante_feet"
+  },
+  {
+   "at": 164,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 164,
+   "do": "assert",
+   "key": "AssetGallery.cast_animation",
+   "equals": "Walk"
+  },
+  {
+   "at": 164,
+   "do": "assert",
+   "key": "AssetGallery.detailed.0",
+   "equals": "Voyante"
+  },
+  {
+   "at": 166,
+   "do": "quit"
+  }
+ ]
+}
