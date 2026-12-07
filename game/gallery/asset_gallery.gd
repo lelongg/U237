@@ -179,4 +179,15 @@ func dump_state() -> Dictionary:
 		"cast": _cast.map(func(m: HumanVisual) -> String: return m.model_title),
 		"cast_animation": cast_animation,
 		"rongeur_animation": rongeur_animation,
+		"detailed":
+		_cast.filter(_has_detail).map(func(m: HumanVisual) -> String: return m.model_title),
 	}
+
+
+func _has_detail(member: HumanVisual) -> bool:
+	for mesh: MeshInstance3D in member.model.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(i) as BaseMaterial3D
+			if material and material.detail_enabled and material.detail_mask:
+				return true
+	return false

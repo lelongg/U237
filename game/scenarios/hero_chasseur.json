@@ -178,6 +178,12 @@
    "equals": "Walk"
   },
   {
+   "at": 100,
+   "do": "assert",
+   "key": "AssetGallery.detailed.0",
+   "equals": "Chasseur"
+  },
+  {
    "at": 102,
    "do": "quit"
   }

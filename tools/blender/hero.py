@@ -9,7 +9,7 @@ import bmesh  # noqa: E402
 import numpy as np  # noqa: E402
 import survivors  # noqa: E402
 import ubc  # noqa: E402
-from mathutils import Vector, noise  # noqa: E402
+from mathutils import Quaternion, Vector, noise  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 OUT = Path(ARGS[0] if ARGS else "game/assets")
@@ -39,9 +39,57 @@ def _tex_node(tree, path, coords, scale, non_color=False):
     return node
 
 
-def fabric(name, tint, texture=None, tile=0.4, roughness=0.85, metallic=0.0, dirt=0.35, wear=0.0):
+def strands(name, tint):
+    mat = bpy.data.materials.new(name)
+    tree = mat.node_tree
+    bsdf = tree.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 0.9
+    coords = tree.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    wave = tree.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "X"
+    wave.inputs["Scale"].default_value = 60.0
+    wave.inputs["Distortion"].default_value = 6.0
+    wave.inputs["Detail"].default_value = 4.0
+    tree.links.new(coords, wave.inputs["Vector"])
+    ramp = tree.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["To Min"].default_value = 0.55
+    ramp.inputs["To Max"].default_value = 1.25
+    tree.links.new(wave.outputs["Fac"], ramp.inputs["Value"])
+    mul = tree.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs[0].default_value = 1.0
+    mul.inputs[6].default_value = (*linear(tint), 1.0)
+    tree.links.new(ramp.outputs["Result"], mul.inputs[7])
+    tree.links.new(mul.outputs[2], bsdf.inputs["Base Color"])
+    bump = tree.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.6
+    tree.links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    mat["metal"] = 0.0
+    return mat
+
+
+def ponytail(rig, mat, length=0.24):
+    h = rig.matrix_world @ rig.data.bones["DEF-head"].head_local
+    root = h + Vector((0, 0.085, 0.1))
+    rings = []
+    for i in range(9):
+        t = i / 8
+        r = 0.028 * (1.0 - 0.75 * t) + 0.012 * math.sin(math.pi * min(1.0, t * 2.0))
+        p = root + Vector((0, 0.04 * t, -length * t))
+        rings.append((p.x, p.y, p.z, r, r * 0.85))
+    tail = loft("Ponytail", rings, seg=10, cap_top=True)
+    tie = ring("HairTie", root.z - 0.02, 0.022, 0.02, 0.015, cy=root.y + 0.003, seg=10)
+    tie.location.x = root.x
+    return [(tail, mat), (tie, None)]
+
+
+def fabric(name, tint, texture=None, tile=0.4, roughness=0.85, metallic=0.0, dirt=0.35, wear=0.0, cloth=0.0):
     mat = bpy.data.materials.new(name)
     mat["metal"] = metallic
+    mat["cloth"] = cloth
     tree = mat.node_tree
     bsdf = tree.nodes["Principled BSDF"]
     bsdf.inputs["Roughness"].default_value = roughness
@@ -352,7 +400,7 @@ def rod(name, p0, p1, r0, r1=None, verts=10):
     return obj
 
 
-def ubc_material(name, color_file, normal_file=None, roughness=0.6, tint=(1.0, 1.0, 1.0), clip=False, cull=True):
+def ubc_material(name, color_file, normal_file=None, roughness=0.6, tint=(1.0, 1.0, 1.0), clip=False, cull=True, rough_file=None):
     mat = bpy.data.materials.new(name)
     mat.use_backface_culling = cull
     tree = mat.node_tree
@@ -372,6 +420,11 @@ def ubc_material(name, color_file, normal_file=None, roughness=0.6, tint=(1.0, 1
         cut.operation = "ROUND"
         tree.links.new(tex.outputs["Alpha"], cut.inputs[0])
         tree.links.new(cut.outputs[0], bsdf.inputs["Alpha"])
+    if rough_file:
+        rough = tree.nodes.new("ShaderNodeTexImage")
+        rough.image = bpy.data.images.load(str(ubc.ROOT / rough_file), check_existing=True)
+        rough.image.colorspace_settings.name = "Non-Color"
+        tree.links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
     if normal_file:
         nor = tree.nodes.new("ShaderNodeTexImage")
         nor.image = bpy.data.images.load(str(ubc.ROOT / normal_file), check_existing=True)
@@ -386,7 +439,7 @@ def base(rig, sex, hair, brows, beard=None, slim=None, skin=(0.85, 0.68, 0.56), 
     extras = [h for h in (hair, brows, beard) if h]
     meshes = ubc.load(rig, sex, extras)
     parts = {"body": None, "eyes": None, "hair": []}
-    body_mat = ubc_material("Skin", f"T_Superhero_{sex}_{'Light_BaseColor' if sex == 'Female' else 'Ligh'}.png", f"T_Superhero_{sex}_Normal.png", 0.55, tint=skin)
+    body_mat = ubc_material("Skin", f"T_Superhero_{sex}_{'Light_BaseColor' if sex == 'Female' else 'Ligh'}.png", f"T_Superhero_{sex}_Normal.png", 0.55, tint=skin, rough_file=f"T_Superhero_{sex}_Roughness.png")
     eye_mat = ubc_material("Eyes", "T_Eye_Brown.png", "T_Eye_Normal.png", 0.2)
     hair_mats = {}
     for o in meshes:
@@ -404,7 +457,7 @@ def base(rig, sex, hair, brows, beard=None, slim=None, skin=(0.85, 0.68, 0.56), 
         else:
             tex = "T_Hair_2_BaseColor.png" if "Female" in o.name or "Buns" in o.name or "Long" in o.name else "T_Hair_1_BaseColor.png"
             if tex not in hair_mats:
-                hair_mats[tex] = ubc_material("Hair" + tex[7], tex, tex.replace("BaseColor", "Normal"), 0.5, tint=hair_rgb, clip=True, cull=False)
+                hair_mats[tex] = ubc_material("Hair" + tex[7], tex, tex.replace("BaseColor", "Normal"), 0.92, tint=hair_rgb, clip=True, cull=False)
             o.data.materials.clear()
             o.data.materials.append(hair_mats[tex])
             parts["hair"].append(o)
@@ -520,11 +573,11 @@ def bake_outfit(key, lows, extra_ao=()):
     bpy.ops.uv.pack_islands(margin=0.003, rotate=True)
     bpy.ops.object.mode_set(mode="OBJECT")
     images = {}
-    for kind in ("color", "normal", "ao", "rough", "metal"):
+    for kind in ("color", "normal", "ao", "rough", "metal", "mask"):
         img = bpy.data.images.new(f"{key}_{kind}", ATLAS, ATLAS, alpha=False, float_buffer=kind == "normal")
         if kind != "color":
             img.colorspace_settings.name = "Non-Color"
-        fill = {"color": 0.2, "normal": 0.5, "ao": 1.0, "rough": 0.8, "metal": 0.0}[kind]
+        fill = {"color": 0.2, "normal": 0.5, "ao": 1.0, "rough": 0.8, "metal": 0.0, "mask": 0.0}[kind]
         px = np.full((ATLAS * ATLAS, 4), fill, dtype=np.float32)
         px[:, 3] = 1.0
         if kind == "normal":
@@ -557,6 +610,10 @@ def bake_outfit(key, lows, extra_ao=()):
             bsdf.inputs["Emission Strength"].default_value = 1.0
         _bake("EMIT", piece, [high], images["metal"], 1, margin=2)
         for m in mats:
+            v = float(m.get("cloth", 0.0))
+            m.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (v, v, v, 1.0)
+        _bake("EMIT", piece, [high], images["mask"], 1, margin=2)
+        for m in mats:
             m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.0
         bpy.data.objects.remove(piece)
         high.hide_render = True
@@ -579,9 +636,13 @@ def bake_outfit(key, lows, extra_ao=()):
     out_nor = bpy.data.images.new(f"{key}_outfit_normal", ATLAS, ATLAS, alpha=False)
     out_nor.colorspace_settings.name = "Non-Color"
     out_nor.pixels.foreach_set(_pixels(images["normal"]).ravel())
+    out_mask = bpy.data.images.new(f"{key}_outfit_mask", ATLAS, ATLAS, alpha=False)
+    out_mask.colorspace_settings.name = "Non-Color"
+    out_mask.pixels.foreach_set(_pixels(images["mask"]).ravel())
+    out_mask.scale(ATLAS // 4, ATLAS // 4)
     tex_dir = OUT / "textures"
     tex_dir.mkdir(parents=True, exist_ok=True)
-    for img in (out_color, out_orm, out_nor):
+    for img in (out_color, out_orm, out_nor, out_mask):
         img.filepath_raw = str(tex_dir / f"{img.name}.png")
         img.file_format = "PNG"
         img.save()
@@ -604,18 +665,48 @@ def bake_outfit(key, lows, extra_ao=()):
     tree.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
     for h in highs:
         bpy.data.objects.remove(h)
-    for kind in ("color", "normal", "ao", "rough", "metal"):
+    for kind in images:
         bpy.data.images.remove(images[kind])
+    detail_uv(low)
     return low
+
+
+def detail_uv(obj, tile=0.12):
+    me = obj.data
+    uv = me.uv_layers.new(name="UVDetail")
+    for poly in me.polygons:
+        n = poly.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            u, v = [(co.y, co.z), (co.x, co.z), (co.x, co.y)][ax]
+            uv.data[li].uv = (u / tile, v / tile)
+    me.uv_layers.active = me.uv_layers["UVMap"]
+
+
+def skirt_weights(low, ids, top=1.0):
+    groups = {n: low.vertex_groups[n] for n in ("DEF-hips", "DEF-thigh.L", "DEF-thigh.R")}
+    for g in low.vertex_groups:
+        g.remove(ids)
+    for i in ids:
+        co = low.data.vertices[i].co
+        t = max(0.0, min(1.0, (top - co.z) / 0.55))
+        side = max(-1.0, min(1.0, co.x / 0.14))
+        thigh = 0.55 * t * (0.35 + 0.65 * abs(side))
+        groups["DEF-hips"].add([i], 1.0 - thigh, "REPLACE")
+        groups["DEF-thigh.L" if side > 0 else "DEF-thigh.R"].add([i], thigh, "REPLACE")
 
 
 def skin_outfit(low, lows, body, rig):
     pinned = {}
+    skirts = []
     offset = 0
     for o in lows:
         n = len(o.data.vertices)
         if o.get("bone"):
             pinned.setdefault(o["bone"], []).extend(range(offset, offset + n))
+        if o.get("skirt"):
+            skirts.extend(range(offset, offset + n))
         offset += n
     for o in lows:
         bpy.data.objects.remove(o)
@@ -635,6 +726,8 @@ def skin_outfit(low, lows, body, rig):
         for g in low.vertex_groups:
             g.remove(ids)
         low.vertex_groups[bone].add(ids, 1.0, "REPLACE")
+    if skirts:
+        skirt_weights(low, skirts)
 
 
 def assemble(name, rig, objs, scale=1.0):
@@ -646,9 +739,12 @@ def assemble(name, rig, objs, scale=1.0):
     for o in objs:
         keep = o.data.uv_layers.active
         for uv in list(o.data.uv_layers):
-            if uv.name != keep.name:
+            if uv.name not in (keep.name, "UVDetail"):
                 o.data.uv_layers.remove(uv)
-        o.data.uv_layers[0].name = "UVMap"
+        keep.name = "UVMap"
+        if "UVDetail" not in o.data.uv_layers:
+            o.data.uv_layers.new(name="UVDetail")
+        o.data.uv_layers.active = o.data.uv_layers["UVMap"]
         for attr in list(o.data.color_attributes):
             o.data.color_attributes.remove(attr)
         o.data.calc_loop_triangles()
@@ -710,6 +806,116 @@ def armbands(body):
     return obj
 
 
+ARM_BONES = ("shoulder", "upper_arm", "forearm", "hand", "f_", "thumb")
+HOLD_ACTIONS = ("Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop")
+
+
+def _channels(action):
+    return action.layers[0].strips[0].channelbag(action.slots[0])
+
+
+def _bone_of(path):
+    return path.split('"')[1] if path.startswith("pose.bones") else None
+
+
+def _is_arm(bone):
+    return bone and any(k in bone for k in ARM_BONES)
+
+
+def _pose_quats(action, frame):
+    out = {}
+    for fc in _channels(action).fcurves:
+        bone = _bone_of(fc.data_path)
+        if _is_arm(bone) and fc.data_path.endswith("rotation_quaternion"):
+            out.setdefault(bone, [1.0, 0.0, 0.0, 0.0])[fc.array_index] = fc.evaluate(frame)
+    return {b: Quaternion(q).normalized() for b, q in out.items()}
+
+
+def hold_pose(t=0.3):
+    low = bpy.data.actions["Pistol_Aim_Down"]
+    high = bpy.data.actions["Pistol_Idle_Loop"]
+    a = _pose_quats(low, low.frame_range[1])
+    b = _pose_quats(high, high.frame_range[0])
+    return {bone: a[bone].slerp(b.get(bone, a[bone]), t) for bone in a}
+
+
+def apply_hold(quats):
+    for name in HOLD_ACTIONS:
+        action = bpy.data.actions[name]
+        fcurves = _channels(action).fcurves
+        start = action.frame_range[0]
+        for fc in list(fcurves):
+            bone = _bone_of(fc.data_path)
+            if _is_arm(bone) and fc.data_path.endswith("rotation_quaternion"):
+                index = fc.array_index
+                path = fc.data_path
+                fcurves.remove(fc)
+                new = fcurves.new(path, index=index, group_name=bone)
+                new.keyframe_points.insert(start, quats[bone][index])
+
+
+def posed_matrices(rig, quats):
+    for pb in rig.pose.bones:
+        pb.rotation_quaternion = quats.get(pb.name, Quaternion())
+    bpy.context.view_layer.update()
+    out = {pb.name: (rig.matrix_world @ pb.matrix, rig.matrix_world @ rig.data.bones[pb.name].matrix_local) for pb in rig.pose.bones}
+    for pb in rig.pose.bones:
+        pb.rotation_quaternion = Quaternion()
+    bpy.context.view_layer.update()
+    return out
+
+
+def crossbow(parts_mat, grip, fore):
+    wood_m, iron_m, string_m = parts_mat
+    axis = (fore - grip).normalized()
+    side = axis.cross(Vector((0, 0, 1))).normalized()
+    up = side.cross(axis).normalized()
+    objs = []
+
+    def at(u, v=0.0, w=0.0):
+        return grip + axis * u + side * v + up * w
+
+    profile = [(-0.28, 0.022, 0.05, -0.03), (-0.12, 0.02, 0.035, -0.01), (-0.02, 0.017, 0.03, 0.0), (0.1, 0.018, 0.024, 0.01), (0.42, 0.016, 0.02, 0.015), (0.5, 0.02, 0.026, 0.012)]
+    verts, faces = [], []
+    seg = 8
+    for u, half_w, half_h, dz in profile:
+        for j in range(seg):
+            a = math.tau * j / seg
+            cx, cz = math.cos(a), math.sin(a)
+            sx = math.copysign(abs(cx) ** 0.6, cx) * half_w
+            sz = math.copysign(abs(cz) ** 0.6, cz) * half_h
+            verts.append(at(u, sx, sz + dz))
+    for i in range(len(profile) - 1):
+        for j in range(seg):
+            j2 = (j + 1) % seg
+            faces.append((i * seg + j, i * seg + j2, (i + 1) * seg + j2, (i + 1) * seg + j))
+    faces.append(tuple(range(seg)))
+    n = len(profile) - 1
+    faces.append(tuple(reversed(range(n * seg, n * seg + seg))))
+    mesh = bpy.data.meshes.new("Stock")
+    mesh.from_pydata([tuple(v) for v in verts], [], faces)
+    stock = link(bpy.data.objects.new("Stock", mesh))
+    objs.append((stock, wood_m, 1))
+    prod_c = at(0.46, 0, 0.03)
+    for sgn in (-1, 1):
+        pts = [prod_c + side * sgn * d * 0.33 - axis * (0.05 * d * d) for d in (0.0, 0.35, 0.7, 1.0)]
+        for k in range(3):
+            objs.append((rod("Prod", pts[k], pts[k + 1], 0.014 - 0.003 * k, 0.011 - 0.003 * k, verts=8), iron_m, 0))
+    tips = [prod_c + side * sgn * 0.33 - axis * 0.05 for sgn in (-1, 1)]
+    nut = at(0.06, 0, 0.03)
+    objs.append((rod("String", tips[0], nut, 0.0022, verts=4), string_m, 0))
+    objs.append((rod("String", tips[1], nut, 0.0022, verts=4), string_m, 0))
+    stirrup = [at(0.5, 0, 0.03) + axis * 0.02, at(0.58, 0.04, 0.03), at(0.62, 0, 0.03), at(0.58, -0.04, 0.03), at(0.5, 0, 0.03) + axis * 0.02]
+    for k in range(4):
+        objs.append((rod("Stirrup", stirrup[k], stirrup[k + 1], 0.005, verts=6), iron_m, 0))
+    objs.append((rod("Trigger", at(-0.02, 0, -0.02), at(-0.16, 0, -0.05), 0.006, 0.004, verts=6), iron_m, 0))
+    objs.append((rod("Bolt", nut, at(0.5, 0, 0.042), 0.005, verts=6), wood_m, 0))
+    objs.append((rod("BoltTip", at(0.5, 0, 0.042), at(0.55, 0, 0.042), 0.008, 0.001, verts=6), iron_m, 0))
+    for o, _, _ in objs:
+        smooth(o)
+    return objs
+
+
 def chasseur():
     rig, man = survivors.load_library()
     bpy.data.objects.remove(man)
@@ -732,13 +938,13 @@ def chasseur():
     b = base(rig, "Male", "Hair_SimpleParted", "Eyebrows_Regular", slim=slim, skin=(1.0, 0.9, 0.84), hair_rgb=(0.09, 0.07, 0.06))
     body = b["body"]
     pointed_ears(body, rig, 0.05)
-    coat_m = fabric("Coat", (0.27, 0.22, 0.18), "caban", tile=0.35, dirt=0.45)
-    ochre_m = fabric("Ochre", (0.62, 0.43, 0.2), "rough_linen", tile=0.25, dirt=0.5)
-    leather_m = fabric("Leather", (0.55, 0.3, 0.14), "brown_leather", tile=0.3, roughness=0.6, dirt=0.3, wear=0.25)
-    dark_leather = fabric("LeatherDark", (0.2, 0.14, 0.1), "brown_leather", tile=0.3, roughness=0.55, wear=0.2)
-    scarf_m = fabric("Scarf", (0.48, 0.14, 0.1), "rough_linen", tile=0.25, dirt=0.3)
-    linen_m = fabric("Linen", (0.5, 0.44, 0.34), "rough_linen", tile=0.25, dirt=0.4)
-    trouser_m = fabric("Trousers", (0.26, 0.23, 0.2), "caban", tile=0.3, dirt=0.5)
+    coat_m = fabric("Coat", (0.27, 0.22, 0.18), "caban", tile=0.35, dirt=0.45, cloth=1.0)
+    ochre_m = fabric("Ochre", (0.62, 0.43, 0.2), "rough_linen", tile=0.25, dirt=0.5, cloth=1.0)
+    leather_m = fabric("Leather", (0.55, 0.3, 0.14), "brown_leather", tile=0.3, roughness=0.6, dirt=0.3, wear=0.25, cloth=0.5)
+    dark_leather = fabric("LeatherDark", (0.2, 0.14, 0.1), "brown_leather", tile=0.3, roughness=0.55, wear=0.2, cloth=0.5)
+    scarf_m = fabric("Scarf", (0.48, 0.14, 0.1), "rough_linen", tile=0.25, dirt=0.3, cloth=1.0)
+    linen_m = fabric("Linen", (0.5, 0.44, 0.34), "rough_linen", tile=0.25, dirt=0.4, cloth=1.0)
+    trouser_m = fabric("Trousers", (0.26, 0.23, 0.2), "caban", tile=0.3, dirt=0.5, cloth=1.0)
     wood_m = fabric("Wood", (0.38, 0.24, 0.13), "brown_leather", tile=0.6, roughness=0.6, wear=0.3)
     iron_m = fabric("Iron", (0.32, 0.31, 0.3), None, roughness=0.4, metallic=0.9, dirt=0.2, wear=0.5)
     lows = []
@@ -756,8 +962,10 @@ def chasseur():
     lows.append(make_part(coat, lambda o: folds(o, 0.014, 9, 0.4, seed=1.0), coat_m, decimate=0.3))
     under = draped_skirt("UnderSkirt", [(0, 0.01, 0.97, 0.175, 0.135), (0, 0.018, 0.85, 0.21, 0.165), (0, 0.025, 0.6, 0.25, 0.19), (0, 0.025, 0.3, 0.265, 0.2)], 0.45, [body], seed=7.0)
     lows.append(make_part(under, lambda o: folds(o, 0.01, 8, 0.3, seed=7.0), ochre_m, decimate=0.18, subdiv=0))
+    lows[-1]["skirt"] = True
     skirt = draped_skirt("CoatSkirt", [(0, 0.012, 1.0, 0.19, 0.15), (0, 0.02, 0.85, 0.245, 0.195), (0, 0.03, 0.62, 0.3, 0.23), (0, 0.03, 0.42, 0.32, 0.25)], 0.66, [body], seed=2.0)
     lows.append(make_part(skirt, lambda o: folds(o, 0.012, 8, 0.3, seed=4.0), coat_m, decimate=0.18, subdiv=0))
+    lows[-1]["skirt"] = True
     jerkin = shell(body, "Jerkin", lambda c: 0.95 < c.z < 1.46 and abs(c.x) < 0.2, lambda co: 0.045, cuts=(((0, 0, 0.98), (0, 0, 1)),), smooth_iter=30)
     solidify(jerkin, 0.006)
     lows.append(make_part(jerkin, lambda o: folds(o, 0.005, 14, 0.6, seed=8.0), leather_m, decimate=0.2))
@@ -770,7 +978,7 @@ def chasseur():
         v.co.z += 0.012 * math.sin(a * 3.0 + v.co.z * 40.0)
     ragged_hem(cowl, 1.46, depth=0.05, amount=0.45, seed=6.0, freq=12.0)
     solidify(cowl, 0.012)
-    lows.append(make_part(cowl, lambda o: folds(o, 0.012, 14, 1.8, seed=6.0), scarf_m, decimate=0.5, subdiv=1))
+    lows.append(make_part(cowl, lambda o: folds(o, 0.012, 14, 1.8, seed=6.0), scarf_m, decimate=0.35, subdiv=1))
     hood = loft("Hood", [(0, 0.1, 1.56, 0.11, 0.05), (0, 0.13, 1.5, 0.15, 0.06), (0, 0.14, 1.42, 0.13, 0.05), (0, 0.12, 1.36, 0.07, 0.03)], seg=20)
     solidify(hood, 0.01)
     lows.append(make_part(hood, lambda o: folds(o, 0.01, 12, 0.8, seed=12.0), scarf_m, decimate=0.6, subdiv=2))
@@ -797,31 +1005,30 @@ def chasseur():
         p = Vector((0.1 + 0.02 * math.cos(a), 0.2 + 0.02 * math.sin(a), 1.5))
         lows.append(make_part(rod("Bolt", p - Vector((0, 0, 0.1)), p + Vector((0.004 * i, 0, 0.12)), 0.004, verts=5), None, wood_m, subdiv=0, bone="DEF-spine.003"))
         lows.append(make_part(box("Fletch", p + Vector((0.004 * i, 0, 0.1)), (0.002, 0.02, 0.04), bevel=0), None, scarf_m, subdiv=0, bone="DEF-spine.003"))
-    posed, back = survivors.pose_delta(rig, "DEF-hand.R")
-    hand = posed.translation
-    fwd = Vector((0, -1, -0.35)).normalized()
-    base_p = hand + Vector((0, 0, -0.04))
-    bow = [rod("Stock", base_p - fwd * 0.14, base_p + fwd * 0.5, 0.022, 0.018, verts=8)]
-    bow_c = base_p + fwd * 0.47
-    for s in (-1, 1):
-        bow.append(rod("Limb", bow_c, bow_c + Vector((s * 0.3, 0.07, 0.02)), 0.012, 0.006, verts=6))
-    bow.append(rod("String", bow_c + Vector((-0.3, 0.07, 0.02)), bow_c + Vector((0.3, 0.07, 0.02)), 0.0025, verts=4))
-    bow.append(rod("Rail", base_p + fwd * 0.05, base_p + fwd * 0.45, 0.008, verts=6))
-    for p, m in zip(bow, [wood_m, iron_m, iron_m, linen_m, iron_m]):
+    hair_m = strands("Ponytail", (0.09, 0.07, 0.06))
+    for part, m in ponytail(rig, hair_m):
+        lows.append(make_part(part, None, m or dark_leather, subdiv=1, bone="DEF-head"))
+    quats = hold_pose()
+    apply_hold(quats)
+    mats = posed_matrices(rig, quats)
+    hand_r, rest_r = mats["DEF-hand.R"]
+    grip = hand_r @ Vector((0, 0.05, 0.0))
+    fore = grip + Vector((0.1, -1.0, -0.12)).normalized()
+    back = rest_r @ hand_r.inverted()
+    for p, m, sub in crossbow((wood_m, iron_m, linen_m), grip, fore):
         p.matrix_world = back @ p.matrix_world
         bpy.ops.object.select_all(action="DESELECT")
         p.select_set(True)
         bpy.context.view_layer.objects.active = p
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-        lows.append(make_part(p, None, m, subdiv=0, bone="DEF-hand.R"))
+        lows.append(make_part(p, None, m, subdiv=sub, bone="DEF-hand.R"))
     bands = armbands(body)
     ref = copy_obj(body, "BodyRef")
     hide_body(body, lambda c: c.z > 1.5 or abs(c.x) > 0.62)
     outfit = bake_outfit("chasseur", lows, extra_ao=[body] + b["hair"])
-    decimate(body, 0.5)
+    decimate(body, 0.42)
     for h in b["hair"]:
-        if h.name.startswith("Eyebrows"):
-            decimate(h, 0.5)
+        decimate(h, 0.5 if h.name.startswith("Eyebrows") else 0.65)
     skin_outfit(outfit, lows, ref, rig)
     skin_outfit(bands, [], ref, rig)
     objs = [body, b["eyes"]] + b["hair"] + [outfit, bands]

@@ -66,6 +66,14 @@
   normales, ORM (rugosité, métal). Le corps et les cheveux gardent les textures Quaternius, partagées et réduites à 1024², teintées par
   facteur de couleur glTF. Lancement : `python3 tools/blender/hero.py -- game/assets chasseur` (~2 min par personnage, hors `make_assets.py`).
   Les textures personnage s'importent compressées en VRAM avec mipmaps (`compress/mode=2`, `normal_map=1` pour les normales).
+  Grain du tissu : une normale de détail qui se répète (`textures/detail_cloth_nor.jpg`, UV2 en projection boîte de 12 cm),
+  posée à l'import par `character/outfit_import.gd` (script d'import du `.gltf`) et masquée par `<clé>_outfit_mask.png`
+  (1 tissu, 0,5 cuir, 0 métal et bois, cuit avec la tenue).
+  Arme tenue : les bras de `Idle`/`Walk`/`Jog_Fwd`/`Sprint`/`Crouch` prennent une pose fixe à deux mains, mélange de
+  `Pistol_Aim_Down` et `Pistol_Idle` de la UAL (`hold_pose`), et l'arme est épinglée à la main droite. Aucune arbalète CC0
+  de qualité trouvée (OpenGameArt, Poly Haven, Quaternius) : elle est modelée d'après une arbalète de chasse du XVe siècle.
+  Les jupes ont des poids dédiés (`skirt_weights` : hanches + cuisse du côté, plus fort vers l'ourlet) pour suivre les
+  jambes sans se déchirer.
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, jour et nuit, marche ; `AssetGallery.show_member`).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Un asset importé de l'extérieur (pack CC0, etc.) va dans `game/assets/third_party/<source>/`
