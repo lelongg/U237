@@ -8,7 +8,6 @@ const STATIONS := {
 	"seer": ["Lire les cendres", Vector3(-8.5, 0, -10), 1],
 	"hunter": ["Graisser l'arbalète", Vector3(17, 0, -17), 1],
 	"little_girl": ["Écouter aux portes", Vector3(-17, 0, 17), 1],
-	"mage": ["Veiller les morts", Vector3(-23, 0, -23), 1],
 	"apothecary": ["Distiller la Lueur", Vector3(17, 0, 17), 1],
 	"bellringer": ["Huiler la cloche", Vector3(0, 0, -3.5), 1],
 	"guard": ["Faire la ronde", Vector3(23, 0, 10), 1],

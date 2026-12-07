@@ -52,7 +52,13 @@ var role_title := "":
 		if is_node_ready():
 			_update_label()
 			human_visual.show_role(role_title)
+var lantern := false:
+	set(value):
+		lantern = value
+		if is_node_ready():
+			_show_lantern()
 
+var _lantern_light: OmniLight3D
 var _pose_tick := -1
 var _pose_position := Vector3.ZERO
 var _pose_facing := 0.0
@@ -73,6 +79,7 @@ func _ready() -> void:
 	if not alive:
 		_show_corpse()
 	_apply_color()
+	_show_lantern()
 	if Network.is_online():
 		_setup_netcode()
 	set_physics_process(multiplayer.is_server() and not (Network.is_online() and input))
@@ -234,6 +241,20 @@ func _show_corpse() -> void:
 	set_color(CORPSE_COLOR)
 	human_visual.play_death()
 	collision_layer = 0
+
+
+func _show_lantern() -> void:
+	if lantern and _lantern_light == null:
+		var settings: GuardSettings = Guard.SETTINGS
+		_lantern_light = OmniLight3D.new()
+		_lantern_light.name = "Lantern"
+		_lantern_light.light_color = settings.light_color
+		_lantern_light.light_energy = settings.light_energy
+		_lantern_light.omni_range = settings.halo_radius
+		_lantern_light.position = Vector3(0, settings.light_height, 0)
+		add_child(_lantern_light)
+	if _lantern_light:
+		_lantern_light.visible = lantern
 
 
 func _apply_color() -> void:

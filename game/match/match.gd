@@ -21,10 +21,15 @@ const ROLES := {
 		"intro": "Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
 	},
 	"little_girl": {"title": "Petite Fille"},
-	"mage": {"title": "Mage"},
 	"apothecary": {"title": "Apothicaire"},
 	"bellringer": {"title": "Sonneur"},
-	"guard": {"title": "Garde"},
+	"guard":
+	{
+		"title": "Garde",
+		"script": preload("res://roles/guard.gd"),
+		"intro":
+		"La nuit, votre lanterne protège du Rongeur ceux qui restent dans son halo, mais pas vous.",
+	},
 	"miner": {"title": "Mineur"},
 }
 const GUARANTEED_ROLES := ["seer", "hunter"]
@@ -331,6 +336,7 @@ func _assign_carrier(character: Character) -> void:
 	roster.set_team(character.name, Roster.Team.MUE)
 	carrier.witnessed.connect(_on_carrier_witnessed)
 	carrier.killed.connect(_on_carrier_killed)
+	carrier.repelled.connect(_on_carrier_repelled)
 
 
 func _deal_roles(all: Array[Character]) -> void:
@@ -427,6 +433,10 @@ func _on_carrier_witnessed(witness: Character) -> void:
 func _on_carrier_killed(victim: Character) -> void:
 	tell(carrier.character, "Vous avez tué %s." % victim.display_name)
 	tell(victim, "Le Rongeur vous a tué.")
+
+
+func _on_carrier_repelled(target: Character) -> void:
+	tell(carrier.character, "La lanterne du Garde protège %s." % target.display_name)
 
 
 func _on_role_revealed(text: String, holder: Character) -> void:
