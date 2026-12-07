@@ -30,7 +30,7 @@ WALL_HEIGHT = 8.0
 TERRAIN_BUDGET = 14000
 FAR_BANK_X = 47.0
 CHUNK = 20.0
-TUNNELS_BUDGET = 9600
+TUNNELS_BUDGET = 12000
 MINE_BUDGET = 9000
 GARDEN_WALL_MODULE = 2.0
 GARDEN_WALL_PATTERN = [0, 0, 3, 0, 2, 0, 0, 1, 0, 4, 4, 0, 3]
@@ -950,7 +950,7 @@ def mine():
         tip.normalize()
         segment(p, p + tip * rnd.uniform(0.3, 0.7), rnd.uniform(0.08, 0.16), "lueur", r1=0.0, verts=5)
     for i in range(6):
-        rock(g2b(cx + rnd.uniform(-2.5, 2.5), cz + rnd.uniform(-2.2, -0.5), 0.2), rnd.uniform(0.4, 0.8), "ore", subdiv=1, squash=0.6)
+        rock(g2b(cx + rnd.uniform(-2.5, -1.5), cz + rnd.uniform(-2.2, -0.5), 0.2), rnd.uniform(0.4, 0.8), "ore", subdiv=1, squash=0.6)
     for k in range(4):
         z = cz + d / 2 - 1.0 - k * 1.2
         _godot_box(b, [cx - w / 2 + 0.5, 0.35, z, 0.7, 0.7, 0.9, 0.0, 0.0], "wood_dark", jitter=0.01)

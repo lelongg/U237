@@ -10,8 +10,6 @@ const FAR_CHUNK_DISTANCE := 26.0
 const DETAIL_GROUP := &"detail"
 const SCENERY_GROUP := &"scenery"
 const INDOOR_GROUP := &"indoor"
-const HATCH_GRATE_MARGIN := 0.1
-const MINE_GATE_WIDTH := 3.4
 const CHARACTER_LAYER := 2
 const GROUND_EXTENT := Rect2(-46, -40, 78, 84)
 const BOUNDARY_HEIGHT := 6.0
@@ -95,7 +93,6 @@ func _ready() -> void:
 		_shaft_lantern(Vector3(p[0], p[1], p[2]))
 	_build_underground(mine)
 	_build_ladders(tunnels["ladders"])
-	_build_night_gates(tunnels["ladders"], layout.get("mine_portal", []))
 	for scene: PackedScene in [
 		GROUND_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE, TUNNELS_SCENE, MINE_SCENE
 	]:
@@ -105,6 +102,7 @@ func _ready() -> void:
 		_no_shadow(get_child(-1), "*")
 	_no_shadow(self, "env_cliff_far")
 	_no_shadow(self, "env_river")
+	_no_shadow(self, "env_tunnels")
 	_build_belfry()
 	_visual(BELFRY_SCENE, Vector3.ZERO)
 	_build_cliff(layout["cliff"], mine["cut"])
@@ -267,8 +265,6 @@ func _build_belfry() -> void:
 		clip.add_to_group(BelfryStairwell.CLIP_GROUP)
 	var room: Array = data["indoor"]
 	_indoor_area(Vector3.ZERO, 0.0, Vector3(0, room[1], 0), Vector3(room[3], room[4], room[5]))
-	var gate: Array = data["gate"]
-	add_night_gate("BelfryGate", Vector3(gate[0], 0, gate[1]), 0.0, gate[2], "bellringer")
 
 
 func _build_underground(data: Dictionary) -> void:
@@ -302,35 +298,6 @@ func _build_ladders(ladders: Dictionary) -> void:
 		ladder.position = Vector3(data["edge"][0], 0, data["edge"][1])
 		ladder.rotation.y = atan2(data["dir"][0], data["dir"][1])
 		add_child(ladder, true)
-
-
-func _build_night_gates(ladders: Dictionary, mine_portal: Array) -> void:
-	for id: String in ladders:
-		var data: Dictionary = ladders[id]
-		var dir := Vector3(data["dir"][0], 0, data["dir"][1])
-		var hinge := Vector3(data["edge"][0], 0, data["edge"][1]) + dir * float(data["depth"])
-		var gate := add_night_gate(
-			"TunnelGate_" + id,
-			hinge,
-			atan2(-dir.x, -dir.z),
-			float(data["width"]) + HATCH_GRATE_MARGIN
-		)
-		gate.lie_flat(data["depth"] + HATCH_GRATE_MARGIN)
-	if not mine_portal.is_empty():
-		add_night_gate("MineGate", Vector3(mine_portal[0], 0, mine_portal[1]), PI, MINE_GATE_WIDTH)
-
-
-func add_night_gate(
-	gate_name: String, pos: Vector3, facing: float, width: float, role_id := "miner"
-) -> NightGate:
-	var gate := NightGate.new()
-	gate.name = gate_name
-	gate.allowed_role = role_id
-	gate.size.x = width
-	gate.position = pos
-	gate.rotation.y = facing
-	add_child(gate, true)
-	return gate
 
 
 func _layout_box(node_name: String, box: Array, layer := 1) -> void:

@@ -98,18 +98,19 @@ func _process(delta: float) -> void:
 		council_chat.local_id = game_match.player.name
 	elif not spectator_camera.current:
 		spectator_camera.make_current()
-	voice_mixer.mix(
-		game_match.player,
-		get_viewport().get_camera_3d(),
-		game_match.all_characters(),
-		cycle.phase == DayNightCycle.Phase.COUNCIL
-	)
 	hud.show_voice(Voice.is_available(), Voice.mic_state, Voice.muted)
 	thermal_vision.update(game_match.player, game_match.all_characters())
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
+	voice_mixer.mix(
+		game_match.player,
+		get_viewport().get_camera_3d(),
+		game_match.all_characters(),
+		cycle.phase == DayNightCycle.Phase.COUNCIL,
+		state.get("upgrades", {}).get("ids", []).has("seer_hear_dead")
+	)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
@@ -193,7 +194,6 @@ func _receive_hud(state: Dictionary) -> void:
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
 	soundscape.show_phase(phase)
-	get_tree().call_group(NightGate.GROUP, "set_night", phase == DayNightCycle.Phase.NIGHT)
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)
