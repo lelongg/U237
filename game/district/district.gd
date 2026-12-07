@@ -39,6 +39,11 @@ const RUINS_SCENE := preload("res://assets/env_ruins.gltf")
 const TUNNELS_SCENE := preload("res://assets/env_tunnels.gltf")
 const MINE_SCENE := preload("res://assets/env_mine.gltf")
 const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
+const TERRAIN_SCENE := preload("res://assets/env_terrain.gltf")
+const MATERIAL_OVERRIDES := {
+	"cliff": preload("res://district/cliff_rock.tres"),
+	"canal": preload("res://district/canal_water.tres"),
+}
 const WALL_SCENES := [
 	preload("res://assets/env_wall_0.gltf"),
 	preload("res://assets/env_wall_1.gltf"),
@@ -85,15 +90,14 @@ func _ready() -> void:
 	_build_underground(mine)
 	_build_night_gates(tunnels.get("stairs", {}), layout.get("mine_portal", []))
 	for scene: PackedScene in [
-		GROUND_SCENE,
-		SKYLINE_SCENE,
-		CLIFF_SCENE,
-		RIVER_SCENE,
-		RUINS_SCENE,
-		TUNNELS_SCENE,
-		MINE_SCENE
+		GROUND_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE, TUNNELS_SCENE, MINE_SCENE
 	]:
 		_visual(scene, Vector3.ZERO)
+	for scene: PackedScene in [TERRAIN_SCENE, SKYLINE_SCENE]:
+		_visual(scene, Vector3.ZERO)
+		_no_shadow(get_child(-1), "*")
+	_no_shadow(self, "env_cliff_far")
+	_no_shadow(self, "env_river")
 	_build_belfry()
 	_visual(BELFRY_SCENE, Vector3.ZERO)
 	_build_cliff(layout["cliff"], mine["cut"])
@@ -485,4 +489,23 @@ func _visual(scene: PackedScene, pos: Vector3, facing := 0.0, scale_by := Vector
 	node.rotation.y = facing
 	node.scale = scale_by
 	node.add_to_group(SCENERY_GROUP)
+	_override_materials(node)
 	add_child(node, true)
+
+
+func _no_shadow(node: Node, pattern: String) -> void:
+	for geometry: GeometryInstance3D in node.find_children(
+		pattern, "GeometryInstance3D", true, false
+	):
+		geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		geometry.set_meta(GraphicsQuality.BACKDROP_META, true)
+
+
+func _override_materials(node: Node) -> void:
+	for geometry: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for i in geometry.mesh.get_surface_count():
+			var material := geometry.mesh.surface_get_material(i)
+			if material != null and MATERIAL_OVERRIDES.has(material.resource_name):
+				geometry.set_surface_override_material(
+					i, MATERIAL_OVERRIDES[material.resource_name]
+				)

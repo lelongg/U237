@@ -12,6 +12,8 @@ ASSETS = {
     "ceramic_roof_01": "1k",
     "cobblestone_floor_001": "1k",
     "brown_mud_02": "1k",
+    "marble_cliff_05": "1k",
+    "aerial_grass_rock": "1k",
 }
 
 

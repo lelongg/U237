@@ -11,21 +11,23 @@ import bmesh  # noqa: E402
 import shapely  # noqa: E402
 import kit  # noqa: E402
 from buildings import PITCH, Builder, Facade, X, Y, Z, finish_building, out_dir  # noqa: E402
-from kit import export, join_all, lathe, rock, segment  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from kit import export, grime, join_all, lathe, rock, segment  # noqa: E402
+from mathutils import Vector, noise  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 from shapely.geometry import LineString, Point, Polygon  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
 LAYOUT = json.loads((Path(__file__).resolve().parents[2] / "game" / "district" / "village_layout.json").read_text())
-CLIFF_BUDGET = 9000
-RIVER_BUDGET = 6000
+CLIFF_BUDGET = 14000
+RIVER_BUDGET = 9000
 RUINS_BUDGET = 8000
-SKYLINE_BUDGET = 14000
+SKYLINE_BUDGET = 24000
 GROUND_BUDGET = 16000
 GARDEN_WALL_BUDGET = 600
 CLIFF_TOP = 13.0
-WATER_Y = -1.6
+WATER_Y = -1.0
+WALL_HEIGHT = 8.0
+TERRAIN_BUDGET = 14000
 FAR_BANK_X = 47.0
 CHUNK = 20.0
 TUNNELS_BUDGET = 9000
@@ -146,49 +148,6 @@ def well():
     finish_building("prop_well", "prop_well.gltf", 2600, height=0.6)
 
 
-def _cliff_points(step=2.5):
-    line = LineString(LAYOUT["cliff"])
-    n = int(line.length / step)
-    return [line.interpolate(i / n, normalized=True) for i in range(n + 1)]
-
-
-def cliff():
-    kit.reset(seed=400)
-    rnd = random.Random(400)
-    b = Builder(rnd)
-    pts = _cliff_points(1.6)
-    rows = [(0.0, -0.4), (0.4, 1.4), (0.7, 3.2), (1.3, 5.0), (1.6, 6.6), (2.4, 8.2), (2.9, 9.8), (3.8, 11.2), (5.2, 12.4), (7.0, CLIFF_TOP), (60.0, CLIFF_TOP + 1.0)]
-    portal = Vector(LAYOUT["mine_portal"])
-    verts = []
-    for p in pts:
-        for back, up in rows:
-            near_portal = math.hypot(p.x - portal.x, p.y - portal.y) < 4.5 and back < 3.0
-            jitter = 0.0 if back >= 60 else rnd.uniform(-0.6, 0.6)
-            back_j = back + (rnd.uniform(-0.7, 1.1) if 0 < back < 60 else 0.0) + (1.5 if near_portal else 0.0)
-            verts.append(g2b(p.x + jitter * 0.4, p.y - back_j, up + (rnd.uniform(-0.6, 0.6) if 0 < up < CLIFF_TOP else 0.0)))
-    m = len(rows)
-    faces = []
-    cut = LAYOUT["mine"]["cut"]
-    for i in range(len(pts) - 1):
-        for j in range(m - 1):
-            a = i * m + j
-            quad = (a, a + m, a + m + 1, a + 1)
-            cx = sum(verts[q].x for q in quad) / 4
-            cz = sum(verts[q].z for q in quad) / 4
-            if cut[0] - 0.6 < cx < cut[1] + 0.6 and cz < 4.2:
-                continue
-            faces.append(quad)
-    b.poly(verts, faces, "rock")
-    for p in pts[::2]:
-        if math.hypot(p.x - portal.x, p.y - portal.y) < 5.0:
-            continue
-        rock(g2b(p.x + rnd.uniform(-1, 1), p.y + rnd.uniform(-0.2, 0.6), 0.2), rnd.uniform(0.6, 1.3), "rock", subdiv=1, squash=0.7)
-    mine_portal(b, rnd, portal)
-    headframe(b, g2b(portal.x + 3.0, portal.y - 12.0, CLIFF_TOP))
-    b.build("env_cliff")
-    finish_building("env_cliff", "env_cliff.gltf", CLIFF_BUDGET, ground_dark=0.5, height=6.0)
-
-
 def mine_portal(b, rnd, portal):
     c = g2b(portal.x, portal.y)
     w, h, depth = 3.2, 3.2, 4.0
@@ -224,46 +183,6 @@ def headframe(b, base):
         a = math.tau * i / 8
         d = Vector((math.cos(a), 0, math.sin(a))) * 2.1
         segment(base + Vector((0, 0, head + 0.8)) - d, base + Vector((0, 0, head + 0.8)) + d, 0.06, "iron", verts=4)
-
-
-def river():
-    kit.reset(seed=500)
-    rnd = random.Random(500)
-    b = Builder(rnd)
-    rx, bz = LAYOUT["river_x"], LAYOUT["bridge_z"]
-    z0, z1 = -40.0, 44.0
-    b.box(g2b(rx + 0.4, (z0 + z1) / 2, (WATER_Y - 1.0) / 2), (0.8, z1 - z0, 1.0 - WATER_Y), "stone")
-    b.box(g2b(rx + 0.45, (z0 + z1) / 2, 0.08), (0.9, z1 - z0, 0.16), "stone", jitter=0.0)
-    z = z0 + 1.5
-    while z < z1 - 1:
-        if abs(z - bz) > 3.5:
-            b.box(g2b(rx + 0.55, z, 0.45), (0.5, 0.5, 0.7), "stone", jitter=0.02)
-        z += rnd.uniform(5.0, 8.0)
-    b.box(g2b((rx + FAR_BANK_X) / 2, (z0 + z1) / 2, WATER_Y), (FAR_BANK_X - rx, z1 - z0, 0.02), "water")
-    b.box(g2b(FAR_BANK_X + 0.4, (z0 + z1) / 2, (WATER_Y - 1.0) / 2 + 0.4), (0.8, z1 - z0, 1.0 - WATER_Y + 0.8), "stone")
-    b.box(g2b(FAR_BANK_X + 8, (z0 + z1) / 2, 0.75), (15, z1 - z0, 0.1), "cobble")
-    deck_w = 4.4
-    broken = rx + 7.0
-    b.box(g2b((rx + broken) / 2, bz, -0.3), (broken - rx, deck_w, 0.6), "stone", jitter=0.0)
-    for sx in (-1, 1):
-        b.box(g2b((rx + broken - 1.0) / 2, bz + sx * (deck_w / 2 - 0.2), 0.45), (broken - rx - 1.0, 0.4, 0.9), "stone", jitter=0.02)
-    for k in range(6):
-        rock(g2b(broken + rnd.uniform(-0.6, 1.0), bz + rnd.uniform(-2, 2), WATER_Y + rnd.uniform(-0.2, 0.4)), rnd.uniform(0.4, 0.8), "stone", subdiv=1)
-    b.box(g2b(rx + 4.0, bz, (WATER_Y - 1) / 2 - 0.4), (1.6, deck_w - 0.4, 1.0 - WATER_Y), "stone")
-    far0 = rx + 11.5
-    b.box(g2b((far0 + FAR_BANK_X) / 2, bz, 0.4), (FAR_BANK_X - far0, deck_w, 0.6), "stone")
-    b.box(g2b(far0 + 1.6, bz, (WATER_Y + 0.1) / 2), (1.6, deck_w - 0.4, 0.1 - WATER_Y), "stone")
-    b.beam(g2b(broken - 0.2, bz - 1.0, 0.0), g2b(broken + 2.0, bz - 0.4, WATER_Y + 0.2), Z, 0.35, 0.3, "timber", jitter=0.03)
-    b.beam(g2b(broken - 0.4, bz - 1.6, 0.05), g2b(broken - 0.4, bz + 1.6, 0.05), Z, 0.25, 0.2, "timber", jitter=0.03)
-    for i in range(10):
-        a = rnd.uniform(-1.6, 1.6)
-        b.beam(g2b(broken - 0.4 - i * 0.12, bz + a, 0.25), g2b(broken - 0.4 - i * 0.12 + 0.05, bz + a + 0.1, 1.3), X, 0.08, 0.06, "wood_dark", jitter=0.02)
-    for z, ln in ((-30.0, 4.0), (24.0, 3.0)):
-        b.box(g2b(rx + 2.0, z, WATER_Y + 0.25), (2.4, ln, 0.2), "wood_dark", jitter=0.02)
-        for dz in (-ln / 2 + 0.2, ln / 2 - 0.2):
-            segment(g2b(rx + 3.1, z + dz, WATER_Y - 0.6), g2b(rx + 3.1, z + dz, WATER_Y + 0.8), 0.1, "timber", verts=6)
-    b.build("env_river")
-    finish_building("env_river", "env_river.gltf", RIVER_BUDGET, ground_dark=0.55, height=2.0)
 
 
 def ruins():
@@ -316,35 +235,6 @@ def shell(b, rnd, cx, cz):
         b.beam(p0, p0 + Vector((rnd.uniform(-2, 2), rnd.uniform(-2, 2), rnd.uniform(1.0, 3.0))), Z.cross(u), 0.22, 0.22, "charred", jitter=0.04)
 
 
-def sky_house(b, rnd, x, y, base, w, length, h, rot):
-    c, s = math.cos(rot), math.sin(rot)
-    u = Vector((c, s, 0))
-    v = Vector((-s, c, 0))
-    center = Vector((x, y, base))
-    b.obox(center + Z * (h / 2), u, v, Z, (w / 2, length / 2, h / 2), "plaster")
-    b.obox(center + Z * 1.4, u, v, Z, (w / 2 + 0.05, length / 2 + 0.05, 1.4), "stone")
-    for k in range(int(h / 2.6) - 1):
-        z = center.z + 3.1 + k * 2.6
-        for sy in (-1, 1):
-            p = center + v * (sy * (length / 2 + 0.03)) + Vector((0, 0, z - center.z))
-            b.obox(p, u, Z, v, (w / 2, 0.09, 0.03), "timber")
-    rh = w / 2 * math.tan(PITCH)
-    ridge = center + Z * (h + rh)
-    mat = rnd.choice(("slate", "slate", "tiles"))
-    for sx in (-1, 1):
-        eave = center + u * (sx * (w / 2 + 0.3)) + Z * (h - 0.2)
-        mid = (eave + ridge) / 2
-        b.obox(mid, v, ridge - eave, u * sx * -1, (length / 2 + 0.3, (ridge - eave).length / 2, 0.1), mat)
-    for sy in (-1, 1):
-        p = [center + u * (-w / 2) + v * (sy * length / 2) + Z * h, center + u * (w / 2) + v * (sy * length / 2) + Z * h, center + v * (sy * length / 2) + Z * (h + rh)]
-        b.poly(p, [(0, 1, 2) if sy > 0 else (2, 1, 0)], "plaster")
-    for k in range(int(h / 2.6)):
-        if rnd.random() < 0.3:
-            sy = rnd.choice((-1, 1))
-            p = center + v * (sy * (length / 2 + 0.04)) + u * rnd.uniform(-w / 4, w / 4) + Z * (3.4 + k * 2.6)
-            b.obox(p, u, Z, v, (0.3, 0.45, 0.02), "window_lit")
-
-
 def _cliff_z(pts, x):
     for (xa, za), (xb, zb) in zip(pts, pts[1:]):
         if xa <= x <= xb:
@@ -352,41 +242,426 @@ def _cliff_z(pts, x):
     return pts[0][1] if x < pts[0][0] else pts[-1][1]
 
 
+CLIFF_WEST = [(-270.0, 40.0), (-200.0, 18.0), (-140.0, 2.0), (-100.0, -12.0), (-66.0, -22.0)]
+CLIFF_EAST = [(64.0, -27.0), (100.0, -34.0), (150.0, -46.0), (215.0, -58.0), (300.0, -72.0)]
+CLIFF_FACE = [
+    (0.0, -0.6), (0.25, 0.6), (0.45, 1.5), (0.8, 2.3), (0.7, 3.0), (1.1, 3.7), (1.2, 4.4), (1.6, 5.1), (1.5, 5.8),
+    (2.0, 6.5), (2.1, 7.2), (2.6, 7.9), (2.5, 8.6), (3.1, 9.3), (3.4, 10.0), (3.9, 10.7), (4.4, 11.4), (5.1, 12.0),
+    (6.0, 12.5), (6.9, 12.85), (7.6, CLIFF_TOP + 0.05),
+]
+CLIFF_PLATEAU = [(12.0, CLIFF_TOP + 0.15), (24.0, CLIFF_TOP + 0.4), (40.0, CLIFF_TOP + 0.7), (60.0, CLIFF_TOP + 1.0)]
+CLIFF_STEP_NEAR = 1.1
+CLIFF_STEP_FAR = 5.0
+CLIFF_NEAR = (-56.0, 60.0)
+CANAL_NORTH = -37.0
+CANAL_SOUTH = 260.0
+CULVERT_Z = -28.4
+CULVERT_SPRING = 0.4
+FAR_BANK_Y = 0.5
+FAR_PLATE_X = 66.0
+EAST_WALL_END = 112.0
+HOUSE_RATIOS = {"bank": 0.18, "far": 0.07}
+
+
+def _cliff_line():
+    return CLIFF_WEST + [tuple(p) for p in LAYOUT["cliff"]] + CLIFF_EAST
+
+
+def _cliff_points():
+    line = LineString(_cliff_line())
+    pts, s = [], 0.0
+    while s < line.length:
+        p = line.interpolate(s)
+        pts.append(p)
+        s += CLIFF_STEP_NEAR if CLIFF_NEAR[0] < p.x < CLIFF_NEAR[1] else CLIFF_STEP_FAR
+    pts.append(line.interpolate(line.length))
+    return pts
+
+
+def _rock_offset(x, z, up):
+    bulge = noise.fractal(Vector((x * 0.06, z * 0.06, up * 0.08)), 0.9, 2.0, 3) * 2.0
+    grain = noise.noise(Vector((x * 0.35, z * 0.35, up * 0.35))) * 0.35
+    band = (up * 0.42 + x * 0.06 + noise.noise(Vector((x * 0.04, 1.7, 3.1))) * 1.8) % 1.0
+    fissure = max(0.0, 1.0 - abs(noise.noise(Vector((x * 0.2, up * 0.03, 5.0)))) * 7.0)
+    off = bulge + grain + 1.1 * band - 1.2 * fissure - 1.3
+    if up < 1.0:
+        return max(-0.6, min(0.12, off * 0.3))
+    if up < 3.0:
+        return min(0.2, off)
+    return min(0.25 + max(0.0, up - 8.0) * 0.1, off)
+
+
+def _rock_top(x, up):
+    if up < CLIFF_TOP - 1.5:
+        return 0.0
+    return noise.fractal(Vector((x * 0.08, 9.0, 0.0)), 0.8, 2.0, 3) * 1.6 * (up - CLIFF_TOP + 1.5) / 1.5
+
+
+def cliff():
+    kit.reset(seed=400)
+    rnd = random.Random(400)
+    b = Builder(rnd)
+    pts = _cliff_points()
+    rows = CLIFF_FACE + CLIFF_PLATEAU
+    face_rows = len(CLIFF_FACE)
+    portal = Vector(LAYOUT["mine_portal"])
+    verts, shade = [], []
+    for p in pts:
+        near_portal = math.hypot(p.x - portal.x, p.y - portal.y)
+        for j, (back, up) in enumerate(rows):
+            if j < face_rows:
+                off = _rock_offset(p.x, p.y, up)
+                if near_portal < 6.0:
+                    off = -0.6 if back < 3.0 else min(off, 0.0)
+                y = up + (rnd.uniform(-0.2, 0.2) if 0 < up < CLIFF_TOP else 0.0) + _rock_top(p.x, up)
+                z = p.y - back + off
+                shade.append(max(0.35, min(1.05, 0.85 + 0.28 * off)))
+            else:
+                y, z = up, p.y - back
+                shade.append(1.0)
+            verts.append(g2b(p.x, z, y))
+    m = len(rows)
+    faces, mats = [], []
+    cut = LAYOUT["mine"]["cut"]
+    canal = (LAYOUT["river_x"] - 1.0, FAR_BANK_X + 1.0)
+    for i in range(len(pts) - 1):
+        for j in range(m - 1):
+            a = i * m + j
+            quad = (a, a + m, a + m + 1, a + 1)
+            cx = sum(verts[q].x for q in quad) / 4
+            cz = sum(verts[q].z for q in quad) / 4
+            if cut[0] - 0.6 < cx < cut[1] + 0.6 and cz < 4.2:
+                continue
+            if canal[0] < cx < canal[1] and cz < CULVERT_SPRING + (FAR_BANK_X - LAYOUT["river_x"]) / 2 + 1.0:
+                continue
+            faces.append(quad)
+            mats.append("cliff" if j < face_rows - 1 else "meadow")
+    edges = [CLIFF_NEAR[0], -25.0, 5.0, 35.0, CLIFF_NEAR[1]]
+    chunk_of = lambda x: next((k for k in range(len(edges) - 1) if edges[k] <= x < edges[k + 1]), None)
+    portal_chunk = chunk_of(portal.x)
+    builders = {k: (b if k == portal_chunk else Builder(rnd)) for k in [*range(len(edges) - 1), None]}
+    for mat in ("cliff", "meadow"):
+        for k, target in builders.items():
+            target.poly(verts, [f for f, m in zip(faces, mats) if m == mat and chunk_of(verts[f[0]].x) == k], mat)
+    lookup = {(round(v.x, 2), round(v.y, 2), round(v.z, 2)): s for v, s in zip(verts, shade)}
+    rocks = {}
+    for p in pts[::3]:
+        if math.hypot(p.x - portal.x, p.y - portal.y) < 6.0 or canal[0] - 2 < p.x < canal[1] + 2:
+            continue
+        obj = rock(g2b(p.x + rnd.uniform(-0.6, 0.6), p.y + rnd.uniform(-0.6, 0.1), 0.1), rnd.uniform(0.5, 1.1), "cliff", subdiv=1, squash=0.6)
+        rocks.setdefault(chunk_of(p.x), []).append(obj)
+    mine_portal(b, rnd, portal)
+    headframe(b, g2b(portal.x + 3.0, portal.y - 12.0, CLIFF_TOP))
+    placed = {o for group in rocks.values() for o in group}
+    rocks.setdefault(portal_chunk, []).extend(o for o in bpy.context.scene.objects if o.type == "MESH" and o not in placed)
+    for k, target in builders.items():
+        name = "env_cliff_far" if k is None else f"env_cliff_{k}"
+        obj = join_all(name, [target.build(name), *rocks.get(k, [])])
+        grime(obj, ground_dark=0.5, noise=0.12, height=6.0)
+        layer = obj.data.color_attributes.active_color
+        for poly_ in obj.data.polygons:
+            for li in poly_.loop_indices:
+                co = obj.data.vertices[obj.data.loops[li].vertex_index].co
+                shade_k = lookup.get((round(co.x, 2), round(co.y, 2), round(co.z, 2)), 1.0)
+                c = layer.data[li].color
+                layer.data[li].color = (c[0] * shade_k, c[1] * shade_k, c[2] * shade_k, c[3])
+    export(out_dir, "env_cliff.gltf", CLIFF_BUDGET)
+
+
+def _facing_poly(b, pts, want, mat):
+    n = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+    b.poly(pts if n.dot(want) >= 0 else list(reversed(pts)), [tuple(range(len(pts)))], mat)
+
+
+def _arch_wall(b, x0, x1, z, y0, y1, centre, radius, spring, thickness, mat, vault=0.0):
+    outline = Polygon([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+    opening = Point(centre, spring).buffer(radius, quad_segs=8).union(Polygon([(centre - radius, y0 - 1), (centre + radius, y0 - 1), (centre + radius, spring), (centre - radius, spring)]))
+    face = outline.difference(opening)
+    tris = [t for t in shapely.constrained_delaunay_triangles(face).geoms if t.representative_point().within(face.buffer(1e-6))]
+    for side, zz in ((1, z + thickness / 2), (-1, z - thickness / 2)):
+        for t in tris:
+            _facing_poly(b, [g2b(px, zz, py) for px, py in list(t.exterior.coords)[:3]], Vector((0, -side, 0)), mat)
+    steps = 12
+    depth = thickness + vault
+    for k in range(steps):
+        a0, a1 = math.pi * k / steps, math.pi * (k + 1) / steps
+        p0 = (centre + math.cos(a0) * radius, spring + math.sin(a0) * radius)
+        p1 = (centre + math.cos(a1) * radius, spring + math.sin(a1) * radius)
+        zf, zb = z + thickness / 2, z - thickness / 2 - vault
+        inward = -Vector((math.cos((a0 + a1) / 2), 0, math.sin((a0 + a1) / 2)))
+        _facing_poly(b, [g2b(p0[0], zf, p0[1]), g2b(p1[0], zf, p1[1]), g2b(p1[0], zb, p1[1]), g2b(p0[0], zb, p0[1])], inward, mat)
+        mid = (a0 + a1) / 2
+        c = g2b(centre + math.cos(mid) * (radius + 0.3), z + thickness / 2 + 0.12, spring + math.sin(mid) * (radius + 0.3))
+        tangent = Vector((-math.sin(mid), 0, math.cos(mid)))
+        b.obox(c, tangent, Vector((math.cos(mid), 0, math.sin(mid))), Y, (radius * math.pi / steps / 2 - 0.04, 0.34, 0.14), "stone", jitter=0.02)
+    return depth
+
+
+def _boat(b, rnd, x, z, yaw, length):
+    u = Vector((math.sin(yaw), -math.cos(yaw), 0))
+    v = Vector((math.cos(yaw), math.sin(yaw), 0))
+    base = g2b(x, z, WATER_Y)
+    sections = 7
+    width = length * 0.17
+    verts = []
+    for k in range(sections + 1):
+        t = k / sections
+        w = width * max(0.04, math.sin(math.pi * t) ** 0.7)
+        sheer = 0.55 + 0.25 * abs(2 * t - 1) ** 2
+        along = (t - 0.5) * length
+        for s, h in ((-1.0, sheer), (-0.75, 0.0), (0.0, -0.35), (0.75, 0.0), (1.0, sheer)):
+            verts.append(base + u * along + v * (s * w) + Z * h)
+    faces = []
+    for k in range(sections):
+        for s in range(4):
+            a = k * 5 + s
+            faces.append((a, a + 5, a + 6, a + 1))
+    b.poly(verts, faces, "wood_dark")
+    b.poly(verts, [tuple(reversed(f)) for f in faces], "wood_dark")
+    for t in (0.3, 0.55, 0.78):
+        c = base + u * ((t - 0.5) * length) + Z * 0.32
+        b.obox(c, v, u, Z, (width * math.sin(math.pi * t) ** 0.7 * 0.95, 0.12, 0.03), "wood", jitter=0.01)
+    b.obox(base + Z * 0.05, u, v, Z, (length * 0.36, width * 0.6, 0.02), "wood", jitter=0.01)
+
+
+def river():
+    kit.reset(seed=500)
+    rnd = random.Random(500)
+    b = Builder(rnd)
+    rx, bz = LAYOUT["river_x"], LAYOUT["bridge_z"]
+    wall_z = LAYOUT["wall_z"] + 0.5
+    near_face = rx + 0.8
+    z0, z1 = CULVERT_Z, CANAL_SOUTH
+    mid = (z0 + z1) / 2
+    b.poly([g2b(near_face, CANAL_NORTH, WATER_Y), g2b(FAR_BANK_X, CANAL_NORTH, WATER_Y), g2b(FAR_BANK_X, z1, WATER_Y), g2b(near_face, z1, WATER_Y)], [(3, 2, 1, 0)], "canal")
+    b.box(g2b(rx + 0.4, mid, (WATER_Y - 1.4) / 2), (0.8, z1 - z0, 1.4 - WATER_Y), "stone")
+    b.box(g2b(FAR_BANK_X + 0.4, mid, (WATER_Y - 1.4 + FAR_BANK_Y) / 2), (0.8, z1 - z0, FAR_BANK_Y + 1.4 - WATER_Y), "stone")
+    z = z0 + 0.6
+    while z < 60.0:
+        for x, top in ((rx + 0.45, 0.0), (FAR_BANK_X + 0.45, FAR_BANK_Y)):
+            length = rnd.uniform(0.9, 1.4)
+            b.box(g2b(x, z + length / 2, top + 0.08), (0.95, length - 0.04, 0.16), "stone", jitter=0.015)
+        z += length
+    for x, top in ((rx + 0.45, 0.0), (FAR_BANK_X + 0.45, FAR_BANK_Y)):
+        b.box(g2b(x, (60.0 + z1) / 2, top + 0.08), (0.95, z1 - 60.0, 0.16), "stone")
+        zz = z0 + 4.0
+        while zz < 40.0:
+            if abs(zz - bz) > 3.5 and abs(zz - wall_z) > 2.0:
+                sx = 0.3 if x < FAR_BANK_X else -0.3
+                segment(g2b(x + sx, zz, top + 0.1), g2b(x + sx, zz, top + 0.75), 0.17, "stone", verts=8)
+                ring = g2b(x + (0.42 if x < FAR_BANK_X else -0.42), zz, top - 0.45)
+                b.obox(ring, Y, Z, X, (0.12, 0.12, 0.02), "iron")
+            zz += rnd.uniform(6.0, 9.0)
+    b.box(g2b((FAR_BANK_X + FAR_PLATE_X) / 2 + 0.4, (CULVERT_Z - 2.5 + wall_z + 0.6) / 2, FAR_BANK_Y / 2), (FAR_PLATE_X - FAR_BANK_X, wall_z + 0.6 - CULVERT_Z + 2.5, FAR_BANK_Y), "cobble")
+    centre = (near_face + FAR_BANK_X) / 2
+    radius = (FAR_BANK_X - near_face) / 2
+    _arch_wall(b, rx - 1.5, FAR_BANK_X + 2.5, CULVERT_Z, WATER_Y - 0.5, CULVERT_SPRING + radius + 2.2, centre, radius, CULVERT_SPRING, 1.2, "stone", vault=7.0)
+    back = CULVERT_Z - 0.6 - 7.0
+    b.box(g2b(centre, back - 0.3, (WATER_Y + CULVERT_SPRING + radius) / 2), (radius * 2 + 0.2, 0.6, CULVERT_SPRING + radius - WATER_Y + 0.4), "coal")
+    for sx in (-1, 1):
+        b.box(g2b(centre + sx * (radius + 0.4), (CULVERT_Z + back) / 2, (WATER_Y - 0.5 + CULVERT_SPRING) / 2), (0.8, CULVERT_Z - back + 1.2, CULVERT_SPRING - WATER_Y + 0.5), "stone")
+    _arch_wall(b, rx, FAR_BANK_X + 0.8, wall_z, WATER_Y - 0.5, WALL_HEIGHT, centre, radius - 1.2, CULVERT_SPRING + 1.4, 1.2, "stone")
+    gate_r = radius - 1.2
+    k = -gate_r + 0.5
+    while k < gate_r:
+        top = CULVERT_SPRING + 1.4 + math.sqrt(max(0.0, gate_r * gate_r - k * k))
+        b.box(g2b(centre + k, wall_z, (WATER_Y - 0.3 + top) / 2 + 0.6), (0.09, 0.09, top - WATER_Y - 0.9), "iron")
+        k += 0.55
+    for y in (WATER_Y + 1.2, CULVERT_SPRING + 2.4, CULVERT_SPRING + 4.4):
+        half = math.sqrt(max(0.0, gate_r * gate_r - max(0.0, y - CULVERT_SPRING - 1.4) ** 2))
+        b.box(g2b(centre, wall_z, y), (half * 2, 0.08, 0.1), "iron")
+    x = FAR_BANK_X + 0.8
+    while x < EAST_WALL_END:
+        seg = min(6.25, EAST_WALL_END - x)
+        b.box(g2b(x + seg / 2, wall_z, (FAR_BANK_Y + WALL_HEIGHT) / 2), (seg, 1.0, WALL_HEIGHT - FAR_BANK_Y), "stone", jitter=0.03)
+        b.box(g2b(x + 0.4, wall_z - 0.7, (FAR_BANK_Y + WALL_HEIGHT - 1.0) / 2), (0.9, 0.6, WALL_HEIGHT - 1.0 - FAR_BANK_Y), "stone", jitter=0.03)
+        c = x + 0.6
+        while c < x + seg - 0.4:
+            b.box(g2b(c, wall_z, WALL_HEIGHT + 0.45), (0.8, 1.0, 0.9), "stone", jitter=0.03)
+            c += 1.6
+        x += seg
+    deck_w = 4.4
+    broken = rx + 7.0
+    b.box(g2b((rx + broken) / 2, bz, -0.3), (broken - rx, deck_w, 0.6), "stone", jitter=0.0)
+    for sx in (-1, 1):
+        b.box(g2b((rx + broken - 1.0) / 2, bz + sx * (deck_w / 2 - 0.2), 0.45), (broken - rx - 1.0, 0.4, 0.9), "stone", jitter=0.02)
+    for _ in range(6):
+        rock(g2b(broken + rnd.uniform(-0.6, 1.0), bz + rnd.uniform(-2, 2), WATER_Y + rnd.uniform(-0.2, 0.3)), rnd.uniform(0.4, 0.8), "stone", subdiv=1)
+    b.box(g2b(rx + 4.0, bz, (WATER_Y - 1.4) / 2 - 0.3), (1.6, deck_w - 0.4, 1.4 - WATER_Y), "stone")
+    far0 = rx + 11.5
+    b.box(g2b((far0 + FAR_BANK_X) / 2, bz, FAR_BANK_Y - 0.1), (FAR_BANK_X - far0, deck_w, 0.6), "stone")
+    b.box(g2b(far0 + 1.6, bz, (WATER_Y + FAR_BANK_Y - 0.4) / 2 - 0.5), (1.6, deck_w - 0.4, FAR_BANK_Y - WATER_Y + 0.6), "stone")
+    b.beam(g2b(broken - 0.2, bz - 1.0, 0.0), g2b(broken + 2.0, bz - 0.4, WATER_Y + 0.2), Z, 0.35, 0.3, "timber", jitter=0.03)
+    b.beam(g2b(broken - 0.4, bz - 1.6, 0.05), g2b(broken - 0.4, bz + 1.6, 0.05), Z, 0.25, 0.2, "timber", jitter=0.03)
+    for i in range(10):
+        a = rnd.uniform(-1.6, 1.6)
+        b.beam(g2b(broken - 0.4 - i * 0.12, bz + a, 0.25), g2b(broken - 0.4 - i * 0.12 + 0.05, bz + a + 0.1, 1.3), X, 0.08, 0.06, "wood_dark", jitter=0.02)
+    for z, ln in ((-18.0, 4.0), (24.0, 3.0)):
+        b.box(g2b(near_face + 1.2, z, WATER_Y + 0.35), (2.4, ln, 0.16), "wood_dark", jitter=0.02)
+        for dz in (-ln / 2 + 0.2, ln / 2 - 0.2):
+            segment(g2b(near_face + 2.3, z + dz, WATER_Y - 0.6), g2b(near_face + 2.3, z + dz, WATER_Y + 0.9), 0.1, "timber", verts=6)
+        for k in range(3):
+            b.box(g2b(near_face + 0.3, z + ln / 2 - 0.5, WATER_Y + 0.45 + k * 0.25), (0.6, 0.8, 0.08), "wood_dark", jitter=0.01)
+    for x, z, yaw, ln in ((near_face + 1.1, -11.0, 0.05, 5.5), (near_face + 1.0, 20.0, -0.04, 4.6), (FAR_BANK_X - 1.1, -6.0, 3.1, 5.0), (FAR_BANK_X - 1.2, 14.0, 3.2, 6.0), (39.0, 70.0, 0.4, 5.0)):
+        _boat(b, rnd, x, z, yaw, ln)
+    b.build("env_river")
+    finish_building("env_river", "env_river.gltf", RIVER_BUDGET, ground_dark=0.55, height=2.0)
+
+
+def _plateau_y(x, z):
+    back = _cliff_z(_cliff_line(), x) - z
+    pts = CLIFF_PLATEAU
+    if back <= pts[0][0]:
+        return pts[0][1]
+    for (b0, y0), (b1, y1) in zip(pts, pts[1:]):
+        if back <= b1:
+            return y0 + (y1 - y0) * (back - b0) / (b1 - b0)
+    return pts[-1][1]
+
+
+_decimated = {}
+
+
+def _far_house(model, ratio):
+    key = (model, ratio)
+    if key not in _decimated:
+        mesh = _load(out_dir / Path(model).name.replace(".gltf", "_far.gltf")).copy()
+        obj = bpy.data.objects.new("decimate", mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        mod = obj.modifiers.new("Decimate", "DECIMATE")
+        mod.ratio = ratio
+        mod.use_collapse_triangulate = True
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        _decimated[key] = obj.data
+        bpy.data.objects.remove(obj)
+    return _decimated[key]
+
+
+def _house_row(rnd, models, kinds, start, end, along, place, ratio, gap=(0.4, 1.6)):
+    pieces = []
+    s = start
+    while True:
+        kind = rnd.choice(kinds)
+        index = rnd.randrange(len(models[kind]))
+        model = models[kind][index]
+        if s + model["w"] > end:
+            break
+        x, z, y, facing = place(s + model["w"] / 2, model["d"])
+        piece = _place(_far_house(model["model"], ratio), x, z, facing)
+        piece.data = piece.data.copy()
+        piece.location.z = y
+        _tint_house(piece, rnd)
+        pieces.append(piece)
+        s += model["w"] + rnd.uniform(*gap)
+    return pieces
+
+
+def _tower(b, rnd, x, z, base, h, w):
+    c = g2b(x, z, base)
+    b.box(c + Z * (h / 2), (w, w, h), "stone", jitter=0.04)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            b.box(c + Vector((sx * w / 2, sy * w / 2, h * 0.3)), (1.0, 1.0, h * 0.6), "stone", jitter=0.04)
+    b.box(c + Z * (h + 0.3), (w + 0.6, w + 0.6, 0.6), "stone")
+    spire = [c + Vector((math.cos(a) * w * 0.55, math.sin(a) * w * 0.55, h + 0.6)) for a in (math.tau * k / 8 + math.pi / 8 for k in range(8))]
+    tip = c + Z * (h + 0.6 + w * 2.4)
+    b.poly([*spire, tip], [(k, (k + 1) % 8, 8) for k in range(8)], "slate")
+    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        b.obox(c + Vector((sx * (w / 2 + 0.02), sy * (w / 2 + 0.02), h - 2.5)), Vector((sy, sx, 0)), Z, Vector((sx, sy, 0)), (0.35, 0.9, 0.02), "glass")
+
+
 def skyline():
     kit.reset(seed=700)
     rnd = random.Random(700)
-    b = Builder(rnd)
+    models = json.loads(MODELS.read_text())
     wall_z = LAYOUT["wall_z"]
-    zones = [
-        (lambda: (rnd.uniform(-60, 60), rnd.uniform(-34, -75)), 0.0, 24),
-        (lambda: (rnd.uniform(FAR_BANK_X + 2, 80), rnd.uniform(-40, 50)), 0.8, 20),
-        (lambda: (rnd.uniform(-30, 45), rnd.uniform(wall_z + 5, 70)), 0.0, 16),
-    ]
-    cliff_xs = LAYOUT["cliff"]
-    for pick, base0, count in zones:
-        placed = 0
-        tries = 0
-        while placed < count and tries < 400:
-            tries += 1
-            x, z = pick()
-            base = base0
-            if z < -30:
-                if z > _cliff_z(cliff_xs, x) - 9:
+    bank = lambda s, d: (FAR_BANK_X + 9.5 + d / 2, s, FAR_BANK_Y, math.pi / 2)
+    east = _house_row(rnd, models, ["s", "m", "l", "t", "n"], CULVERT_Z + 3.0, wall_z - 1.5, None, bank, HOUSE_RATIOS["bank"])
+    b = Builder(rnd)
+    _tower(b, rnd, 76.0, 4.0, FAR_BANK_Y - 0.3, 22.0, 5.0)
+    east.append(b.build("east_towers"))
+    north = []
+    for z_back, kinds, ratio in ((14.0, ["s", "m", "l", "n"], HOUSE_RATIOS["far"]),):
+        def upper(s, d, z_back=z_back):
+            z = _cliff_z(_cliff_line(), s) - z_back - d / 2 - rnd.uniform(0, 2.5)
+            return (s, z, _plateau_y(s, z) - 0.35, math.pi + rnd.uniform(-0.2, 0.2))
+        for x0, x1 in ((-70.0, -16.0), (-4.0, 56.0)):
+            north += _house_row(rnd, models, kinds, x0 + rnd.uniform(0, 4), x1, None, upper, ratio, gap=(1.5, 7.0))
+    b = Builder(rnd)
+    _tower(b, rnd, -28.0, -62.0, _plateau_y(-28.0, -62.0) - 0.3, 20.0, 5.0)
+    _tower(b, rnd, 30.0, -70.0, _plateau_y(30.0, -70.0) - 0.3, 24.0, 5.5)
+    north.append(b.build("north_towers"))
+    for name, group in (("env_skyline_east", east), ("env_skyline_north", north)):
+        for p in group:
+            p["uv_done"] = True
+            if p.data.color_attributes.active_color is None:
+                grime(p, ground_dark=0.6, noise=0.12, height=8.0)
+            p.data.color_attributes.active_color.name = "Col"
+        join_all(name, group)
+    export(out_dir, "env_skyline.gltf", SKYLINE_BUDGET)
+    _templates.clear()
+    _decimated.clear()
+
+
+def _terrain_y(x, z, line):
+    d = z - _cliff_z(line, x)
+    hills = noise.fractal(Vector((x * 0.012, z * 0.012, 0.5)), 0.9, 2.0, 4)
+    if d < -40.0:
+        return CLIFF_TOP + 1.0 + max(0.0, -d - 60.0) * 0.09 + (hills + 0.4) * min(1.0, max(0.0, -d - 60.0) / 40.0) * 9.0
+    if -46.0 <= x <= LAYOUT["river_x"] and z <= 44.0:
+        return -0.25
+    floor = 0.0
+    if x >= FAR_BANK_X:
+        floor = FAR_BANK_Y if x <= FAR_BANK_X + 1.0 else FAR_BANK_Y - 0.15
+    dx = max(-46.0 - x, 0.0, x - 80.0)
+    dz = max(0.0, z - LAYOUT["wall_z"] - 14.0)
+    far = math.hypot(dx, dz)
+    return floor + far ** 1.2 * 0.05 + (hills + 0.3) * min(1.0, far / 30.0) * 7.0
+
+
+def terrain():
+    kit.reset(seed=900)
+    line = _cliff_line()
+    rx = LAYOUT["river_x"]
+    xs = sorted(set([float(x) for x in range(-230, -100, 8)] + [float(x) for x in range(-100, 120, 4)] + [float(x) for x in range(120, 290, 8)] + [-46.0, rx, FAR_BANK_X + 0.8]))
+    xs = [x for x in xs if not rx < x < FAR_BANK_X + 0.8]
+    south = [-1.5, 0.5, 2.5, 5, 8, 12, 17, 23, 30, 38, 47, 57, 68, 80, 95, 112, 132, 155, 180, 210, 245, 285, 330]
+    north = [-330, -280, -235, -195, -160, -132, -110, -92, -78, -68, -62, -59.9]
+    verts, faces, shades = [], [], []
+    for rows in (north, south):
+        base = len(verts)
+        for d in rows:
+            for x in xs:
+                z = _cliff_z(line, x) + d
+                verts.append(g2b(x, z, _terrain_y(x, z, line)))
+                shades.append(0.8 + 0.2 * noise.noise(Vector((x * 0.05, z * 0.05, 2.0))))
+        n = len(xs)
+        for j in range(len(rows) - 1):
+            for i in range(n - 1):
+                if xs[i] == rx:
                     continue
-                base = CLIFF_TOP + 0.5
-            sky_house(b, rnd, x, -z, base, rnd.uniform(4.5, 6.5), rnd.uniform(6, 10), rnd.uniform(6, 11), rnd.uniform(-0.4, 0.4) + rnd.choice((0, math.pi / 2)))
-            placed += 1
-    for x, z, h, base in ((-30.0, -52.0, 22, CLIFF_TOP), (14.0, -58.0, 26, CLIFF_TOP), (66.0, 14.0, 24, 0.8), (16.0, 56.0, 20, 0.0)):
-        c = g2b(x, z, base)
-        b.box(c + Z * (h / 2), (5, 5, h), "stone")
-        corners = [c + Vector((sx * 3, sy * 3, h)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        b.poly([*corners, c + Z * (h + 8)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (3, 2, 1, 0)], "slate")
-        b.box(c + Vector((0, 2.52, h - 4)), (0.6, 0.05, 1.8), "window_lit")
-    for k in range(5):
-        x = -60 + k * 30
-        b.box(g2b(x, -42, CLIFF_TOP + 3.5), (30, 1.5, 7), "stone")
-    b.build("env_skyline")
-    finish_building("env_skyline", "env_skyline.gltf", SKYLINE_BUDGET, ground_dark=0.6, height=8.0)
+                a = base + j * n + i
+                quad = [a, a + n, a + n + 1, a + 1]
+                inside = all(-46.0 <= verts[q].x <= rx and -verts[q].y <= 44.0 for q in quad)
+                if inside:
+                    continue
+                faces.append(tuple(quad))
+    obj = kit.poly("env_terrain", [tuple(v) for v in verts], faces, "meadow")
+    for poly_ in obj.data.polygons:
+        if poly_.normal.z < 0:
+            poly_.flip()
+    kit.box_uv(obj)
+    mesh = obj.data
+    layer = mesh.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
+    mesh.color_attributes.active_color = layer
+    tint = kit._tints["meadow"]
+    for poly_ in mesh.polygons:
+        slope = 1.0 - min(1.0, (1.0 - poly_.normal.z) * 2.5)
+        for li in poly_.loop_indices:
+            k = shades[mesh.loops[li].vertex_index] * (0.75 + 0.25 * slope)
+            layer.data[li].color = tuple(max(0.0, min(1.0, k * c)) for c in tint) + (1.0,)
+    export(out_dir, "env_terrain.gltf", TERRAIN_BUDGET)
 
 
 def _building_bases(props=False):
@@ -829,5 +1104,5 @@ def _export_chunk(objs, name, centre, tree=None):
 
 
 if __name__ == "__main__":
-    for build in (well, *[lambda v=v: garden_wall(v) for v in range(GARDEN_WALL_VARIANTS)], cliff, river, ruins, skyline, ground, tunnels, mine, village):
+    for build in (well, *[lambda v=v: garden_wall(v) for v in range(GARDEN_WALL_VARIANTS)], cliff, river, ruins, skyline, terrain, ground, tunnels, mine, village):
         build()
