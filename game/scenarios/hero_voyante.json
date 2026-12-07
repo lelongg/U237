@@ -306,8 +306,8 @@
   {
    "at": 188,
    "do": "assert",
-   "key": "AssetGallery.detailed.0",
-   "equals": "Voyante"
+   "key": "AssetGallery.detail.Voyante",
+   "equals": true
   },
   {
    "at": 190,

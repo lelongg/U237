@@ -1,0 +1,338 @@
+{
+ "name": "hero_apothicaire",
+ "description": "Apothicaire gnome modernisé (corps Quaternius UBC aux proportions de gnome, tenue cuite en atlas) : toutes les faces, visage, fioles, jour et nuit, en marche.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 8,
+   "do": "call",
+   "node": ".",
+   "method": "solo",
+   "args": [
+    "Apothicaire"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    0,
+    3.2
+   ]
+  },
+  {
+   "at": 16,
+   "do": "screenshot",
+   "name": "day_apothicaire_front"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    40,
+    3.2
+   ]
+  },
+  {
+   "at": 26,
+   "do": "screenshot",
+   "name": "day_apothicaire_q34"
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    90,
+    3.2
+   ]
+  },
+  {
+   "at": 36,
+   "do": "screenshot",
+   "name": "day_apothicaire_side"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    180,
+    3.2
+   ]
+  },
+  {
+   "at": 46,
+   "do": "screenshot",
+   "name": "day_apothicaire_back"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    270,
+    3.2
+   ]
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "day_apothicaire_side_r"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    20,
+    1.0,
+    0.05
+   ]
+  },
+  {
+   "at": 66,
+   "do": "screenshot",
+   "name": "day_apothicaire_face"
+  },
+  {
+   "at": 70,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Apothicaire",
+    0,
+    3.2
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "night_apothicaire_front"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Apothicaire",
+    40,
+    3.2
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "night_apothicaire_q34"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Apothicaire",
+    90,
+    3.2
+   ]
+  },
+  {
+   "at": 96,
+   "do": "screenshot",
+   "name": "night_apothicaire_side"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Apothicaire",
+    180,
+    3.2
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "night_apothicaire_back"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Apothicaire",
+    270,
+    3.2
+   ]
+  },
+  {
+   "at": 116,
+   "do": "screenshot",
+   "name": "night_apothicaire_side_r"
+  },
+  {
+   "at": 120,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Apothicaire",
+    20,
+    1.0,
+    0.05
+   ]
+  },
+  {
+   "at": 126,
+   "do": "screenshot",
+   "name": "night_apothicaire_face"
+  },
+  {
+   "at": 130,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Walk",
+    0.4
+   ]
+  },
+  {
+   "at": 132,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    40,
+    3.2
+   ]
+  },
+  {
+   "at": 138,
+   "do": "screenshot",
+   "name": "day_apothicaire_walk"
+  },
+  {
+   "at": 142,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    15,
+    1.8,
+    0.0
+   ]
+  },
+  {
+   "at": 148,
+   "do": "screenshot",
+   "name": "day_apothicaire_hands"
+  },
+  {
+   "at": 152,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    320,
+    1.2,
+    0.0
+   ]
+  },
+  {
+   "at": 158,
+   "do": "screenshot",
+   "name": "day_apothicaire_vials"
+  },
+  {
+   "at": 162,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Apothicaire",
+    150,
+    1.6,
+    0.0
+   ]
+  },
+  {
+   "at": 168,
+   "do": "screenshot",
+   "name": "day_apothicaire_cloth"
+  },
+  {
+   "at": 172,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Jog_Fwd"
+   ]
+  },
+  {
+   "at": 262,
+   "do": "screenshot",
+   "name": "day_apothicaire_jog"
+  },
+  {
+   "at": 262,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 262,
+   "do": "assert",
+   "key": "AssetGallery.cast_animation",
+   "equals": "Jog_Fwd"
+  },
+  {
+   "at": 262,
+   "do": "assert",
+   "key": "AssetGallery.clearance",
+   "gt": -0.02
+  },
+  {
+   "at": 264,
+   "do": "quit"
+  }
+ ]
+}

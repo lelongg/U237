@@ -1,6 +1,6 @@
 {
  "name": "hero_chasseur",
- "description": "Chasseur modernis\u00e9 (corps Quaternius UBC, v\u00eatements cuits en atlas) : face, 3/4, dos, visage, jour et nuit, et en marche.",
+ "description": "Chasseur modernisé (corps Quaternius UBC, vêtements cuits en atlas) : face, 3/4, dos, visage, jour et nuit, et en marche.",
  "scene": "res://gallery/asset_gallery.tscn",
  "steps": [
   {
@@ -174,9 +174,9 @@
    "args": [
     "day",
     "Chasseur",
-    15,
-    1.1,
-    0.2
+    0,
+    1.3,
+    0.12
    ]
   },
   {
@@ -216,8 +216,8 @@
   {
    "at": 120,
    "do": "assert",
-   "key": "AssetGallery.detailed.1",
-   "equals": "Chasseur"
+   "key": "AssetGallery.detail.Chasseur",
+   "equals": true
   },
   {
    "at": 122,

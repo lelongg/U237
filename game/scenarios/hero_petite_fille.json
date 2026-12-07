@@ -1,0 +1,447 @@
+{
+ "name": "hero_petite_fille",
+ "description": "Petite Fille modernisée (kobolde, tête sculptée, capuche verte, queue sur ressorts) : face, 3/4, profil, dos, visage, jour et nuit, en marche et en course.",
+ "scene": "res://gallery/asset_gallery.tscn",
+ "steps": [
+  {
+   "at": 5,
+   "do": "call",
+   "node": ".",
+   "method": "solo",
+   "args": [
+    "Petite Fille"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    0,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 16,
+   "do": "screenshot",
+   "name": "day_petite_fille_front"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    40,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 26,
+   "do": "screenshot",
+   "name": "day_petite_fille_q34"
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    90,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 36,
+   "do": "screenshot",
+   "name": "day_petite_fille_side"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    180,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 46,
+   "do": "screenshot",
+   "name": "day_petite_fille_back"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    25,
+    0.9,
+    0.05
+   ]
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "day_petite_fille_face"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Petite Fille",
+    0,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 66,
+   "do": "screenshot",
+   "name": "night_petite_fille_front"
+  },
+  {
+   "at": 70,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Petite Fille",
+    40,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "night_petite_fille_q34"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Petite Fille",
+    90,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "night_petite_fille_side"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Petite Fille",
+    180,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 96,
+   "do": "screenshot",
+   "name": "night_petite_fille_back"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "night",
+    "Petite Fille",
+    25,
+    0.9,
+    0.05
+   ]
+  },
+  {
+   "at": 106,
+   "do": "screenshot",
+   "name": "night_petite_fille_face"
+  },
+  {
+   "at": 110,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Walk",
+    0.4
+   ]
+  },
+  {
+   "at": 112,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    40,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "day_petite_fille_walk"
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    100,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 128,
+   "do": "screenshot",
+   "name": "day_petite_fille_walk_side"
+  },
+  {
+   "at": 132,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Jog_Fwd",
+    0.3
+   ]
+  },
+  {
+   "at": 134,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    90,
+    2.4,
+    -0.4
+   ]
+  },
+  {
+   "at": 140,
+   "do": "screenshot",
+   "name": "day_petite_fille_jog_side"
+  },
+  {
+   "at": 144,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    15,
+    0.9,
+    -0.42
+   ]
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "day_petite_fille_hands"
+  },
+  {
+   "at": 154,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    150,
+    1.1,
+    -0.3
+   ]
+  },
+  {
+   "at": 160,
+   "do": "screenshot",
+   "name": "day_petite_fille_back_close"
+  },
+  {
+   "at": 164,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    60,
+    0.8,
+    -0.82
+   ]
+  },
+  {
+   "at": 170,
+   "do": "screenshot",
+   "name": "day_petite_fille_feet"
+  },
+  {
+   "at": 174,
+   "do": "call",
+   "node": ".",
+   "method": "pose_cast",
+   "args": [
+    "Death01",
+    3.0
+   ]
+  },
+  {
+   "at": 176,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    60,
+    2.0,
+    -0.7
+   ]
+  },
+  {
+   "at": 182,
+   "do": "screenshot",
+   "name": "day_petite_fille_death"
+  },
+  {
+   "at": 186,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Idle"
+   ]
+  },
+  {
+   "at": 187,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    150,
+    2.0,
+    -0.4
+   ]
+  },
+  {
+   "at": 226,
+   "do": "screenshot",
+   "name": "day_petite_fille_tail_idle_0"
+  },
+  {
+   "at": 306,
+   "do": "screenshot",
+   "name": "day_petite_fille_tail_idle_1"
+  },
+  {
+   "at": 386,
+   "do": "screenshot",
+   "name": "day_petite_fille_tail_idle_2"
+  },
+  {
+   "at": 426,
+   "do": "call",
+   "node": ".",
+   "method": "play_cast",
+   "args": [
+    "Walk"
+   ]
+  },
+  {
+   "at": 427,
+   "do": "call",
+   "node": ".",
+   "method": "show_member",
+   "args": [
+    "day",
+    "Petite Fille",
+    150,
+    2.0,
+    -0.4
+   ]
+  },
+  {
+   "at": 446,
+   "do": "screenshot",
+   "name": "day_petite_fille_tail_walk_0"
+  },
+  {
+   "at": 486,
+   "do": "screenshot",
+   "name": "day_petite_fille_tail_walk_1"
+  },
+  {
+   "at": 526,
+   "do": "screenshot",
+   "name": "day_petite_fille_tail_walk_2"
+  },
+  {
+   "at": 606,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 606,
+   "do": "assert",
+   "key": "AssetGallery.cast_animation",
+   "equals": "Walk"
+  },
+  {
+   "at": 606,
+   "do": "assert",
+   "key": "AssetGallery.detail.Petite Fille",
+   "equals": true
+  },
+  {
+   "at": 608,
+   "do": "quit"
+  }
+ ]
+}

@@ -8,16 +8,28 @@
   Textures sources : Poly Haven CC0, 512 px, dans `tools/blender/textures/polyhaven/` (licence à côté).
   Ne jamais modifier les pixels d'une image dans Blender (ses JPEG réencodés ne se chargent pas dans Godot) :
   la teinte et la crasse passent par la couleur de sommet.
-- Le Rongeur se fait en deux temps : `python3 tools/blender/rongeur.py -- out/rongeur` sculpte la version haute
-  définition (blockout d'ellipsoïdes, remaillage voxel, détails par déplacement, lambeaux), la met en cache dans
-  `out/rongeur/rongeur_high.blend` et en fait un rendu Cycles ; puis
-  `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit à ~12 k triangles,
-  cuit couleur et normales en 1024², pose le squelette (poids automatiques par un proxy étanche) et les animations
-  `idle`, `run`, `attack`, et exporte `char_rongeur.glb`. Le galop (`run`) est posé par IK : des cibles de mains et de pieds
-  restent au sol pendant l'appui et reculent à `RUN_SPEED` (6,5 m/s, la vitesse du monstre), puis la pose est cuite en FK
-  (`nla.bake`). `MonsterVisual` règle la vitesse de lecture sur la vitesse mesurée, donc les appuis ne glissent pas.
-  Aucune bibliothèque libre n'a de course à quatre pattes en appui sur les poings (UAL 2 n'a qu'une marche de zombie). Les deux étapes prennent une dizaine de minutes sans GPU,
-  elles ne sont pas dans `make_assets.py`.
+- Le Rongeur se fait en deux temps. `python3 tools/blender/rongeur.py -- out/rongeur` sculpte la version haute
+  définition (~1,2 M faces) : l'anatomie est un champ de distance signé (`rongeur_sdf.py`, numpy) où chaque muscle,
+  os, côte, vertèbre, doigt et partie du crâne est une primitive (ellipsoïde, cône arrondi) fondue aux autres par union
+  lisse, puis maillée par marching cubes (scikit-image). Viennent ensuite les veines et le grain par déplacement, les
+  plaques de peau qui pèlent en écailles sur le dos et l'extérieur des bras (graines réparties sur la surface, chaque
+  plaque se soulève vers le bas et l'arrière), dents et griffes courbes, yeux, lambeaux pendants, et un matériau de
+  peau procédural (marbrures, craquelures, crinière, mauve aux extrémités, bouche humide). Cache
+  `out/rongeur/rongeur_high.blend`, rendus Cycles nommés dans `SHOTS` (`rongeur.py -- out/rongeur front,side,back,head`).
+  Puis `python3 tools/blender/rongeur_game.py -- out/rongeur/rongeur_high.blend game/assets` réduit le corps à ~10,5 k
+  triangles (~14 k avec dents, griffes, yeux et lambeaux, un seul matériau), cuit couleur (AO multipliée), normales,
+  rugosité (`rongeur_orm.png`, vert) et émission des yeux en 1024² dans `game/assets/textures/rongeur_*.png`
+  (import Godot : VRAM compressée, mipmaps, normal map), pose le squelette (17 os + `jaw`, poids automatiques sur la
+  coque du corps puis transfert aux pièces) et les animations `idle`, `run`, `attack`, et exporte `char_rongeur.gltf`.
+  Les quatre membres sont tenus par IK (`limb_targets` : mains et pieds gardent leur orientation au sol) : au repos ils
+  restent plantés, au galop les cibles restent au sol pendant l'appui et reculent à `RUN_SPEED` (6,5 m/s, la vitesse du
+  monstre), à l'attaque les pieds restent plantés et les mains frappent devant ; la pose est cuite en FK (`nla.bake`).
+  `MonsterVisual` règle la vitesse de lecture sur la vitesse mesurée, donc les appuis ne glissent pas.
+  Contrôle automatique de déformation à chaque export (`deform_report.json` à côté du `.blend` haut, le script échoue
+  au-delà de `LIMITS`) : étirement et écrasement des arêtes, faces retournées par rapport à la rotation de leur os,
+  sommets sous le sol, intersections entre avant-bras / tibias / mains / pieds et le torse.
+  Aucune bibliothèque libre n'a de course à quatre pattes en appui sur les poings (UAL 2 n'a qu'une marche de zombie).
+  Les deux étapes prennent ~5 min sans GPU, elles ne sont pas dans `make_assets.py`.
 - Le plan du village vient de `tools/level/village.py` (Python + shapely, sans Blender) : rues en polylignes,
   placettes, limites (falaise et mine au nord, fleuve et pont à l'est, rempart et porte au sud, quartier brûlé
   à l'ouest). Les îlots entre les rues sont découpés en parcelles (découpe récursive par le grand axe, comme les
@@ -66,6 +78,13 @@
   Godot retire le suffixe `_Loop` des animations et les met en boucle (`Idle`, `Walk`, `Jog_Fwd`, `Death01`...).
   `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
   Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
+- Les indices (sang, boue, Lueur, bile, griffures) sont des décalques : `python3 tools/textures/clue_decals.py` écrit l'atlas
+  `game/assets/decals/clue_decals_{albedo,normal,rough}.png` (4 x 4 cases de 512 px, compressé VRAM avec mipmaps). Aucune bibliothèque CC0
+  n'a de décalques de sang ou d'empreintes de pattes : les formes sont générées (métaboules, bruit, gouttes radiales, coulures),
+  la boue prend la matière Poly Haven `brown_mud_02`. `game/clues/clue_decals.gd` pose des quads alpha (pas de nœud `Decal`, absent du
+  renderer Compatibility) au sol et sur le mur le plus proche par raycast sur le calque 1, réduits s'ils débordent d'une marche ou
+  d'un soubassement ; un maillage par indice. `decal_material.tres` est réutilisable pour la boue et les flaques du décor.
+  Galerie : scénario `clue_decals.json` (jour et nuit, plusieurs angles).
 - Personnages haute définition (`tools/blender/hero.py`, remplace `survivors.py` rôle par rôle ; le Chasseur est le premier) :
   le corps vient des Universal Base Characters de Quaternius (CC0, `tools/blender/third_party/quaternius_ubc/` : visage sculpté,
   mains, yeux, coiffures), recalé sur le squelette UAL par `tools/blender/ubc.py` (os renommés, sommets déplacés selon leurs poids)
@@ -90,8 +109,40 @@
   `Jog_Fwd` et `Death01` les sommets de tenue entrés dans le corps (peau visible traversée, accessoire enfoncé, pièce lâche
   qui traverse le pantalon) et écrit `clip_<clé>.json` (pires images et sommets) et `clip_<clé>.blend`. En jeu, `hero_springs.json`
   mesure à chaque image la distance entre les pans et les capsules des jambes (`AssetGallery.clearance`).
+  Contrôle des déformations : le même rapport compte les arêtes de tenue étirées (> 1,6x) ou écrasées (< 0,55x) par rapport
+  à la pose de repos (`stretch`, par pièce). Les pièces marquées `"smooth"` (gilet, col, pourpoint) ont leurs poids lissés après
+  le transfert (`smooth_skin`) : sinon un sommet saute de la colonne au bras et fait un éclat à l'épaule. Les avant-bras ont
+  un os de torsion (`DEF-forearm_twist`, `twist_rig`) qui reprend la rotation du poignet. Un accessoire long sur le dos
+  (`"span"`, le carquois) est pesé entre haut et bas de la colonne pour suivre la cambrure en course.
+  Ponts : le rapport donne aussi, par animation, l'arête qui s'allonge le plus (plus de 2x, en cm, champ `bridges`) ; un pont de
+  plusieurs cm signale une pièce accrochée à deux os éloignés (revers de botte pris par l'autre jambe, toile d'entrejambe).
+  Les pièces de jambe (`"legs"`, ou `"side"` pour une pièce d'un seul côté) n'ont pas le droit aux os de l'autre jambe (`one_side`).
+  Bottes : tige tirée du corps, revers, sangles et boucles en anneaux ajustés à la jambe par lancer de rayons (`leg_band`),
+  semelle et talon séparés (`legs(..., sole_m=, buckle_m=)`).
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
-  Un rôle par fichier `tools/blender/hero_<rôle>.py`, qui importe `hero` sans le modifier et se lance seul.
+  Chaque rôle a son script `tools/blender/hero_<rôle>.py` qui importe `hero` sans le modifier.
+  Petite Fille (`hero_petite_fille.py`, kobolde d'1 m : squelette humain réduit par `scale=1/1.83`) : le corps UBC n'est pas affiché,
+  la tête est sculptée en métaballes (crâne, museau, mâchoire, arcades) puis remaillée en voxels et cuite avec les cornes et des yeux
+  à pupille fendue (couleur par sommet) ; écailles procédurales (Voronoi) sur la tête, les mains, les pieds, le cou et la queue ;
+  griffes épinglées aux dernières phalanges et aux orteils. La queue est pesée sur une chaîne d'os `Tail_<j>` animée en jeu par le
+  même `SpringBoneSimulator3D` que les pans (`HumanVisual._add_tail`). Revue : `hero_petite_fille.json` (solo, face, 3/4, profil,
+  dos, visage, jour et nuit, marche, course, mains, pieds, mort).
+  Sonneur : `tools/blender/hero_sonneur.py` (`python3 tools/blender/hero_sonneur.py -- game/assets`, mêmes contrôles avec `HERO_REPORT`),
+  bossu (bosse sculptée sur le corps, dos courbé dans les animations), une seule couche drapée : la cape, construite en tombant
+  de la bosse (pas de simulation de tissu : le tissu se froissait entre les bras en T), haut pesé sur la colonne, bas sur les ressorts.
+  Les coques des jambes ne croisent plus l'axe du corps (genoux et cuisses quasi jointifs : un sommet passé de l'autre côté prenait
+  les poids de l'autre jambe), les sommets envoyés loin du corps par la décimation sont supprimés (`prune`). Bottes de `legs(..., sole_m=)`
+  dont les anneaux (`leg_band`) sont bornés à l'axe du corps (`separate_legs`). Le rapport `HERO_REPORT` compte aussi la cape (pièce lâche).
+  Besace et rouleau de corde épinglés aux cuisses : hors du balancement des mains et sans percer la cape.
+  Revue : `hero_sonneur.json` (vues fixes, gros plans cloche, emblème, bottes, hanches ; marche et course animées avec les ressorts,
+  `AssetGallery.clearance` > -0,02).
+  Apothicaire (`hero_apothicaire.py`, gnome de 1,10 m) : le personnage est bâti aux proportions humaines puis déformé
+  (`warp` : jambes ×0,62, torse ×0,85, tête ×1,3, bras raccourcis) avec son squelette, après la cuisson et le transfert des poids ;
+  les os sont posés tous ensemble, liaisons coupées, sinon un enfant connecté est déformé deux fois. Les translations de
+  `DEF-hips` des animations suivent la hauteur de hanche. Gilet en volume tiré des sections du corps (`hull_loft`) plutôt
+  qu'en coque : une coque sous une autre coque la traverse après décimation. Rien de rigide devant les hanches (les cuisses le
+  traversent en course) : fioles sur le baudrier, sacoche dans le dos. Revue : `hero_apothicaire.json` (toutes les faces, visage,
+  fioles, jour et nuit, course avec mesure des pans).
   Voyante (`hero_voyante.py`, `python3 tools/blender/hero_voyante.py -- game/assets`) : gobeline de 1,2 m sculptée dans la tête
   UBC (tête agrandie de 30 %, nez crochu, longues oreilles qui sortent de la capuche, peau olive), membres amincis. Capuche
   en loft (pas une coque : les coutures UV de l'import glTF fendent les coques tirées de la tête, d'où `welded_shell` qui
@@ -150,11 +201,11 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 | Mesure | Budget qualité basse |
 |---|---|
 | Draw calls | ≤ 720 (cible 450 après l'atlas de matériaux) |
-| Triangles (primitives) | ≤ 500 k (cible 250 k) |
+| Triangles (primitives) | ≤ 550 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
 
-Le plafond de triangles est passé de 420 k à 500 k avec les maisons à encorbellements (PR maisons) : un téléphone milieu de gamme
-tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les maisons n'ont pas de biseaux pour rester sous ce plafond.
+Le plafond de triangles est passé de 420 k à 550 k avec les maisons à encorbellements, soubassements et murets détaillés : un téléphone milieu de gamme
+tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les maisons n'ont pas de biseaux ; au-delà de 30 m, `District` affiche la version allégée de chaque quartier (`env_village_<n>_far`, sans petits éléments ni soubassements, `visibility_range`).
 
 Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
 - les ombres du soleil (chaque cascade redessine tout ce qu'elle couvre) ;
@@ -199,7 +250,18 @@ Un élément de décor est refusé s'il ressemble à un assemblage de boîtes. O
 - des feux animés (`district/fire.tscn` : flammes en particules, lumière `FireLight` qui vacille), éteints le jour
   (`LightingPreset.torch_energy`) ;
 - aucune interpénétration ni trou : `tools/level/check_village.py` doit afficher « village OK » ;
-- pour les props de rue, des modèles CC0 tout faits (Poly Haven, Quaternius, Kenney) plutôt qu'un modèle maison.
+- pour les props de rue, des modèles CC0 tout faits (Poly Haven, Quaternius, Kenney) plutôt qu'un modèle maison ;
+- aucun élément d'architecture devant une ouverture : corbeaux, poteaux et volets laissent libres portes et fenêtres
+  (`ground_floor()` renvoie les ouvertures que `corbels()` évite) ; un volet couvre la moitié de sa fenêtre ;
+- des contacts crédibles : occlusion ambiante cuite par sommet dans les quartiers (`village_env._bake_ao`, rayons sur
+  les maisons, murets, props et le sol, visible aussi en Compatibility) et SSAO en qualité haute.
+
+Props de rue : `fetch_models.py` télécharge les modèles Poly Haven (glTF 1k, cache non versionné
+`third_party/polyhaven_models/`), `prop_atlas.py` range leurs textures dans un atlas 2048 commun (`props_atlas*`,
+métal assombri dans l'albédo), `street_props.py` les allège (décimation), les pose au sol et exporte `street_<nom>.gltf`
+et leurs tailles (`district/street_props.json`). `village.py` place le bric-à-brac le long des façades (`clutter`),
+fusionné dans les quartiers (un seul matériau) ; `district.gd` lui donne une boîte de collision.
+Un modèle trop fin pour être allégé (osier, grillage) est écarté : il se défait.
 Galeries de review : `house_gallery.json` (toutes les maisons, jour et nuit), `city_tour.json` (la ville).
 
 ## Review d'un asset

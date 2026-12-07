@@ -12,7 +12,8 @@ import kit  # noqa: E402
 from buildings import PITCH, Builder, Facade, X, Y, Z, finish_building, out_dir  # noqa: E402
 from kit import export, join_all, lathe, rock, segment  # noqa: E402
 from mathutils import Vector  # noqa: E402
-from shapely.geometry import LineString, Point  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
+from shapely.geometry import LineString, Point, Polygon  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
 LAYOUT = json.loads((Path(__file__).resolve().parents[2] / "game" / "district" / "village_layout.json").read_text())
@@ -20,8 +21,8 @@ CLIFF_BUDGET = 9000
 RIVER_BUDGET = 6000
 RUINS_BUDGET = 8000
 SKYLINE_BUDGET = 14000
-GROUND_BUDGET = 8000
-GARDEN_WALL_BUDGET = 300
+GROUND_BUDGET = 16000
+GARDEN_WALL_BUDGET = 600
 CLIFF_TOP = 13.0
 WATER_Y = -1.6
 FAR_BANK_X = 47.0
@@ -29,8 +30,12 @@ CHUNK = 20.0
 TUNNELS_BUDGET = 9000
 MINE_BUDGET = 9000
 GARDEN_WALL_MODULE = 2.0
-GARDEN_WALL_PATTERN = [0, 0, 0, 2, 0, 0, 1, 0, 0, 2]
+GARDEN_WALL_PATTERN = [0, 0, 3, 0, 2, 0, 0, 1, 0, 4, 4, 0, 3]
+GARDEN_WALL_VARIANTS = 5
 MODELS = Path(__file__).resolve().parents[2] / "game" / "district" / "house_models.json"
+AO_RAYS = 14
+AO_DISTANCE = 1.4
+AO_STRENGTH = 0.6
 CHUNKS = Path(__file__).resolve().parents[2] / "game" / "district" / "village_chunks.json"
 
 
@@ -38,25 +43,76 @@ def g2b(x, z, y=0.0):
     return Vector((x, -z, y))
 
 
+def _wall_caps(b, rnd, x0, x1, top, t):
+    x = x0 - 0.02
+    while x < x1 - 0.05:
+        n = min(rnd.uniform(0.36, 0.62), x1 + 0.02 - x)
+        h = rnd.uniform(0.1, 0.2)
+        w = t + rnd.uniform(0.04, 0.14)
+        y = rnd.uniform(-0.03, 0.03)
+        b.box((x + n / 2, y, top + h / 2 - 0.03), (n - 0.015, w, h), "stone", jitter=0.03)
+        x += n
+
+
+def _wall_footing(b, rnd, x0, x1, t):
+    x = x0
+    while x < x1 - 0.05:
+        n = min(rnd.uniform(0.6, 1.1), x1 - x)
+        h = rnd.uniform(0.18, 0.38)
+        for side in (-1, 1):
+            d = rnd.uniform(0.03, 0.09)
+            b.box((x + n / 2, side * (t / 2 + d / 2 - 0.04), h / 2 - 0.05), (n - 0.01, d + 0.08, h), "stone", jitter=0.025)
+        x += n
+
+
+def _wall_rubble(b, rnd, x0, x1, t, count):
+    for _ in range(count):
+        r = rnd.uniform(0.1, 0.22)
+        side = rnd.choice((-1, 1))
+        b.box((rnd.uniform(x0, x1), side * (t / 2 + rnd.uniform(0.1, 0.45)), r * 0.35), (r * 1.3, r, r * 0.8), "stone", jitter=0.04)
+
+
 def garden_wall(variant):
     kit.reset(seed=300 + variant)
     rnd = random.Random(300 + variant)
     b = Builder(rnd)
-    length, h, t = 2.0, 2.3, 0.45
-    b.box((0, 0, h / 2), (length, t, h), "stone", jitter=0.0)
-    b.box((0, 0, h + 0.06), (length + 0.02, t + 0.12, 0.12), "stone", jitter=0.012)
-    b.box((0, 0, 0.15), (length, t + 0.08, 0.3), "stone", jitter=0.01)
+    length, h, t = GARDEN_WALL_MODULE, 2.05, 0.45
+    half = length / 2
+    if variant == 3:
+        dip = (-0.45, 0.35)
+        low = h - rnd.uniform(0.45, 0.6)
+        b.box(((-half + dip[0]) / 2, 0, h / 2), (dip[0] + half, t, h), "stone")
+        b.box(((dip[1] + half) / 2, 0, h / 2), (half - dip[1], t, h), "stone")
+        b.box(((dip[0] + dip[1]) / 2, 0, low / 2), (dip[1] - dip[0], t, low), "stone")
+        _wall_caps(b, rnd, -half, dip[0], h, t)
+        _wall_caps(b, rnd, dip[1], half, h, t)
+        for k in range(5):
+            x = dip[0] + (k + 0.5) * (dip[1] - dip[0]) / 5
+            r = rnd.uniform(0.12, 0.2)
+            b.box((x, rnd.uniform(-0.08, 0.08), low + r * 0.4), (r * 1.4, t * rnd.uniform(0.5, 0.9), r), "stone", jitter=0.05)
+        _wall_rubble(b, rnd, dip[0] - 0.2, dip[1] + 0.2, t, 6)
+    elif variant == 4:
+        b.box((0, 0, (h + 0.3) / 2), (length, t, h + 0.3), "stone")
+        coping = Builder(rnd)
+        for side in (-1, 1):
+            b.beam((-half - 0.03, side * 0.02, h + 0.32), (half + 0.03, side * 0.02, h + 0.32), Vector((0, side * 0.6, 0.8)), (t + 0.22) / 1.6, 0.06, "tiles", jitter=0.004)
+        b.box((0, 0, h + 0.4), (length + 0.06, 0.1, 0.08), "tiles", jitter=0.004)
+        del coping
+    else:
+        b.box((0, 0, h / 2), (length, t, h), "stone")
+        _wall_caps(b, rnd, -half, half, h, t)
+    _wall_footing(b, rnd, -half, half, t)
     if variant == 1:
-        f = Facade((-length / 2, t / 2, 0), X, Y)
+        f = Facade((-half, t / 2, 0), X, Y)
         b.box(f.at(1.0, 0.95, 0.02), (1.0, 0.06, 1.9), "wood_dark", jitter=0.004)
-        for s in (0.45, 1.55):
-            b.box(f.at(s, 1.0, 0.06), (0.14, 0.14, 2.0), "timber", jitter=0.006)
+        for s_ in (0.45, 1.55):
+            b.box(f.at(s_, 1.0, 0.06), (0.14, 0.14, 2.0), "timber", jitter=0.006)
         b.box(f.at(1.0, 2.0, 0.06), (1.3, 0.16, 0.16), "timber", jitter=0.006)
         b.box(Vector((0, -t / 2 - 0.03, 0.95)), (1.0, 0.06, 1.9), "wood_dark", jitter=0.004)
     if variant == 2:
-        for i in range(5):
-            x = -0.8 + i * 0.4
-            b.beam((x, t / 2 + 0.03, h - 0.1), (x + rnd.uniform(-0.05, 0.05), t / 2 + 0.06, h - 0.9 - rnd.uniform(0, 0.4)), Y, 0.05, 0.02, "straw")
+        for side in (-1, 1):
+            b.box((rnd.uniform(-0.3, 0.3), side * (t / 2 + 0.17), 0.85), (0.5, 0.36, 1.7), "stone", jitter=0.02)
+            b.box((0, side * (t / 2 + 0.1), 1.8), (0.56, 0.22, 0.5), "stone", jitter=0.03)
     b.build(f"env_garden_wall_{variant}")
     finish_building(f"env_garden_wall_{variant}", f"env_garden_wall_{variant}.gltf", GARDEN_WALL_BUDGET, height=1.2)
 
@@ -321,12 +377,24 @@ def skyline():
     finish_building("env_skyline", "env_skyline.gltf", SKYLINE_BUDGET, ground_dark=0.6, height=8.0)
 
 
+def _building_bases():
+    shapes = []
+    for h in LAYOUT["houses"]:
+        c, sn = math.cos(h["facing"]), math.sin(h["facing"])
+        hw, hd = h["w"] / 2, h["d"] / 2
+        corners = [(h["x"] + u * c + v * sn, h["z"] - u * sn + v * c) for u, v in ((-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd))]
+        shapes.append(Polygon(corners))
+    for x0, z0, x1, z1 in LAYOUT["walls"]:
+        shapes.append(LineString([(x0, z0), (x1, z1)]).buffer(0.25))
+    return unary_union(shapes)
+
+
 def ground():
     kit.reset(seed=800)
     lines = unary_union([LineString(st["points"]).buffer(st["width"] / 2) for st in LAYOUT["streets"].values()])
     x0, x1 = -46.0, LAYOUT["river_x"] + 0.0
     z0, z1 = -40.0, 44.0
-    step = 2.0
+    step = 1.5
     nx, nz = int((x1 - x0) / step), int((z1 - z0) / step)
     verts, faces = [], []
     for j in range(nz + 1):
@@ -362,6 +430,7 @@ def ground():
     layer = mesh.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
     mesh.color_attributes.active_color = layer
     tint = kit._tints["cobble"]
+    bases = _building_bases()
     shade = {}
     for poly_ in mesh.polygons:
         for li in poly_.loop_indices:
@@ -369,7 +438,9 @@ def ground():
             if vi not in shade:
                 co = mesh.vertices[vi].co
                 d = lines.distance(Point(co.x, -co.y))
-                shade[vi] = max(0.45, 1.0 - d * 0.12) * random.Random(vi).uniform(0.88, 1.04)
+                near = bases.distance(Point(co.x, -co.y))
+                contact = 0.55 + 0.45 * min(1.0, near / 1.1)
+                shade[vi] = max(0.45, 1.0 - d * 0.12) * contact * random.Random(vi).uniform(0.88, 1.04)
             layer.data[li].color = tuple(max(0.0, min(1.0, shade[vi] * c)) for c in tint) + (1.0,)
     export(out_dir, "env_ground.gltf", GROUND_BUDGET)
 
@@ -541,17 +612,42 @@ def _place(mesh, x, z, facing, scale=(1.0, 1.0, 1.0)):
     return obj
 
 
+HOUSE_TINTS = {
+    "plaster": [(1.0, 0.97, 0.9), (0.93, 0.9, 0.86), (1.04, 0.98, 0.86), (0.9, 0.92, 0.94), (1.02, 0.93, 0.84)],
+    "timber": [(1.0, 1.0, 1.0), (0.78, 0.74, 0.7), (0.62, 0.58, 0.55), (1.08, 1.0, 0.92)],
+    "stone": [(1.0, 1.0, 1.0), (0.92, 0.9, 0.86), (1.04, 1.0, 0.94)],
+}
+
+
+def _tint_house(obj, rnd):
+    mesh = obj.data
+    layer = mesh.color_attributes.active_color
+    tints = {mat: rnd.choice(choices) for mat, choices in HOUSE_TINTS.items()}
+    for poly_ in mesh.polygons:
+        tint = tints.get(obj.material_slots[poly_.material_index].material.name.split(".")[0])
+        if tint is None:
+            continue
+        for li in poly_.loop_indices:
+            c = layer.data[li].color
+            layer.data[li].color = (min(1.0, c[0] * tint[0]), min(1.0, c[1] * tint[1]), min(1.0, c[2] * tint[2]), c[3])
+
+
 def village():
     kit.reset(seed=400)
     models = json.loads(MODELS.read_text())
     chunks = {}
+    far = {}
     for h in LAYOUT["houses"]:
         model = models[h["type"]][h["variant"] % len(models[h["type"]])]
-        mesh = _load(out_dir / Path(model["model"]).name)
         key = (math.floor(h["x"] / CHUNK), math.floor(h["z"] / CHUNK))
-        chunks.setdefault(key, []).append(_place(mesh, h["x"], h["z"], h["facing"], (h.get("sx", 1.0), h.get("sz", 1.0), 1.0)))
+        seed = len(chunks.get(key, [])) * 7919 + int(h["x"] * 100) + int(h["z"] * 10)
+        for suffix, target in (("", chunks), ("_far", far)):
+            mesh = _load(out_dir / Path(model["model"]).name.replace(".gltf", f"{suffix}.gltf"))
+            piece = _place(mesh, h["x"], h["z"], h["facing"], (h.get("sx", 1.0), h.get("sz", 1.0), 1.0))
+            piece["tint"] = seed
+            target.setdefault(key, []).append(piece)
     rnd = random.Random(401)
-    walls = [_load(out_dir / f"env_garden_wall_{i}.gltf") for i in range(3)]
+    walls = [_load(out_dir / f"env_garden_wall_{i}.gltf") for i in range(GARDEN_WALL_VARIANTS)]
     for x0, z0, x1, z1 in LAYOUT["walls"]:
         length = math.hypot(x1 - x0, z1 - z0)
         dx, dz = (x1 - x0) / length, (z1 - z0) / length
@@ -564,38 +660,105 @@ def village():
             key = (math.floor(x / CHUNK), math.floor(z / CHUNK))
             variant = rnd.choice(GARDEN_WALL_PATTERN)
             mesh = walls[variant if length >= 1.6 else 0]
-            chunks.setdefault(key, []).append(_place(mesh, x, z, facing, (stretch, 1.0, 1.0)))
+            for target in (chunks, far):
+                target.setdefault(key, []).append(_place(mesh, x, z, facing, (stretch, 1.0, 1.0)))
     for old in [*out_dir.glob("env_village_*.gltf"), *out_dir.glob("env_village_*.bin")]:
         old.unlink()
+    for kind, x, z, yaw in LAYOUT.get("clutter", []):
+        key = (math.floor(x / CHUNK), math.floor(z / CHUNK))
+        chunks.setdefault(key, []).append(_place(_load(out_dir / f"street_{kind}.gltf"), x, z, yaw))
+    bpy.context.view_layer.update()
+    tree = _occluders([o for objs in chunks.values() for o in objs])
     names = []
     for i, key in enumerate(sorted(chunks)):
-        objs = chunks[key]
-        bpy.ops.object.select_all(action="DESELECT")
-        for o in objs:
-            o.data = o.data.copy()
-            o.select_set(True)
-        bpy.context.view_layer.objects.active = objs[0]
-        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-        bpy.ops.object.join()
-        chunk = bpy.context.active_object
-        name = f"env_village_{i}"
-        chunk.name = name
-        bpy.ops.export_scene.gltf(
-            filepath=str(out_dir / f"{name}.gltf"),
-            export_format="GLTF_SEPARATE",
-            export_texture_dir="textures",
-            use_selection=True,
-            export_apply=True,
-            export_vertex_color="ACTIVE",
-            export_all_vertex_colors=False,
-            export_image_format="AUTO",
-        )
-        names.append(f"res://assets/{name}.gltf")
-        bpy.data.objects.remove(chunk)
+        centre = ((key[0] + 0.5) * CHUNK, (key[1] + 0.5) * CHUNK)
+        names.append({"near": _export_chunk(chunks[key], f"env_village_{i}", centre, tree), "far": _export_chunk(far[key], f"env_village_{i}_far", centre, tree) if key in far else None, "origin": list(centre)})
     CHUNKS.write_text(json.dumps(names, indent=1) + "\n")
     print(f"village: {len(names)} chunks")
 
 
+def _occluders(objs):
+    verts, polys = [], []
+    for o in objs:
+        base = len(verts)
+        m = o.matrix_world
+        verts.extend(m @ v.co for v in o.data.vertices)
+        polys.extend([base + i for i in p.vertices] for p in o.data.polygons)
+    return BVHTree.FromPolygons(verts, polys)
+
+
+def _ao_directions():
+    dirs = []
+    golden = math.pi * (3 - math.sqrt(5))
+    for i in range(AO_RAYS):
+        u = (i + 0.5) / AO_RAYS
+        r = math.sqrt(u)
+        dirs.append(Vector((r * math.cos(i * golden), r * math.sin(i * golden), math.sqrt(1 - u))))
+    return dirs
+
+
+def _bake_ao(obj, tree):
+    mesh = obj.data
+    layer = mesh.color_attributes.active_color
+    dirs = _ao_directions()
+    cache = {}
+    for poly_ in mesh.polygons:
+        n = poly_.normal
+        t = n.orthogonal().normalized()
+        bt = n.cross(t)
+        for li in poly_.loop_indices:
+            vi = mesh.loops[li].vertex_index
+            key = (vi, round(n.x, 2), round(n.y, 2), round(n.z, 2))
+            if key not in cache:
+                p = mesh.vertices[vi].co + n * 0.03
+                occ = 0.0
+                for d in dirs:
+                    dw = t * d.x + bt * d.y + n * d.z
+                    hit = tree.ray_cast(p, dw, AO_DISTANCE)
+                    dist = hit[3] if hit[0] is not None else None
+                    if dw.z < -1e-3 and p.z > 0.0:
+                        tg = -p.z / dw.z
+                        if tg < AO_DISTANCE and (dist is None or tg < dist):
+                            dist = tg
+                    if dist is not None:
+                        occ += 1.0 - dist / AO_DISTANCE
+                cache[key] = 1.0 - AO_STRENGTH * occ / len(dirs)
+            k = cache[key]
+            c = layer.data[li].color
+            layer.data[li].color = (c[0] * k, c[1] * k, c[2] * k, c[3])
+
+
+def _export_chunk(objs, name, centre, tree=None):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.data = o.data.copy()
+        if "tint" in o:
+            _tint_house(o, random.Random(o["tint"]))
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.join()
+    chunk = bpy.context.active_object
+    chunk.name = name
+    if tree is not None:
+        _bake_ao(chunk, tree)
+    shift = Vector(g2b(*centre))
+    for v in chunk.data.vertices:
+        v.co -= shift
+    bpy.ops.export_scene.gltf(
+        filepath=str(out_dir / f"{name}.gltf"),
+        export_format="GLTF_SEPARATE",
+        export_texture_dir="textures",
+        use_selection=True,
+        export_apply=True,
+        export_vertex_color="ACTIVE",
+        export_all_vertex_colors=False,
+        export_image_format="AUTO",
+    )
+    bpy.data.objects.remove(chunk)
+    return f"res://assets/{name}.gltf"
+
+
 if __name__ == "__main__":
-    for build in (well, lambda: garden_wall(0), lambda: garden_wall(1), lambda: garden_wall(2), cliff, river, ruins, skyline, ground, tunnels, mine, village):
+    for build in (well, *[lambda v=v: garden_wall(v) for v in range(GARDEN_WALL_VARIANTS)], cliff, river, ruins, skyline, ground, tunnels, mine, village):
         build()

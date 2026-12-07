@@ -118,6 +118,11 @@ move_right={
 ]
 }
 
+[navigation]
+
+world/map_use_async_iterations=false
+world/region_use_async_iterations=false
+
 [netfox]
 
 time/tickrate=20

@@ -9,6 +9,7 @@ OUT = Path(__file__).resolve().parent / "textures" / "generated"
 SIZE = 512
 DIAMOND = 64
 LEAD = 5
+BULGE = 0.5
 
 
 def leaded_glass(name, base, spread, seed, broken=0.0):
@@ -37,6 +38,29 @@ def leaded_glass(name, base, spread, seed, broken=0.0):
         draw.line([(i - SIZE, 0), (i, SIZE)], fill=lead, width=LEAD)
     img = img.filter(ImageFilter.GaussianBlur(0.6))
     img.save(OUT / f"{name}.png")
+    rough = Image.new("L", (SIZE, SIZE))
+    normal = Image.new("RGB", (SIZE, SIZE))
+    rpx, npx = rough.load(), normal.load()
+    wave = {}
+    for y in range(SIZE):
+        for x in range(SIZE):
+            u, v = (x + y) / DIAMOND, (x - y) / DIAMOND
+            cell = (math.floor(u), math.floor(v))
+            if cell not in wave:
+                wave[cell] = rnd.uniform(0.04, 0.16)
+            fu, fv = u - cell[0] - 0.5, v - cell[1] - 0.5
+            rpx[x, y] = int(255 * wave[cell])
+            gx, gy = -(fu + fv) * BULGE, (fu - fv) * BULGE
+            length = math.sqrt(gx * gx + gy * gy + 1.0)
+            npx[x, y] = (int(127.5 + 127.5 * gx / length), int(127.5 + 127.5 * gy / length), int(127.5 + 127.5 / length))
+    rdraw = ImageDraw.Draw(rough)
+    ndraw = ImageDraw.Draw(normal)
+    for i in range(-SIZE, 2 * SIZE, DIAMOND // 2 * 2):
+        for a, c in (((i, 0), (i - SIZE, SIZE)), ((i - SIZE, 0), (i, SIZE))):
+            rdraw.line([a, c], fill=235, width=LEAD + 1)
+            ndraw.line([a, c], fill=(128, 128, 255), width=LEAD + 1)
+    rough.filter(ImageFilter.GaussianBlur(0.6)).save(OUT / f"{name}_rough.png")
+    normal.filter(ImageFilter.GaussianBlur(0.8)).save(OUT / f"{name}_nor.png")
     print(f"{name}.png")
 
 

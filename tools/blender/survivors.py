@@ -421,40 +421,6 @@ def common_mats():
     EYE_YELLOW = material("EyeYellow", (0.85, 0.6, 0.1), roughness=0.3, emission=0.3)
 
 
-def sonneur():
-    rig, man = load_library()
-    common_mats()
-    skin = material("SkinHuman", (0.6, 0.47, 0.4), roughness=0.6)
-    stubble = material("Stubble", (0.22, 0.2, 0.18), roughness=0.9)
-    cloak = material("CloakSonneur", (0.42, 0.32, 0.6), "wool_grey", 0.6)
-    tunic = material("TunicSonneur", (0.55, 0.47, 0.38), "linen_grey", 0.5)
-    leather = material("Leather", (0.75, 0.7, 0.65), "fabric_leather_02", 0.4, roughness=0.7)
-    brass = material("Brass", (0.55, 0.38, 0.15), roughness=0.4, metallic=0.9)
-    rope = material("Rope", (0.45, 0.36, 0.22), roughness=0.95)
-    parts = [base_body(man, skin)]
-    parts.append(shell(man, "Trousers", lambda c: 0.25 < c.z < 0.98, lambda co: 0.014, tunic))
-    parts.append(shell(man, "Boots", lambda c: c.z < 0.35, lambda co: 0.022, leather))
-
-    def hump(co):
-        return 0.03 + 0.07 * max(0.0, 1 - (Vector((co.x * 1.3, (co.y - 0.1) * 2.0, co.z - 1.38)).length / 0.2)) if co.y > 0 else 0.03
-
-    parts.append(shell(man, "Tunic", lambda c: 0.75 < c.z < 1.52 and abs(c.x) < 0.24, hump, tunic, noise_amp=0.01))
-    parts.append(shell(man, "Sleeves", lambda c: 1.3 < c.z < 1.6 and 0.18 < abs(c.x) < 0.64, lambda co: 0.03, tunic))
-    cloak_s = sheet("Cloak", 1.52, 0.3, 0.3, 0.45, 0.16, cloak, jag=0.12, y0=0.18)
-    tatter(cloak_s, 0.6, 0.5, seed=7.0)
-    parts.append(cloak_s)
-    parts.append(tube("Capelet", [(0, 0.04, 1.53, 0.12, 0.11), (0, 0.06, 1.38, 0.32, 0.24), (0, 0.06, 1.18, 0.38, 0.27)], cloak, jag=0.1))
-    parts += human_head(rig, skin, hair=None, ears="round", nose=1.3, jaw=1.1, beard=stubble)
-    h = head_point(rig)
-    parts.append(hood("Hood", h + Vector((0, 0.01, 0.1)), 0.135, cloak))
-    parts += bell(Vector((0.0, -0.2, 1.0)), brass, 0.07)
-    parts.append(tube("Strap", [(0, 0.0, 1.5, 0.2, 0.15), (0, 0.0, 1.46, 0.2, 0.15)], leather, seg=16))
-    coil = tube("RopeCoil", [(-0.2, 0.0, 1.0, 0.08, 0.08), (-0.2, 0.0, 0.96, 0.08, 0.08)], rope, seg=12)
-    parts.append(coil)
-    finalize("Sonneur", rig, man, parts, scale=1.0)
-    export("char_sonneur.gltf", rig)
-
-
 def petite_fille():
     rig, man = load_library()
     common_mats()
@@ -667,7 +633,7 @@ def mineur():
     export("char_mineur.gltf", rig)
 
 
-BUILDERS = {"villageois": villageois, "sonneur": sonneur, "petite_fille": petite_fille, "mage": mage, "apothicaire": apothicaire, "garde": garde, "mineur": mineur}
+BUILDERS = {"villageois": villageois, "petite_fille": petite_fille, "mage": mage, "garde": garde, "mineur": mineur}
 
 if __name__ == "__main__":
     for key, build in BUILDERS.items():

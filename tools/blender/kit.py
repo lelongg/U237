@@ -37,6 +37,7 @@ PALETTE = {
     "bronze": ((0.50, 0.42, 0.30), 0.45, 0.8, "rusty_metal_02", 0.8),
     "glass": ((1.0, 1.0, 1.0), 0.2, 0.0, "window_dark", 0.6),
     "window_lit": ((1.0, 1.0, 1.0), 0.4, 0.0, "window_lit", 0.6),
+    "props": ((1.0, 1.0, 1.0), 0.8, 0.0, "props_atlas", 1.0),
 }
 EMISSIVE = {"glass_warm": 3.0, "flame": 4.0, "ember": 2.0, "lueur": 1.6, "window_lit": 1.6}
 
@@ -78,6 +79,15 @@ def materials(seed: int = 237) -> None:
             tree.links.new(diff.outputs["Color"], bsdf.inputs["Base Color"])
             if name in EMISSIVE:
                 tree.links.new(diff.outputs["Color"], bsdf.inputs["Emission Color"])
+            if (GENERATED / f"{texture}_rough.png").exists():
+                rough = tree.nodes.new("ShaderNodeTexImage")
+                rough.image = _image(GENERATED / f"{texture}_rough.png", non_color=True)
+                tree.links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
+                nor = tree.nodes.new("ShaderNodeTexImage")
+                nor.image = _image(GENERATED / f"{texture}_nor.png", non_color=True)
+                nmap = tree.nodes.new("ShaderNodeNormalMap")
+                tree.links.new(nor.outputs["Color"], nmap.inputs["Color"])
+                tree.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
         elif texture:
             diff = tree.nodes.new("ShaderNodeTexImage")
             diff.image = _image(TEXTURES / f"{texture}_diff.jpg")

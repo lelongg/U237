@@ -2,9 +2,9 @@ extends Node3D
 
 const STYLE: LookdevStyle = preload("res://art_direction/styles/gravure.tres")
 const REFERENCE := preload("res://assets/char_survivor_hooded.glb")
-const RONGEUR := preload("res://assets/char_rongeur.glb")
+const RONGEUR := preload("res://assets/char_rongeur.gltf")
 const PROPS := [
-	["prop_barrel", Vector3(-6.4, 0, 0.6)],
+	["street_barrel", Vector3(-6.4, 0, 0.6)],
 	["prop_crate", Vector3(-5.0, 0, 0.8)],
 	["prop_lueur_ore", Vector3(-3.6, 0, 1.2)],
 	["prop_brazier", Vector3(-2.4, 0, 0.8)],
@@ -198,6 +198,7 @@ func dump_state() -> Dictionary:
 		"rongeur_animation": rongeur_animation,
 		"detailed":
 		_cast.filter(_has_detail).map(func(m: HumanVisual) -> String: return m.model_title),
+		"detail": _detail_by_title(),
 	}
 
 
@@ -206,6 +207,13 @@ func _clearance() -> float:
 	for member in _cast:
 		best = minf(best, member.spring_clearance())
 	return snappedf(best, 0.001)
+
+
+func _detail_by_title() -> Dictionary:
+	var out := {}
+	for member in _cast:
+		out[member.model_title] = _has_detail(member)
+	return out
 
 
 func _has_detail(member: HumanVisual) -> bool:

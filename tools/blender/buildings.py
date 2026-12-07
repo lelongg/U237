@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bpy  # noqa: E402
+import bmesh  # noqa: E402
 import kit  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 from kit import box, export, grime, join_all, lathe, rock, segment  # noqa: E402
@@ -23,10 +24,14 @@ UPPER_FLOOR = 2.5
 PITCH = math.radians(55)
 TIMBER = 0.16
 PROUD = 0.05
+REVEAL = 0.14
+DETAIL_HALF = 0.3
 WALL_T = 0.3
 BEVEL_MIN = 0.07
 DOOR_W = 1.3
 DOOR_H = 2.3
+SHUTTER_INSET = 1.3
+ORIEL_CAP = 1.5
 
 WALL_SEGMENT = 6.25
 WALL_HEIGHT = 8.0
@@ -37,6 +42,7 @@ Y = Vector((0, 1, 0))
 Z = Vector((0, 0, 1))
 
 CUBE_FACES = ((0, 4, 6, 2), (1, 3, 7, 5), (0, 1, 5, 4), (2, 6, 7, 3), (0, 2, 3, 1), (4, 5, 7, 6))
+GRAIN = {"timber", "charred"}
 
 
 class Builder:
@@ -48,6 +54,9 @@ class Builder:
         self.xf = Matrix.Identity(4)
         self.bevel = bevel
         self.bevelled = []
+        self.face_uvs = {}
+        self.detail = False
+        self.details = []
 
     def obox(self, center, e1, e2, e3, half, mat, jitter=0.0):
         e1, e2, e3 = Vector(e1).normalized(), Vector(e2).normalized(), Vector(e3).normalized()
@@ -65,9 +74,26 @@ class Builder:
             self.verts.append(self.xf @ v)
         if self.bevel and min(half) >= BEVEL_MIN and max(half) >= 0.6:
             self.bevelled.append(len(self.faces))
+        if mat in GRAIN:
+            self._grain_uvs(half, mat)
+        small = self.detail or max(half) < DETAIL_HALF
         for f in CUBE_FACES:
             self.faces.append(tuple(base + i for i in f))
             self.mats.append(mat)
+            self.details.append(small)
+
+    def _grain_uvs(self, half, mat):
+        tile = kit._tiles.get(mat, 1.0)
+        offset = (self.rnd.random(), self.rnd.random())
+        for k, f in enumerate(CUBE_FACES):
+            fixed = k // 2
+            a, c = [i for i in range(3) if i != fixed]
+            along, across = (a, c) if half[a] >= half[c] else (c, a)
+            uvs = []
+            for i in f:
+                signs = (1 if i & 1 else -1, 1 if i & 2 else -1, 1 if i & 4 else -1)
+                uvs.append((signs[across] * half[across] / tile + offset[0], signs[along] * half[along] / tile + offset[1]))
+            self.face_uvs[len(self.faces) + k] = uvs
 
     def box(self, center, size, mat, jitter=0.0):
         self.obox(center, X, Y, Z, (size[0] / 2, size[1] / 2, size[2] / 2), mat, jitter)
@@ -84,6 +110,7 @@ class Builder:
         for f in faces:
             self.faces.append(tuple(base + i for i in f))
             self.mats.append(mat)
+            self.details.append(self.detail)
 
     def prism(self, outline, z0, z1, mat):
         n = len(outline)
@@ -104,12 +131,32 @@ class Builder:
         for poly_, m in zip(mesh.polygons, self.mats):
             poly_.material_index = order.index(m)
             poly_.use_smooth = False
+        self._uvs(mesh)
+        flags = mesh.attributes.new("detail", "INT", "FACE")
+        flags.data.foreach_set("value", [int(d) for d in self.details])
         mesh.validate()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.collection.objects.link(obj)
+        obj["uv_done"] = True
         if self.bevelled:
             self._bevel(obj)
         return obj
+
+    def _uvs(self, mesh):
+        uv = mesh.uv_layers.new(name="UVMap")
+        for poly_, m in zip(mesh.polygons, self.mats):
+            custom = self.face_uvs.get(poly_.index)
+            if custom:
+                for li, value in zip(poly_.loop_indices, custom):
+                    uv.data[li].uv = value
+                continue
+            tile = kit._tiles.get(m, 1.0)
+            n = poly_.normal
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            for li in poly_.loop_indices:
+                co = mesh.vertices[mesh.loops[li].vertex_index].co
+                u, v = (co.y, co.z) if ax == 0 else (co.x, co.z) if ax == 1 else (co.x, co.y)
+                uv.data[li].uv = (u / tile, v / tile)
 
     def _bevel(self, obj):
         mesh = obj.data
@@ -142,14 +189,18 @@ def frame_member(b, f, s0, z0, s1, z1, width=TIMBER, mat="timber"):
     b.beam(f.at(s0, z0, PROUD - 0.04), f.at(s1, z1, PROUD - 0.04), f.n, width, 0.08, mat, jitter=0.008)
 
 
+def pane(b, f, s, z, w, h, mat, trim="timber", depth=REVEAL, size=0.1):
+    b.box(f.at(s, z + h / 2, 0.006), _sized(f, w + 0.02, h + 0.02, 0.012), mat)
+    for ds in (-1, 1):
+        b.box(f.at(s + ds * (w / 2 + size / 2), z + h / 2, depth / 2), _sized(f, size, h + 2 * size, depth), trim, jitter=0.004)
+    b.box(f.at(s, z - size / 2, depth / 2 + 0.01), _sized(f, w + 2 * size + 0.06, size, depth + 0.02), trim, jitter=0.004)
+    b.box(f.at(s, z + h + size / 2, depth / 2), _sized(f, w + 2 * size, size, depth), trim, jitter=0.004)
+
+
 def window(b, f, s, z, w, h, lit, shutters):
-    b.box(f.at(s, z + h / 2, 0.0), _sized(f, w, h, 0.04), "window_lit" if lit else "glass")
-    for ds in (-w / 2, w / 2):
-        frame_member(b, f, s + ds, z - 0.05, s + ds, z + h + 0.05, 0.1)
-    frame_member(b, f, s - w / 2 - 0.05, z, s + w / 2 + 0.05, z, 0.12)
-    frame_member(b, f, s - w / 2 - 0.05, z + h, s + w / 2 + 0.05, z + h, 0.12)
-    b.beam(f.at(s, z, 0.03), f.at(s, z + h, 0.03), f.n, 0.04, 0.03, "timber")
-    b.beam(f.at(s - w / 2, z + h * 0.6, 0.03), f.at(s + w / 2, z + h * 0.6, 0.03), f.n, 0.04, 0.03, "timber")
+    pane(b, f, s, z, w, h, "window_lit" if lit else "glass")
+    b.beam(f.at(s, z, 0.04), f.at(s, z + h, 0.04), f.n, 0.04, 0.05, "timber")
+    b.beam(f.at(s - w / 2, z + h * 0.6, 0.04), f.at(s + w / 2, z + h * 0.6, 0.04), f.n, 0.04, 0.05, "timber")
     if shutters:
         b.beam(f.at(s - w / 2 - 0.1, z - 0.06, 0.09), f.at(s + w / 2 + 0.1, z - 0.06, 0.09), f.n, 0.06, 0.18, "wood_dark")
         for side in (-1, 1):
@@ -175,7 +226,7 @@ def timber_floor(b, f, width, z0, h, rnd, windows, lit_chance, brace_chance=0.7,
     for i in range(bays):
         s0, s1 = i * bw, (i + 1) * bw
         if i in windows:
-            window(b, f, (s0 + s1) / 2, rail + 0.12, bw - 0.4, h - 1.35, rnd.random() < lit_chance, rnd.random() < 0.5)
+            window(b, f, (s0 + s1) / 2, rail + 0.12, bw - 0.4, h - 1.35, rnd.random() < lit_chance, False)
             if rnd.random() < 0.6:
                 frame_member(b, f, s0 + 0.05, z0 + 0.2, (s0 + s1) / 2, rail, 0.1)
                 frame_member(b, f, s1 - 0.05, z0 + 0.2, (s0 + s1) / 2, rail, 0.1)
@@ -266,6 +317,30 @@ def furnish(b, w, length, h, door_x, rnd, solids):
         b.box((shx * 0.99, il / 2 - 1.55 + k * 0.33, 1.23), (0.14, 0.14, 0.22), rnd.choice(("bronze", "sack", "iron")))
 
 
+def footing(b, f, width, height, proud, rnd, start=0.0):
+    b.detail = True
+    s = start - 0.04
+    end = start + width + 0.04
+    while s < end - 0.05:
+        n = min(rnd.uniform(0.5, 1.0), end - s)
+        h = height * rnd.uniform(0.75, 1.35)
+        d = proud * rnd.uniform(0.4, 1.5)
+        c = f.at(s + n / 2, h / 2 - 0.04, d / 2 - 0.12)
+        b.obox(c, f.u, Z, f.n, (n / 2 - 0.01, h / 2, 0.12 + d / 2), "stone", jitter=0.025)
+        if rnd.random() < 0.15:
+            r = rnd.uniform(0.08, 0.16)
+            b.obox(f.at(s + rnd.uniform(0, n), r / 2 - 0.03, d + r * 0.6), f.u, Z, f.n, (r, r * 0.6, r * 0.8), "stone", jitter=0.03)
+        s += n
+    b.detail = False
+
+
+def planks(b, f, s, z, width, height, depth, count):
+    pw = width / count
+    for i in range(count):
+        c = s - width / 2 + pw * (i + 0.5)
+        b.box(f.at(c, z + height / 2, depth / 2), _sized(f, pw - 0.008, height, depth), "timber", jitter=0.004)
+
+
 def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, furniture):
     sides = [Facade((sx * w / 2, -sx * length / 2, 0), sx * Y, sx * X) for sx in (-1, 1)]
     front = Facade((-w / 2, length / 2, 0), X, Y)
@@ -277,11 +352,11 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
     gap = (door_s - DOOR_W / 2 - 0.05, door_s + DOOR_W / 2 + 0.05)
     plinth_y = 0.3 if stone else 0.5
     plinth_t = 0.12 if stone else 0.1
-    b.box((0, -length / 2 + 0.15, plinth_y / 2), (w + plinth_t, 0.3 + plinth_t, plinth_y), "stone", jitter=0.01)
-    for sx in (-1, 1):
-        b.box((sx * (w / 2 - 0.15), 0, plinth_y / 2), (0.3 + plinth_t, length, plinth_y), "stone", jitter=0.01)
+    footing(b, back, w, plinth_y, plinth_t, rnd)
+    for f in sides:
+        footing(b, f, length, plinth_y, plinth_t, rnd)
     for a, c in _around(0.0, w, *gap):
-        b.box((-w / 2 + (a + c) / 2, length / 2 - 0.15, plinth_y / 2), (c - a + plinth_t * (a == 0 or c == w), 0.3 + plinth_t, plinth_y), "stone", jitter=0.01)
+        footing(b, front, c - a, plinth_y, plinth_t, rnd, start=a)
     if stone:
         for sx in (-1, 1):
             for sy in (-1, 1):
@@ -295,8 +370,13 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
                 frame_member(b, f, a, 0.55, c, 0.55, 0.16)
             for s_ in (0.0, w):
                 frame_member(b, f, s_, 0.5, s_, h - 0.1, 0.2)
+    openings = {"front": [], "back": []}
     for f, has_door in ((front, True), (back, door_front)):
         s = door_s if has_door else w - door_s
+        side = "front" if f is front else "back"
+        to_x = (lambda s_: -w / 2 + s_) if f is front else (lambda s_: w / 2 - s_)
+        if has_door:
+            openings[side].append((to_x(s), DOOR_W / 2 + 0.25 if f is front else 0.75))
         if has_door and f is front:
             for ds in (-1, 1):
                 b.box(f.at(s + ds * (DOOR_W / 2 + 0.08), 1.15, 0.06), _sized(f, 0.16, 2.3, 0.14), "timber", jitter=0.006)
@@ -306,7 +386,8 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
             pivot = Vector((door_x + hinge * DOOR_W / 2, length / 2 - WALL_T - 0.03, 0))
             b.box(pivot + Vector((-hinge * 0.04, -DOOR_W * 0.45, 1.1)), (0.06, DOOR_W * 0.9, 2.15), "wood_dark", jitter=0.004)
         elif has_door:
-            b.box(f.at(s, 1.05, 0.02), _sized(f, 0.95, 2.1, 0.06), "wood_dark", jitter=0.004)
+            planks(b, f, s, 0.03, 0.95, 2.1, 0.06, 5)
+            b.box(f.at(s + 0.32, 1.05, 0.07), _sized(f, 0.06, 0.06, 0.04), "iron")
             for ds in (-0.55, 0.55):
                 b.box(f.at(s + ds, 1.1, 0.06), _sized(f, 0.16, 2.2, 0.14), "timber", jitter=0.006)
             b.box(f.at(s, 2.28, 0.08), _sized(f, 1.5, 0.22, 0.18), "stone", jitter=0.01)
@@ -314,19 +395,29 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
                 b.box(f.at(s - 0.1, z, 0.06), _sized(f, 0.5, 0.05, 0.02), "iron")
         ws = w - 0.75 if s < w / 2 else 0.75
         if shop and f is front:
-            b.box(f.at(ws, 1.45, 0.02), _sized(f, 1.0, 1.1, 0.04), "glass")
+            pane(b, f, ws, 0.9, 1.0, 1.1, "glass")
             b.box(f.at(ws, 0.85, 0.25), _sized(f, 1.2, 0.08, 0.5), "wood_dark", jitter=0.005)
-            b.box(f.at(ws, 2.05, 0.06), _sized(f, 1.3, 0.12, 0.14), "timber", jitter=0.005)
+            openings[side].append((to_x(ws), 0.62))
         else:
-            b.box(f.at(ws, 1.55, 0.02), _sized(f, 0.55, 0.7, 0.04), "window_lit" if rnd.random() < 0.3 else "glass")
-            b.box(f.at(ws, 1.95, 0.06), _sized(f, 0.8, 0.16, 0.12), "stone", jitter=0.01)
-            for side in (-1, 1):
-                b.box(f.at(ws + side * 0.42, 1.55, 0.05), _sized(f, 0.28, 0.75, 0.05), "wood_dark", jitter=0.005)
+            ws = w - SHUTTER_INSET if s < w / 2 else SHUTTER_INSET
+            pane(b, f, ws, 1.2, 0.55, 0.7, "window_lit" if rnd.random() < 0.3 else "glass", trim="stone", size=0.12)
+            leaf = 0.55 / 2 + 0.06
+            reach = 0.55 / 2 + 0.12 + 2 * leaf
+            door_half = (DOOR_W / 2 + 0.25 if f is front else 0.75) if has_door else 0.0
+            if not has_door or abs(ws - s) > reach + door_half + 0.05:
+                for k in (-1, 1):
+                    c = ws + k * (0.55 / 2 + 0.12 + leaf / 2)
+                    planks(b, f, c, 1.11, leaf, 0.88, 0.04, 3)
+                    for zz in (1.27, 1.83):
+                        b.box(f.at(c - k * 0.04, zz, 0.075), _sized(f, leaf * 0.85, 0.04, 0.01), "iron")
+            else:
+                reach = 0.55 / 2 + 0.12
+            openings[side].append((to_x(ws), reach))
     for f in sides if stone else ():
         for k in range(2):
             s = length * (0.3 + 0.4 * k) + rnd.uniform(-0.6, 0.6)
-            b.box(f.at(s, 1.7, 0.02), _sized(f, 0.4, 0.55, 0.04), "glass")
-            b.box(f.at(s, 2.05, 0.06), _sized(f, 0.6, 0.14, 0.12), "stone", jitter=0.01)
+            pane(b, f, s, 1.425, 0.4, 0.55, "glass", trim="stone", size=0.12)
+    return openings
 
 
 def roof(b, w, length, eave_z, mat, rnd, ruined=False, pitch=PITCH):
@@ -413,15 +504,17 @@ def hip_ends(b, w, length, eave_z, ridge, mat, depth=0.32):
         b.poly(top + bottom, faces, mat)
 
 
-def corbels(b, y_wall, jetty, sy, z, w, rnd):
-    count = int(w / 1.1) + 1
-    for i in range(count):
-        x = -w / 2 + 0.15 + i * (w - 0.3) / max(1, count - 1)
+def corbels(b, y_wall, jetty, sy, z, w, rnd, openings=()):
+    bays = max(2, round(w / 1.15))
+    for i in range(bays + 1):
+        x = -w / 2 + i * w / bays + (0.1 if i == 0 else -0.1 if i == bays else 0.0)
+        if any(abs(x - c) < half + 0.12 for c, half in openings):
+            continue
         b.beam((x, y_wall, z - 0.95), (x, y_wall + sy * (jetty - 0.06), z - 0.12), X, 0.13, 0.13, "timber", jitter=0.008)
         b.box((x, y_wall + sy * (jetty / 2 - 0.05), z - 0.06), (0.15, jetty + 0.2, 0.15), "timber", jitter=0.006)
 
 
-def upper_floor(b, w, y0, y1, z, rnd, lit, side_windows):
+def upper_floor(b, w, y0, y1, z, rnd, lit, side_windows, oriel_side=0):
     h = UPPER_FLOOR
     b.box((0, (y0 + y1) / 2, z + h / 2), (w, y1 - y0, h), "plaster")
     depth = y1 - y0
@@ -430,6 +523,8 @@ def upper_floor(b, w, y0, y1, z, rnd, lit, side_windows):
     for f in (front, back):
         bays = max(2, round(w / 1.15))
         wins = set(range(bays)) - {rnd.randrange(bays)} if f is front else {rnd.randrange(bays)}
+        if f is front and oriel_side:
+            wins -= {bays - 1 if oriel_side > 0 else 0}
         timber_floor(b, f, w, z, h, rnd, wins, lit)
     for sx in (-1, 1):
         f = Facade((sx * w / 2, y0 if sx > 0 else y1, 0), sx * Y, sx * X)
@@ -459,9 +554,8 @@ def oriel(b, rnd, x, y, z0, z1, mat):
     lathe("oriel_body", [(0.0, z0), (r, z0), (r, z1), (0.0, z1)], "plaster", segments=6, location=loc, smooth=False)
     lathe("oriel_corbel", [(0.0, z0 - 0.9), (0.12, z0 - 0.9), (r + 0.06, z0 - 0.02), (r + 0.06, z0 + 0.08), (0.0, z0 + 0.08)], "timber", segments=6, location=loc, smooth=False)
     lathe("oriel_band", [(r + 0.04, z1 - 0.12), (r + 0.06, z1 + 0.02), (0.0, z1 + 0.02), (0.0, z1 - 0.12)], "timber", segments=6, location=loc, smooth=False)
-    lathe("oriel_cap", [(0.0, z1), (r + 0.22, z1), (r + 0.18, z1 + 0.1), (0.05, z1 + 2.6), (0.0, z1 + 2.6)], mat, segments=6, location=loc, smooth=False)
-    segment((x, y, z1 + 2.5), (x, y, z1 + 3.3), 0.025, "iron", verts=4)
-    rock((x, y, z1 + 3.0), 0.06, "iron", subdiv=1, squash=1.0, jitter=0.0)
+    lathe("oriel_cap", [(0.0, z1), (r + 0.22, z1), (r + 0.18, z1 + 0.1), (0.05, z1 + ORIEL_CAP), (0.0, z1 + ORIEL_CAP)], mat, segments=6, location=loc, smooth=False)
+    segment((x, y, z1 + ORIEL_CAP - 0.1), (x, y, z1 + ORIEL_CAP + 0.12), 0.025, "iron", verts=4)
     lit = rnd.random() < 0.5
     for k in range(6):
         a = math.tau * (k + 0.5) / 6
@@ -503,16 +597,16 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
     b = Builder(rnd, bevel=0.0)
     solids = []
     furniture = []
-    ground_floor(b, w, length, GROUND_FLOOR, rnd, w * rnd.choice((0.3, 0.7)), rnd.random() < 0.5, shop, stone, solids, furniture)
+    openings = ground_floor(b, w, length, GROUND_FLOOR, rnd, w * rnd.choice((0.3, 0.7)), rnd.random() < 0.5, shop, stone, solids, furniture)
     z = GROUND_FLOOR
     y0, y1 = -length / 2, length / 2
     for k in range(uppers):
-        corbels(b, y1, jetty, 1, z, w, rnd)
+        corbels(b, y1, jetty, 1, z, w, rnd, openings["front"] if k == 0 else ())
         if back_jetty > 0.0:
-            corbels(b, y0, back_jetty + 0.12, -1, z, w, rnd)
+            corbels(b, y0, back_jetty + 0.12, -1, z, w, rnd, openings["back"] if k == 0 else ())
         y1 += jetty
         y0 -= back_jetty
-        upper_floor(b, w, y0, y1, z, rnd, 0.3, 0.3 if k == 0 else 0.2)
+        upper_floor(b, w, y0, y1, z, rnd, 0.3, 0.3 if k == 0 else 0.2, oriel_side if uppers >= 1 else 0)
         solids.append((0, (y0 + y1) / 2, z + UPPER_FLOOR / 2, w, y1 - y0, UPPER_FLOOR))
         z += UPPER_FLOOR
     eave = z
@@ -539,7 +633,7 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
         cx = w * 0.2 * (1 if chimney_at > 0 else -1)
         chimney(b, cx, yc + chimney_at * depth / 2 * 0.6, eave - 0.5, ridge + 0.5, rnd)
     if oriel_side and uppers >= 1:
-        oriel(b, rnd, oriel_side * (w / 2 - 0.15), length / 2 + jetty - 0.1, GROUND_FLOOR + 0.55, eave - 0.15, roof_mat)
+        oriel(b, rnd, oriel_side * (w / 2 - 0.15), length / 2 + jetty - 0.1, GROUND_FLOOR + 0.55, eave - ORIEL_CAP - 0.35, roof_mat)
     if sign:
         house_sign(b, w, length)
     if lantern:
@@ -555,6 +649,7 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
             v.co.z -= 0.16 * t * max(0.0, 1 - u * u)
     finish_building(name, f"{name}.gltf", HOUSE_BUDGET, height=2.5)
     extents = _extents(bpy.data.objects[name], eave)
+    export_far(bpy.data.objects[name], f"{name}_far.gltf")
     door = [round(solids.pop(0), 3), 0.0, -length / 2]
     room = (0, 0, GROUND_FLOOR / 2, w - 2 * WALL_T, length - 2 * WALL_T, GROUND_FLOOR)
     return eave, door, _godot_boxes([room])[0], _godot_boxes(solids), _godot_boxes(furniture), extents
@@ -572,6 +667,17 @@ def _extents(obj, eave):
 
 def _godot_boxes(boxes):
     return [[round(v, 3) + 0.0 for v in (x, zc, -y, sx, sz, sy)] for x, y, zc, sx, sy, sz in boxes]
+
+
+def export_far(obj, file_name):
+    mesh = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    layer = bm.faces.layers.int.get("detail")
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[layer]], context="FACES")
+    bm.to_mesh(mesh)
+    bm.free()
+    export(out_dir, file_name, HOUSE_BUDGET)
 
 
 def finish_building(name, file_name, budget, ground_dark=0.45, height=2.5):
@@ -657,7 +763,7 @@ def belfry():
         godot_box(b, box, "wood_dark", jitter=0.004)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            for k, (z0, z1, d) in enumerate(((0.7, 4.2, 0.55), (4.2, 7.6, 0.4), (7.6, 9.8, 0.25))):
+            for k, (z0, z1, d) in enumerate(((0.0, 4.2, 0.55), (4.2, 7.6, 0.4), (7.6, 9.8, 0.25))):
                 c = Vector((sx * (s / 2 + d / 2 - 0.25), sy * (s / 2 + d / 2 - 0.25), (z0 + z1) / 2))
                 b.box(c, (d + 0.3, d + 0.3, z1 - z0), "stone", jitter=0.01)
                 b.box(c + Vector((0, 0, (z1 - z0) / 2 + 0.06)), (d + 0.4, d + 0.4, 0.12), "stone", jitter=0.01)
