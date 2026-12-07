@@ -19,10 +19,12 @@ const STATIONS := {
 }
 const SHARED_STATIONS := ["cart", "well", "woodpile"]
 const LUEUR_STATIONS := ["miner", "apothecary", "cart"]
+const MINIGAME_STEPS := {"miner": 6}
 
 @export var work_seconds := 6.0
 @export var shared_work_seconds := 5.0
 @export var work_radius := 1.8
+@export var min_step_seconds := 0.2
 
 var day := false
 var highlighted: Array[String] = []
@@ -31,6 +33,7 @@ var _stations := {}
 var _tasks := {}
 var _working := {}
 var _lueur: Array[Character] = []
+var _last_step := {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -95,10 +98,31 @@ func set_day(value: bool) -> void:
 
 func work(character: Character) -> bool:
 	var id := station_in_reach(character)
-	if id.is_empty():
+	if id.is_empty() or (has_minigame(id) and character.has_node("PlayerInput")):
 		return false
 	_working[character] = id
 	return true
+
+
+func step(character: Character, id: String) -> bool:
+	if not has_minigame(id) or not _in_reach(character, id) or id not in pending(character):
+		return false
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_step.get(character, -INF) < min_step_seconds:
+		return false
+	_last_step[character] = now
+	_advance(character, id, _duration(id) / MINIGAME_STEPS[id] + 0.001)
+	return true
+
+
+func has_minigame(id: String) -> bool:
+	return MINIGAME_STEPS.has(id)
+
+
+func steps_done(character: Character, id: String) -> int:
+	if not has_minigame(id):
+		return 0
+	return mini(floori(progress(character, id) * MINIGAME_STEPS[id] + 0.01), MINIGAME_STEPS[id])
 
 
 func has_lueur(character: Character) -> bool:
@@ -109,10 +133,7 @@ func station_in_reach(character: Character) -> String:
 	if not day or not character.alive:
 		return ""
 	for id in pending(character):
-		var station: TaskStation = _stations[id]
-		var offset := station.global_position - character.global_position
-		offset.y = 0
-		if offset.length() <= work_radius:
+		if _in_reach(character, id):
 			return id
 	return ""
 
@@ -181,6 +202,21 @@ func move_to_task(character_name: String, index: int, with_partner := false) -> 
 			partner.teleport(spot.x - 2, spot.y, spot.z)
 
 
+func assign_tasks(character_name: String, ids: Array) -> void:
+	for character: Character in _tasks:
+		if String(character.name) == character_name:
+			_tasks[character] = {}
+			for id: String in ids:
+				_tasks[character][id] = 0.0
+
+
+func assign_human_tasks(ids: Array) -> void:
+	for character: Character in _tasks:
+		if character.has_node("PlayerInput"):
+			assign_tasks(String(character.name), ids)
+			return
+
+
 func move_human_to_task(index: int) -> void:
 	for character: Character in _tasks:
 		if character.has_node("PlayerInput"):
@@ -215,6 +251,14 @@ func _advance(character: Character, id: String, delta: float) -> void:
 	character_notice.emit(character, "Tâche terminée : %s" % _stations[id].title)
 	if pending(character).is_empty():
 		_charge(character)
+
+
+func _in_reach(character: Character, id: String) -> bool:
+	if not day or not character.alive:
+		return false
+	var offset := station_position(id) - character.global_position
+	offset.y = 0
+	return offset.length() <= work_radius
 
 
 func _touch_lueur(character: Character, id: String) -> void:

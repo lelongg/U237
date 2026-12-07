@@ -1,6 +1,8 @@
 class_name Hud
 extends CanvasLayer
 
+signal task_step(station_id: String)
+
 const PHASE_LABELS := {
 	DayNightCycle.Phase.DAY: "Jour",
 	DayNightCycle.Phase.NIGHT: "Nuit",
@@ -18,7 +20,11 @@ const HINTS := {
 
 @export var notice_seconds := 4.0
 
+var minigame: TaskMinigamePanel
+
 var _notice_tween: Tween
+var _minigame_station := ""
+var _minigame_steps: Array = []
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var time_label: Label = %TimeLabel
@@ -45,7 +51,11 @@ func _ready() -> void:
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
 	power_button.pressed.connect(_press_action.bind(&"power"))
 	alarm_button.pressed.connect(_press_action.bind(&"alarm"))
-	work_button.button_down.connect(Input.action_press.bind(&"work"))
+	minigame = TaskMinigamePanel.new()
+	minigame.name = "TaskMinigame"
+	add_child(minigame)
+	minigame.step_done.connect(task_step.emit)
+	work_button.button_down.connect(_on_work_down)
 	work_button.button_up.connect(Input.action_release.bind(&"work"))
 	work_button.hidden.connect(Input.action_release.bind(&"work"))
 	role_button.pressed.connect(role_card.show)
@@ -106,8 +116,11 @@ func show_tasks(text: String) -> void:
 	tasks_label.text = text
 
 
-func show_work(can_work: bool) -> void:
+func show_work(can_work: bool, station_id := "", steps: Array = []) -> void:
 	work_button.visible = can_work
+	_minigame_station = station_id if TaskMinigamePanel.has_game(station_id) else ""
+	_minigame_steps = steps
+	minigame.sync(_minigame_station, steps)
 	if can_work:
 		hint_panel.offer("work", HINTS["work"])
 
@@ -133,6 +146,7 @@ func dump_state() -> Dictionary:
 		"attack_button": attack_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
+		"minigame": minigame.visible,
 		"alarm_button": alarm_button.text if alarm_button.visible else "",
 		"watch_torches": watch_map.torches.size() if watch_map.visible else -1,
 		"tasks": tasks_label.text,
@@ -151,6 +165,23 @@ func _smallest_visible_button_side() -> float:
 			var side := minf(button.size.x, button.size.y)
 			smallest = side if smallest == 0.0 else minf(smallest, side)
 	return smallest
+
+
+func open_minigame() -> void:
+	if not _minigame_station.is_empty():
+		minigame.open(_minigame_station, _minigame_steps)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("work") and not _minigame_station.is_empty():
+		open_minigame()
+
+
+func _on_work_down() -> void:
+	if _minigame_station.is_empty():
+		Input.action_press(&"work")
+	else:
+		open_minigame()
 
 
 func _press_action(action: StringName) -> void:

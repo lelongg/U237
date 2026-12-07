@@ -177,4 +177,3 @@ func _samples() -> Array[GeometryInstance3D]:
 	label.text = "U237"
 	result.append(label)
 	return result
-

@@ -336,6 +336,25 @@ func _act(action: StringName) -> void:
 		_request_action.rpc_id(1, action)
 
 
+func task_step(station_id: String) -> void:
+	if multiplayer.is_server():
+		_step_task(station_id)
+	else:
+		_request_task_step.rpc_id(1, station_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_task_step(station_id: String) -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_step_task(station_id)
+
+
+func _step_task(station_id: String) -> void:
+	var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
+	if board:
+		board.step(character, station_id)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _request_action(action: StringName) -> void:
 	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():

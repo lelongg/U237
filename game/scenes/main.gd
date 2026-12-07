@@ -52,6 +52,7 @@ func _ready() -> void:
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
+	hud.task_step.connect(_on_task_step)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return
@@ -98,7 +99,7 @@ func _process(delta: float) -> void:
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
-	hud.show_work(state.get("work", false))
+	hud.show_work(state.get("work", false), state.get("station", ""), state.get("steps", []))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
 	hud.show_clues_found(state.get("clues", 0))
@@ -127,7 +128,13 @@ func hud_state(character: Character) -> Dictionary:
 	var clues := clue_board.summary(character)
 	state["clues"] = clue_board.found_count(character)
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
-	state["work"] = not task_board.station_in_reach(character).is_empty()
+	var station := task_board.station_in_reach(character)
+	state["work"] = not station.is_empty()
+	if task_board.has_minigame(station):
+		state["station"] = station
+		state["steps"] = [
+			task_board.steps_done(character, station), TaskBoard.MINIGAME_STEPS[station]
+		]
 	state["pending"] = task_board.pending(character)
 	state["role_card"] = game_match.role_card(character)
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
@@ -188,6 +195,12 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 		council.start()
 	else:
 		council.abort()
+
+
+func _on_task_step(station_id: String) -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).task_step(station_id)
 
 
 func _on_vote_requested(target: StringName) -> void:
