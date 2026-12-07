@@ -4,18 +4,21 @@ extends Node3D
 const CELL := 0.12
 const COLUMNS := 16
 const RIG_DEPTH := 2.6
-const GAP := 0.8
 const SAMPLE_COLOR := Color(0.5, 0.5, 0.5)
+const CHARACTER_EYE := 1.0
+const CHARACTER_VIEW := 2.5
 
 @export var phase_lighting: PhaseLighting
 @export var scan_root: Node
 @export var extra_scenes: Array[PackedScene] = []
+@export var extra_materials: Array[Material] = []
 @export var frames_per_preset := 2
 @export var rig_origin := Vector3(0, -120, 0)
 @export var overlay: CanvasItem
 
 var copies := 0
 var presets := 0
+var visits := 0
 var done := false
 
 
@@ -38,42 +41,73 @@ func run() -> void:
 	rig.add_child(camera)
 	var previous := get_viewport().get_camera_3d()
 	camera.make_current()
-	var lit := Node3D.new()
-	rig.add_child(lit)
+	var grid := Node3D.new()
+	rig.add_child(grid)
 	for scene in extra_scenes:
-		_place_scene(lit, scene.instantiate())
-	_fill(lit, scan_root if scan_root else get_parent())
+		_place_scene(grid, scene.instantiate())
+	_fill(grid, scan_root if scan_root else get_parent())
 	var size := Vector2(COLUMNS, ceili(copies / float(COLUMNS))) * CELL
 	var top := size.y * 0.5
-	lit.position = Vector3(-GAP - size.x, top, -RIG_DEPTH)
-	var unlit := lit.duplicate() as Node3D
-	unlit.position = Vector3(GAP, top, -RIG_DEPTH)
-	rig.add_child(unlit)
+	grid.position = Vector3(-size.x * 0.5, top, -RIG_DEPTH)
 	var light := OmniLight3D.new()
-	light.omni_range = size.length() * 0.5 + CELL
-	light.position = lit.position + Vector3(size.x * 0.5, -top, CELL * 2)
+	light.omni_range = size.length() + RIG_DEPTH
+	light.position = Vector3(0, 0, CELL * 2 - RIG_DEPTH)
 	rig.add_child(light)
 	await _cycle_presets()
+	light.visible = false
+	await _cycle_presets()
+	await _visit_characters(camera)
 	if is_instance_valid(previous):
 		previous.make_current()
 	else:
 		camera.clear_current(true)
 	rig.queue_free()
 	await _cycle_presets()
+	await _cycle_presets(true)
 	phase_lighting.release()
 	_finish()
 
 
 func dump_state() -> Dictionary:
-	return {"done": done, "copies": copies, "presets": presets}
+	return {"done": done, "copies": copies, "presets": presets, "visits": visits}
 
 
-func _cycle_presets() -> void:
+func _cycle_presets(dark := false) -> void:
 	for preset in phase_lighting.all_presets():
-		phase_lighting.hold(preset)
+		phase_lighting.hold(preset, not dark)
 		presets += 1
+		var hidden: Array[Light3D] = []
+		if dark:
+			hidden = _hide_point_lights()
 		for i in frames_per_preset:
 			await get_tree().process_frame
+		for light in hidden:
+			light.visible = true
+
+
+func _visit_characters(camera: Camera3D) -> void:
+	for character: Node3D in get_tree().get_nodes_in_group(Character.GROUP):
+		var target := character.global_position + Vector3.UP * CHARACTER_EYE
+		camera.global_position = target + character.global_basis.z * CHARACTER_VIEW
+		camera.look_at(target)
+		var visual := character.get("visual") as Node3D
+		var was_visible := visual != null and visual.visible
+		if visual:
+			visual.visible = true
+		await _cycle_presets()
+		await _cycle_presets(true)
+		if visual:
+			visual.visible = was_visible
+		visits += 1
+
+
+func _hide_point_lights() -> Array[Light3D]:
+	var hidden: Array[Light3D] = []
+	for light: Light3D in get_tree().root.find_children("*", "Light3D", true, false):
+		if light.visible and not light is DirectionalLight3D:
+			light.visible = false
+			hidden.append(light)
+	return hidden
 
 
 func _finish() -> void:
@@ -173,6 +207,12 @@ func _samples() -> Array[GeometryInstance3D]:
 		box.mesh = BoxMesh.new()
 		box.material_override = material
 		result.append(box)
+	for material in extra_materials:
+		var quad := MeshInstance3D.new()
+		quad.mesh = QuadMesh.new()
+		quad.material_override = material
+		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		result.append(quad)
 	var label := Label3D.new()
 	label.text = "U237"
 	result.append(label)
