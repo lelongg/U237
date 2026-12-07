@@ -231,7 +231,7 @@ def strip_mannequin_head(body):
     bm.free()
 
 
-def base_body(mannequin, skin_mat):
+def base_body(mannequin, skin_mat, bulk=0.0):
     body = mannequin.copy()
     body.data = mannequin.data.copy()
     body.name = "Body"
@@ -240,6 +240,10 @@ def base_body(mannequin, skin_mat):
     body.vertex_groups.clear()
     link(body)
     strip_mannequin_head(body)
+    if bulk:
+        for v in body.data.vertices:
+            if 0.6 < v.co.z < 1.55 and abs(v.co.x) < 0.3:
+                v.co += v.normal * bulk
     body.data.materials.clear()
     body.data.materials.append(skin_mat)
     dec = body.modifiers.new("Decimate", "DECIMATE")
@@ -607,7 +611,173 @@ def villageois():
     export("char_villageois.gltf", rig)
 
 
-BUILDERS = {"villageois": villageois, "voyante": voyante, "chasseur": chasseur, "sonneur": sonneur, "petite_fille": petite_fille}
+def lantern(center, iron, glow):
+    c = Vector(center)
+    parts = [tube("LanternCage", [(c.x, c.y, c.z + 0.07, 0.04, 0.04), (c.x, c.y, c.z - 0.07, 0.045, 0.045)], iron, seg=6, cap_top=True)]
+    parts.append(ellipsoid("LanternGlow", c, (0.03, 0.03, 0.05), glow, seg=8, rings=5))
+    parts.append(tube("LanternRing", [(c.x, c.y, c.z + 0.11, 0.015, 0.015), (c.x, c.y, c.z + 0.08, 0.015, 0.015)], iron, seg=6))
+    return parts
+
+
+def beard(rig, mat, length=0.2, width=0.07, offset=(0, 0, 0)):
+    c = head_point(rig) + Vector((0, -0.08, 0.04)) + Vector(offset)
+    parts = [cone("Beard", c, c + Vector((0, -0.04, -length)), width, 0.015, mat, verts=10)]
+    parts.append(ellipsoid("Moustache", c + Vector((0, -0.03, 0.02)), (width * 0.9, 0.025, 0.02), mat))
+    return parts
+
+
+def mage():
+    rig, man = load_library()
+    common_mats()
+    skin = material("SkinElf", (0.78, 0.66, 0.58), roughness=0.55)
+    hair = material("HairPale", (0.85, 0.8, 0.65), roughness=0.5)
+    robe = material("RobeMage", (0.2, 0.26, 0.55), "wool_grey", 0.6)
+    inner = material("InnerMage", (0.5, 0.48, 0.42), "linen_grey", 0.5)
+    leather = material("Leather", (0.75, 0.7, 0.65), "fabric_leather_02", 0.4, roughness=0.7)
+    brass = material("Brass", (0.55, 0.38, 0.15), roughness=0.4, metallic=0.9)
+    parts = [base_body(man, skin)]
+    parts.append(shell(man, "Boots", lambda c: c.z < 0.3, lambda co: 0.02, leather))
+    parts.append(shell(man, "Tunic", lambda c: 0.8 < c.z < 1.52 and abs(c.x) < 0.24, lambda co: 0.025, inner, noise_amp=0.01))
+    parts.append(shell(man, "Sleeves", lambda c: 1.3 < c.z < 1.6 and 0.18 < abs(c.x) < 0.66, lambda co: 0.03 + 0.06 * max(0.0, abs(co.x) - 0.45), robe))
+    skirt = tube("Robe", [(0, 0.0, 1.05, 0.2, 0.15), (0, 0.0, 0.6, 0.26, 0.21), (0, 0.01, 0.06, 0.32, 0.27)], robe, jag=0.06)
+    tatter(skirt, 0.25, 0.3, seed=11.0)
+    parts.append(skirt)
+    cape = sheet("Cloak", 1.52, 0.12, 0.28, 0.42, 0.12, robe, jag=0.08)
+    tatter(cape, 0.35, 0.35, seed=12.0)
+    parts.append(cape)
+    parts.append(tube("Collar", [(0, 0.02, 1.58, 0.11, 0.1), (0, 0.02, 1.45, 0.24, 0.17), (0, 0.02, 1.32, 0.3, 0.2)], robe, jag=0.04))
+    parts.append(tube("Belt", [(0, 0.0, 1.04, 0.205, 0.155), (0, 0.0, 1.0, 0.205, 0.155)], leather, seg=16))
+    parts += human_head(rig, skin, hair=hair, ears="pointed", nose=1.05, jaw=0.9)
+    h = head_point(rig)
+    parts.append(cone("HairLong", h + Vector((0, 0.07, 0.14)), h + Vector((0, 0.1, -0.2)), 0.1, 0.07, hair, verts=10))
+    book = kit.box((-0.22, -0.04, 0.95), (0.05, 0.17, 0.22), "wood", bevel=0.01)
+    book.data.materials.clear()
+    book.data.materials.append(material("BookCover", (0.16, 0.1, 0.22), "fabric_leather_02", 0.3, roughness=0.7))
+    parts += pin([book], "DEF-hips")
+    parts += bell(Vector((0, -0.2, 1.36)), brass, 0.025)
+    finalize("Mage", rig, man, parts, scale=1.95 / 1.83)
+    export("char_mage.gltf", rig)
+
+
+def apothicaire():
+    rig, man = load_library()
+    common_mats()
+    skin = material("SkinGnome", (0.75, 0.56, 0.45), roughness=0.6)
+    white = material("BeardWhite", (0.88, 0.86, 0.82), roughness=0.8)
+    vest = material("VestApothicaire", (0.78, 0.58, 0.18), "linen_grey", 0.5)
+    shirt = material("ShirtApothicaire", (0.62, 0.55, 0.45), "linen_grey", 0.5)
+    trousers = material("Trousers", (0.36, 0.3, 0.24), "wool_grey", 0.5)
+    leather = material("Leather", (0.75, 0.7, 0.65), "fabric_leather_02", 0.4, roughness=0.7)
+    brass = material("Brass", (0.55, 0.38, 0.15), roughness=0.4, metallic=0.9)
+    glass = material("Lens", (0.5, 0.7, 0.75), roughness=0.1, metallic=0.3)
+    potion_a = material("PotionLueur", (0.35, 0.65, 1.0), emission=1.5)
+    potion_b = material("PotionAmber", (0.9, 0.55, 0.15), emission=0.8)
+    parts = [base_body(man, skin, bulk=0.025)]
+    parts.append(shell(man, "Trousers", lambda c: 0.25 < c.z < 0.98, lambda co: 0.035 + 0.025 * min(1.0, max(0.0, (co.z - 0.55) / 0.1)), trousers))
+    parts.append(shell(man, "Boots", lambda c: c.z < 0.35, lambda co: 0.03, leather))
+    parts.append(shell(man, "Shirt", lambda c: 0.85 < c.z < 1.6 and abs(c.x) < 0.5, lambda co: 0.04, shirt, noise_amp=0.01))
+    parts.append(shell(man, "Vest", lambda c: 0.88 < c.z < 1.52 and abs(c.x) < 0.22, lambda co: 0.06, vest, noise_amp=0.01))
+    apron = tube("Apron", [(0, -0.05, 1.0, 0.21, 0.16), (0, -0.07, 0.55, 0.24, 0.18)], leather, jag=0.04)
+    parts.append(apron)
+    parts += human_head(rig, skin, hair=None, ears="pointed", nose=1.8, jaw=1.0)
+    parts += beard(rig, white, length=0.28, width=0.085)
+    h = head_point(rig) + Vector((0, -0.01, 0.1))
+    parts.append(ellipsoid("HairWhite", h + Vector((0, 0.03, 0.02)), (0.095, 0.095, 0.09), white))
+    for sx in (-1, 1):
+        parts.append(tube("Goggle", [(h.x + sx * 0.035, h.y - 0.06, h.z + 0.1, 0.03, 0.03), (h.x + sx * 0.035, h.y - 0.075, h.z + 0.1, 0.03, 0.03)], brass, seg=10, cap_top=True))
+        parts.append(ellipsoid("GoggleLens", Vector((h.x + sx * 0.035, h.y - 0.078, h.z + 0.1)), (0.024, 0.006, 0.024), glass, seg=10, rings=4))
+    parts.append(tube("GoggleStrap", [(h.x, h.y, h.z + 0.11, 0.098, 0.098), (h.x, h.y, h.z + 0.08, 0.098, 0.098)], leather, seg=16))
+    for i, mat in enumerate((potion_a, potion_b, potion_a)):
+        x = -0.14 + i * 0.1
+        parts.append(ellipsoid("Vial", Vector((x, -0.21, 0.98)), (0.022, 0.022, 0.04), mat, seg=8, rings=5))
+    parts.append(tube("Belt", [(0, 0.0, 1.04, 0.23, 0.18), (0, 0.0, 0.99, 0.23, 0.18)], leather, seg=16))
+    parts += satchel(Vector((0.26, 0.0, 0.88)), leather)
+    finalize("Apothicaire", rig, man, parts, scale=1.1 / 1.83)
+    export("char_apothicaire.gltf", rig)
+
+
+def garde():
+    rig, man = load_library()
+    common_mats()
+    skin = material("SkinHalfOrc", (0.36, 0.45, 0.3), roughness=0.6)
+    hair = material("HairDark", (0.05, 0.04, 0.035), roughness=0.6)
+    tusk = material("Tusk", (0.85, 0.8, 0.65), roughness=0.4)
+    steel = material("Steel", (0.62, 0.64, 0.68), "rusty_metal_02", 0.6, roughness=0.45, metallic=0.8)
+    tabard = material("TabardGarde", (0.3, 0.36, 0.48), "wool_grey", 0.5)
+    trousers = material("Trousers", (0.25, 0.24, 0.24), "wool_grey", 0.5)
+    leather = material("Leather", (0.75, 0.7, 0.65), "fabric_leather_02", 0.4, roughness=0.7)
+    wood = material("ShieldWood", (0.6, 0.5, 0.4), "rough_wood", 0.8)
+    brass = material("Brass", (0.55, 0.38, 0.15), roughness=0.4, metallic=0.9)
+    glow = material("LanternGlow", (1.0, 0.7, 0.35), emission=3.0)
+    parts = [base_body(man, skin, bulk=0.02)]
+    parts.append(shell(man, "Trousers", lambda c: 0.25 < c.z < 0.98, lambda co: 0.02, trousers))
+    parts.append(shell(man, "Boots", lambda c: c.z < 0.42, lambda co: 0.03, leather))
+    parts.append(shell(man, "Gambeson", lambda c: 0.85 < c.z < 1.6 and abs(c.x) < 0.55, lambda co: 0.04, leather, noise_amp=0.008))
+    parts.append(shell(man, "Cuirass", lambda c: 1.0 < c.z < 1.5 and abs(c.x) < 0.2, lambda co: 0.065, steel))
+    parts.append(shell(man, "Pauldrons", lambda c: 1.36 < c.z < 1.62 and 0.14 < abs(c.x) < 0.34, lambda co: 0.08, steel, thickness=0.02))
+    parts.append(shell(man, "Bracers", lambda c: 1.36 < c.z < 1.56 and 0.48 < abs(c.x) < 0.62, lambda co: 0.045, steel))
+    front = tube("Tabard", [(0, -0.05, 1.42, 0.16, 0.13), (0, -0.06, 1.0, 0.2, 0.16), (0, -0.06, 0.55, 0.21, 0.17)], tabard, jag=0.05)
+    parts.append(front)
+    parts.append(tube("Belt", [(0, 0.0, 1.04, 0.225, 0.175), (0, 0.0, 0.99, 0.225, 0.175)], leather, seg=16))
+    parts += human_head(rig, skin, hair=hair, ears="pointed", nose=1.2, jaw=1.3)
+    c = head_point(rig) + Vector((0, -0.01, 0.1))
+    for sx in (-1, 1):
+        parts.append(cone("Tusk", c + Vector((sx * 0.035, -0.09, -0.07)), c + Vector((sx * 0.04, -0.1, -0.02)), 0.012, 0.002, tusk, verts=6))
+    shield = kit.segment((0, 0.27, 1.22), (0, 0.29, 1.22), 0.25, "timber", verts=16, smooth=False)
+    shield.data.materials.clear()
+    shield.data.materials.append(wood)
+    rim = kit.segment((0, 0.262, 1.22), (0, 0.282, 1.22), 0.265, "iron", verts=16, smooth=False)
+    rim.data.materials.clear()
+    rim.data.materials.append(steel)
+    emblem = bell(Vector((0, 0, 0)), brass, 0.09)
+    for e in emblem:
+        e.scale = (1.0, 0.3, 1.0)
+        e.location = (0, 0.3, 1.22)
+    parts += pin([shield, rim] + emblem, "DEF-spine.003")
+    parts += lantern((0.24, -0.04, 0.9), steel, glow)
+    finalize("Garde", rig, man, parts, scale=1.95 / 1.83)
+    export("char_garde.gltf", rig)
+
+
+def mineur():
+    rig, man = load_library()
+    common_mats()
+    skin = material("SkinDwarf", (0.72, 0.52, 0.42), roughness=0.6)
+    red = material("BeardRed", (0.62, 0.28, 0.12), roughness=0.8)
+    hood_mat = material("HoodMineur", (0.42, 0.3, 0.2), "wool_grey", 0.5)
+    jerkin = material("JerkinMineur", (0.55, 0.4, 0.26), "linen_grey", 0.5)
+    trousers = material("Trousers", (0.3, 0.26, 0.22), "wool_grey", 0.5)
+    leather = material("Leather", (0.75, 0.7, 0.65), "fabric_leather_02", 0.4, roughness=0.7)
+    iron = material("Iron", (0.3, 0.28, 0.26), "rusty_metal_02", 0.8, roughness=0.5, metallic=0.7)
+    wood = material("HaftWood", (0.7, 0.55, 0.42), "rough_wood", 1.0)
+    copper = material("Copper", (0.7, 0.4, 0.22), roughness=0.4, metallic=0.9)
+    lueur = material("LanternLueur", (0.4, 0.7, 1.0), emission=2.5)
+    parts = [base_body(man, skin, bulk=0.05)]
+    parts.append(shell(man, "Trousers", lambda c: 0.25 < c.z < 0.98, lambda co: 0.04 + 0.05 * min(1.0, max(0.0, (co.z - 0.55) / 0.1)), trousers))
+    parts.append(shell(man, "Boots", lambda c: c.z < 0.42, lambda co: 0.045, leather))
+    parts.append(shell(man, "Jerkin", lambda c: 0.85 < c.z < 1.55 and abs(c.x) < 0.55, lambda co: 0.075, jerkin, noise_amp=0.012))
+    parts.append(shell(man, "Harness", lambda c: 1.05 < c.z < 1.45 and abs(c.x) < 0.2, lambda co: 0.09, leather))
+    parts.append(tube("Belt", [(0, 0.0, 1.04, 0.26, 0.21), (0, 0.0, 0.98, 0.26, 0.21)], leather, seg=16))
+    parts.append(ellipsoid("Buckle", Vector((0, -0.21, 1.01)), (0.04, 0.012, 0.03), copper, seg=8, rings=4))
+    parts += human_head(rig, skin, hair=None, ears="round", nose=1.5, jaw=1.2)
+    parts += beard(rig, red, length=0.36, width=0.11)
+    h = head_point(rig)
+    parts.append(hood("Hood", h + Vector((0, 0.01, 0.1)), 0.14, hood_mat))
+    parts.append(tube("Cowl", [(0, 0.02, 1.56, 0.13, 0.12), (0, 0.02, 1.45, 0.27, 0.2), (0, 0.03, 1.32, 0.33, 0.24)], hood_mat, jag=0.06))
+    haft = kit.segment((-0.25, 0.28, 0.75), (0.25, 0.28, 1.6), 0.02, "timber", verts=6)
+    haft.data.materials.clear()
+    haft.data.materials.append(wood)
+    top = Vector((0.25, 0.28, 1.6))
+    head = kit.segment(top + Vector((-0.22, 0, -0.08)), top + Vector((0.2, 0, 0.1)), 0.025, "iron", r1=0.006, verts=5)
+    head.data.materials.clear()
+    head.data.materials.append(iron)
+    parts += pin([haft, head], "DEF-spine.003")
+    parts += lantern((0.27, -0.06, 0.9), copper, lueur)
+    finalize("Mineur", rig, man, parts, scale=1.35 / 1.83)
+    export("char_mineur.gltf", rig)
+
+
+BUILDERS = {"villageois": villageois, "voyante": voyante, "chasseur": chasseur, "sonneur": sonneur, "petite_fille": petite_fille, "mage": mage, "apothicaire": apothicaire, "garde": garde, "mineur": mineur}
 
 if __name__ == "__main__":
     for key, build in BUILDERS.items():
