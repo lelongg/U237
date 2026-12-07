@@ -17,7 +17,7 @@ const CAST := [
 	"Villageois",
 	"Voyante",
 	"Chasseur",
-	"Petite Fille",
+	"Roublard",
 	"Sonneur",
 	"Mage",
 	"Apothicaire",

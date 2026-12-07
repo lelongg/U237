@@ -24,7 +24,7 @@ const ROLES := {
 	},
 	"little_girl":
 	{
-		"title": "Petite Fille",
+		"title": "Roublard",
 		"script": preload("res://roles/little_girl.gd"),
 		"intro":
 		(
