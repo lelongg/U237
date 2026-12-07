@@ -35,6 +35,8 @@ func _ready() -> void:
 	game_match.notice.connect(hud.notify)
 	game_match.watch_shown.connect(hud.show_watch)
 	council.finished.connect(_on_council_finished)
+	council.alarm_started.connect(_on_alarm_started)
+	council.alarm_raised.connect(_on_alarm_raised)
 	council_panel.bind(council, roster, LOCAL_PLAYER if multiplayer.is_server() else &"")
 	council_panel.vote_requested.connect(_on_vote_requested)
 	rules.game_over.connect(_on_game_over)
@@ -55,6 +57,7 @@ func _process(delta: float) -> void:
 		_push_remote_huds(delta)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
 	hud.show_power(state.get("power", ""))
+	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
 	hud.show_work(state.get("work", false))
 	hud.show_objective(state.get("objective", ""))
@@ -80,6 +83,7 @@ func hud_state(character: Character) -> Dictionary:
 	var role := character.get_node_or_null("Role") as Role
 	if role and role.can_use_power():
 		state["power"] = role.power_label()
+	state["alarm"] = council.alarm_label(character)
 	var tasks := task_board.summary(character)
 	var clues := clue_board.summary(character)
 	state["clues"] = clue_board.found_count(character)
@@ -146,6 +150,21 @@ func _on_vote_requested(target: StringName) -> void:
 		council.cast_vote(game_match.player.name if game_match.player else LOCAL_PLAYER, target)
 	else:
 		council.request_vote(target)
+
+
+func _on_alarm_started(summons: String) -> void:
+	var delay := ceili(council.settings.alarm_seconds)
+	game_match.tell_everyone("%s Le conseil se réunit dans %d s." % [summons, delay])
+	var carrier := game_match.carrier
+	if carrier and carrier.state != Carrier.State.HUMAN:
+		game_match.tell(
+			carrier.character, "Vous redevenez humain dans %d s : cachez-vous !" % delay
+		)
+
+
+func _on_alarm_raised(_caller: StringName) -> void:
+	if not rules.over:
+		cycle.call_council()
 
 
 func _on_council_finished() -> void:

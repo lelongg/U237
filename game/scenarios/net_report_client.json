@@ -1,0 +1,17 @@
+{
+  "name": "net_report_client",
+  "description": "À lancer avec --server-scenario net_report_server.json. Le client voit le bouton Signaler près du corps, signale par RPC, et voit le conseil s'ouvrir avec son nom et le lieu.",
+  "steps": [
+    {"at": 1, "do": "wait_until", "key": "Network.connected", "equals": true, "timeout_s": 60},
+    {"at": 2, "do": "wait_until", "key": "Hud.alarm_button", "equals": "Signaler le corps (B)", "timeout_s": 180},
+    {"at": 3, "do": "screenshot", "name": "01_report_button"},
+    {"at": 4, "do": "press", "action": "alarm"},
+    {"at": 6, "do": "release", "action": "alarm"},
+    {"at": 7, "do": "wait_until", "key": "Council.stage", "equals": "gathering", "timeout_s": 60},
+    {"at": 8, "do": "screenshot", "name": "02_gathering"},
+    {"at": 8, "do": "dump", "name": "02_gathering"},
+    {"at": 8, "do": "assert", "key": "DayNightCycle.phase", "equals": "council"},
+    {"at": 8, "do": "assert", "key": "Council.summons", "equals": "Joueur 1 a signalé le corps d'Agnès, tout près du beffroi."},
+    {"at": 12, "do": "quit"}
+  ]
+}

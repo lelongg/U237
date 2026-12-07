@@ -8,3 +8,4 @@ gather_seconds = 3.0
 debate_seconds = 45.0
 vote_seconds = 30.0
 verdict_seconds = 6.0
+alarm_seconds = 10.0

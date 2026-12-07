@@ -48,6 +48,8 @@ func _on_stage_changed(stage: Council.Stage) -> void:
 	root.show()
 	if STAGE_TEXT.has(stage):
 		status_label.text = STAGE_TEXT[stage]
+	if stage == Council.Stage.GATHERING and not council.summons.is_empty():
+		status_label.text = council.summons
 	if not roster.is_alive(local_id):
 		status_label.text += "\n" + DEAD_TEXT
 	_set_buttons_enabled(council.can_vote(local_id))
