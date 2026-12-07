@@ -3,6 +3,7 @@ extends Node
 
 signal witnessed(witness: Character)
 signal killed(victim: Character)
+signal repelled(target: Character)
 signal form_changed(form: Character.Form)
 
 enum State { HUMAN, MUTATING, MONSTER, REVERTING }
@@ -107,7 +108,7 @@ func observers() -> Array[Character]:
 	return seen_by
 
 
-func attack_target() -> Character:
+func nearest_prey() -> Character:
 	if state != State.MONSTER or _cooldown > 0.0:
 		return null
 	var best: Character = null
@@ -124,8 +125,11 @@ func attack_target() -> Character:
 
 
 func attack() -> bool:
-	var victim := attack_target()
+	var victim := nearest_prey()
 	if victim == null:
+		return false
+	if Guard.shields(victim):
+		repelled.emit(victim)
 		return false
 	victim.die()
 	if character.monster_visual is MonsterVisual:

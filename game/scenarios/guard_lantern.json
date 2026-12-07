@@ -1,0 +1,447 @@
+{
+  "name": "guard_lantern",
+  "description": "Le joueur porte la Mue, Agnès est le Garde (tâches validées d'office). La nuit, sa lanterne s'allume ; le Rongeur ne peut pas tuer Bastien qui se tient dans le halo, puis le tue une fois sorti du halo.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Bot1",
+        "guard"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "complete_all",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 6,
+      "do": "assert",
+      "key": "Bot1.guard.lantern",
+      "equals": false
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -20,
+        1,
+        20
+      ]
+    },
+    {
+      "at": 202,
+      "do": "call",
+      "node": "Characters/Player/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 450,
+      "do": "assert",
+      "key": "Player.form",
+      "equals": "monster"
+    },
+    {
+      "at": 450,
+      "do": "assert",
+      "key": "Bot1.guard.lantern",
+      "equals": true
+    },
+    {
+      "at": 452,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 452,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 452,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -2.6,
+        1,
+        6.6
+      ]
+    },
+    {
+      "at": 453,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.3
+      ]
+    },
+    {
+      "at": 456,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 456,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 460,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 460,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 464,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 464,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 468,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 468,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 470,
+      "do": "screenshot",
+      "name": "00_halo"
+    },
+    {
+      "at": 472,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 472,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 472,
+      "do": "call",
+      "node": "Characters/Player/Carrier",
+      "method": "attack"
+    },
+    {
+      "at": 476,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 476,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 476,
+      "do": "dump",
+      "name": "00_halo"
+    },
+    {
+      "at": 476,
+      "do": "assert",
+      "key": "Bot2.alive",
+      "equals": true
+    },
+    {
+      "at": 476,
+      "do": "assert",
+      "key": "Player.carrier.kills",
+      "equals": 0
+    },
+    {
+      "at": 476,
+      "do": "assert",
+      "key": "Hud.notice",
+      "equals": "La lanterne du Garde protège Bastien."
+    },
+    {
+      "at": 480,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 480,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 484,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 484,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 488,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 488,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 492,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 492,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 496,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 496,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -1.2,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 500,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        12,
+        1,
+        0
+      ]
+    },
+    {
+      "at": 501,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        13.2,
+        1,
+        0.4
+      ]
+    },
+    {
+      "at": 503,
+      "do": "call",
+      "node": "Characters/Player/Carrier",
+      "method": "attack"
+    },
+    {
+      "at": 510,
+      "do": "screenshot",
+      "name": "01_outside_halo"
+    },
+    {
+      "at": 510,
+      "do": "dump",
+      "name": "01_outside_halo"
+    },
+    {
+      "at": 510,
+      "do": "assert",
+      "key": "Bot2.alive",
+      "equals": false
+    },
+    {
+      "at": 510,
+      "do": "assert",
+      "key": "Player.carrier.kills",
+      "equals": 1
+    },
+    {
+      "at": 515,
+      "do": "quit"
+    }
+  ]
+}
