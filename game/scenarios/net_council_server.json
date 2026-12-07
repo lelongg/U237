@@ -1,0 +1,36 @@
+{
+  "name": "net_council_server",
+  "description": "Serveur du test net_client_council : attend un client, passe en nuit puis au conseil, s'arrête quand le client part.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 60,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 61,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 62,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "lt": 0.5,
+      "timeout_s": 180
+    },
+    {
+      "at": 63,
+      "do": "quit"
+    }
+  ]
+}

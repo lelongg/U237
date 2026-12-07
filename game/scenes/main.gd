@@ -1,6 +1,10 @@
 extends Node3D
 
 const LOCAL_PLAYER := &"Player"
+const HUD_PUSH_SECONDS := 0.2
+
+var _remote_hud := {}
+var _hud_push_left := 0.0
 
 @onready var cycle: DayNightCycle = $DayNightCycle
 @onready var lighting: PhaseLighting = $PhaseLighting
@@ -24,32 +28,64 @@ func _ready() -> void:
 	council_panel.bind(council, roster, LOCAL_PLAYER)
 	council_panel.vote_requested.connect(_on_vote_requested)
 	rules.game_over.connect(_on_game_over)
-	task_board.local_character = game_match.player
-	task_board.notice.connect(hud.notify)
-	clue_board.local_character = game_match.player
-	clue_board.notice.connect(hud.notify)
+	task_board.character_notice.connect(game_match.tell)
+	clue_board.character_notice.connect(game_match.tell)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
-	if game_match.is_player_carrier():
-		var carrier := game_match.carrier
+	var state := _remote_hud
+	if multiplayer.is_server():
+		state = hud_state(game_match.player)
+		_push_remote_huds(delta)
+	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
+	hud.show_power(state.get("power", ""))
+	hud.show_tasks(state.get("panel", ""))
+	hud.show_work(state.get("work", false))
+	var pending: Array[String] = []
+	pending.assign(state.get("pending", []))
+	task_board.highlighted = pending
+
+
+func hud_state(character: Character) -> Dictionary:
+	if character == null:
+		return {}
+	var state := {}
+	var carrier := character.get_node_or_null("Carrier") as Carrier
+	if carrier:
 		var monster := carrier.state == Carrier.State.MONSTER
-		var text := ""
+		state["attack"] = monster
 		if carrier.can_mutate():
-			text = "Muer (F)"
+			state["mutate"] = "Muer (F)"
 		elif monster:
-			text = "Humain (F)"
-		hud.show_actions(text, monster)
-	else:
-		hud.show_actions("", false)
-	var role := game_match.player_role()
-	hud.show_power(role.power_label() if role and role.can_use_power() else "")
-	var player := game_match.player
-	var panel := task_board.summary(player) if player else ""
-	var clues := clue_board.summary()
-	hud.show_tasks(panel + ("\n\n" if panel and clues else "") + clues)
-	hud.show_work(player != null and not task_board.station_in_reach(player).is_empty())
+			state["mutate"] = "Humain (F)"
+	var role := character.get_node_or_null("Role") as Role
+	if role and role.can_use_power():
+		state["power"] = role.power_label()
+	var tasks := task_board.summary(character)
+	var clues := clue_board.summary(character)
+	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
+	state["work"] = not task_board.station_in_reach(character).is_empty()
+	state["pending"] = task_board.pending(character)
+	return state
+
+
+func _push_remote_huds(delta: float) -> void:
+	if multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		return
+	_hud_push_left -= delta
+	if _hud_push_left > 0.0:
+		return
+	_hud_push_left = HUD_PUSH_SECONDS
+	for c in game_match.humans():
+		var peer := game_match.human_peer(c)
+		if c != game_match.player and peer in multiplayer.get_peers():
+			_receive_hud.rpc_id(peer, hud_state(c))
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _receive_hud(state: Dictionary) -> void:
+	_remote_hud = state
 
 
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
@@ -57,7 +93,7 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)
-	if phase == DayNightCycle.Phase.DAY:
+	if phase == DayNightCycle.Phase.DAY and multiplayer.is_server():
 		task_board.deal(game_match.living_characters(), game_match.rng_seed + day)
 	hud.show_phase(phase, day)
 	var in_council := phase == DayNightCycle.Phase.COUNCIL

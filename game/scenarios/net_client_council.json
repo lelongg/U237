@@ -1,14 +1,46 @@
 {
   "name": "net_client_council",
-  "description": "Client connecté à un serveur dédié qui passe en nuit puis au conseil de son côté : le jeu ne plante pas même si la Mue, les rôles et le conseil ne sont pas encore répliqués (#24).",
+  "description": "À lancer avec --server-scenario net_council_server.json. Le serveur passe en nuit puis au conseil : le client suit les phases du serveur (il ne peut plus les changer lui-même) et ne plante pas.",
   "steps": [
-    {"at": 90, "do": "assert", "key": "Network.connected", "equals": true},
-    {"at": 100, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
-    {"at": 102, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
-    {"at": 300, "do": "screenshot", "name": "00_client_council"},
-    {"at": 300, "do": "dump", "name": "00_client_council"},
-    {"at": 300, "do": "assert", "key": "DayNightCycle.phase", "equals": "council"},
-    {"at": 300, "do": "assert", "key": "Match.humans", "equals": 1},
-    {"at": 310, "do": "quit"}
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "DayNightCycle.phase",
+      "equals": "council",
+      "timeout_s": 120
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "council"
+    },
+    {
+      "at": 60,
+      "do": "screenshot",
+      "name": "00_client_council"
+    },
+    {
+      "at": 60,
+      "do": "dump",
+      "name": "00_client_council"
+    },
+    {
+      "at": 60,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 1
+    },
+    {
+      "at": 70,
+      "do": "quit"
+    }
   ]
 }

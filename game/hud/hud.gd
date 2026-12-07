@@ -80,6 +80,7 @@ func dump_state() -> Dictionary:
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
 		"tasks": tasks_label.text,
+		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
 	}
 
 

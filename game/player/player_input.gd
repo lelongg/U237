@@ -13,6 +13,7 @@ const MOTION_WARMUP := 10
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
+var working := false
 var yaw := 0.0
 var pitch := -0.47
 
@@ -72,6 +73,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if is_multiplayer_authority():
 		_read_input(delta)
+	if working and multiplayer.is_server():
+		var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
+		if board:
+			board.work(character)
 	character.move_direction = direction
 	character.gaze = gaze
 
@@ -184,16 +189,37 @@ func _read_input(delta: float) -> void:
 	var view := Basis(Vector3.UP, yaw)
 	direction = view * Vector3(input.x, 0, input.y)
 	gaze = view * Vector3.FORWARD
+	for action: StringName in [&"mutate", &"attack", &"power"]:
+		if Input.is_action_just_pressed(action):
+			_act(action)
+	working = Input.is_action_pressed("work")
+	if working:
+		direction = Vector3.ZERO
+
+
+func _act(action: StringName) -> void:
+	if multiplayer.is_server():
+		_perform(action)
+	else:
+		_request_action.rpc_id(1, action)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_action(action: StringName) -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_perform(action)
+
+
+func _perform(action: StringName) -> void:
 	var carrier := character.get_node_or_null("Carrier") as Carrier
-	if carrier:
-		if Input.is_action_just_pressed("mutate"):
-			carrier.toggle_form()
-		if Input.is_action_just_pressed("attack"):
-			carrier.attack()
 	var role := character.get_node_or_null("Role") as Role
-	if role and Input.is_action_just_pressed("power"):
-		role.use_power()
-	if Input.is_action_pressed("work"):
-		var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
-		if board and board.work(character):
-			direction = Vector3.ZERO
+	match action:
+		&"mutate":
+			if carrier:
+				carrier.toggle_form()
+		&"attack":
+			if carrier:
+				carrier.attack()
+		&"power":
+			if role:
+				role.use_power()

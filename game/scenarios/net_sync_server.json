@@ -1,0 +1,71 @@
+{
+  "name": "net_sync_server",
+  "description": "Serveur dédié du test de synchro (#24) : attend un client, lui donne la Mue, passe en nuit, attend qu'il ait mué depuis son téléphone, lui laisse 45 s en Rongeur, puis passe le conseil et le jour 2 pour distribuer les tâches. S'arrête quand le client part.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 120,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier_on_human"
+    },
+    {
+      "at": 121,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 122,
+      "do": "wait_until",
+      "key": "Match.carrier_state",
+      "equals": "monster",
+      "timeout_s": 120
+    },
+    {
+      "at": 123,
+      "do": "assert",
+      "key": "Match.carrier_state",
+      "equals": "monster"
+    },
+    {
+      "at": 124,
+      "do": "dump",
+      "name": "server_monster"
+    },
+    {
+      "at": 125,
+      "do": "wait",
+      "seconds": 45
+    },
+    {
+      "at": 126,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 127,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 182,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "lt": 0.5,
+      "timeout_s": 180
+    },
+    {
+      "at": 183,
+      "do": "quit"
+    }
+  ]
+}

@@ -68,7 +68,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   en ligne, `Character._setup_netcode()` ajoute un `RollbackSynchronizer` (état `position`, `velocity`, `facing` ; entrées
   `PlayerInput:direction` et `gaze`) et un `TickInterpolator`. Le client prédit son propre personnage et se recale sur le
   serveur (rollback), les autres personnages sont interpolés entre deux ticks (30 Hz). Le déplacement tourne alors dans
-  `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique plus que `alive`, `frozen`, `form`.
+  `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique que `alive`, `frozen`, `form` et `role_title`.
   Une propriété d'état modifiée hors tick est écrasée par le rollback : passer par une méthode qui l'applique dans `_rollback_tick`
   (voir `Character.teleport()`). En solo (pair hors ligne), netfox n'est pas démarré et le code d'origine tourne tel quel.
 - Modes (arguments après `--`) : `--net=server` (dédié, sans joueur local), `--net=host` (hôte qui joue), `--join=ws://hôte:8910`.
@@ -88,7 +88,16 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
 - Web : le jeu démarre en solo avec un bouton « Jouer en ligne » (`net/online_menu.tscn`) qui rejoint `server_url`, en réessayant
   jusqu'à `wake_timeout` le temps que Render se réveille. Scénario : `net_online_menu.json` (clé `"net_client": "menu"`).
 - Les nœuds d'un personnage portent le même nom sur tous les pairs : `Player` pour le pair 1, `Player<id>` sinon, `Bot<n>`.
-- La logique de jeu (porteur, mue, attaque, morts, rôles) ne tourne que sur le serveur et n'est pas encore répliquée aux clients.
+- La logique de jeu (porteur, mue, attaque, rôles, tâches, indices) ne tourne que sur le serveur. Les clients reçoivent :
+  la phase et le temps (`DayNightCycle._apply_phase`, demandé par le client à sa connexion), `alive`, `form` et `role_title`
+  (`ServerSync`), les annonces qui les concernent (`Match.tell()` → RPC au pair), l'état de leur HUD toutes les 0,2 s
+  (`main.gd` `hud_state()` → `_receive_hud` : boutons Muer/Attaquer/Pouvoir/Travailler, tâches, indices trouvés) et les marques
+  d'indices (`ClueBoard._place_remote`). Les actions d'un client (muer, attaquer, pouvoir) partent au serveur par RPC
+  (`PlayerInput._request_action`), « travailler » est une entrée netfox (`PlayerInput:working`). Un joueur qui arrive en cours
+  de partie reçoit un rôle libre ; ses tâches arrivent le matin suivant. Le conseil n'est pas encore synchronisé.
+- `run_net_scenario.sh --server-scenario s.json` fait aussi jouer un scénario au serveur dédié (sans captures). Étapes
+  `{"do": "wait_until", "key": ..., "equals"/"gt"/"lt": ..., "timeout_s": N}` (attend une condition, horloge réelle) et
+  `{"do": "wait", "seconds": N}` pour synchroniser serveur et client (`net_sync_client.json` + `net_sync_server.json`).
 
 ## Version web / téléphone
 - Le web n'a que le renderer Compatibility (OpenGL) : le rendu diffère de Forward+ (couleurs, ombres). Vérifier un changement visuel avec
