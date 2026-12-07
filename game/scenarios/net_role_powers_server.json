@@ -1,0 +1,196 @@
+{
+ "name": "net_role_powers_server",
+ "description": "Serveur dédié du test des pouvoirs en ligne (avec net_role_powers_client.json) : fait du client le Garde puis le Mineur puis la Petite Fille, pouvoir chargé, la nuit ; place Bastien devant lui pour l'arrestation, fait muer Agnès (porteuse) et la pousse sur la trappe du client, puis place le client près d'un tonneau. Le serveur valide chaque pouvoir.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "timeout_s": 90,
+   "gt": 0.5
+  },
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.humans",
+   "timeout_s": 90,
+   "gt": 0.5
+  },
+  {
+   "at": 39,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "@human",
+    "guard"
+   ]
+  },
+  {
+   "at": 41,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 41,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 43,
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "at": 44,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    -20,
+    1,
+    20
+   ]
+  },
+  {
+   "at": 44,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "Match",
+   "method": "teleport_first_human",
+   "args": [
+    0.0,
+    1.0,
+    6.6
+   ]
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4.3
+   ]
+  },
+  {
+   "at": 46,
+   "do": "wait_until",
+   "key": "Bot2.chained",
+   "timeout_s": 90,
+   "equals": "arrested"
+  },
+  {
+   "at": 47,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "@human",
+    "miner"
+   ]
+  },
+  {
+   "at": 48,
+   "do": "wait_until",
+   "key": "Match.traps.all",
+   "timeout_s": 60,
+   "gt": 0.5
+  },
+  {
+   "at": 49,
+   "do": "call",
+   "node": "Match",
+   "method": "teleport_first_human",
+   "args": [
+    3.2,
+    1.0,
+    9.5
+   ]
+  },
+  {
+   "at": 50,
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "at": 51,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6.6
+   ]
+  },
+  {
+   "at": 52,
+   "do": "wait_until",
+   "key": "Bot1.chained",
+   "timeout_s": 10,
+   "equals": "trapped"
+  },
+  {
+   "at": 53,
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "at": 54,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "@human",
+    "little_girl"
+   ]
+  },
+  {
+   "at": 55,
+   "do": "call",
+   "node": "Match",
+   "method": "teleport_first_human",
+   "args": [
+    2.42,
+    1.0,
+    27.59
+   ]
+  },
+  {
+   "at": 56,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "timeout_s": 240,
+   "lt": 0.5
+  },
+  {
+   "at": 57,
+   "do": "quit"
+  }
+ ]
+}

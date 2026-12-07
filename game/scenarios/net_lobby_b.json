@@ -1,7 +1,7 @@
 {
   "name": "net_lobby_b",
   "lobby": true,
-  "description": "Client Bruno : rejoint la salle d'attente du serveur dédié avec un autre joueur, veut la Voyante déjà prise par Alice (refusée), prend le Chasseur, demande à lancer (seul l'hôte est écouté), joue, revient en salle après la fin forcée par net_lobby_server.json, retrouve le spectateur arrivé en cours de partie, se dit prêt et enchaîne une seconde partie à trois.",
+  "description": "Client Bruno : rejoint la salle d'attente du serveur dédié avec un autre joueur, veut le Prêcheur déjà prise par Alice (refusée), prend le Chasseur, demande à lancer (seul l'hôte est écouté), joue, revient en salle après la fin forcée par net_lobby_server.json, retrouve le spectateur arrivé en cours de partie, se dit prêt et enchaîne une seconde partie à trois.",
   "steps": [
     {
       "at": 1,

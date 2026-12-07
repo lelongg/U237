@@ -3,7 +3,6 @@ extends Node
 
 signal witnessed(witness: Character)
 signal killed(victim: Character)
-signal repelled(target: Character)
 signal form_changed(form: Character.Form)
 signal trace_dropped(position: Vector3, angle: float)
 
@@ -54,6 +53,8 @@ func _physics_process(delta: float) -> void:
 		_drop_trace()
 	if state != State.MUTATING and state != State.REVERTING:
 		return
+	if character.chained != Character.Chain.NONE:
+		return
 	for witness in observers():
 		if not witnesses.has(witness):
 			witnesses.append(witness)
@@ -71,7 +72,13 @@ func mutation_duration() -> float:
 
 
 func can_mutate() -> bool:
-	return night and character.alive and not character.hiding and state == State.HUMAN
+	return (
+		night
+		and character.alive
+		and not character.hiding
+		and character.chained == Character.Chain.NONE
+		and state == State.HUMAN
+	)
 
 
 func start_mutation() -> void:
@@ -81,7 +88,7 @@ func start_mutation() -> void:
 
 
 func start_revert() -> void:
-	if state == State.MONSTER and character.alive:
+	if state == State.MONSTER and character.alive and character.chained == Character.Chain.NONE:
 		_begin(State.REVERTING)
 
 
@@ -122,7 +129,7 @@ func observers() -> Array[Character]:
 
 
 func nearest_prey() -> Character:
-	if state != State.MONSTER or _cooldown > 0.0:
+	if state != State.MONSTER or _cooldown > 0.0 or character.chained != Character.Chain.NONE:
 		return null
 	var best: Character = null
 	var best_distance := attack_range
@@ -140,9 +147,6 @@ func nearest_prey() -> Character:
 func attack() -> bool:
 	var victim := nearest_prey()
 	if victim == null:
-		return false
-	if Guard.shields(victim):
-		repelled.emit(victim)
 		return false
 	victim.die(&"rongeur")
 	if character.monster_visual is MonsterVisual:

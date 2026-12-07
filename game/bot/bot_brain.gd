@@ -53,6 +53,11 @@ func _physics_process(delta: float) -> void:
 	_follow_path(delta)
 
 
+func hold() -> void:
+	set_physics_process(false)
+	character.move_direction = Vector3.ZERO
+
+
 func set_night(value: bool) -> void:
 	night = value
 	_fed = false

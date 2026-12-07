@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    paths: [game/export_presets.cfg, game/project.godot, game/assets/**, game/voice/**, game/net/**, .github/workflows/web.yml]
   workflow_dispatch:
 
 concurrency:

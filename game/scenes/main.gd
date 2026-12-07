@@ -33,6 +33,7 @@ var _hud_push_left := 0.0
 @onready var spectator_camera: Camera3D = $SpectatorCamera
 @onready var shader_warmup: ShaderWarmup = $ShaderWarmup
 @onready var voice_mixer: VoiceMixer = $VoiceMixer
+@onready var thermal_vision: ThermalVision = $ThermalVision
 
 
 func _ready() -> void:
@@ -99,12 +100,13 @@ func _process(delta: float) -> void:
 	elif not spectator_camera.current:
 		spectator_camera.make_current()
 	hud.show_voice(Voice.is_available(), Voice.mic_state, Voice.muted)
+	thermal_vision.update(game_match.player, game_match.all_characters())
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
 	voice_mixer.mix(
-		game_match.player,
+		game_match.player if is_instance_valid(game_match.player) else null,
 		get_viewport().get_camera_3d(),
 		game_match.all_characters(),
 		cycle.phase == DayNightCycle.Phase.COUNCIL,

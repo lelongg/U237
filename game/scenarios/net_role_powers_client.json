@@ -1,0 +1,190 @@
+{
+ "name": "net_role_powers_client",
+ "description": "Client en ligne (avec net_role_powers_server.json) : en Garde, arrête Bastien (R) et le voit enchaîné ; en Mineur, pose une trappe que lui seul voit, puis apprend qu'elle a pris le Rongeur (Agnès enchaînée au sol) ; en Petite Fille, se cache près d'un tonneau et voit les silhouettes de chaleur à travers les murs, le Rongeur en rouge.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.connected",
+   "timeout_s": 60,
+   "equals": true
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Match.local.role",
+   "equals": "Garde",
+   "timeout_s": 120
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "set_local_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 4,
+   "do": "wait_until",
+   "key": "Hud.power_button",
+   "equals": "Arrêter (R)",
+   "timeout_s": 30
+  },
+  {
+   "at": 6,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 7,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 8,
+   "do": "wait_until",
+   "key": "Bot2.chained",
+   "timeout_s": 15,
+   "equals": "arrested"
+  },
+  {
+   "at": 12,
+   "do": "screenshot",
+   "name": "00_arrestation"
+  },
+  {
+   "at": 12,
+   "do": "dump",
+   "name": "00_arrestation"
+  },
+  {
+   "at": 13,
+   "do": "wait_until",
+   "key": "Hud.power_button",
+   "timeout_s": 30,
+   "equals": "Poser une trappe (R)"
+  },
+  {
+   "at": 14,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 15,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 16,
+   "do": "wait_until",
+   "key": "Match.traps.shown",
+   "timeout_s": 15,
+   "equals": 1
+  },
+  {
+   "at": 17,
+   "do": "call",
+   "node": "Match",
+   "method": "set_local_yaw",
+   "args": [
+    0.6
+   ]
+  },
+  {
+   "at": 18,
+   "do": "wait_until",
+   "key": "Match.traps.sprung",
+   "timeout_s": 60,
+   "equals": 1
+  },
+  {
+   "at": 24,
+   "do": "screenshot",
+   "name": "01_trappe_prise"
+  },
+  {
+   "at": 24,
+   "do": "dump",
+   "name": "01_trappe_prise"
+  },
+  {
+   "at": 24,
+   "do": "assert",
+   "key": "Bot1.chained",
+   "equals": "trapped"
+  },
+  {
+   "at": 24,
+   "do": "assert",
+   "key": "Bot1.form",
+   "equals": "monster"
+  },
+  {
+   "at": 25,
+   "do": "wait_until",
+   "key": "Hud.power_button",
+   "timeout_s": 30,
+   "equals": "Se cacher (R)"
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": "Match",
+   "method": "set_local_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 27,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 28,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 29,
+   "do": "wait_until",
+   "key": "ThermalVision.active",
+   "timeout_s": 15,
+   "equals": true
+  },
+  {
+   "at": 34,
+   "do": "screenshot",
+   "name": "02_vision_thermique"
+  },
+  {
+   "at": 34,
+   "do": "dump",
+   "name": "02_vision_thermique"
+  },
+  {
+   "at": 34,
+   "do": "assert",
+   "key": "ThermalVision.shown.Bot1",
+   "equals": "hot"
+  },
+  {
+   "at": 34,
+   "do": "assert",
+   "key": "Bot2.thermal",
+   "equals": true
+  },
+  {
+   "at": 36,
+   "do": "quit"
+  }
+ ]
+}

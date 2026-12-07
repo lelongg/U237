@@ -1,6 +1,6 @@
 {
  "name": "task_listen_doors",
- "description": "Mini-jeu « Écouter aux portes » (Petite Fille, lancer avec --touch-ui) : garder le doigt sur une porte pour écouter ; derrière la mauvaise, rien ; derrière la bonne, des bribes de conversation. Trois portes bavardes trouvées terminent la tâche.",
+ "description": "Mini-jeu « Écouter aux portes » (Roublard, lancer avec --touch-ui) : garder le doigt sur une porte pour écouter ; derrière la mauvaise, rien ; derrière la bonne, des bribes de conversation. Trois portes bavardes trouvées terminent la tâche.",
  "steps": [
   {
    "at": 10,
