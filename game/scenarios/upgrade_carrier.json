@@ -1,0 +1,81 @@
+{
+  "name": "upgrade_carrier",
+  "description": "Le porteur tire ses améliorations dans ses deux arbres mêlés : la Mue et son rôle de couverture.",
+  "steps": [
+    {
+      "at": 20,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 25,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "hunter"
+      ]
+    },
+    {
+      "at": 40,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "grant_seal_to",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 3
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.trees.0",
+      "equals": "mue"
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.trees.1",
+      "equals": "hunter"
+    },
+    {
+      "at": 50,
+      "do": "screenshot",
+      "name": "01_tirage_porteur"
+    },
+    {
+      "at": 50,
+      "do": "dump",
+      "name": "01_tirage_porteur"
+    },
+    {
+      "at": 60,
+      "do": "call",
+      "node": "Hud/UpgradePanel",
+      "method": "choose_index",
+      "args": [
+        0
+      ]
+    },
+    {
+      "at": 70,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.taken_count",
+      "equals": 1
+    },
+    {
+      "at": 80,
+      "do": "quit"
+    }
+  ]
+}
