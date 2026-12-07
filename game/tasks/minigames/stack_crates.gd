@@ -1,9 +1,6 @@
 extends TaskMinigame
 
-const BACK := Color(0.15, 0.13, 0.11)
 const WOOD := Color(0.5, 0.36, 0.2)
-const SLAT := Color(0.32, 0.22, 0.12)
-const WHEEL := Color(0.25, 0.18, 0.1)
 const CRATE := Vector2(96, 64)
 const TOLERANCE := 40.0
 
@@ -33,13 +30,24 @@ func begin(steps_left: int, steps_total: int) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), BACK)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.55, 0.5, 0.45))
+	MinigameArt.tile(
+		self, Rect2(0, 0, size.x, size.y * 0.45), MinigameArt.PLASTER, Color(0.45, 0.4, 0.34)
+	)
 	var bed := Rect2(Vector2(size.x * 0.04, size.y * 0.62), Vector2(size.x * 0.36, size.y * 0.16))
-	draw_rect(bed, WOOD.darkened(0.2))
-	draw_circle(bed.position + Vector2(bed.size.x * 0.25, bed.size.y + 20), 34, WHEEL)
-	draw_circle(bed.position + Vector2(bed.size.x * 0.75, bed.size.y + 20), 34, WHEEL)
+	MinigameArt.tile(self, bed, MinigameArt.WOOD, Color(0.75, 0.6, 0.45))
+	draw_rect(bed, MinigameArt.SHADOW, false, 3.0)
+	for x in [0.25, 0.75]:
+		var hub := bed.position + Vector2(bed.size.x * x, bed.size.y + 20)
+		draw_circle(hub, 36, MinigameArt.SHADOW)
+		draw_arc(hub, 30, 0, TAU, 24, Color(0.45, 0.32, 0.2), 8.0)
+		for k in 4:
+			draw_line(hub, hub + Vector2.from_angle(k * PI / 4) * 30, Color(0.4, 0.28, 0.16), 4.0)
+	var floor_y := size.y - 6
+	draw_rect(Rect2(size.x * 0.6, floor_y, size.x * 0.3, 6), MinigameArt.SHADOW)
 	for i in _stacked:
 		Crate.draw_box(self, _slot(i))
+	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.2), size.x * 0.6)
 
 
 func dump_state() -> Dictionary:
@@ -90,7 +98,7 @@ func _on_dropped() -> void:
 
 func _on_missed() -> void:
 	_dropped += 1
-	Sfx.play(&"ui_click")
+	Sfx.play(&"task_miss")
 
 
 class Crate:
@@ -99,9 +107,13 @@ class Crate:
 	signal missed
 
 	static func draw_box(canvas: CanvasItem, at: Vector2) -> void:
-		canvas.draw_rect(Rect2(at, CRATE), WOOD)
-		canvas.draw_rect(Rect2(at, CRATE), SLAT, false, 4.0)
-		canvas.draw_line(at, at + CRATE, SLAT, 4.0)
+		var rect := Rect2(at, CRATE)
+		MinigameArt.tile(canvas, rect, MinigameArt.PLANKS, Color(0.85, 0.7, 0.5))
+		canvas.draw_rect(rect, MinigameArt.SHADOW, false, 4.0)
+		canvas.draw_line(at + Vector2(4, 4), at + CRATE - Vector2(4, 4), Color(0.3, 0.2, 0.12), 5.0)
+		canvas.draw_rect(
+			Rect2(at + Vector2(0, CRATE.y - 6), Vector2(CRATE.x, 6)), Color(0, 0, 0, 0.35)
+		)
 
 	func _draw() -> void:
 		draw_box(self, Vector2.ZERO)
