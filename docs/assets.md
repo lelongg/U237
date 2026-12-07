@@ -49,7 +49,7 @@
   jusqu'à la chambre des cloches (10,4 m) : escalier de 7 volées le long des murs, paliers d'angle, garde-corps
   (pentes à 36,6°, sous la limite de 45° du `CharacterBody3D`), trémie dans le plancher du haut, garde-corps entre les piliers
   et collision de la cloche. `buildings.py` `belfry()` et `district.gd` `_build_belfry()` lisent les mêmes boîtes ;
-  `District.at_belfry_top()` dit si un personnage est dans la chambre des cloches (guet et cloche du Sonneur).
+  `BelfryTop.contains()` (`district/belfry_top.gd`) dit si un personnage est dans la chambre des cloches (guet et cloche du Sonneur).
   Grille de nuit réservée au Sonneur à la porte. Scénarios : `belfry_room.json`, `belfry_climb.json`.
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - Les personnages jouables (`tools/blender/survivors.py`, lancé par `make_assets.py`) partagent le squelette et les

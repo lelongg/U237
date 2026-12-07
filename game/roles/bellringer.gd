@@ -42,4 +42,4 @@ func _outdoors(c: Character) -> bool:
 
 
 func _at_belfry() -> bool:
-	return District.at_belfry_top(character.global_position)
+	return BelfryTop.contains(character.global_position)

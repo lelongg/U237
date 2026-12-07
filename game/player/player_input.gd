@@ -80,7 +80,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_set_lookout(District.at_belfry_top(character.global_position))
+	_set_lookout(BelfryTop.contains(character.global_position))
 	var view_pitch := clampf(pitch, lookout_min_pitch, lookout_max_pitch) if lookout else pitch
 	pcam.set_third_person_rotation(Vector3(view_pitch, yaw, 0))
 	var distance := indoor_distance if indoor else outdoor_distance

@@ -11,7 +11,6 @@ const INDOOR_GROUP := &"indoor"
 const STAIR_GATE_WIDTH := 1.8
 const MINE_GATE_WIDTH := 3.4
 const CHARACTER_LAYER := 2
-const BELFRY_TOP_MARGIN := 0.4
 const GROUND_EXTENT := Rect2(-46, -40, 78, 84)
 const BOUNDARY_HEIGHT := 6.0
 const CLIFF_DEPTH := 8.0
@@ -231,18 +230,6 @@ func _build_belfry() -> void:
 	_indoor_area(Vector3.ZERO, 0.0, Vector3(0, room[1], 0), Vector3(room[3], room[4], room[5]))
 	var gate: Array = data["gate"]
 	add_night_gate("BelfryGate", Vector3(gate[0], 0, gate[1]), 0.0, gate[2], "bellringer")
-
-
-static func at_belfry_top(pos: Vector3) -> bool:
-	var data: Dictionary = LAYOUT.data["belfry"]
-	var half: float = data["size"] / 2.0
-	var floor_y: float = data["shaft_top"]
-	return (
-		absf(pos.x) < half
-		and absf(pos.z) < half
-		and pos.y > floor_y - BELFRY_TOP_MARGIN
-		and pos.y < data["stage_top"]
-	)
 
 
 func _build_underground(data: Dictionary) -> void:
