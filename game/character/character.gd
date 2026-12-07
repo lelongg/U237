@@ -28,9 +28,13 @@ var gaze := Vector3.ZERO
 var frozen := false
 var alive := true:
 	set(value):
+		var changed := value != alive
 		alive = value
-		if is_node_ready() and not value:
-			_show_corpse()
+		if is_node_ready() and changed:
+			if value:
+				_show_revived()
+			else:
+				_show_corpse()
 var form := Form.HUMAN:
 	set(value):
 		form = value
@@ -52,7 +56,23 @@ var role_title := "":
 		if is_node_ready():
 			_update_label()
 			human_visual.show_role(role_title)
+var hiding := false:
+	set(value):
+		hiding = value
+		if is_node_ready():
+			_show_form()
+var lantern := false:
+	set(value):
+		lantern = value
+		if is_node_ready():
+			_show_lantern()
 
+var death_cause := &""
+var died_frame := 0
+
+var _living_color := Color.WHITE
+var _living_layer := 0
+var _lantern_light: OmniLight3D
 var _pose_tick := -1
 var _pose_position := Vector3.ZERO
 var _pose_facing := 0.0
@@ -67,12 +87,14 @@ var _pose_facing := 0.0
 func _ready() -> void:
 	add_to_group("dumpable")
 	add_to_group(GROUP)
+	_living_layer = collision_layer
 	_update_label()
 	human_visual.show_role(role_title)
 	_show_form()
 	if not alive:
 		_show_corpse()
 	_apply_color()
+	_show_lantern()
 	if Network.is_online():
 		_setup_netcode()
 	set_physics_process(multiplayer.is_server() and not (Network.is_online() and input))
@@ -121,11 +143,24 @@ func set_form(new_form: Form) -> void:
 	form = new_form
 
 
-func die() -> void:
+func die(cause := &"attack") -> void:
 	if not alive:
 		return
+	death_cause = cause
+	died_frame = Engine.get_physics_frames()
 	alive = false
 	died.emit()
+
+
+func revive() -> void:
+	if alive:
+		return
+	death_cause = &""
+	alive = true
+
+
+func seconds_dead() -> float:
+	return (Engine.get_physics_frames() - died_frame) / float(Engine.physics_ticks_per_second)
 
 
 func teleport(x: float, y: float, z: float) -> void:
@@ -159,6 +194,8 @@ func can_see(target: Character, max_range: float) -> bool:
 
 
 func visibility_from(from: Vector3) -> float:
+	if hiding:
+		return 0.0
 	var space := get_world_3d().direct_space_state
 	var seen := 0
 	for h in BODY_SAMPLES:
@@ -224,16 +261,38 @@ func _setup_netcode() -> void:
 
 
 func _show_form() -> void:
+	visual.visible = not hiding
 	human_visual.visible = form == Form.HUMAN
 	monster_visual.visible = form == Form.MONSTER
-	name_label.visible = form == Form.HUMAN
+	name_label.visible = form == Form.HUMAN and not hiding
 
 
 func _show_corpse() -> void:
 	form = Form.HUMAN
+	_living_color = color
 	set_color(CORPSE_COLOR)
 	human_visual.play_death()
 	collision_layer = 0
+
+
+func _show_revived() -> void:
+	set_color(_living_color)
+	human_visual.play_revive()
+	collision_layer = _living_layer
+
+
+func _show_lantern() -> void:
+	if lantern and _lantern_light == null:
+		var settings: GuardSettings = Guard.SETTINGS
+		_lantern_light = OmniLight3D.new()
+		_lantern_light.name = "Lantern"
+		_lantern_light.light_color = settings.light_color
+		_lantern_light.light_energy = settings.light_energy
+		_lantern_light.omni_range = settings.halo_radius
+		_lantern_light.position = Vector3(0, settings.light_height, 0)
+		add_child(_lantern_light)
+	if _lantern_light:
+		_lantern_light.visible = lantern
 
 
 func _apply_color() -> void:

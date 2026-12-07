@@ -19,15 +19,12 @@ alignment = 0
 
 [node name="OnlineButton" type="Button" parent="Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 48)
 size_flags_horizontal = 8
-theme_override_font_sizes/font_size = 22
 text = "Jouer en ligne"
 
 [node name="StatusLabel" type="Label" parent="Box"]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 16
-theme_override_constants/outline_size = 6
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_type_variation = &"SmallLabel"
 horizontal_alignment = 2
 autowrap_mode = 3

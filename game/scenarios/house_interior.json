@@ -1,0 +1,117 @@
+{
+  "name": "house_interior",
+  "description": "Le joueur entre dans une maison de la place par sa porte ouverte : il passe le seuil, se retrouve dans la pièce du rez-de-chaussée (foyer, table, lit) et la caméra reste dans la pièce sans traverser les murs.",
+  "steps": [
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -2.79,
+        1.0,
+        6.38
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        2.64
+      ]
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "00_door"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Player.camera.indoor",
+      "equals": false
+    },
+    {
+      "at": 41,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 100,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 160,
+      "do": "screenshot",
+      "name": "01_inside"
+    },
+    {
+      "at": 160,
+      "do": "dump",
+      "name": "01_inside"
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "Player.position.2",
+      "gt": 9.4
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "Player.camera.indoor",
+      "equals": true
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "Player.camera.view_blocked",
+      "equals": false
+    },
+    {
+      "at": 161,
+      "do": "press",
+      "action": "camera_left"
+    },
+    {
+      "at": 235,
+      "do": "release",
+      "action": "camera_left"
+    },
+    {
+      "at": 270,
+      "do": "screenshot",
+      "name": "02_inside_turned"
+    },
+    {
+      "at": 270,
+      "do": "dump",
+      "name": "02_inside_turned"
+    },
+    {
+      "at": 270,
+      "do": "assert",
+      "key": "Player.camera.inside_geometry",
+      "equals": false
+    },
+    {
+      "at": 270,
+      "do": "assert",
+      "key": "Player.camera.view_blocked",
+      "equals": false
+    },
+    {
+      "at": 275,
+      "do": "quit"
+    }
+  ]
+}

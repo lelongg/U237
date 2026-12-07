@@ -1,0 +1,181 @@
+{
+  "name": "debug_panel",
+  "description": "Mode debug de playtest : un appui long sur l'horloge en haut au centre ouvre le panneau, qui affiche les FPS, saute de phase et change le rôle du joueur.",
+  "steps": [
+    {
+      "at": 20,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": true
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": false
+    },
+    {
+      "at": 100,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": false
+    },
+    {
+      "at": 101,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": true
+    },
+    {
+      "at": 101,
+      "do": "screenshot",
+      "name": "01_panel"
+    },
+    {
+      "at": 101,
+      "do": "dump",
+      "name": "01_panel"
+    },
+    {
+      "at": 110,
+      "do": "touch",
+      "x": 412,
+      "y": 171,
+      "pressed": true
+    },
+    {
+      "at": 112,
+      "do": "touch",
+      "x": 412,
+      "y": 171,
+      "pressed": false
+    },
+    {
+      "at": 130,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "night"
+    },
+    {
+      "at": 135,
+      "do": "touch",
+      "x": 640,
+      "y": 258,
+      "pressed": true
+    },
+    {
+      "at": 137,
+      "do": "touch",
+      "x": 640,
+      "y": 258,
+      "pressed": false
+    },
+    {
+      "at": 150,
+      "do": "assert",
+      "key": "Match.local.role",
+      "equals": "Chasseur"
+    },
+    {
+      "at": 155,
+      "do": "touch",
+      "x": 490,
+      "y": 435,
+      "pressed": true
+    },
+    {
+      "at": 157,
+      "do": "touch",
+      "x": 490,
+      "y": 435,
+      "pressed": false
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.carrier",
+      "equals": "Player"
+    },
+    {
+      "at": 175,
+      "do": "touch",
+      "x": 305,
+      "y": 435,
+      "pressed": true
+    },
+    {
+      "at": 177,
+      "do": "touch",
+      "x": 305,
+      "y": 435,
+      "pressed": false
+    },
+    {
+      "at": 200,
+      "do": "assert",
+      "key": "DebugPanel.fps_style",
+      "equals": 1
+    },
+    {
+      "at": 200,
+      "do": "screenshot",
+      "name": "02_night_hunter_fps"
+    },
+    {
+      "at": 205,
+      "do": "touch",
+      "x": 530,
+      "y": 171,
+      "pressed": true
+    },
+    {
+      "at": 207,
+      "do": "touch",
+      "x": 530,
+      "y": 171,
+      "pressed": false
+    },
+    {
+      "at": 225,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "council"
+    },
+    {
+      "at": 230,
+      "do": "touch",
+      "x": 663,
+      "y": 435,
+      "pressed": true
+    },
+    {
+      "at": 232,
+      "do": "touch",
+      "x": 663,
+      "y": 435,
+      "pressed": false
+    },
+    {
+      "at": 250,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": false
+    },
+    {
+      "at": 250,
+      "do": "screenshot",
+      "name": "03_council_closed"
+    },
+    {
+      "at": 250,
+      "do": "dump",
+      "name": "03_council"
+    },
+    {
+      "at": 260,
+      "do": "quit"
+    }
+  ]
+}
