@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://hud/hud.gd" id="1"]
+[ext_resource type="PackedScene" path="res://hud/role_card.tscn" id="2"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -9,10 +10,10 @@ script = ExtResource("1")
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -100.0
-offset_top = 12.0
-offset_right = 100.0
-offset_bottom = 72.0
+offset_left = -230.0
+offset_top = 8.0
+offset_right = 230.0
+offset_bottom = 100.0
 grow_horizontal = 2
 mouse_filter = 2
 
@@ -28,6 +29,13 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "0:00"
 horizontal_alignment = 1
+
+[node name="ObjectiveLabel" type="Label" parent="Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="NoticeLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -92,9 +100,21 @@ text = "Travailler (T)"
 [node name="TasksLabel" type="Label" parent="."]
 unique_name_in_owner = true
 offset_left = 16.0
-offset_top = 12.0
-offset_right = 400.0
+offset_top = 72.0
+offset_right = 330.0
 offset_bottom = 400.0
 autowrap_mode = 3
 mouse_filter = 2
 theme_type_variation = &"SmallLabel"
+
+[node name="RoleButton" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 132.0
+offset_bottom = 60.0
+focus_mode = 0
+text = "Rôle"
+
+[node name="RoleCard" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true

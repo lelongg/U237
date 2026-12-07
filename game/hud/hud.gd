@@ -19,6 +19,9 @@ var _notice_tween: Tween
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
 @onready var tasks_label: Label = %TasksLabel
+@onready var objective_label: Label = %ObjectiveLabel
+@onready var role_button: Button = %RoleButton
+@onready var role_card: RoleCard = %RoleCard
 
 
 func _ready() -> void:
@@ -29,6 +32,8 @@ func _ready() -> void:
 	power_button.pressed.connect(_press_action.bind(&"power"))
 	work_button.button_down.connect(Input.action_press.bind(&"work"))
 	work_button.button_up.connect(Input.action_release.bind(&"work"))
+	role_button.pressed.connect(role_card.show)
+	role_button.hide()
 	show_work(false)
 	show_power("")
 	show_actions("", false)
@@ -72,6 +77,15 @@ func show_work(can_work: bool) -> void:
 	work_button.visible = can_work
 
 
+func show_objective(text: String) -> void:
+	objective_label.text = text
+
+
+func show_role_card(card: Dictionary) -> void:
+	role_card.set_card(card)
+	role_button.visible = role_card.has_card()
+
+
 func dump_state() -> Dictionary:
 	return {
 		"notice": notice_label.text if notice_label.modulate.a > 0.0 else "",
@@ -80,6 +94,7 @@ func dump_state() -> Dictionary:
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
 		"tasks": tasks_label.text,
+		"objective": objective_label.text,
 		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
 		"min_button_px": _smallest_visible_button_side(),
 	}
@@ -87,7 +102,7 @@ func dump_state() -> Dictionary:
 
 func _smallest_visible_button_side() -> float:
 	var smallest := 0.0
-	for button: Button in [mutate_button, attack_button, power_button, work_button]:
+	for button: Button in [mutate_button, attack_button, power_button, work_button, role_button]:
 		if button.is_visible_in_tree():
 			var side := minf(button.size.x, button.size.y)
 			smallest = side if smallest == 0.0 else minf(smallest, side)
