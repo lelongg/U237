@@ -16,7 +16,8 @@ var _pending := {}
 
 func _ready() -> void:
 	rng.seed = rng_seed
-	council.stage_changed.connect(_on_stage_changed)
+	if multiplayer.is_server():
+		council.stage_changed.connect(_on_stage_changed)
 	set_process(false)
 
 

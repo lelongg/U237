@@ -13,6 +13,8 @@ var reason := ""
 
 func _ready() -> void:
 	add_to_group("dumpable")
+	if not multiplayer.is_server():
+		return
 	roster.player_eliminated.connect(_on_player_eliminated)
 	cycle.phase_changed.connect(_on_phase_changed)
 
@@ -35,6 +37,10 @@ func _on_player_eliminated(_id: StringName, _cause: StringName) -> void:
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	if phase == DayNightCycle.Phase.DAY and day > cycle.settings.day_count:
 		_end(Roster.Team.VILLAGE, "Les survivants ont tenu %d nuits." % cycle.settings.day_count)
+
+
+func show_end(team: Roster.Team, why: String) -> void:
+	_end(team, why)
 
 
 func _end(team: Roster.Team, why: String) -> void:

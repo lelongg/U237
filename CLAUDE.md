@@ -94,7 +94,11 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   (`main.gd` `hud_state()` → `_receive_hud` : boutons Muer/Attaquer/Pouvoir/Travailler, tâches, indices trouvés) et les marques
   d'indices (`ClueBoard._place_remote`). Les actions d'un client (muer, attaquer, pouvoir) partent au serveur par RPC
   (`PlayerInput._request_action`), « travailler » est une entrée netfox (`PlayerInput:working`). Un joueur qui arrive en cours
-  de partie reçoit un rôle libre ; ses tâches arrivent le matin suivant. Le conseil n'est pas encore synchronisé.
+  de partie reçoit un rôle libre ; ses tâches arrivent le matin suivant.
+  Conseil : il ne tourne que sur le serveur ; le client reçoit les étapes, les bulletins (sans leur cible), le verdict et le bûcher
+  (`Council._mirror_*`), la liste publique des joueurs (`Roster._apply_snapshot` : nom, vivant, rôle, jamais le camp) et vote par
+  RPC (`Council.request_vote`). La fin de partie est envoyée avec les camps révélés (`main.gd` `_show_game_over`).
+  Scénario : `net_vote_client.json` + `net_vote_server.json`.
 - `run_net_scenario.sh --server-scenario s.json` fait aussi jouer un scénario au serveur dédié (sans captures). Étapes
   `{"do": "wait_until", "key": ..., "equals"/"gt"/"lt": ..., "timeout_s": N}` (attend une condition, horloge réelle) et
   `{"do": "wait", "seconds": N}` pour synchroniser serveur et client (`net_sync_client.json` + `net_sync_server.json`).
