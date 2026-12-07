@@ -2,10 +2,30 @@ class_name RenderStats
 extends Node
 
 const BYTES_PER_MB := 1048576.0
+const HITCH_MS := 250.0
+const WORST_KEPT := 8
+
+var _last_usec := 0
+var _frame := 0
+var _hitches: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
+
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	if _last_usec > 0:
+		var ms := (now - _last_usec) / 1000.0
+		if ms >= HITCH_MS:
+			_hitches.append({"frame": _frame, "ms": snappedf(ms, 1.0)})
+			_hitches.sort_custom(
+				func(a: Dictionary, b: Dictionary) -> bool: return a["ms"] > b["ms"]
+			)
+			_hitches.resize(mini(_hitches.size(), WORST_KEPT))
+	_last_usec = now
+	_frame += 1
 
 
 func dump_state() -> Dictionary:
@@ -21,6 +41,7 @@ func dump_state() -> Dictionary:
 		"lights": _visible_lights(),
 		"scale_3d": snappedf(viewport.scaling_3d_scale, 0.01),
 		"renderer": RenderingServer.get_current_rendering_method(),
+		"hitches": _hitches.duplicate(),
 	}
 
 

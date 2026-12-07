@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://perf/shader_warmup.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/char_apothicaire.gltf" id="c1"]
+[ext_resource type="PackedScene" path="res://assets/char_chasseur.gltf" id="c2"]
+[ext_resource type="PackedScene" path="res://assets/char_garde.gltf" id="c3"]
+[ext_resource type="PackedScene" path="res://assets/char_mage.gltf" id="c4"]
+[ext_resource type="PackedScene" path="res://assets/char_mineur.gltf" id="c5"]
+[ext_resource type="PackedScene" path="res://assets/char_petite_fille.gltf" id="c6"]
+[ext_resource type="PackedScene" path="res://assets/char_rongeur.gltf" id="c7"]
+[ext_resource type="PackedScene" path="res://assets/char_sonneur.gltf" id="c8"]
+[ext_resource type="PackedScene" path="res://assets/char_villageois.gltf" id="c9"]
+[ext_resource type="PackedScene" path="res://assets/char_voyante.gltf" id="c10"]
+[ext_resource type="PackedScene" path="res://council/pyre.tscn" id="s1"]
+[ext_resource type="PackedScene" path="res://district/fire.tscn" id="s2"]
+
+[node name="ShaderWarmup" type="Node3D" node_paths=PackedStringArray("overlay")]
+script = ExtResource("1")
+extra_scenes = Array[PackedScene]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4"), ExtResource("c5"), ExtResource("c6"), ExtResource("c7"), ExtResource("c8"), ExtResource("c9"), ExtResource("c10"), ExtResource("s1"), ExtResource("s2")])
+overlay = NodePath("Overlay/Curtain")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Curtain" type="ColorRect" parent="Overlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.04, 1)
+
+[node name="Label" type="Label" parent="Overlay/Curtain"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -20.0
+offset_right = 200.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"HeaderLabel"
+text = "Le village s'éveille..."
+horizontal_alignment = 1
+vertical_alignment = 1

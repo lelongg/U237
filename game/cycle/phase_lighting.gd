@@ -27,6 +27,7 @@ var _glow: Dictionary = {}
 var _tween: Tween
 var _phase_preset: LightingPreset
 var _below := false
+var _held: LightingPreset
 
 
 func _ready() -> void:
@@ -55,6 +56,25 @@ func set_underground(value: bool) -> void:
 		return
 	_below = value
 	_blend_to(underground if value else _phase_preset, underground_seconds)
+
+
+func all_presets() -> Array[LightingPreset]:
+	var dusk := night.duplicate() as LightingPreset
+	dusk.sun_shadows = day.sun_shadows
+	var result: Array[LightingPreset] = [day, dusk, night, council]
+	if underground:
+		result.append(underground)
+	return result
+
+
+func hold(preset: LightingPreset) -> void:
+	_held = preset
+	_apply(preset)
+
+
+func release() -> void:
+	_held = null
+	_apply(_current)
 
 
 func _blend_to(target: LightingPreset, seconds: float) -> void:
@@ -96,7 +116,7 @@ func _blend(weight: float, from: LightingPreset, to: LightingPreset) -> void:
 	_current.torch_energy = lerpf(from.torch_energy, to.torch_energy, weight)
 	_current.window_glow = lerpf(from.window_glow, to.window_glow, weight)
 	_sky_material().set_shader_parameter("weight", weight)
-	_apply(_current)
+	_apply(_held if _held else _current)
 
 
 func _collect_glow() -> void:

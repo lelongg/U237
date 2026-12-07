@@ -30,6 +30,7 @@ var _hud_push_left := 0.0
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
 @onready var spectator_camera: Camera3D = $SpectatorCamera
+@onready var shader_warmup: ShaderWarmup = $ShaderWarmup
 
 
 func _ready() -> void:
@@ -52,12 +53,19 @@ func _ready() -> void:
 	clue_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
 	if not multiplayer.is_server():
+		_warm_up_shaders()
 		return
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		await get_tree().process_frame
 	game_match.begin()
 	_apply_party(game_match.party)
 	cycle.start()
+	_warm_up_shaders()
+
+
+func _warm_up_shaders() -> void:
+	if Harness.shader_warmup:
+		shader_warmup.run()
 
 
 func _apply_party(party: PartySize) -> void:

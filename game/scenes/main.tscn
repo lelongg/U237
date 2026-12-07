@@ -28,6 +28,7 @@
 [ext_resource type="Environment" path="res://cycle/world_environment.tres" id="world_env"]
 [ext_resource type="Script" path="res://perf/render_stats.gd" id="perf23"]
 [ext_resource type="Script" path="res://perf/graphics_quality.gd" id="perf24"]
+[ext_resource type="PackedScene" path="res://perf/shader_warmup.tscn" id="warm1"]
 [ext_resource type="Resource" path="res://perf/quality_low.tres" id="perf25"]
 [ext_resource type="Resource" path="res://perf/quality_high.tres" id="perf26"]
 [ext_resource type="Script" path="res://council/council_chat.gd" id="chat23"]
@@ -163,3 +164,7 @@ sun = NodePath("../Sun")
 phase_lighting = NodePath("../PhaseLighting")
 low = ExtResource("perf25")
 high = ExtResource("perf26")
+
+[node name="ShaderWarmup" parent="." node_paths=PackedStringArray("phase_lighting", "scan_root") instance=ExtResource("warm1")]
+phase_lighting = NodePath("../PhaseLighting")
+scan_root = NodePath("..")
