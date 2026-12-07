@@ -2,6 +2,8 @@ class_name MonsterVisual
 extends Node3D
 
 const RUN_SPEED := 0.6
+const RUN_NATURAL_SPEED := 6.5
+const MIN_RUN_RATE := 0.4
 const BLEND := 0.2
 
 var _animation: AnimationPlayer
@@ -29,12 +31,16 @@ func _process(delta: float) -> void:
 		return
 	var speed := Vector2(moved.x, moved.z).length() / delta
 	var wanted := &"run" if speed > RUN_SPEED else &"idle"
+	_animation.speed_scale = (
+		maxf(MIN_RUN_RATE, speed / RUN_NATURAL_SPEED) if wanted == &"run" else 1.0
+	)
 	if _animation.current_animation != wanted:
 		_animation.play(wanted, BLEND)
 
 
 func play_attack() -> void:
 	_attacking = true
+	_animation.speed_scale = 1.0
 	_animation.play(&"attack", BLEND)
 
 

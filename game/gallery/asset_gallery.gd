@@ -32,12 +32,14 @@ const SHOTS := {
 	"centre": [Vector3(1.0, 2.0, 4.6), Vector3(1.0, 1.1, 0.0), 55.0],
 	"right": [Vector3(6.2, 2.4, 5.6), Vector3(6.2, 1.0, -0.6), 55.0],
 	"rongeur": [Vector3(-2.2, 1.6, 6.4), Vector3(-0.6, 0.9, 3.2), 50.0],
+	"rongeur_side": [Vector3(4.6, 1.2, 3.0), Vector3(0.2, 0.8, 3.0), 50.0],
 	"cast": [Vector3(0.0, 1.5, 12.2), Vector3(0.0, 0.85, 8.0), 45.0],
 	"cast_back": [Vector3(0.0, 1.5, 3.8), Vector3(0.0, 0.85, 8.0), 45.0],
 	"cast_close": [Vector3(-1.6, 1.3, 10.0), Vector3(-1.0, 0.8, 8.0), 40.0],
 }
 
 var cast_animation := "Idle"
+var rongeur_animation := "idle"
 
 var _view := ""
 var _instanced := 0
@@ -133,10 +135,21 @@ func pose_cast(animation: String, at_seconds: float) -> void:
 		player.pause()
 
 
+func pose_rongeur(animation: String, at_seconds: float) -> void:
+	var player: AnimationPlayer = (
+		get_node("Rongeur").find_child("AnimationPlayer") as AnimationPlayer
+	)
+	player.play(animation)
+	player.seek(at_seconds, true)
+	player.pause()
+	rongeur_animation = animation
+
+
 func dump_state() -> Dictionary:
 	return {
 		"view": _view,
 		"props": _instanced,
 		"cast": _cast.map(func(m: HumanVisual) -> String: return m.model_title),
 		"cast_animation": cast_animation,
+		"rongeur_animation": rongeur_animation,
 	}
