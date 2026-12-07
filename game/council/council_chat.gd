@@ -72,6 +72,14 @@ func send_as(sender: StringName, text: String) -> bool:
 	return true
 
 
+func announce(sender: String, text: String) -> void:
+	if not multiplayer.is_server():
+		return
+	_receive(sender, text, false)
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		_receive.rpc(sender, text, false)
+
+
 func dump_state() -> Dictionary:
 	var heard := {}
 	for line in lines:

@@ -2,6 +2,8 @@ class_name Hud
 extends CanvasLayer
 
 signal task_step(station_id: String)
+signal mission_step
+signal door_toggle
 signal mic_toggled(muted: bool)
 signal upgrade_chosen(id: String)
 
@@ -15,7 +17,10 @@ const HINTS := {
 	"work":
 	"Touchez Travailler près du poste et faites la tâche : vos tâches chargent votre pouvoir.",
 	"night":
-	"La nuit tombe, le Rongeur rôde. Qui s'isole est une proie, qui disparaît est suspect.",
+	(
+		"Couvre-feu : chacun rentre chez soi. Suivez la colonne de lumière "
+		+ "et remplissez votre mission secrète. À l'aube, le crieur nomme ceux qui ont échoué."
+	),
 	"council": "Le conseil : votez en secret pendant le débat. Le plus désigné monte au bûcher.",
 	"clue":
 	"Indice trouvé : il dit où et quand le Rongeur est passé, jamais qui. Recoupez les alibis.",
@@ -28,6 +33,7 @@ const MIC_LABELS := {
 	"unsupported": "Sans micro",
 }
 const MUTED_LABEL := "Muet"
+const WORK_TEXT := "Travailler (T)"
 
 @export var notice_seconds := 4.0
 
@@ -37,6 +43,8 @@ var upgrade_panel: UpgradePanel
 var _notice_tween: Tween
 var _minigame_station := ""
 var _minigame_steps: Array = []
+var _mission_verb := ""
+var _door_label := ""
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var time_label: Label = %TimeLabel
@@ -72,7 +80,7 @@ func _ready() -> void:
 	upgrade_panel.name = "UpgradePanel"
 	add_child(upgrade_panel)
 	upgrade_panel.chosen.connect(upgrade_chosen.emit)
-	work_button.pressed.connect(open_minigame)
+	work_button.pressed.connect(_on_work_pressed)
 	role_button.pressed.connect(role_card.show)
 	role_button.hide()
 	help_button.pressed.connect(how_to_play.open)
@@ -141,6 +149,23 @@ func show_work(can_work: bool, station_id := "", steps: Array = []) -> void:
 		hint_panel.offer("work", HINTS["work"])
 
 
+func show_mission(verb: String, steps: Array = []) -> void:
+	_mission_verb = verb
+	if verb.is_empty():
+		work_button.text = WORK_TEXT
+		return
+	work_button.visible = true
+	work_button.text = "%s (T) %d/%d" % [verb, steps[0], steps[1]] if steps.size() == 2 else verb
+
+
+func show_door(text: String) -> void:
+	_door_label = text
+	if text.is_empty() or not _mission_verb.is_empty() or not _minigame_station.is_empty():
+		return
+	work_button.visible = true
+	work_button.text = text
+
+
 func show_clues_found(count: int) -> void:
 	if count > 0:
 		hint_panel.offer("clue", HINTS["clue"])
@@ -173,6 +198,8 @@ func dump_state() -> Dictionary:
 		"attack_button": attack_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
+		"work_text": work_button.text if work_button.visible else "",
+		"mission_verb": _mission_verb,
 		"minigame": minigame.visible,
 		"alarm_button": alarm_button.text if alarm_button.visible else "",
 		"watch_torches": watch_map.torches.size() if watch_map.visible else -1,
@@ -207,8 +234,25 @@ func open_minigame() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("work") and not _minigame_station.is_empty():
+	if not event.is_action_pressed("work"):
+		return
+	if not _mission_verb.is_empty():
+		mission_step.emit()
+	elif not _minigame_station.is_empty():
 		open_minigame()
+	elif not _door_label.is_empty():
+		door_toggle.emit()
+
+
+func _on_work_pressed() -> void:
+	if not _mission_verb.is_empty():
+		Sfx.play(&"ui_click")
+		mission_step.emit()
+	elif not _minigame_station.is_empty():
+		open_minigame()
+	elif not _door_label.is_empty():
+		Sfx.play(&"ui_click")
+		door_toggle.emit()
 
 
 func _press_action(action: StringName) -> void:

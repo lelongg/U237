@@ -7,7 +7,7 @@
 script = ExtResource("2")
 min_characters = 4
 carriers = 1
-special_roles = 6
+special_roles = 7
 day_seconds = 90.0
 night_seconds = 60.0
 debate_seconds = 45.0

@@ -5,7 +5,10 @@ const HUD_PUSH_SECONDS := 0.2
 const LEVEL_GROUP := &"level"
 const OBJECTIVE_TASKS := "Faites vos tâches et cherchez des indices."
 const OBJECTIVE_CLUES := "Cherchez des indices et surveillez les autres."
-const OBJECTIVE_NIGHT := "Rentrez près d'un feu et restez groupés."
+const OBJECTIVE_NIGHT := "Couvre-feu : restez chez vous ou sortez à vos risques."
+const OBJECTIVE_MISSION := "Mission secrète : %s"
+const DOOR_NOISE := "Fracas tout près : une porte vole en éclats !"
+const DOOR_NOISE_RADIUS := 30.0
 const OBJECTIVE_HUNT := "Cachez-vous pour muer, puis chassez."
 const OBJECTIVE_COUNCIL := "Débattez et votez : qui porte la Mue ?"
 const OBJECTIVE_DEAD := "Vous êtes mort : observez en silence."
@@ -27,6 +30,7 @@ var _hud_push_left := 0.0
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
 @onready var upgrade_board: UpgradeBoard = $UpgradeBoard
+@onready var mission_board: MissionBoard = $MissionBoard
 @onready var soundscape: Soundscape = $Soundscape
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
@@ -54,6 +58,12 @@ func _ready() -> void:
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
 	upgrade_board.character_notice.connect(game_match.tell)
+	mission_board.character_notice.connect(game_match.tell)
+	mission_board.mission_completed.connect(upgrade_board.reward_mission)
+	hud.mission_step.connect(_on_mission_step)
+	hud.door_toggle.connect(_on_door_toggle)
+	for door in get_tree().get_nodes_in_group(HouseDoor.GROUP):
+		(door as HouseDoor).smashed.connect(_on_door_smashed.bind(door))
 	debug_panel.command_requested.connect(debug_commands.request)
 	hud.task_step.connect(_on_task_step)
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
@@ -65,6 +75,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	upgrade_board.rng.seed = hash([game_match.rng_seed, UpgradeBoard.GROUP])
 	game_match.begin()
+	mission_board.assign_homes(game_match.all_characters(), game_match.rng_seed)
 	_apply_party(game_match.party)
 	cycle.start()
 	_warm_up_shaders()
@@ -113,6 +124,9 @@ func _process(delta: float) -> void:
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
 	hud.show_work(state.get("work", false), state.get("station", ""), state.get("steps", []))
+	hud.show_mission(state.get("mission_verb", ""), state.get("mission_steps", []))
+	hud.show_door(state.get("door", ""))
+	mission_board.show_local(state)
 	hud.minigame.set_alone(state.get("alone", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
@@ -145,10 +159,17 @@ func hud_state(character: Character) -> Dictionary:
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
 	state["work"] = not task_board.station_in_reach(character).is_empty()
 	state.merge(task_board.minigame_state(character))
+	state.merge(mission_board.hud_state(character))
+	if not state["work"] and state.get("mission_verb", "").is_empty():
+		var door := HouseDoor.nearest(get_tree(), character)
+		if door:
+			state["door"] = door.label()
 	state["pending"] = task_board.pending(character)
 	state["role_card"] = game_match.role_card(character)
 	state["upgrades"] = upgrade_board.hud_state(character)
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
+	if state.has("mission") and character.alive and not state["mission_done"]:
+		state["objective"] = OBJECTIVE_MISSION % state["mission"]
 	return state
 
 
@@ -191,11 +212,19 @@ func _receive_hud(state: Dictionary) -> void:
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
 	soundscape.show_phase(phase)
+	var night := phase == DayNightCycle.Phase.NIGHT
+	var crier := ""
+	if mission_board.night and not night and multiplayer.is_server():
+		crier = mission_board.dawn(game_match.living_characters())
+	mission_board.set_night(night)
 	game_match.set_phase(phase)
+	if night and multiplayer.is_server():
+		_curfew(day)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)
 	if phase == DayNightCycle.Phase.DAY and multiplayer.is_server():
 		task_board.deal(game_match.living_characters(), game_match.rng_seed + day)
+		get_tree().call_group(HouseDoor.GROUP, "repair")
 	hud.show_phase(phase, day)
 	var in_council := phase == DayNightCycle.Phase.COUNCIL
 	cycle.set_process(not in_council and not rules.over)
@@ -205,6 +234,37 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 		council.start()
 	else:
 		council.abort()
+	if not crier.is_empty():
+		game_match.tell_everyone("%s : %s" % [MissionBoard.CRIER, crier])
+		council_chat.announce(MissionBoard.CRIER, crier)
+
+
+func _curfew(day: int) -> void:
+	Sfx.broadcast_at(&"bell", Vector3.ZERO)
+	var living := game_match.living_characters()
+	mission_board.send_home(living)
+	mission_board.deal(living, game_match.rng_seed * 31 + day)
+
+
+func _on_door_smashed(by: Character, silent: bool, door: HouseDoor) -> void:
+	if silent:
+		return
+	Sfx.broadcast_at(&"attack", door.global_position)
+	for c in game_match.humans():
+		if c != by and c.global_position.distance_to(door.global_position) <= DOOR_NOISE_RADIUS:
+			game_match.tell(c, DOOR_NOISE)
+
+
+func _on_door_toggle() -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).door_toggle()
+
+
+func _on_mission_step() -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).mission_step()
 
 
 func _on_task_step(station_id: String) -> void:

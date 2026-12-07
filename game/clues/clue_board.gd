@@ -82,6 +82,15 @@ func place_at(kind: String, floor_spot: Vector3, heading := 0.0) -> void:
 	)
 
 
+func plant_mud(floor_spot: Vector3, heading: float) -> void:
+	_add(
+		MUD,
+		floor_spot + Vector3.UP * FLOOR_OFFSET,
+		"Empreintes boueuses du Rongeur, %s." % _moment(),
+		heading
+	)
+
+
 func dump_state() -> Dictionary:
 	var state := {
 		"total": _clues.size(),

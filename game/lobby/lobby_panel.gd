@@ -41,7 +41,7 @@ func _ready() -> void:
 	name_edit.focus_exited.connect(func() -> void: _submit_name(name_edit.text))
 	ready_button.toggled.connect(func(on: bool) -> void: ready_toggled.emit(on))
 	start_button.pressed.connect(func() -> void: start_pressed.emit())
-	var ids: Array = [Lobby.RANDOM_ROLE, Match.VILLAGER_ROLE] + Match.ROLES.keys()
+	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()
 		button.name = "Role_" + (role_id if role_id else "random")

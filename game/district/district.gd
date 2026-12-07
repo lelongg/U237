@@ -54,6 +54,11 @@ const CRATE_SCENE := preload("res://assets/prop_crate.gltf")
 const BRAZIER_SCENE := preload("res://assets/prop_brazier.gltf")
 const WELL_SCENE := preload("res://assets/prop_well.gltf")
 const FIRE_SCENE := preload("res://district/fire.tscn")
+const HOME_STEP_IN := 1.3
+const DOOR_OPENING := 1.3
+const DOOR_LEAF := 1.25
+const WALL_HALF := 0.15
+const HOME_STEP_OUT := 1.0
 const WELL_POSITION := Vector3(-19.5, 0, 12.5)
 const CRATE_SIZE := 0.9
 
@@ -78,6 +83,8 @@ const SHAFT_LANTERN_ENERGY := 1.2
 const LANTERN_FLICKER := 0.08
 
 var waypoints: Array[Vector3] = []
+var homes: Array[Dictionary] = []
+var lanterns: Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -152,6 +159,20 @@ func _house(house: Dictionary) -> void:
 	_indoor_area(
 		walls.position, walls.rotation.y, _box_offset(room) * scale_by, _box_size(room) * scale_by
 	)
+	var door: Array = model["door"]
+	var turn := Basis(Vector3.UP, walls.rotation.y)
+	var threshold := Vector3(door[0], 0, door[2]) * scale_by
+	var home := {
+		"inside": walls.position + turn * (threshold + Vector3.BACK * HOME_STEP_IN),
+		"door": walls.position + turn * (threshold + Vector3.FORWARD * HOME_STEP_OUT),
+		"occupant": house.get("occupant", ""),
+	}
+	homes.append(home)
+	var door_node := HouseDoor.new()
+	door_node.name = "HouseDoor"
+	var hinge := Vector3(door[0] - DOOR_OPENING / 2, 0, door[2] + WALL_HALF) * scale_by
+	door_node.setup(walls.position + turn * hinge, walls.rotation.y, DOOR_LEAF * scale_by.x)
+	add_child(door_node, true)
 
 
 func _box_offset(box: Array) -> Vector3:
@@ -399,6 +420,7 @@ func _lantern(wall: Vector3, facing: float) -> void:
 	light.position = wall + LANTERN_GLASS.rotated(Vector3.UP, facing)
 	light.add_to_group(PhaseLighting.TORCH_GROUP)
 	add_child(light, true)
+	lanterns.append(wall + LANTERN_GLASS.rotated(Vector3.UP, facing) * Vector3(1, 0, 1))
 
 
 func _shaft_lantern(pos: Vector3) -> void:

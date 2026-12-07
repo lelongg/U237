@@ -1,0 +1,114 @@
+{
+  "name": "net_night_missions_client",
+  "description": "En ligne, le client reçoit sa mission secrète à la tombée de la nuit (colonne de lumière, bouton d'action au lieu de mission), la remplit en quatre gestes validés par le serveur, puis lit le crieur dans le fil du conseil.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "MissionBoard.marker",
+      "equals": true,
+      "timeout_s": 90
+    },
+    {
+      "at": 3,
+      "do": "dump",
+      "name": "01_mission"
+    },
+    {
+      "at": 3,
+      "do": "screenshot",
+      "name": "01_mission"
+    },
+    {
+      "at": 4,
+      "do": "wait_until",
+      "key": "Hud.mission_verb",
+      "equals": "Déposer",
+      "timeout_s": 60
+    },
+    {
+      "at": 5,
+      "do": "screenshot",
+      "name": "02_lieu"
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Hud",
+      "method": "_on_work_pressed"
+    },
+    {
+      "at": 7,
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "at": 8,
+      "do": "call",
+      "node": "Hud",
+      "method": "_on_work_pressed"
+    },
+    {
+      "at": 9,
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "Hud",
+      "method": "_on_work_pressed"
+    },
+    {
+      "at": 11,
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "at": 12,
+      "do": "call",
+      "node": "Hud",
+      "method": "_on_work_pressed"
+    },
+    {
+      "at": 13,
+      "do": "wait_until",
+      "key": "Hud.objective",
+      "timeout_s": 30,
+      "equals": "Cachez-vous pour muer, puis chassez."
+    },
+    {
+      "at": 14,
+      "do": "screenshot",
+      "name": "03_remplie"
+    },
+    {
+      "at": 15,
+      "do": "wait_until",
+      "key": "CouncilChat.count",
+      "gt": 0.5,
+      "timeout_s": 60
+    },
+    {
+      "at": 16,
+      "do": "dump",
+      "name": "04_crieur"
+    },
+    {
+      "at": 16,
+      "do": "screenshot",
+      "name": "04_crieur"
+    },
+    {
+      "at": 17,
+      "do": "quit"
+    }
+  ]
+}
