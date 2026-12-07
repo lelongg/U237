@@ -2,6 +2,7 @@
   {"name": "apothecary_powers", "ci_seconds": 488, "run": ["run_scenario.sh", "apothecary_powers.json"]},
   {"name": "art_direction", "ci_seconds": 54, "run": ["run_scenario.sh", "art_direction.json"]},
   {"name": "asset_gallery", "ci_seconds": 92, "run": ["run_scenario.sh", "asset_gallery.json"]},
+  {"name": "belfry_room", "run": ["run_scenario.sh", "belfry_room.json"]},
   {"name": "bellringer_watch", "ci_seconds": 244, "run": ["run_scenario.sh", "bellringer_watch.json"]},
   {"name": "bot_carrier_hunts", "ci_seconds": 1460, "run": ["run_scenario.sh", "bot_carrier_hunts.json"]},
   {"name": "bots_wander", "ci_seconds": 295, "run": ["run_scenario.sh", "bots_wander.json"]},
@@ -27,12 +28,16 @@
   {"name": "miner_probe", "ci_seconds": 264, "run": ["run_scenario.sh", "miner_probe.json"]},
   {"name": "night_clues", "ci_seconds": 654, "run": ["run_scenario.sh", "night_clues.json"]},
   {"name": "night_gates", "ci_seconds": 393, "run": ["run_scenario.sh", "night_gates.json"]},
+  {"name": "perf_village", "run": ["run_scenario.sh", "perf_village.json", "--renderer", "gl_compatibility"]},
   {"name": "public_roles", "ci_seconds": 43, "run": ["run_scenario.sh", "public_roles.json"]},
   {"name": "role_card", "ci_seconds": 69, "run": ["run_scenario.sh", "role_card.json", "--touch-ui"]},
   {"name": "seer_probe", "ci_seconds": 174, "run": ["run_scenario.sh", "seer_probe.json"]},
+  {"name": "sound_phases", "run": ["run_scenario.sh", "sound_phases.json"]},
   {"name": "survivor_anims", "ci_seconds": 104, "run": ["run_scenario.sh", "survivor_anims.json"]},
+  {"name": "task_touch_release", "run": ["run_scenario.sh", "task_touch_release.json", "--touch-ui"]},
   {"name": "touch_camera", "ci_seconds": 99, "run": ["run_scenario.sh", "touch_camera.json", "--touch-ui"]},
   {"name": "touch_joystick", "ci_seconds": 75, "run": ["run_scenario.sh", "touch_joystick.json", "--touch-ui"]},
+  {"name": "tunnel_stairs", "run": ["run_scenario.sh", "tunnel_stairs.json"]},
   {"name": "two_thumbs", "ci_seconds": 75, "run": ["run_scenario.sh", "two_thumbs.json", "--touch-ui"]},
   {"name": "underground", "ci_seconds": 287, "run": ["run_scenario.sh", "underground.json"]},
   {"name": "walk_back_to_wall", "ci_seconds": 171, "run": ["run_scenario.sh", "walk_back_to_wall.json"]},
@@ -44,5 +49,6 @@
   {"name": "net_council", "ci_seconds": 97, "run": ["run_net_scenario.sh", "net_client_council.json", "--server-scenario", "net_council_server.json"]},
   {"name": "net_sync", "ci_seconds": 110, "run": ["run_net_scenario.sh", "net_sync_client.json", "--server-scenario", "net_sync_server.json"]},
   {"name": "net_vote", "ci_seconds": 70, "run": ["run_net_scenario.sh", "net_vote_client.json", "--server-scenario", "net_vote_server.json"]},
-  {"name": "net_debug", "ci_seconds": 89, "run": ["run_net_scenario.sh", "net_debug_client.json", "--fps", "10", "--renderer", "gl_compatibility"]}
+  {"name": "net_debug", "ci_seconds": 89, "run": ["run_net_scenario.sh", "net_debug_client.json", "--fps", "10", "--renderer", "gl_compatibility"]},
+  {"name": "net_task_touch", "run": ["run_net_scenario.sh", "net_task_touch_client.json", "--server-scenario", "net_task_touch_server.json", "--touch-ui", "--fps", "10", "--renderer", "gl_compatibility"]}
 ]
