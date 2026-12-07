@@ -498,8 +498,6 @@ def belfry():
     b.box((inner - 0.22, 0, 0.45), (0.42, 1.6, 0.07), "wood_dark", jitter=0.004)
     for dy in (-0.65, 0.65):
         b.box((inner - 0.22, dy, 0.21), (0.36, 0.08, 0.42), "wood_dark", jitter=0.004)
-    b.box((-inner + 0.06, 0.6, 2.2), (0.12, 0.12, 0.12), "iron")
-    b.box((-inner + 0.16, 0.6, 1.98), (0.16, 0.16, 0.24), "glass_warm")
     for sx in (-1, 1):
         for sy in (-1, 1):
             for k, (z0, z1, d) in enumerate(((0.7, 4.2, 0.55), (4.2, 7.6, 0.4), (7.6, 9.8, 0.25))):
