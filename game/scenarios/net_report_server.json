@@ -1,0 +1,25 @@
+{
+  "name": "net_report_server",
+  "description": "Serveur du test net_report_client : le Rongeur (Bot2) tue Agnès juste devant le joueur en ligne la nuit ; le signalement du client par RPC ouvre le conseil et le serveur l'attribue au client.",
+  "steps": [
+    {"at": 1, "do": "wait_until", "key": "Network.peers", "gt": 0.5, "timeout_s": 90},
+    {"at": 2, "do": "call", "node": "Match", "method": "force_carrier", "args": ["Bot2"]},
+    {"at": 2, "do": "call", "node": "Characters/Bot2/BotBrain", "method": "set_physics_process", "args": [false]},
+    {"at": 60, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 62, "do": "call", "node": "Characters/Bot2/Carrier", "method": "start_mutation"},
+    {"at": 63, "do": "wait", "seconds": 6},
+    {"at": 64, "do": "call", "node": "Characters/Bot2", "method": "teleport", "args": [0, 1, 9]},
+    {"at": 64, "do": "call", "node": "Characters/Bot1", "method": "teleport", "args": [0, 1, 7.8]},
+    {"at": 66, "do": "call", "node": "Characters/Bot2/Carrier", "method": "attack"},
+    {"at": 68, "do": "call", "node": "Characters/Bot2/Carrier", "method": "start_revert"},
+    {"at": 70, "do": "assert", "key": "ClueBoard.unreported", "equals": 1},
+    {"at": 70, "do": "assert", "key": "Roster.Bot1.alive", "equals": false},
+    {"at": 71, "do": "wait_until", "key": "Council.stage", "equals": "gathering", "timeout_s": 120},
+    {"at": 72, "do": "dump", "name": "server_gathering"},
+    {"at": 72, "do": "assert", "key": "DayNightCycle.phase", "equals": "council"},
+    {"at": 72, "do": "assert", "key": "Council.summons", "equals": "Joueur 1 a signalé le corps d'Agnès, tout près du beffroi."},
+    {"at": 72, "do": "assert", "key": "ClueBoard.unreported", "equals": 0},
+    {"at": 73, "do": "wait_until", "key": "Network.peers", "lt": 0.5, "timeout_s": 180},
+    {"at": 74, "do": "quit"}
+  ]
+}

@@ -260,7 +260,7 @@ func _read_input(delta: float) -> void:
 	var view := Basis(Vector3.UP, yaw)
 	direction = view * Vector3(input.x, 0, input.y)
 	gaze = view * Vector3.FORWARD
-	for action: StringName in [&"mutate", &"attack", &"power"]:
+	for action: StringName in [&"mutate", &"attack", &"power", &"alarm"]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
 	working = Input.is_action_pressed("work")
@@ -315,3 +315,5 @@ func _perform(action: StringName) -> void:
 		&"power":
 			if role:
 				role.use_power()
+		&"alarm":
+			get_tree().call_group(&"council", &"raise_alarm", character)

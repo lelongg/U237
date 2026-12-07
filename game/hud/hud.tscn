@@ -93,6 +93,14 @@ layout_mode = 2
 focus_mode = 0
 text = "Pouvoir (R)"
 
+[node name="AlarmButton" type="Button" parent="Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 80)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Sonner la cloche (B)"
+
 [node name="WorkButton" type="Button" parent="Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 80)

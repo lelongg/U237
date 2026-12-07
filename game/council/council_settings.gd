@@ -5,3 +5,4 @@ extends Resource
 @export var debate_seconds := 45.0
 @export var vote_seconds := 30.0
 @export var verdict_seconds := 6.0
+@export var alarm_seconds := 10.0
