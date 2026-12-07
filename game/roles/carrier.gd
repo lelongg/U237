@@ -5,6 +5,7 @@ signal witnessed(witness: Character)
 signal killed(victim: Character)
 signal repelled(target: Character)
 signal form_changed(form: Character.Form)
+signal trace_dropped(position: Vector3, angle: float)
 
 enum State { HUMAN, MUTATING, MONSTER, REVERTING }
 
@@ -182,6 +183,13 @@ func _drop_trace() -> void:
 	if _last_trace.distance_to(pos) < trace_spacing:
 		return
 	_last_trace = pos
+	var at := Vector3(pos.x, pos.y - 0.88, pos.z)
+	var trace := make_trace(character.get_parent(), at, character.visual.rotation.y, trace_lifetime)
+	trace.visible = traces_visible
+	trace_dropped.emit(at, character.visual.rotation.y)
+
+
+static func make_trace(parent: Node, at: Vector3, angle: float, lifetime: float) -> MeshInstance3D:
 	var trace := MeshInstance3D.new()
 	trace.add_to_group(TRACE_GROUP)
 	var mesh := BoxMesh.new()
@@ -192,8 +200,8 @@ func _drop_trace() -> void:
 	mat.emission = TRACE_COLOR * 0.6
 	mesh.material = mat
 	trace.mesh = mesh
-	trace.visible = traces_visible
-	character.get_parent().add_child(trace)
-	trace.global_position = Vector3(pos.x, pos.y - 0.88, pos.z)
-	trace.rotation.y = character.visual.rotation.y
-	character.get_tree().create_timer(trace_lifetime).timeout.connect(trace.queue_free)
+	parent.add_child(trace)
+	trace.global_position = at
+	trace.rotation.y = angle
+	parent.get_tree().create_timer(lifetime).timeout.connect(trace.queue_free)
+	return trace

@@ -20,7 +20,11 @@ const ROLES := {
 	{
 		"title": "Chasseur",
 		"script": preload("res://roles/hunter.gd"),
-		"intro": "Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
+		"intro":
+		(
+			"Vous voyez les traces rouges du Rongeur. Une seule fois par partie, "
+			+ "abattez-le d'un tir quand il est en monstre (R)."
+		),
 	},
 	"little_girl":
 	{
@@ -28,8 +32,9 @@ const ROLES := {
 		"script": preload("res://roles/little_girl.gd"),
 		"intro":
 		(
-			"La nuit, cachez-vous près d'un étal, d'un tonneau ou d'une caisse (R) et épiez. "
-			+ "Si le Rongeur passe tout près, il vous trouve."
+			"La nuit, cachez-vous près d'un étal, d'un tonneau ou d'une caisse (R) : "
+			+ "le Rongeur ne peut pas vous y toucher. Au bout de 30 s, vous devez sortir "
+			+ "et attendre 20 s avant de vous recacher."
 		),
 	},
 	"apothecary":
@@ -47,7 +52,11 @@ const ROLES := {
 		"title": "Sonneur",
 		"script": preload("res://roles/bellringer.gd"),
 		"intro":
-		"La nuit, montez guetter au beffroi (R) : vous voyez les torches dehors, pas les visages.",
+		(
+			"La nuit, en haut du beffroi, guettez (R) les torches dehors, pas les visages. "
+			+ "Une fois par nuit, sonnez la cloche : le Rongeur doit redevenir humain "
+			+ "et le conseil se réunit."
+		),
 	},
 	"guard":
 	{
@@ -74,6 +83,7 @@ const CARRIER_INTRO := (
 	"Vous portez aussi la Mue, ce rôle est votre couverture. "
 	+ "La nuit, cachez-vous pour muer (F)."
 )
+const CHARGE_HINT := "Votre pouvoir se charge en finissant vos tâches du jour."
 const VILLAGER_POWER := "Aucun pouvoir : vos yeux et votre langue suffisent."
 const ALLIES_TEXT := "Vous la portez avec %s : épargnez-vous, gagnez ensemble."
 const CARRIER_POWER := "La nuit, hors de vue, muez (F) et attaquez (E). Redevenez humain à l'aube."
@@ -262,7 +272,7 @@ func role_card(character: Character) -> Dictionary:
 	if role == null:
 		return {}
 	var team := Roster.Team.VILLAGE
-	var power: String = ROLES.get(role.role_id, {}).get("intro", VILLAGER_POWER)
+	var power: String = power_text(role.role_id)
 	if carrier_of(character):
 		team = Roster.Team.MUE
 		power = CARRIER_POWER
@@ -273,6 +283,12 @@ func role_card(character: Character) -> Dictionary:
 		"power": power,
 		"goal": TEAM_GOALS[team],
 	}
+
+
+static func power_text(role_id: String) -> String:
+	if ROLES.has(role_id):
+		return ROLES[role_id]["intro"] + " " + CHARGE_HINT
+	return VILLAGER_POWER
 
 
 func dump_state() -> Dictionary:
@@ -438,6 +454,7 @@ func _add_carrier(character: Character) -> void:
 	carrier.witnessed.connect(_on_carrier_witnessed.bind(carrier))
 	carrier.killed.connect(_on_carrier_killed.bind(carrier))
 	carrier.repelled.connect(_on_carrier_repelled.bind(carrier))
+	carrier.trace_dropped.connect(_on_trace_dropped.bind(carrier))
 
 
 func _remove_carrier(carrier: Carrier) -> void:
@@ -496,7 +513,7 @@ func _announce_role(character: Character) -> void:
 			var names := allies.map(func(c: Carrier) -> String: return c.character.display_name)
 			text += " " + ALLIES_TEXT % ", ".join(names)
 	elif intro:
-		text += " " + intro
+		text += " " + power_text(role.role_id)
 	else:
 		text += " Survivez et démasquez le porteur de la Mue."
 	tell(character, text)
@@ -516,8 +533,6 @@ func _assign_role(character: Character, role_id: String) -> void:
 	role.revealed.connect(_on_role_revealed.bind(character))
 	if role is Hunter:
 		(role as Hunter).shot.connect(_on_hunter_shot.bind(character))
-	if role is LittleGirl:
-		(role as LittleGirl).discovered.connect(_on_girl_discovered.bind(character))
 	if role is Bellringer:
 		(role as Bellringer).watched.connect(_on_watched.bind(character))
 	if role is Apothecary:
@@ -563,6 +578,18 @@ func _on_carrier_repelled(target: Character, carrier: Carrier) -> void:
 	tell(carrier.character, "La lanterne du Garde protège %s." % target.display_name)
 
 
+func _on_trace_dropped(at: Vector3, angle: float, carrier: Carrier) -> void:
+	for c in _humans():
+		var peer := human_peer(c)
+		if c.get_node_or_null("Role") is Hunter and peer != multiplayer.get_unique_id():
+			_show_trace.rpc_id(peer, at, angle, carrier.trace_lifetime)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _show_trace(at: Vector3, angle: float, lifetime: float) -> void:
+	Carrier.make_trace(characters, at, angle, lifetime)
+
+
 func _on_role_revealed(text: String, holder: Character) -> void:
 	tell(holder, text)
 
@@ -574,11 +601,6 @@ func _on_healed(target: Character) -> void:
 
 func _on_poisoned(target: Character) -> void:
 	tell(target, "Vous avez été empoisonné.")
-
-
-func _on_girl_discovered(monster: Character, girl: Character) -> void:
-	tell(girl, "Le Rongeur vous a trouvée !")
-	tell(monster, "Vous avez débusqué %s de sa cachette." % girl.display_name)
 
 
 func _on_watched(torches: Array[Vector2], holder: Character) -> void:
