@@ -10,6 +10,7 @@ services:
     buildFilter:
       paths:
         - game/**
+        - tools/fetch_template.py
         - server/**
       ignoredPaths:
         - game/scenarios/**

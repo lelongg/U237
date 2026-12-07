@@ -2,7 +2,7 @@ name: Server image
 
 on:
   pull_request:
-    paths: [game/**, server/**, .github/workflows/server.yml]
+    paths: [game/**, server/**, tools/fetch_template.py, .github/workflows/server.yml]
   workflow_dispatch:
 
 jobs:

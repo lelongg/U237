@@ -51,6 +51,9 @@ func host(port: int, as_mode: Mode) -> Error:
 		return err
 	multiplayer.multiplayer_peer = peer
 	mode = as_mode
+	if mode == Mode.SERVER:
+		Engine.max_fps = NetworkTime.tickrate
+		Engine.physics_ticks_per_second = NetworkTime.tickrate
 	print("network: %s listening on port %d" % [Mode.keys()[mode].to_lower(), port])
 	return OK
 
