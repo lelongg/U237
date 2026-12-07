@@ -1765,37 +1765,6 @@ def bend_actions(bends):
                     kp.handle_right[1] += delta
 
 
-def arc_loft(name, rings, a0, a1, seg=24):
-    verts, faces = [], []
-    for cx, cy, z, rx, ry in rings:
-        for j in range(seg + 1):
-            a = a0 + (a1 - a0) * j / seg
-            verts.append((cx + math.cos(a) * rx, cy + math.sin(a) * ry, z))
-    n = seg + 1
-    for i in range(len(rings) - 1):
-        for j in range(seg):
-            faces.append((i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j))
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(verts, [], faces)
-    mesh.validate()
-    return link(bpy.data.objects.new(name, mesh))
-
-
-def bell(name, center, height=0.13, radius=0.065):
-    rings = []
-    for i in range(9):
-        t = i / 8
-        r = radius * (0.38 + 0.25 * t + 0.4 * t**4)
-        rings.append((center.x, center.y, center.z + height / 2 - height * t, r, r))
-    body = loft(name, [(center.x, center.y, center.z + height / 2 + 0.004, 0.001, 0.001)] + rings, seg=20)
-    lip = rings[-1]
-    solidify(body, 0.006)
-    del lip
-    hanger = rod("BellLoop", center + Vector((0, 0, height / 2)), center + Vector((0, 0, height / 2 + 0.03)), 0.01, 0.006, verts=8)
-    clapper = rod("Clapper", center, center - Vector((0, 0, height * 0.55)), 0.006, 0.016, verts=8)
-    return [body, hanger, clapper]
-
-
 def twist(obj, freq=120.0, amp=0.003):
     for v in obj.data.vertices:
         v.co += v.normal * amp * math.sin(math.atan2(v.co.z, v.co.x) * 3.0 + (v.co.x + v.co.z) * freq)
@@ -1830,78 +1799,7 @@ def cape_weights(low, ids, top=1.45):
                 break
 
 
-def sonneur():
-    rig = start()
-    old = {**LEAN, "DEF-spine.002": 0.9, "DEF-spine.003": 0.92}
-    b = base(rig, "Male", None, "Eyebrows_Regular", beard="Hair_Beard", slim=old, skin=(0.95, 0.8, 0.7), hair_rgb=(0.42, 0.4, 0.37))
-    body = b["body"]
-    face_shape([body] + b["hair"], rig, nose=0.012, nose_width=0.004, brow=0.008, hollow=-0.008, cheekbones=0.005, jaw=0.004, chin=0.004)
-    for v in body.data.vertices:
-        hump = math.exp(-(((v.co.z - 1.36) / 0.12) ** 2) - (v.co.x / 0.16) ** 2)
-        if v.co.y > 0.0:
-            v.co.y += 0.05 * hump
-    emblem = emblem_image(Path(bpy.app.tempdir or "/tmp") / "emblem_vaudrecote.png")
-    violet = (0.3, 0.2, 0.36)
-    cape_m = fabric("Cape", violet, "caban", tile=0.35, dirt=0.5, wear=0.3, cloth=1.0, decal=(emblem, (0.0, 1.12), 0.3))
-    hood_m = fabric("Hood", violet, "caban", tile=0.35, dirt=0.35, cloth=1.0)
-    tunic_m = fabric("Tunic", (0.42, 0.3, 0.17), "rough_linen", tile=0.25, dirt=0.55, cloth=1.0)
-    leather_m = fabric("Leather", (0.45, 0.27, 0.13), "brown_leather", tile=0.3, roughness=0.6, dirt=0.3, wear=0.3, cloth=0.5)
-    dark_leather = fabric("LeatherDark", (0.22, 0.15, 0.1), "brown_leather", tile=0.3, roughness=0.55, wear=0.2, cloth=0.5)
-    trouser_m = fabric("Trousers", (0.24, 0.22, 0.24), "caban", tile=0.3, dirt=0.55, cloth=1.0)
-    rope_m = fabric("Rope", (0.62, 0.5, 0.32), "rough_linen", tile=0.08, dirt=0.3, cloth=0.6)
-    wrap_m = fabric("Wraps", (0.6, 0.55, 0.45), "rough_linen", tile=0.15, dirt=0.6, cloth=1.0)
-    bronze_m = fabric("Bronze", (0.62, 0.42, 0.2), None, roughness=0.35, metallic=0.95, dirt=0.3, wear=0.6)
-    iron_m = fabric("Iron", (0.3, 0.29, 0.28), None, roughness=0.45, metallic=0.9, dirt=0.2, wear=0.4)
-    lows = []
-
-    legs(body, lows, trouser_m, leather_m)
-    tunic = shell(body, "Tunic", lambda c: 0.9 < c.z < 1.56 and abs(c.x) < 0.56 and not (c.z > 1.47 and abs(c.x) < 0.1), lambda co: 0.022, cuts=(((0.55, 0, 0), (-1, 0, 0)), ((-0.55, 0, 0), (1, 0, 0))), smooth_iter=20)
-    ragged_hem(tunic, 0.98, depth=0.08, amount=0.5, seed=3.0, freq=10.0)
-    lows.append(make_part(tunic, lambda o: folds(o, 0.014, 9, 0.4, seed=3.0), tunic_m, decimate=0.3))
-    satchel = box("Satchel", (0.13, 0.16, 0.92), (0.2, 0.06, 0.16), bevel=0.02)
-    flap = box("Flap", (0.13, 0.192, 0.96), (0.21, 0.012, 0.09), bevel=0.004)
-    cape = arc_loft("Cape", [(0, 0.06, 1.44, 0.2, 0.14), (0, 0.08, 1.3, 0.25, 0.19), (0, 0.09, 1.0, 0.3, 0.24), (0, 0.09, 0.7, 0.33, 0.27), (0, 0.09, 0.32, 0.35, 0.28)], math.radians(2), math.radians(178), seg=28)
-    sub = cape.modifiers.new("Sub", "SUBSURF")
-    sub.levels = 2
-    apply_mods(cape)
-    ragged_hem(cape, 0.55, depth=0.25, amount=0.6, seed=9.0, freq=9.0)
-    drape(cape, [body, satchel, flap], 1.36, frames=30, clearance=0.03)
-    lows.append(make_part(cape, lambda o: folds(o, 0.014, 7, 0.3, seed=9.0), cape_m, decimate=0.2, subdiv=0))
-    lows[-1]["skirt"] = True
-    for o in (satchel, flap):
-        o.modifiers.clear()
-    lows.append(make_part(satchel, lambda o: folds(o, 0.004, 20, 1.0, seed=2.0), leather_m, subdiv=1, bone="DEF-hips"))
-    lows.append(make_part(flap, None, dark_leather, subdiv=0, bone="DEF-hips"))
-    head = rig.matrix_world @ rig.data.bones["DEF-head"].head_local
-
-    def hooded(c):
-        r = c - head
-        face = r.y < -0.03 and abs(r.x) < 0.075 and -0.08 < r.z < 0.13
-        return c.z > 1.46 and abs(c.x) < 0.14 and not face
-
-    def hood_off(co):
-        r = co - head
-        return 0.045 + 0.04 * max(0.0, r.y + 0.02) / 0.1 + 0.02 * max(0.0, r.z - 0.08) / 0.1
-
-    hood = shell(body, "Hood", hooded, hood_off, smooth_iter=16)
-    lows.append(make_part(hood, lambda o: folds(o, 0.008, 12, 0.8, seed=13.0), hood_m, decimate=0.45))
-    capelet = shell(body, "Capelet", lambda c: 1.28 < c.z < 1.5 and abs(c.x) < 0.33, lambda co: 0.05 + 0.02 * max(0.0, co.y) / 0.1, smooth_iter=12)
-    ragged_hem(capelet, 1.38, depth=0.1, amount=0.5, seed=3.0, freq=14.0)
-    lows.append(make_part(capelet, lambda o: folds(o, 0.012, 11, 0.6, seed=14.0), hood_m, decimate=0.3))
-    lows.append(make_part(ring("Belt", 1.0, 0.21, 0.175, 0.05), None, leather_m, subdiv=0))
-    lows.append(make_part(box("Buckle", (0.03, -0.18, 1.0), (0.05, 0.012, 0.045)), None, iron_m, subdiv=0))
-    bell_at = Vector((-0.02, -0.25, 1.17))
-    for part in bell("Bell", bell_at):
-        lows.append(make_part(part, None, bronze_m, subdiv=1, bone="DEF-spine.002"))
-    lows.append(make_part(rod("BellCord", bell_at + Vector((0, 0.01, 0.09)), Vector((0.1, -0.17, 1.3)), 0.007, verts=6), lambda o: twist(o), rope_m, subdiv=1, bone="DEF-spine.002"))
-    for s in (-1, 1):
-        wrap = shell(body, "Wraps", lambda c, s=s: 0.47 < c.x * s < 0.66 and c.z > 1.3, lambda co: 0.012, cuts=(((s * 0.47, 0, 0), (s, 0, 0)), ((s * 0.65, 0, 0), (-s, 0, 0))))
-        lows.append(make_part(wrap, lambda o: folds(o, 0.004, 30, 4.0, seed=6.0, ridged=False), wrap_m, decimate=0.5))
-    bend_actions({"DEF-spine.002": ((1, 0, 0), 9.0), "DEF-spine.003": ((1, 0, 0), 14.0), "DEF-neck": ((1, 0, 0), -12.0), "DEF-head": ((1, 0, 0), -6.0)})
-    finish("sonneur", "Sonneur", rig, b, lows, lambda c: (c.z > 1.5 and not (c.z > 1.46 and abs(c.x) < 0.14 and c.y > -0.02)) or abs(c.x) > 0.64, 1.0)
-
-
-BUILDERS = {"chasseur": chasseur, "sonneur": sonneur}
+BUILDERS = {"chasseur": chasseur}
 
 if __name__ == "__main__":
     for key, build in BUILDERS.items():

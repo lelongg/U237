@@ -117,6 +117,15 @@
   griffes épinglées aux dernières phalanges et aux orteils. La queue est pesée sur une chaîne d'os `Tail_<j>` animée en jeu par le
   même `SpringBoneSimulator3D` que les pans (`HumanVisual._add_tail`). Revue : `hero_petite_fille.json` (solo, face, 3/4, profil,
   dos, visage, jour et nuit, marche, course, mains, pieds, mort).
+  Sonneur : `tools/blender/hero_sonneur.py` (`python3 tools/blender/hero_sonneur.py -- game/assets`, mêmes contrôles avec `HERO_REPORT`),
+  bossu (bosse sculptée sur le corps, dos courbé dans les animations), une seule couche drapée : la cape, construite en tombant
+  de la bosse (pas de simulation de tissu : le tissu se froissait entre les bras en T), haut pesé sur la colonne, bas sur les ressorts.
+  Les coques des jambes ne croisent plus l'axe du corps (genoux et cuisses quasi jointifs : un sommet passé de l'autre côté prenait
+  les poids de l'autre jambe), les sommets envoyés loin du corps par la décimation sont supprimés (`prune`). Bottes de `legs(..., sole_m=)`
+  dont les anneaux (`leg_band`) sont bornés à l'axe du corps (`separate_legs`). Le rapport `HERO_REPORT` compte aussi la cape (pièce lâche).
+  Besace et rouleau de corde épinglés aux cuisses : hors du balancement des mains et sans percer la cape.
+  Revue : `hero_sonneur.json` (vues fixes, gros plans cloche, emblème, bottes, hanches ; marche et course animées avec les ressorts,
+  `AssetGallery.clearance` > -0,02).
 - La galerie `game/gallery/asset_gallery.tscn` (scénario `asset_gallery.json`) montre les props de jour et de nuit à côté d'un personnage de 1,8 m.
 - Les sons (`tools/audio/make_sounds.py` → `game/assets/sounds/*.ogg`) viennent d'enregistrements CC0
   d'OpenGameArt (dont les packs Kenney et Still North Media) : le script les télécharge (cache `out/audio_cache/`),
