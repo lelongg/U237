@@ -68,7 +68,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   en ligne, `Character._setup_netcode()` ajoute un `RollbackSynchronizer` (état `position`, `velocity`, `facing` ; entrées
   `PlayerInput:direction` et `gaze`) et un `TickInterpolator`. Le client prédit son propre personnage et se recale sur le
   serveur (rollback), les autres personnages sont interpolés entre deux ticks (30 Hz). Le déplacement tourne alors dans
-  `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique plus que `alive`, `frozen`, `form`.
+  `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique que `alive`, `frozen`, `form` et `role_title`.
   Une propriété d'état modifiée hors tick est écrasée par le rollback : passer par une méthode qui l'applique dans `_rollback_tick`
   (voir `Character.teleport()`). En solo (pair hors ligne), netfox n'est pas démarré et le code d'origine tourne tel quel.
 - Modes (arguments après `--`) : `--net=server` (dédié, sans joueur local), `--net=host` (hôte qui joue), `--join=ws://hôte:8910`.
