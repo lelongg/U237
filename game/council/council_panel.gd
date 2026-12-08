@@ -62,6 +62,7 @@ func _ready() -> void:
 		var button := Button.new()
 		button.custom_minimum_size = emote_min_size
 		button.focus_mode = Control.FOCUS_NONE
+		button.theme_type_variation = &"SmallButton"
 		button.text = label
 		button.pressed.connect(message_submitted.emit.bind(CouncilChat.EMOTES[label]))
 		emote_row.add_child(button)
@@ -71,6 +72,7 @@ func _ready() -> void:
 	_accuse_button.text = ACCUSE_LABEL
 	_accuse_button.pressed.connect(func() -> void: accuse_requested.emit(choice))
 	_accuse_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_accuse_button.theme_type_variation = &"SmallButton"
 	button_row.add_child(_accuse_button)
 	var modes := ButtonGroup.new()
 	_burn_button = _verdict_button(BURN_LABEL, modes, false)
@@ -177,6 +179,7 @@ func _build_buttons() -> void:
 		var button := Button.new()
 		button.custom_minimum_size = button_min_size
 		button.toggle_mode = true
+		button.theme_type_variation = &"SmallButton"
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = true
 		button.text = _label_for(target)
