@@ -1,0 +1,208 @@
+{
+ "name": "task_stained_glass",
+ "description": "Jeu à score du Prêcheur « Le vitrail fêlé » (teinte intruse, debug, entraînement, --touch-ui) : un seul carreau du vitrail a une teinte à peine différente ; le toucher passe au vitrail suivant, plus grand et à l'écart plus fin. Le scénario trouve 7 carreaux (bronze à 6), puis touche un mauvais carreau : la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "seer"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "stained_glass"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "stained_glass"
+  },
+  {
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 110,
+   "do": "touch",
+   "x": 538,
+   "y": 398,
+   "pressed": true
+  },
+  {
+   "at": 111,
+   "do": "touch",
+   "x": 538,
+   "y": 398,
+   "pressed": false
+  },
+  {
+   "at": 150,
+   "do": "touch",
+   "x": 402,
+   "y": 339,
+   "pressed": true
+  },
+  {
+   "at": 151,
+   "do": "touch",
+   "x": 402,
+   "y": 339,
+   "pressed": false
+  },
+  {
+   "at": 190,
+   "do": "touch",
+   "x": 558,
+   "y": 417,
+   "pressed": true
+  },
+  {
+   "at": 191,
+   "do": "touch",
+   "x": 558,
+   "y": 417,
+   "pressed": false
+  },
+  {
+   "at": 230,
+   "do": "touch",
+   "x": 451,
+   "y": 368,
+   "pressed": true
+  },
+  {
+   "at": 231,
+   "do": "touch",
+   "x": 451,
+   "y": 368,
+   "pressed": false
+  },
+  {
+   "at": 270,
+   "do": "touch",
+   "x": 509,
+   "y": 251,
+   "pressed": true
+  },
+  {
+   "at": 271,
+   "do": "touch",
+   "x": 509,
+   "y": 251,
+   "pressed": false
+  },
+  {
+   "at": 308,
+   "do": "screenshot",
+   "name": "01_vitrail_5x5"
+  },
+  {
+   "at": 310,
+   "do": "touch",
+   "x": 527,
+   "y": 386,
+   "pressed": true
+  },
+  {
+   "at": 311,
+   "do": "touch",
+   "x": 527,
+   "y": 386,
+   "pressed": false
+  },
+  {
+   "at": 350,
+   "do": "touch",
+   "x": 527,
+   "y": 292,
+   "pressed": true
+  },
+  {
+   "at": 351,
+   "do": "touch",
+   "x": 527,
+   "y": 292,
+   "pressed": false
+  },
+  {
+   "at": 390,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 7
+  },
+  {
+   "at": 390,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 392,
+   "do": "screenshot",
+   "name": "02_vitrail_6x6"
+  },
+  {
+   "at": 400,
+   "do": "touch",
+   "x": 538,
+   "y": 436,
+   "pressed": true
+  },
+  {
+   "at": 401,
+   "do": "touch",
+   "x": 538,
+   "y": 436,
+   "pressed": false
+  },
+  {
+   "at": 410,
+   "do": "screenshot",
+   "name": "03_wrong"
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 7
+  },
+  {
+   "at": 430,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 435,
+   "do": "quit"
+  }
+ ]
+}

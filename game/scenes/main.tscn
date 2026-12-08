@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://district/district.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/touch_controls.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/main.gd" id="5"]
+[ext_resource type="Script" path="res://missions/mission_clues.gd" id="mclues"]
 [ext_resource type="Script" path="res://cycle/day_night_cycle.gd" id="6"]
 [ext_resource type="Resource" path="res://cycle/cycle_settings.tres" id="7"]
 [ext_resource type="Script" path="res://cycle/phase_lighting.gd" id="8"]
@@ -174,6 +175,10 @@ script = ExtResource("items")
 district = NodePath("../NavigationRegion3D/District")
 cycle = NodePath("../DayNightCycle")
 council = NodePath("../Council")
+
+[node name="MissionClues" type="Node" parent="." node_paths=PackedStringArray("cycle")]
+script = ExtResource("mclues")
+cycle = NodePath("../DayNightCycle")
 
 [node name="SpectatorCamera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 28, 28)

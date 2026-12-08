@@ -196,8 +196,8 @@ func show_alarm(text: String) -> void:
 	alarm_button.text = KeyHints.text(text)
 
 
-func show_watch(torches: Array[Vector2]) -> void:
-	watch_map.show_torches(torches)
+func show_watch(torches: Array[Vector2], trail: Array[Vector2] = []) -> void:
+	watch_map.show_torches(torches, trail)
 
 
 func show_tasks(text: String, targets: Array = []) -> void:
