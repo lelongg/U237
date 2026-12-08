@@ -224,7 +224,7 @@ func attack() -> bool:
 
 func can_bite() -> bool:
 	var marks := character.get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
-	return marks != null and marks.can_bite()
+	return marks != null and marks.can_bite(1 if character.has_upgrade(&"mue_second_bite") else 0)
 
 
 func bite() -> bool:

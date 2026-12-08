@@ -599,6 +599,7 @@ func _assign_role(character: Character, role_id: String) -> void:
 	if role is Apothecary:
 		(role as Apothecary).healed.connect(_on_healed)
 		(role as Apothecary).poisoned.connect(_on_poisoned)
+		(role as Apothecary).cured.connect(_on_cured)
 	Carrier.traces_visible = player_role() is Hunter
 	for trace in get_tree().get_nodes_in_group(Carrier.TRACE_GROUP):
 		trace.visible = Carrier.traces_visible
@@ -755,6 +756,10 @@ func _on_role_revealed(text: String, holder: Character) -> void:
 func _on_healed(target: Character) -> void:
 	roster.restore(target.name)
 	tell(target, "L'Apothicaire vous a ramené à la vie.")
+
+
+func _on_cured(target: Character) -> void:
+	tell(target, "L'Apothicaire a soigné votre morsure : la Mue ne prendra pas.")
 
 
 func _on_poisoned(target: Character) -> void:
