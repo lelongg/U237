@@ -9,6 +9,7 @@ var mode := Mode.SOLO
 var server_url := ""
 var online_url := SETTINGS.server_url
 var fell_back := false
+var room_from_link := ""
 
 var _deadline_ms := 0
 
@@ -21,6 +22,7 @@ func _ready() -> void:
 	var args := _parse_args()
 	var port := int(args.get("port", SETTINGS.port))
 	online_url = args.get("server-url", online_url)
+	room_from_link = Invite.clean_code(args.get("room", Invite.code_from_page()))
 	match args.get("net", ""):
 		"server":
 			host(port, Mode.SERVER)
@@ -31,6 +33,8 @@ func _ready() -> void:
 			if not url.is_empty():
 				join(url)
 			elif not online_url.is_empty() and (OS.has_feature("web") or args.has("online-ui")):
+				if room_from_link:
+					join(online_url, SETTINGS.wake_timeout)
 				add_child(ONLINE_MENU.instantiate())
 
 
@@ -72,6 +76,13 @@ func join_online() -> void:
 		get_tree().reload_current_scene.call_deferred()
 
 
+func leave() -> void:
+	if mode != Mode.CLIENT:
+		return
+	print("network: leaving %s" % server_url)
+	_go_solo()
+
+
 func is_online() -> bool:
 	return mode != Mode.SOLO
 
@@ -97,6 +108,7 @@ func dump_state() -> Dictionary:
 		"peers": multiplayer.get_peers().size(),
 		"connected": is_online() and not is_waiting_for_server(),
 		"fell_back": fell_back,
+		"room_from_link": room_from_link,
 	}
 
 
@@ -132,11 +144,15 @@ func _on_connection_failed() -> void:
 func _fall_back_to_solo() -> void:
 	if mode == Mode.SOLO:
 		return
+	fell_back = true
+	push_warning("network: lost %s, back to solo" % server_url)
+	_go_solo()
+
+
+func _go_solo() -> void:
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	mode = Mode.SOLO
-	fell_back = true
-	push_warning("network: lost %s, back to solo" % server_url)
 	get_tree().reload_current_scene.call_deferred()
 
 

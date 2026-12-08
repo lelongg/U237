@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import fnmatch
 import json
 import os
 import subprocess
@@ -10,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "game" / "scenarios"
 SUITE = ROOT / "tools" / "scenario_suite.json"
+AREAS = ROOT / "tools" / "affected_areas.json"
 DEFAULT_SECONDS = 45
 SERVER_SUFFIX = "_server"
 CI = os.environ.get("GITHUB_ACTIONS") == "true"
@@ -33,6 +35,25 @@ def check_coverage(suite):
     for name in unknown:
         print(f"scénario introuvable dans game/scenarios : {name}", file=sys.stderr)
     return not orphans and not unknown
+
+
+def affected(suite, base):
+    changed = subprocess.run(
+        ["git", "diff", "--name-only", f"{base}...HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
+    areas = json.loads(AREAS.read_text())
+    names = [e["name"] for e in suite]
+    if any(f.startswith(prefix) for f in changed for prefix in areas["everything"]):
+        return names
+    patterns = set(areas["smoke"])
+    for f in changed:
+        for prefix, globs in areas["areas"].items():
+            if f.startswith(prefix):
+                patterns.update(globs)
+        if f.startswith("game/scenarios/"):
+            stem = Path(f).stem
+            patterns.update(e["name"] for e in suite if any(Path(a).stem == stem for a in e["run"]))
+    return [n for n in names if any(fnmatch.fnmatch(n, p) for p in patterns)]
 
 
 def shard(suite, k, n):
@@ -60,6 +81,7 @@ def main():
     parser.add_argument("--video", action="store_true")
     parser.add_argument("--check", action="store_true", help="vérifie seulement la liste (fichiers présents, scénarios serveur lancés)")
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--affected", metavar="BASE", help="seulement le lot de base et les scénarios des zones modifiées depuis BASE")
     opts = parser.parse_args()
 
     suite = load_suite()
@@ -74,6 +96,9 @@ def main():
             print(f"entrées inconnues : {', '.join(bad)}", file=sys.stderr)
             return 2
         suite = [e for e in suite if e["name"] in opts.names]
+    if opts.affected:
+        keep = set(affected(suite, opts.affected))
+        suite = [e for e in suite if e["name"] in keep]
     if opts.shard:
         k, n = (int(x) for x in opts.shard.split("/"))
         suite = shard(suite, k, n)

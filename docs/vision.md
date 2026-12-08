@@ -94,7 +94,6 @@ déplacement du monstre laisse des **indices physiques** que n'importe qui peut 
 - le corps (heure de la mort, blessures) et ce qu'il tenait ;
 - des traces (boue, sang, griffures) qui mènent vers un lieu ;
 - les portes forcées, les objets déplacés, les lampes éteintes ;
-- la poussière de Lueur : le porteur de la Mue en garde sur lui après sa transformation.
 
 Un indice dit **où** et **quand**, rarement **qui** : le « qui » vient des alibis, des pouvoirs et du débat.
 Les indices dispersent les joueurs comme le font les tâches d'Among Us, et la dispersion donne au monstre
@@ -102,7 +101,7 @@ ses occasions.
 
 ### Rôles
 Proposés par le producteur, en version temps réel 3D :
-- **La Petite Fille** : peut se cacher (tonneaux, recoins, sous les étals) et espionner la nuit sans être vue.
+- **La Petite Fille** : peut se cacher (tonneaux, recoins, sous les étals) ; cachée, elle voit à travers les murs les silhouettes de chaleur anonymes à 25 m (humains orange, Rongeur rouge, corps froids).
   Si un monstre la trouve, elle meurt. Elle voit des choses, mais ne peut rien prouver.
 - **La Voyante** : une fois par nuit, regarde un joueur et apprend s'il porte la Mue.
 - **Le Chasseur** : voit les traces fraîches du monstre (lisibles par lui seul) et possède une arme
@@ -114,10 +113,10 @@ Idées du studio _(hypothèses, à trier par le producteur)_ :
 - **Le Médecin à bec** : autopsie un corps : heure exacte de la mort et cause (griffes du Rongeur,
   poison, balle du Chasseur). Croisée avec les alibis, l'heure dit qui ne pouvait pas être là.
 - **Le Sonneur** : depuis le beffroi, voit les torches allumées dans le quartier la nuit, donc qui est dehors.
-- **Le Mineur** : sait mesurer la Lueur ; il peut dire qui en porte des traces, sans savoir si c'est
-  par la Mue ou parce qu'il a fouillé près d'un filon.
-- **Le Garde** (le Salvateur) : porte une lanterne bénite. La nuit, un joueur qui reste dans son halo
-  ne peut pas être attaqué. Le Garde peut se tromper de protégé (s'il escorte un porteur, celui-ci a un alibi).
+- **Le Mineur** : une fois par nuit, pose une trappe cachée que lui seul voit. Seul le Rongeur muté la
+  déclenche : il reste pris 8 s dans un bruit de chaînes, et le Mineur sait que sa trappe a pris.
+- **Le Garde** : une fois par nuit, arrête quelqu'un 30 s. Enchaîné sur place, à la vue de tous, il ne peut
+  ni bouger, ni muer, ni attaquer.
 - **Le Fossoyeur** (le Chaman) : peut entendre un mort une fois ; le mort peut lui dire un seul mot.
 
 Côté monstre :

@@ -10,6 +10,7 @@ extends Node
 @export var mission_skip_chance := 0.25
 @export var leave_home_radius := 1.9
 @export var last_steps_radius := 4.0
+@export_range(0.0, 1.0) var bite_chance := 0.3
 
 var waypoints: Array = []
 var night_waypoints: Array = []
@@ -20,6 +21,7 @@ var carrier: Carrier
 
 var _pause := 0.0
 var _fed := false
+var _will_bite := false
 var _task_index := 0
 var _task_wait := 0.0
 var _skip_mission := false
@@ -60,10 +62,16 @@ func _physics_process(delta: float) -> void:
 	_follow_path(delta)
 
 
+func hold() -> void:
+	set_physics_process(false)
+	character.move_direction = Vector3.ZERO
+
+
 func set_night(value: bool) -> void:
 	night = value
 	_fed = false
 	_skip_mission = rng.randf() < mission_skip_chance
+	_will_bite = value and rng.randf() < bite_chance
 	_pick_destination()
 
 
@@ -84,7 +92,7 @@ func _think_as_carrier() -> bool:
 				if carrier.observers().is_empty():
 					carrier.start_revert()
 				return false
-			if carrier.attack():
+			if (_will_bite and carrier.bite()) or carrier.attack():
 				_fed = true
 				_pick_destination()
 				return false

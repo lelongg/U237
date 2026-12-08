@@ -1,6 +1,6 @@
 {
  "name": "task_sort_ore",
- "description": "Mini-jeu « Trier le minerai » (Mineur, lancer avec --touch-ui) : au poste, toucher Travailler ouvre le tri ; on glisse au doigt les pierres de Lueur au coffre de plomb et les cailloux au tas. Une erreur renvoie la pierre ; les six pierres triées, la tâche est faite, le pouvoir chargé et le mineur porte la poussière de Lueur.",
+ "description": "Mini-jeu « Trier le minerai » (Mineur, lancer avec --touch-ui) : au poste, toucher Travailler ouvre le tri ; on glisse au doigt les pierres de Lueur au coffre de plomb et les cailloux au tas. Une erreur renvoie la pierre ; les six pierres triées, la tâche est faite et le pouvoir chargé.",
  "steps": [
   {
    "at": 10,
@@ -22,6 +22,16 @@
     [
      "miner"
     ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "miner",
+    "sort_ore"
    ]
   },
   {
@@ -159,7 +169,7 @@
   {
    "at": 90,
    "do": "screenshot",
-   "name": "03_dragging_lueur"
+   "name": "03_dragging_rich"
   },
   {
    "at": 92,
@@ -390,12 +400,6 @@
    "do": "assert",
    "key": "TaskBoard.Player.done",
    "equals": 1
-  },
-  {
-   "at": 268,
-   "do": "assert",
-   "key": "TaskBoard.Player.lueur",
-   "equals": true
   },
   {
    "at": 268,

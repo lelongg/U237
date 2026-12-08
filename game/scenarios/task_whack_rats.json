@@ -1,0 +1,214 @@
+{
+ "name": "task_whack_rats",
+ "description": "Mini-jeu à deux « Chasser les rats » (puits, --touch-ui) : des rats sortent des trous autour du puits ; on les touche pour les renvoyer, un rat resté trop longtemps s'échappe (raté). Six rats terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "well"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "well",
+    "whack_rats"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "whack_rats"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_to_task",
+   "args": [
+    "Player",
+    0,
+    true
+   ]
+  },
+  {
+   "at": 70,
+   "do": "assert",
+   "key": "TaskMinigame.alone",
+   "equals": false
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 110,
+   "do": "touch",
+   "x": 244,
+   "y": 269,
+   "pressed": true
+  },
+  {
+   "at": 112,
+   "do": "touch",
+   "x": 244,
+   "y": 269,
+   "pressed": false
+  },
+  {
+   "at": 155,
+   "do": "touch",
+   "x": 622,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 157,
+   "do": "touch",
+   "x": 622,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 235,
+   "do": "screenshot",
+   "name": "02_rats"
+  },
+  {
+   "at": 245,
+   "do": "touch",
+   "x": 480,
+   "y": 422,
+   "pressed": true
+  },
+  {
+   "at": 247,
+   "do": "touch",
+   "x": 480,
+   "y": 422,
+   "pressed": false
+  },
+  {
+   "at": 290,
+   "do": "touch",
+   "x": 338,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 292,
+   "do": "touch",
+   "x": 338,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "TaskMinigame.game.escaped",
+   "equals": 1
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "TaskMinigame.game.bonked",
+   "equals": 4
+  },
+  {
+   "at": 335,
+   "do": "touch",
+   "x": 716,
+   "y": 269,
+   "pressed": true
+  },
+  {
+   "at": 337,
+   "do": "touch",
+   "x": 716,
+   "y": 269,
+   "pressed": false
+  },
+  {
+   "at": 380,
+   "do": "touch",
+   "x": 244,
+   "y": 269,
+   "pressed": true
+  },
+  {
+   "at": 382,
+   "do": "touch",
+   "x": 244,
+   "y": 269,
+   "pressed": false
+  },
+  {
+   "at": 430,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 430,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 430,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 430,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 435,
+   "do": "quit"
+  }
+ ]
+}

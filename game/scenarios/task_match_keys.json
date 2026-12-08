@@ -1,0 +1,183 @@
+{
+ "name": "task_match_keys",
+ "description": "Mini-jeu « Trier les clés » (Garde, --touch-ui) : la serrure montre ses encoches, il faut toucher la clé dont les dents correspondent ; une mauvaise clé est un raté. Quatre serrures terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "guard"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "guard",
+    "match_keys"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "match_keys"
+  },
+  {
+   "at": 55,
+   "do": "screenshot",
+   "name": "01_lock"
+  },
+  {
+   "at": 60,
+   "do": "touch",
+   "x": 243,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 62,
+   "do": "touch",
+   "x": 243,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 64,
+   "do": "assert",
+   "key": "TaskMinigame.game.misses",
+   "equals": 1
+  },
+  {
+   "at": 64,
+   "do": "screenshot",
+   "name": "02_wrong"
+  },
+  {
+   "at": 70,
+   "do": "touch",
+   "x": 559,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 72,
+   "do": "touch",
+   "x": 559,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 90,
+   "do": "touch",
+   "x": 243,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 92,
+   "do": "touch",
+   "x": 243,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 100,
+   "do": "assert",
+   "key": "TaskMinigame.game.round",
+   "equals": 2
+  },
+  {
+   "at": 110,
+   "do": "touch",
+   "x": 716,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 112,
+   "do": "touch",
+   "x": 716,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 130,
+   "do": "touch",
+   "x": 401,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 132,
+   "do": "touch",
+   "x": 401,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 200,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 200,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 205,
+   "do": "quit"
+  }
+ ]
+}

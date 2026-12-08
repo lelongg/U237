@@ -5,6 +5,8 @@ signal name_submitted(value: String)
 signal ready_toggled(value: bool)
 signal start_pressed
 signal role_chosen(role_id: String)
+signal invite_pressed
+signal leave_pressed
 
 const CONNECTING_TEXT := "Connexion au serveur…"
 const SOLO_TEXT := "Partie solo : %d villageois simulés vous accompagnent."
@@ -20,7 +22,9 @@ const RANDOM_TITLE := "Au hasard"
 const RANDOM_INTRO := "Un rôle encore libre vous est tiré au sort au lancement."
 const ROLE_TAG := "  · %s"
 const ROLE_BUTTON_SIZE := Vector2(0, 40)
-const ROLE_FONT_SIZE := 17
+const ROOM_TEXT := "Salon %s"
+const INVITE_TEXT := "Inviter"
+const INVITE_DONE_TEXT := {"shared": "Invitation envoyée ✔", "copied": "Lien copié ✔"}
 
 var _role_buttons := {}
 
@@ -31,9 +35,14 @@ var _role_buttons := {}
 @onready var result_label: Label = %ResultLabel
 @onready var ready_button: Button = %ReadyButton
 @onready var start_button: Button = %StartButton
+@onready var leave_button: Button = %LeaveButton
 @onready var spectator_banner: Control = %SpectatorBanner
 @onready var role_grid: GridContainer = %RoleGrid
 @onready var role_intro: Label = %RoleIntro
+@onready var invite_row: Control = %InviteRow
+@onready var room_code_label: Label = %RoomCodeLabel
+@onready var invite_button: Button = %InviteButton
+@onready var invite_link: LineEdit = %InviteLink
 
 
 func _ready() -> void:
@@ -41,6 +50,8 @@ func _ready() -> void:
 	name_edit.focus_exited.connect(func() -> void: _submit_name(name_edit.text))
 	ready_button.toggled.connect(func(on: bool) -> void: ready_toggled.emit(on))
 	start_button.pressed.connect(func() -> void: start_pressed.emit())
+	invite_button.pressed.connect(func() -> void: invite_pressed.emit())
+	leave_button.pressed.connect(func() -> void: leave_pressed.emit())
 	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()
@@ -49,7 +60,7 @@ func _ready() -> void:
 		button.toggle_mode = true
 		button.custom_minimum_size = ROLE_BUTTON_SIZE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", ROLE_FONT_SIZE)
+		button.theme_type_variation = &"SmallButton"
 		button.pressed.connect(func() -> void: role_chosen.emit(role_id))
 		role_grid.add_child(button)
 		_role_buttons[role_id] = button
@@ -74,11 +85,23 @@ func refresh(lobby: Lobby) -> void:
 	ready_button.visible = not solo and not me.is_empty()
 	ready_button.disabled = not waiting
 	ready_button.set_pressed_no_signal(me.get("ready", false))
-	start_button.visible = lobby.is_local_host() and waiting
+	start_button.visible = lobby.is_local_host() and waiting and not me.is_empty()
+	leave_button.visible = Network.mode == Network.Mode.CLIENT
 	start_button.text = "Commencer" if solo else "Lancer la partie"
 	status_label.text = _status(lobby, me)
+	invite_row.visible = not solo and not lobby.room_code.is_empty()
+	room_code_label.text = ROOM_TEXT % lobby.room_code
 	result_label.text = LAST_RESULT_TEXT % lobby.last_result if lobby.last_result else ""
 	_refresh_roles(lobby, me, waiting)
+
+
+func show_invite(text: String, status: String) -> void:
+	invite_button.text = INVITE_DONE_TEXT.get(status, INVITE_TEXT)
+	invite_link.text = text
+	invite_link.visible = status not in INVITE_DONE_TEXT
+	if invite_link.visible:
+		invite_link.grab_focus()
+		invite_link.select_all()
 
 
 func role_button(role_id: String) -> Button:
@@ -128,9 +151,6 @@ func _fill_list(lobby: Lobby) -> void:
 	)
 	while player_list.get_child_count() < peers.size():
 		var row := Label.new()
-		row.add_theme_font_size_override("font_size", 20)
-		row.add_theme_constant_override("outline_size", 6)
-		row.add_theme_color_override("font_outline_color", Color.BLACK)
 		player_list.add_child(row)
 	for i in player_list.get_child_count():
 		var row := player_list.get_child(i) as Label

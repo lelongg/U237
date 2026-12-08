@@ -1,6 +1,6 @@
 {
   "name": "seer_probe",
-  "description": "Le joueur est la Voyante. La nuit, il fait face à Agnès (porteur forcé) et le sonde : il apprend qu'il porte la Mue. Un second sondage la même nuit est refusé. Les tâches du jour sont validées d'office pour charger le pouvoir.",
+  "description": "Le joueur est le Prêcheur. La nuit, il fait face à Agnès (porteur forcé) et le sonde : il apprend qu'il porte la marque de morsure (comme tout porteur). Un second sondage la même nuit est refusé. Les tâches du jour sont validées d'office pour charger le pouvoir.",
   "steps": [
     {
       "at": 2,
@@ -108,7 +108,7 @@
       "at": 215,
       "do": "assert",
       "key": "Hud.notice",
-      "equals": "Agnès porte la Mue !"
+      "equals": "Agnès porte une marque de morsure !"
     },
     {
       "at": 215,

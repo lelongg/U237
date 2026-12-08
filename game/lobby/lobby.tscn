@@ -17,128 +17,162 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.06, 0.05, 0.05, 1)
+color = Color(0.03, 0.025, 0.025, 1)
 
-[node name="Box" type="VBoxContainer" parent="LobbyPanel/Backdrop"]
+[node name="Frame" type="PanelContainer" parent="LobbyPanel/Backdrop"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = -250.0
-offset_right = 450.0
-offset_bottom = 250.0
+offset_left = -470.0
+offset_top = -264.0
+offset_right = 470.0
+offset_bottom = 264.0
 grow_horizontal = 2
 grow_vertical = 2
-alignment = 1
-theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="LobbyPanel/Backdrop/Box"]
+[node name="Box" type="VBoxContainer" parent="LobbyPanel/Backdrop/Frame"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.85, 0.66, 1)
-theme_override_font_sizes/font_size = 36
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="TitleRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Frame/Box"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="LobbyPanel/Backdrop/Frame/Box/TitleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
 text = "Salle d'attente"
 horizontal_alignment = 1
 
-[node name="Columns" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box"]
+[node name="InviteRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Frame/Box/TitleRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="RoomCodeLabel" type="Label" parent="LobbyPanel/Backdrop/Frame/Box/TitleRow/InviteRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Salon"
+
+[node name="InviteButton" type="Button" parent="LobbyPanel/Backdrop/Frame/Box/TitleRow/InviteRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+text = "Inviter"
+
+[node name="InviteLink" type="LineEdit" parent="LobbyPanel/Backdrop/Frame/Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+editable = false
+select_all_on_focus = true
+
+[node name="Columns" type="HBoxContainer" parent="LobbyPanel/Backdrop/Frame/Box"]
 layout_mode = 2
 theme_override_constants/separation = 28
 
-[node name="Left" type="VBoxContainer" parent="LobbyPanel/Backdrop/Box/Columns"]
+[node name="Left" type="VBoxContainer" parent="LobbyPanel/Backdrop/Frame/Box/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="NameRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box/Columns/Left"]
+[node name="NameRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Frame/Box/Columns/Left"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="NameLabel" type="Label" parent="LobbyPanel/Backdrop/Box/Columns/Left/NameRow"]
+[node name="NameLabel" type="Label" parent="LobbyPanel/Backdrop/Frame/Box/Columns/Left/NameRow"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"HeaderLabel"
 text = "Votre nom"
 
-[node name="NameEdit" type="LineEdit" parent="LobbyPanel/Backdrop/Box/Columns/Left/NameRow"]
+[node name="NameEdit" type="LineEdit" parent="LobbyPanel/Backdrop/Frame/Box/Columns/Left/NameRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
 placeholder_text = "Votre nom"
 max_length = 16
 
-[node name="PlayerScroll" type="ScrollContainer" parent="LobbyPanel/Backdrop/Box/Columns/Left"]
-custom_minimum_size = Vector2(0, 200)
+[node name="PlayerScroll" type="ScrollContainer" parent="LobbyPanel/Backdrop/Frame/Box/Columns/Left"]
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="PlayerList" type="VBoxContainer" parent="LobbyPanel/Backdrop/Box/Columns/Left/PlayerScroll"]
+[node name="PlayerList" type="VBoxContainer" parent="LobbyPanel/Backdrop/Frame/Box/Columns/Left/PlayerScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
-[node name="Right" type="VBoxContainer" parent="LobbyPanel/Backdrop/Box/Columns"]
+[node name="Right" type="VBoxContainer" parent="LobbyPanel/Backdrop/Frame/Box/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="RoleLabel" type="Label" parent="LobbyPanel/Backdrop/Box/Columns/Right"]
+[node name="RoleLabel" type="Label" parent="LobbyPanel/Backdrop/Frame/Box/Columns/Right"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"HeaderLabel"
 text = "Votre rôle"
 
-[node name="RoleGrid" type="GridContainer" parent="LobbyPanel/Backdrop/Box/Columns/Right"]
+[node name="RoleGrid" type="GridContainer" parent="LobbyPanel/Backdrop/Frame/Box/Columns/Right"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
 columns = 3
 
-[node name="RoleIntro" type="Label" parent="LobbyPanel/Backdrop/Box/Columns/Right"]
+[node name="RoleIntro" type="Label" parent="LobbyPanel/Backdrop/Frame/Box/Columns/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(436, 88)
+custom_minimum_size = Vector2(420, 66)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"SmallLabel"
 autowrap_mode = 3
 
-[node name="StatusLabel" type="Label" parent="LobbyPanel/Backdrop/Box"]
+[node name="StatusLabel" type="Label" parent="LobbyPanel/Backdrop/Frame/Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(860, 0)
+custom_minimum_size = Vector2(840, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="LobbyPanel/Backdrop/Box"]
+[node name="Buttons" type="HBoxContainer" parent="LobbyPanel/Backdrop/Frame/Box"]
 layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 16
 
-[node name="ReadyButton" type="Button" parent="LobbyPanel/Backdrop/Box/Buttons"]
+[node name="LeaveButton" type="Button" parent="LobbyPanel/Backdrop/Frame/Box/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 52)
+visible = false
+custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+text = "Quitter la salle"
+
+[node name="ReadyButton" type="Button" parent="LobbyPanel/Backdrop/Frame/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
 toggle_mode = true
 text = "Prêt"
 
-[node name="StartButton" type="Button" parent="LobbyPanel/Backdrop/Box/Buttons"]
+[node name="StartButton" type="Button" parent="LobbyPanel/Backdrop/Frame/Box/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 52)
+custom_minimum_size = Vector2(220, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 text = "Lancer la partie"
 
-[node name="ResultLabel" type="Label" parent="LobbyPanel/Backdrop/Box"]
+[node name="ResultLabel" type="Label" parent="LobbyPanel/Backdrop/Frame/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.66, 0.6, 1)
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 
 [node name="SpectatorBanner" type="PanelContainer" parent="LobbyPanel"]
@@ -159,6 +193,5 @@ mouse_filter = 2
 
 [node name="Text" type="Label" parent="LobbyPanel/SpectatorBanner"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 text = "Partie en cours : vous jouerez à la suivante."
 horizontal_alignment = 1

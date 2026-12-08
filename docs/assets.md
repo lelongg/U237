@@ -78,7 +78,7 @@
   Godot retire le suffixe `_Loop` des animations et les met en boucle (`Idle`, `Walk`, `Jog_Fwd`, `Death01`...).
   `character/human_visual.gd` choisit le modèle selon `role_title` et l'animation selon la vitesse mesurée.
   Galerie : scénario `cast_gallery.json` (face, dos, marche, course, mort, jour et nuit).
-- Les indices (sang, boue, Lueur, bile, griffures) sont des décalques : `python3 tools/textures/clue_decals.py` écrit l'atlas
+- Les indices (sang, boue, bile, griffures ; les deux cases de poussière de Lueur de l'atlas ne servent plus) sont des décalques : `python3 tools/textures/clue_decals.py` écrit l'atlas
   `game/assets/decals/clue_decals_{albedo,normal,rough}.png` (4 x 4 cases de 512 px, compressé VRAM avec mipmaps). Aucune bibliothèque CC0
   n'a de décalques de sang ou d'empreintes de pattes : les formes sont générées (métaboules, bruit, gouttes radiales, coulures),
   la boue prend la matière Poly Haven `brown_mud_02`. `game/clues/clue_decals.gd` pose des quads alpha (pas de nœud `Decal`, absent du
@@ -121,7 +121,7 @@
   semelle et talon séparés (`legs(..., sole_m=, buckle_m=)`).
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
   Chaque rôle a son script `tools/blender/hero_<rôle>.py` qui importe `hero` sans le modifier.
-  Petite Fille (`hero_petite_fille.py`, kobolde d'1 m : squelette humain réduit par `scale=1/1.83`) : le corps UBC n'est pas affiché,
+  Roublard, ex-Petite Fille (`hero_petite_fille.py`, kobolde d'1 m : squelette humain réduit par `scale=1/1.83`) : le corps UBC n'est pas affiché,
   la tête est sculptée en métaballes (crâne, museau, mâchoire, arcades) puis remaillée en voxels et cuite avec les cornes et des yeux
   à pupille fendue (couleur par sommet) ; écailles procédurales (Voronoi) sur la tête, les mains, les pieds, le cou et la queue ;
   griffes épinglées aux dernières phalanges et aux orteils. La queue est pesée sur une chaîne d'os `Tail_<j>` animée en jeu par le

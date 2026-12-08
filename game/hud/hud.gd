@@ -6,6 +6,7 @@ signal mission_step
 signal door_toggle
 signal mic_toggled(muted: bool)
 signal upgrade_chosen(id: String)
+signal quit_requested
 
 const PHASE_LABELS := {
 	DayNightCycle.Phase.DAY: "Jour",
@@ -21,7 +22,11 @@ const HINTS := {
 		"Couvre-feu : chacun rentre chez soi. Suivez la colonne de lumière "
 		+ "et remplissez votre mission secrète. À l'aube, le crieur nomme ceux qui ont échoué."
 	),
-	"council": "Le conseil : votez en secret pendant le débat. Le plus désigné monte au bûcher.",
+	"council":
+	(
+		"Le conseil : votez en secret pendant le débat, pour brûler ou pour examiner. "
+		+ "Le plus désigné monte au bûcher, ou montre s'il porte une marque de morsure."
+	),
 	"clue":
 	"Indice trouvé : il dit où et quand le Rongeur est passé, jamais qui. Recoupez les alibis.",
 }
@@ -34,6 +39,8 @@ const MIC_LABELS := {
 }
 const MUTED_LABEL := "Muet"
 const WORK_TEXT := "Travailler (T)"
+const QUIT_SOLO_TEXT := "Vous retournez à la salle d'attente."
+const QUIT_ONLINE_TEXT := "Vous quittez le serveur et rejouez en solo."
 
 @export var notice_seconds := 4.0
 
@@ -45,12 +52,16 @@ var _minigame_station := ""
 var _minigame_steps: Array = []
 var _mission_verb := ""
 var _door_label := ""
+var _minigame_game := ""
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var time_label: Label = %TimeLabel
 @onready var notice_label: Label = %NoticeLabel
 @onready var mutate_button: Button = %MutateButton
 @onready var attack_button: Button = %AttackButton
+@onready var bite_button: Button = %BiteButton
+@onready var erase_button: Button = %EraseButton
+@onready var scream_button: Button = %ScreamButton
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
 @onready var alarm_button: Button = %AlarmButton
@@ -63,6 +74,11 @@ var _door_label := ""
 @onready var hint_panel: HintPanel = %HintPanel
 @onready var watch_map: WatchMap = %WatchMap
 @onready var mic_button: Button = %MicButton
+@onready var menu_button: Button = %MenuButton
+@onready var quit_panel: Control = %QuitPanel
+@onready var quit_text: Label = %QuitText
+@onready var resume_button: Button = %ResumeButton
+@onready var quit_button: Button = %QuitButton
 
 
 func _ready() -> void:
@@ -70,6 +86,9 @@ func _ready() -> void:
 	notice_label.modulate.a = 0.0
 	mutate_button.pressed.connect(_press_action.bind(&"mutate"))
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
+	bite_button.pressed.connect(_press_action.bind(&"bite"))
+	erase_button.pressed.connect(_press_action.bind(&"erase"))
+	scream_button.pressed.connect(_press_action.bind(&"scream"))
 	power_button.pressed.connect(_press_action.bind(&"power"))
 	alarm_button.pressed.connect(_press_action.bind(&"alarm"))
 	minigame = TaskMinigamePanel.new()
@@ -86,10 +105,14 @@ func _ready() -> void:
 	help_button.pressed.connect(how_to_play.open)
 	mic_button.toggled.connect(mic_toggled.emit)
 	role_card.how_to_play_requested.connect(how_to_play.open)
+	menu_button.pressed.connect(toggle_quit_panel)
+	resume_button.pressed.connect(quit_panel.hide)
+	quit_button.pressed.connect(_on_quit_pressed)
 	show_work(false)
 	show_power("")
 	show_alarm("")
 	show_actions("", false)
+	show_scream(false)
 
 
 func show_phase(phase: DayNightCycle.Phase, day: int) -> void:
@@ -122,6 +145,16 @@ func show_actions(mutate_text: String, can_attack: bool) -> void:
 	attack_button.visible = can_attack
 
 
+func show_mue_extras(can_bite: bool, erase_text: String) -> void:
+	bite_button.visible = can_bite
+	erase_button.visible = not erase_text.is_empty()
+	erase_button.text = erase_text
+
+
+func show_scream(can_scream: bool) -> void:
+	scream_button.visible = can_scream
+
+
 func show_power(text: String) -> void:
 	power_button.visible = not text.is_empty()
 	power_button.text = text
@@ -140,10 +173,11 @@ func show_tasks(text: String) -> void:
 	tasks_label.text = text
 
 
-func show_work(can_work: bool, station_id := "", steps: Array = []) -> void:
+func show_work(can_work: bool, station_id := "", steps: Array = [], game := "") -> void:
 	work_button.visible = can_work
-	_minigame_station = station_id if TaskMinigamePanel.has_game(station_id) else ""
+	_minigame_station = station_id if not MinigameCatalog.pool(station_id).is_empty() else ""
 	_minigame_steps = steps
+	_minigame_game = game
 	minigame.sync(_minigame_station, steps)
 	if can_work:
 		hint_panel.offer("work", HINTS["work"])
@@ -196,6 +230,9 @@ func dump_state() -> Dictionary:
 		"notice": notice_label.text if notice_label.modulate.a > 0.0 else "",
 		"mutate_button": mutate_button.visible,
 		"attack_button": attack_button.visible,
+		"bite_button": bite_button.visible,
+		"erase_button": erase_button.text if erase_button.visible else "",
+		"scream_button": scream_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
 		"work_text": work_button.text if work_button.visible else "",
@@ -208,6 +245,7 @@ func dump_state() -> Dictionary:
 		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
 		"min_button_px": _smallest_visible_button_side(),
 		"mic_button": mic_button.text if mic_button.visible else "",
+		"quit_panel": quit_panel.visible,
 	}
 
 
@@ -216,6 +254,9 @@ func _smallest_visible_button_side() -> float:
 	for button: Button in [
 		mutate_button,
 		attack_button,
+		bite_button,
+		erase_button,
+		scream_button,
 		power_button,
 		work_button,
 		role_button,
@@ -230,18 +271,25 @@ func _smallest_visible_button_side() -> float:
 
 func open_minigame() -> void:
 	if not _minigame_station.is_empty():
-		minigame.open(_minigame_station, _minigame_steps)
+		minigame.open(_minigame_station, _minigame_steps, _minigame_game)
+
+
+func toggle_quit_panel() -> void:
+	quit_text.text = QUIT_ONLINE_TEXT if Network.mode == Network.Mode.CLIENT else QUIT_SOLO_TEXT
+	quit_panel.visible = not quit_panel.visible
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("work"):
-		return
-	if not _mission_verb.is_empty():
-		mission_step.emit()
-	elif not _minigame_station.is_empty():
-		open_minigame()
-	elif not _door_label.is_empty():
-		door_toggle.emit()
+	if event.is_action_pressed("work"):
+		_on_work_pressed()
+	elif event.is_action_pressed("ui_cancel"):
+		toggle_quit_panel()
+		get_viewport().set_input_as_handled()
+
+
+func _on_quit_pressed() -> void:
+	quit_panel.hide()
+	quit_requested.emit()
 
 
 func _on_work_pressed() -> void:

@@ -1,0 +1,408 @@
+{
+ "name": "upgrade_bite",
+ "bots": 4,
+ "description": "Améliorations liées à la morsure. Le joueur porte la Mue (couverture : Prêcheur). Seconde morsure : il mord deux personnages la même nuit. Le jour, l'Apothicaire (Antidote) soigne la morsure du premier : à la tombée de la nuit, la Mue ne prend que chez le second. Déceler la Mue : le Prêcheur sonde le premier mordu et apprend qu'il porte la marque, mais pas la Mue.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "seer"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Bot3",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Match/BiteMarks",
+   "method": "force_next",
+   "args": [
+    true
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "mue_second_bite"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "seer_detect_mue"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Bot3",
+    "apothecary_antidote"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 15,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10,
+    1,
+    5
+   ]
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 270,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    -10,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 280,
+   "do": "press",
+   "action": "bite"
+  },
+  {
+   "at": 282,
+   "do": "release",
+   "action": "bite"
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "BiteMarks.bites_used",
+   "equals": 1
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Hud.bite_button",
+   "equals": true
+  },
+  {
+   "at": 1500,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    -10,
+    1,
+    3.8
+   ]
+  },
+  {
+   "at": 1506,
+   "do": "assert",
+   "key": "Hud.bite_button",
+   "equals": true
+  },
+  {
+   "at": 1510,
+   "do": "press",
+   "action": "bite"
+  },
+  {
+   "at": 1512,
+   "do": "release",
+   "action": "bite"
+  },
+  {
+   "at": 1530,
+   "do": "assert",
+   "key": "BiteMarks.bites_used",
+   "equals": 2
+  },
+  {
+   "at": 1530,
+   "do": "assert",
+   "key": "BiteMarks.waiting",
+   "equals": 2
+  },
+  {
+   "at": 1530,
+   "do": "assert",
+   "key": "Bot2.alive",
+   "equals": true
+  },
+  {
+   "at": 1530,
+   "do": "assert",
+   "key": "Hud.bite_button",
+   "equals": false
+  },
+  {
+   "at": 1530,
+   "do": "screenshot",
+   "name": "01_seconde_morsure"
+  },
+  {
+   "at": 1530,
+   "do": "dump",
+   "name": "01_seconde_morsure"
+  },
+  {
+   "at": 1540,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "start_revert"
+  },
+  {
+   "at": 1900,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 1910,
+   "do": "call",
+   "node": "Council",
+   "method": "abort"
+  },
+  {
+   "at": 1912,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 1920,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "day"
+  },
+  {
+   "at": 1922,
+   "do": "call",
+   "node": "Characters/Bot3",
+   "method": "teleport",
+   "args": [
+    -6,
+    1,
+    5
+   ]
+  },
+  {
+   "at": 1922,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    -6,
+    1,
+    6.5
+   ]
+  },
+  {
+   "at": 1930,
+   "do": "assert",
+   "key": "Bot3.apothecary.has_antidote",
+   "equals": true
+  },
+  {
+   "at": 1932,
+   "do": "call",
+   "node": "Characters/Bot3/Role",
+   "method": "use_power"
+  },
+  {
+   "at": 1940,
+   "do": "assert",
+   "key": "Bot3.apothecary.has_antidote",
+   "equals": false
+  },
+  {
+   "at": 1940,
+   "do": "assert",
+   "key": "BiteMarks.waiting",
+   "equals": 1
+  },
+  {
+   "at": 1950,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 1960,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "night"
+  },
+  {
+   "at": 1960,
+   "do": "assert",
+   "key": "Match.carrier_count",
+   "equals": 2
+  },
+  {
+   "at": 1960,
+   "do": "assert",
+   "key": "BiteMarks.outcomes.Bot1",
+   "equals": false
+  },
+  {
+   "at": 1960,
+   "do": "assert",
+   "key": "BiteMarks.outcomes.Bot2",
+   "equals": true
+  },
+  {
+   "at": 1962,
+   "do": "call",
+   "node": "Characters/Player/Role",
+   "method": "set",
+   "args": [
+    "charged",
+    true
+   ]
+  },
+  {
+   "at": 1964,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    3.5
+   ]
+  },
+  {
+   "at": 1965,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6
+   ]
+  },
+  {
+   "at": 1966,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 1972,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Sonder (R)"
+  },
+  {
+   "at": 1974,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 1976,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 1990,
+   "do": "assert",
+   "key": "Player.seer.knowledge.Bot1",
+   "equals": true
+  },
+  {
+   "at": 1990,
+   "do": "screenshot",
+   "name": "02_marque_sans_mue"
+  },
+  {
+   "at": 1990,
+   "do": "dump",
+   "name": "02_marque_sans_mue"
+  },
+  {
+   "at": 1995,
+   "do": "quit"
+  }
+ ]
+}

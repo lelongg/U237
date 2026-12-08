@@ -3,7 +3,7 @@ extends Node
 
 signal witnessed(witness: Character)
 signal killed(victim: Character)
-signal repelled(target: Character)
+signal bit(victim: Character)
 signal form_changed(form: Character.Form)
 signal trace_dropped(position: Vector3, angle: float)
 
@@ -24,19 +24,32 @@ const STATE_NAMES := {
 static var traces_visible := false
 
 @export var mutation_seconds := 4.0
+@export var fast_mutation_factor := 0.5
 @export var witness_range := 12.0
 @export var attack_range := 2.0
 @export var attack_cooldown := 20.0
 @export var trace_spacing := 1.2
 @export var trace_lifetime := 40.0
+@export var soft_steps_seconds := 10.0
+@export var lasting_trace_factor := 2.0
+@export var fresh_trace_seconds := 30.0
+@export var fresh_trace_glow := 3.0
+@export var omen_range := 20.0
+@export var muddy_seconds := 60.0
+@export var burrow_exit := 0.9
 
 var night := false
 var state := State.HUMAN
 var witnesses: Array[Character] = []
 var kills := 0
+var stunned := 0
 var exposed_at_dawn := false
+var muddy_left := 0.0
+var burrows := 0
+var burrowed := false
 
 var _progress := 0.0
+var _monster_time := 0.0
 var _cooldown := 0.0
 var _last_trace := Vector3.INF
 
@@ -49,9 +62,14 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
+	muddy_left = maxf(0.0, muddy_left - delta)
 	if state == State.MONSTER:
+		_monster_time += delta
 		_drop_trace()
+		_try_burrow()
 	if state != State.MUTATING and state != State.REVERTING:
+		return
+	if character.chained != Character.Chain.NONE:
 		return
 	for witness in observers():
 		if not witnesses.has(witness):
@@ -59,12 +77,72 @@ func _physics_process(delta: float) -> void:
 			witnessed.emit(witness)
 	_progress += delta
 	character.visual.scale = Vector3.ONE * (1.0 + 0.12 * sin(_progress * 25.0))
-	if _progress >= mutation_seconds:
+	if _progress >= mutation_duration():
 		_finish_transition()
 
 
+func mutation_duration() -> float:
+	if character.has_upgrade(&"mue_fast"):
+		return mutation_seconds * fast_mutation_factor
+	return mutation_seconds
+
+
+func leaves_mud() -> bool:
+	if muddy_left > 0.0:
+		return true
+	return not (character.has_upgrade(&"mue_soft_steps") and _monster_time < soft_steps_seconds)
+
+
+func mark_mud() -> void:
+	muddy_left = muddy_seconds
+
+
+func _try_burrow() -> void:
+	if burrowed or not character.has_upgrade(&"mue_burrow"):
+		return
+	var entry := Ladder.holding(character)
+	if entry == null:
+		return
+	var ladders := character.get_tree().get_nodes_in_group(Ladder.GROUP)
+	ladders.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
+	var exit := ladders[(ladders.find(entry) + 1) % ladders.size()] as Ladder
+	if exit == entry:
+		return
+	burrowed = true
+	burrows += 1
+	var out := exit.to_global(Vector3(0, 0.1, -burrow_exit))
+	character.teleport(out.x, out.y, out.z)
+
+
+func can_scream() -> bool:
+	return state == State.MONSTER and character.alive and character.has_upgrade(&"mue_shout")
+
+
+func scream() -> bool:
+	if not can_scream():
+		return false
+	Sfx.broadcast(&"scream")
+	return true
+
+
+func stun(seconds: float) -> void:
+	if state != State.MONSTER or not character.alive:
+		return
+	character.frozen = true
+	stunned += 1
+	await character.get_tree().create_timer(seconds, false).timeout
+	if state == State.MONSTER:
+		character.frozen = false
+
+
 func can_mutate() -> bool:
-	return night and character.alive and not character.hiding and state == State.HUMAN
+	return (
+		night
+		and character.alive
+		and not character.hiding
+		and character.chained == Character.Chain.NONE
+		and state == State.HUMAN
+	)
 
 
 func start_mutation() -> void:
@@ -74,7 +152,7 @@ func start_mutation() -> void:
 
 
 func start_revert() -> void:
-	if state == State.MONSTER and character.alive:
+	if state == State.MONSTER and character.alive and character.chained == Character.Chain.NONE:
 		_begin(State.REVERTING)
 
 
@@ -87,6 +165,7 @@ func toggle_form() -> void:
 
 func end_night() -> void:
 	night = false
+	burrowed = false
 	if state != State.HUMAN and character.alive:
 		exposed_at_dawn = true
 		character.frozen = false
@@ -115,7 +194,7 @@ func observers() -> Array[Character]:
 
 
 func nearest_prey() -> Character:
-	if state != State.MONSTER or _cooldown > 0.0:
+	if state != State.MONSTER or _cooldown > 0.0 or character.chained != Character.Chain.NONE:
 		return null
 	var best: Character = null
 	var best_distance := attack_range
@@ -134,9 +213,6 @@ func attack() -> bool:
 	var victim := nearest_prey()
 	if victim == null:
 		return false
-	if Guard.shields(victim):
-		repelled.emit(victim)
-		return false
 	victim.die(&"rongeur")
 	if character.monster_visual is MonsterVisual:
 		character.monster_visual.play_attack()
@@ -146,16 +222,39 @@ func attack() -> bool:
 	return true
 
 
+func can_bite() -> bool:
+	var marks := character.get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
+	return marks != null and marks.can_bite(1 if character.has_upgrade(&"mue_second_bite") else 0)
+
+
+func bite() -> bool:
+	if not can_bite():
+		return false
+	var victim := nearest_prey()
+	if victim == null:
+		return false
+	if character.monster_visual is MonsterVisual:
+		character.monster_visual.play_attack()
+	_cooldown = attack_cooldown
+	bit.emit(victim)
+	return true
+
+
 func dump_extra() -> Dictionary:
 	return {
 		"carrier":
 		{
 			"state": STATE_NAMES[state],
+			"mutation_seconds": mutation_duration(),
 			"unmasked": is_unmasked(),
 			"witnesses": witnesses.map(func(c: Character) -> String: return String(c.name)),
 			"kills": kills,
 			"exposed_at_dawn": exposed_at_dawn,
 			"cooldown": snappedf(_cooldown, 0.1),
+			"leaves_mud": leaves_mud(),
+			"stunned": stunned,
+			"muddy_left": snappedf(muddy_left, 0.1),
+			"burrows": burrows,
 		}
 	}
 
@@ -171,11 +270,42 @@ func _finish_transition() -> void:
 	character.visual.scale = Vector3.ONE
 	if state == State.MUTATING:
 		state = State.MONSTER
+		_monster_time = 0.0
 		character.set_form(Character.Form.MONSTER)
+		if not character.has_upgrade(&"mue_shout"):
+			Sfx.broadcast(&"scream")
+		_warn_watchers()
 	else:
 		state = State.HUMAN
 		character.set_form(Character.Form.HUMAN)
 	form_changed.emit(character.form)
+
+
+func _warn_watchers() -> void:
+	for node in character.get_tree().get_nodes_in_group(Seer.GROUP):
+		var seer := node as Seer
+		if seer.character.global_position.distance_to(character.global_position) <= omen_range:
+			seer.sense_omen()
+	for node in character.get_tree().get_nodes_in_group(Bellringer.GROUP):
+		(node as Bellringer).see_mutation(character.global_position)
+
+
+func trace_seconds() -> float:
+	if _hunters_have(&"hunter_lasting"):
+		return trace_lifetime * lasting_trace_factor
+	return trace_lifetime
+
+
+func trace_glow() -> float:
+	return fresh_trace_glow if _hunters_have(&"hunter_fresh") else 1.0
+
+
+func _hunters_have(id: StringName) -> bool:
+	for node in character.get_tree().get_nodes_in_group(Hunter.GROUP):
+		var hunter := node as Hunter
+		if hunter.character.alive and hunter.character.has_upgrade(id):
+			return true
+	return false
 
 
 func _drop_trace() -> void:
@@ -184,12 +314,21 @@ func _drop_trace() -> void:
 		return
 	_last_trace = pos
 	var at := Vector3(pos.x, pos.y - 0.88, pos.z)
-	var trace := make_trace(character.get_parent(), at, character.visual.rotation.y, trace_lifetime)
+	var trace := make_trace(
+		character.get_parent(),
+		at,
+		character.visual.rotation.y,
+		trace_seconds(),
+		trace_glow(),
+		fresh_trace_seconds
+	)
 	trace.visible = traces_visible
 	trace_dropped.emit(at, character.visual.rotation.y)
 
 
-static func make_trace(parent: Node, at: Vector3, angle: float, lifetime: float) -> MeshInstance3D:
+static func make_trace(
+	parent: Node, at: Vector3, angle: float, lifetime: float, glow := 1.0, glow_seconds := 0.0
+) -> MeshInstance3D:
 	var trace := MeshInstance3D.new()
 	trace.add_to_group(TRACE_GROUP)
 	var mesh := BoxMesh.new()
@@ -204,4 +343,9 @@ static func make_trace(parent: Node, at: Vector3, angle: float, lifetime: float)
 	trace.global_position = at
 	trace.rotation.y = angle
 	parent.get_tree().create_timer(lifetime).timeout.connect(trace.queue_free)
+	if glow > 1.0:
+		mat.emission_energy_multiplier = glow
+		parent.get_tree().create_timer(glow_seconds).timeout.connect(
+			func() -> void: mat.emission_energy_multiplier = 1.0
+		)
 	return trace

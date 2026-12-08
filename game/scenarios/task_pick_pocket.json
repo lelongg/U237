@@ -1,0 +1,225 @@
+{
+ "name": "task_pick_pocket",
+ "description": "Mini-jeu « Faire les poches » (Roublard, --touch-ui) : quand le bourgeois regarde ailleurs, on glisse sa bourse du doigt jusqu'au sac ; s'il se retourne pendant le geste, on est pris (raté). Trois bourses terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "little_girl"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "little_girl"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "little_girl",
+    "pick_pocket"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "pick_pocket"
+  },
+  {
+   "at": 80,
+   "do": "touch",
+   "x": 606,
+   "y": 353,
+   "pressed": true
+  },
+  {
+   "at": 82,
+   "do": "drag",
+   "x": 450,
+   "y": 370,
+   "dx": -156,
+   "dy": 17
+  },
+  {
+   "at": 82,
+   "do": "screenshot",
+   "name": "01_grab"
+  },
+  {
+   "at": 84,
+   "do": "drag",
+   "x": 212,
+   "y": 393,
+   "dx": -238,
+   "dy": 23
+  },
+  {
+   "at": 86,
+   "do": "touch",
+   "x": 212,
+   "y": 393,
+   "pressed": false
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game.stolen",
+   "equals": 1
+  },
+  {
+   "at": 300,
+   "do": "touch",
+   "x": 606,
+   "y": 353,
+   "pressed": true
+  },
+  {
+   "at": 302,
+   "do": "drag",
+   "x": 560,
+   "y": 360,
+   "dx": -46,
+   "dy": 7
+  },
+  {
+   "at": 326,
+   "do": "screenshot",
+   "name": "02_caught"
+  },
+  {
+   "at": 330,
+   "do": "assert",
+   "key": "TaskMinigame.game.caught",
+   "equals": 1
+  },
+  {
+   "at": 334,
+   "do": "touch",
+   "x": 560,
+   "y": 360,
+   "pressed": false
+  },
+  {
+   "at": 392,
+   "do": "touch",
+   "x": 606,
+   "y": 353,
+   "pressed": true
+  },
+  {
+   "at": 394,
+   "do": "drag",
+   "x": 450,
+   "y": 370,
+   "dx": -156,
+   "dy": 17
+  },
+  {
+   "at": 396,
+   "do": "drag",
+   "x": 212,
+   "y": 393,
+   "dx": -238,
+   "dy": 23
+  },
+  {
+   "at": 398,
+   "do": "touch",
+   "x": 212,
+   "y": 393,
+   "pressed": false
+  },
+  {
+   "at": 548,
+   "do": "touch",
+   "x": 606,
+   "y": 353,
+   "pressed": true
+  },
+  {
+   "at": 550,
+   "do": "drag",
+   "x": 450,
+   "y": 370,
+   "dx": -156,
+   "dy": 17
+  },
+  {
+   "at": 552,
+   "do": "drag",
+   "x": 212,
+   "y": 393,
+   "dx": -238,
+   "dy": 23
+  },
+  {
+   "at": 554,
+   "do": "touch",
+   "x": 212,
+   "y": 393,
+   "pressed": false
+  },
+  {
+   "at": 620,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 620,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 620,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 620,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 625,
+   "do": "quit"
+  }
+ ]
+}

@@ -24,12 +24,15 @@ var host := 0
 var last_result := ""
 var players := {}
 var local_name := ""
+var room_code := ""
+var invite_status := ""
 
 var min_characters := SETTINGS.min_characters
 
 var _next_order := 0
 var _autostart := 0
 var _return_left := -1.0
+var _code_rng := RandomNumberGenerator.new()
 
 @onready var panel: LobbyPanel = $LobbyPanel
 
@@ -41,7 +44,10 @@ func _ready() -> void:
 	panel.ready_toggled.connect(set_ready)
 	panel.start_pressed.connect(start)
 	panel.role_chosen.connect(set_role)
+	panel.invite_pressed.connect(invite)
+	panel.leave_pressed.connect(Network.leave)
 	changed.connect(panel.refresh.bind(self))
+	level_root.child_entered_tree.connect(_on_level_added)
 	if not multiplayer.is_server():
 		if (
 			multiplayer.multiplayer_peer.get_connection_status()
@@ -96,6 +102,14 @@ func set_role(role_id: String) -> void:
 		_request_role.rpc_id(1, role_id)
 
 
+func invite() -> void:
+	if room_code.is_empty():
+		return
+	var url := Invite.link(room_code)
+	invite_status = Invite.share(room_code, url)
+	panel.show_invite(Invite.message(room_code, url), invite_status)
+
+
 func role_holder(role_id: String) -> int:
 	if not Match.ROLES.has(role_id):
 		return 0
@@ -127,6 +141,13 @@ func back_to_lobby() -> void:
 		level_root.remove_child(child)
 		child.queue_free()
 	_broadcast()
+
+
+func leave_match() -> void:
+	if Network.mode == Network.Mode.CLIENT:
+		Network.leave()
+	else:
+		back_to_lobby()
 
 
 func is_solo() -> bool:
@@ -164,6 +185,9 @@ func dump_state() -> Dictionary:
 		"role": local_player().get("role", RANDOM_ROLE),
 		"roles": _taken_roles(),
 		"last_result": last_result,
+		"room_code": room_code,
+		"invite_visible": panel.invite_button.is_visible_in_tree(),
+		"invite_status": invite_status,
 	}
 
 
@@ -198,6 +222,9 @@ func _on_peer_disconnected(peer: int) -> void:
 
 
 func _add_player(peer: int, wanted: String) -> void:
+	if players.is_empty():
+		_code_rng.randomize()
+		room_code = Invite.new_code(_code_rng)
 	var slot := _free_slot()
 	players[peer] = {
 		"name": wanted if wanted else DEFAULT_NAME % (slot + 1),
@@ -337,6 +364,7 @@ func _snapshot() -> Dictionary:
 		"host": host,
 		"last_result": last_result,
 		"min_characters": min_characters,
+		"room_code": room_code,
 		"players": players,
 	}
 
@@ -408,5 +436,11 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	host = snapshot["host"]
 	last_result = snapshot["last_result"]
 	min_characters = snapshot["min_characters"]
+	room_code = snapshot.get("room_code", "")
 	players = snapshot["players"]
 	changed.emit()
+
+
+func _on_level_added(level: Node) -> void:
+	if level.has_signal(&"quit_requested"):
+		level.connect(&"quit_requested", leave_match)

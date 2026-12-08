@@ -39,6 +39,7 @@
 [ext_resource type="Script" path="res://council/bot_chatter.gd" id="chat24"]
 [ext_resource type="Script" path="res://voice/voice_mixer.gd" id="voice1"]
 [ext_resource type="Resource" path="res://voice/voice_settings.tres" id="voice2"]
+[ext_resource type="PackedScene" path="res://roles/thermal_vision.tscn" id="thermal1"]
 [ext_resource type="Script" path="res://upgrades/upgrade_board.gd" id="upg1"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
@@ -205,3 +206,5 @@ scan_root = NodePath("..")
 [node name="VoiceMixer" type="Node" parent="."]
 script = ExtResource("voice1")
 settings = ExtResource("voice2")
+
+[node name="ThermalVision" parent="." instance=ExtResource("thermal1")]

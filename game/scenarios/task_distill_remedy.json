@@ -1,6 +1,6 @@
 {
- "name": "task_distill_lueur",
- "description": "Mini-jeu « Distiller la Lueur » (Apothicaire, lancer avec --touch-ui) : au poste, toucher Travailler ouvre l'alambic ; maintenir le doigt chauffe, relâcher refroidit. Trop chauffer fait bouillir la fiole (une goutte perdue) ; garder l'aiguille dans le bleu distille six gouttes et termine la tâche.",
+ "name": "task_distill_remedy",
+ "description": "Mini-jeu « Distiller le remède » (Apothicaire, lancer avec --touch-ui) : au poste, toucher Travailler ouvre l'alambic ; maintenir le doigt chauffe, relâcher refroidit. Trop chauffer fait bouillir la fiole (une goutte perdue) ; garder l'aiguille dans le vert distille six gouttes et termine la tâche.",
  "steps": [
   {
    "at": 10,
@@ -22,6 +22,16 @@
     [
      "apothecary"
     ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "apothecary",
+    "distill_remedy"
    ]
   },
   {
@@ -609,12 +619,6 @@
    "do": "assert",
    "key": "TaskBoard.Player.done",
    "equals": 1
-  },
-  {
-   "at": 738,
-   "do": "assert",
-   "key": "TaskBoard.Player.lueur",
-   "equals": true
   },
   {
    "at": 738,

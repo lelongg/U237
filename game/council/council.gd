@@ -4,6 +4,7 @@ extends Node
 signal stage_changed(stage: Stage)
 signal ballot_cast(voter: StringName)
 signal verdict_reached(condemned: StringName, tally: Dictionary)
+signal examined_target(target: StringName, marked: bool)
 signal finished
 signal alarm_started(summons: String)
 signal alarm_raised(caller: StringName)
@@ -35,6 +36,9 @@ const PYRE_SCENE := preload("res://council/pyre.tscn")
 var stage := Stage.IDLE
 var time_left := 0.0
 var ballots := {}
+var verdicts := {}
+var examined := NOBODY
+var examined_marked := false
 var tally := {}
 var condemned := NOBODY
 var all_voted := false
@@ -81,8 +85,11 @@ func _physics_process(delta: float) -> void:
 
 func start() -> void:
 	ballots.clear()
+	verdicts.clear()
 	tally.clear()
 	condemned = NOBODY
+	examined = NOBODY
+	examined_marked = false
 	all_voted = false
 	caller = _next_caller
 	summons = _next_summons
@@ -128,6 +135,8 @@ func raise_alarm(character: Character) -> bool:
 	if not multiplayer.is_server() or not _can_ring(character):
 		return false
 	bells_rung[character.name] = cycle.day
+	if character.has_upgrade(&"bell_knell"):
+		_knell()
 	_next_summons = "%s sonné la cloche du beffroi !" % _subject(character)
 	_next_caller = character.name
 	alarm_left = settings.alarm_seconds
@@ -135,8 +144,8 @@ func raise_alarm(character: Character) -> bool:
 	return true
 
 
-func request_vote(target: StringName) -> void:
-	_request_vote.rpc_id(1, target)
+func request_vote(target: StringName, examine := false) -> void:
+	_request_vote.rpc_id(1, target, examine)
 
 
 func is_voting() -> bool:
@@ -147,13 +156,14 @@ func can_vote(voter: StringName) -> bool:
 	return is_voting() and roster.is_alive(voter)
 
 
-func cast_vote(voter: StringName, target: StringName) -> bool:
+func cast_vote(voter: StringName, target: StringName, examine := false) -> bool:
 	if not multiplayer.is_server():
 		return false
 	if not can_vote(voter) or target == voter or (target != NOBODY and not roster.is_alive(target)):
 		return false
 	var first := not ballots.has(voter)
 	ballots[voter] = target
+	verdicts[voter] = examine and target != NOBODY
 	if first:
 		ballot_cast.emit(voter)
 		if _online():
@@ -184,6 +194,9 @@ func dump_state() -> Dictionary:
 		"all_voted": all_voted,
 		"tally": tally.duplicate(),
 		"condemned": String(condemned),
+		"exam_votes": verdicts.values().filter(func(e: bool) -> bool: return e).size(),
+		"examined": String(examined),
+		"examined_marked": examined_marked,
 		"caller": String(caller),
 		"summons": summons,
 		"bells_rung": bells_rung.size(),
@@ -214,13 +227,32 @@ func _resolve() -> void:
 		elif tally[target] == best:
 			leaders.append(target)
 	condemned = leaders[0] if leaders.size() == 1 else NOBODY
+	if condemned != NOBODY and _wants_exam(condemned):
+		examined = condemned
+		condemned = NOBODY
+		var marks := get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
+		examined_marked = marks != null and marks.has_mark(examined)
 	if condemned != NOBODY:
 		_raise_pyre(condemned)
 	_enter(Stage.VERDICT)
+	if examined != NOBODY:
+		examined_target.emit(examined, examined_marked)
 	verdict_reached.emit(condemned, tally.duplicate())
 	if _online():
 		var was_mue := condemned != NOBODY and roster.team_of(condemned) == Roster.Team.MUE
-		_mirror_verdict.rpc(condemned, tally.duplicate(), was_mue)
+		_mirror_verdict.rpc(condemned, tally.duplicate(), was_mue, examined, examined_marked)
+
+
+func _wants_exam(target: StringName) -> bool:
+	var exams := 0
+	var burns := 0
+	for voter: StringName in ballots:
+		if ballots[voter] == target and roster.is_alive(voter):
+			if verdicts.get(voter, false):
+				exams += 1
+			else:
+				burns += 1
+	return exams >= burns
 
 
 func _seat_characters() -> void:
@@ -290,7 +322,14 @@ func _can_ring(character: Character) -> bool:
 	var role := character.get_node_or_null("Role") as Role
 	if role == null or role.role_id != BELLRINGER:
 		return false
+	if character.has_upgrade(&"bell_low_rope"):
+		return BelfryTop.footprint(character.global_position)
 	return BelfryTop.contains(character.global_position)
+
+
+func _knell() -> void:
+	for node in get_tree().get_nodes_in_group(Carrier.GROUP):
+		(node as Carrier).stun(settings.knell_seconds)
 
 
 func _subject(character: Character) -> String:
@@ -312,10 +351,10 @@ func _voter_for(peer: int) -> StringName:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_vote(target: StringName) -> void:
+func _request_vote(target: StringName, examine: bool) -> void:
 	var voter := _voter_for(multiplayer.get_remote_sender_id())
 	if voter != NOBODY:
-		cast_vote(voter, target)
+		cast_vote(voter, target, examine)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -326,6 +365,8 @@ func _mirror_stage(next: Stage, remaining: float, who: StringName, reason: Strin
 		ballots.clear()
 		tally.clear()
 		condemned = NOBODY
+		examined = NOBODY
+		examined_marked = false
 	if next == Stage.IDLE and _pyre:
 		_pyre.queue_free()
 		_pyre = null
@@ -342,9 +383,15 @@ func _mirror_ballot(voter: StringName) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _mirror_verdict(verdict: StringName, counts: Dictionary, was_mue: bool) -> void:
+func _mirror_verdict(
+	verdict: StringName, counts: Dictionary, was_mue: bool, exam: StringName, marked: bool
+) -> void:
 	condemned = verdict
 	tally = counts
+	examined = exam
+	examined_marked = marked
+	if exam != NOBODY:
+		examined_target.emit(exam, marked)
 	if verdict != NOBODY:
 		roster.reveal_teams({verdict: Roster.Team.MUE if was_mue else Roster.Team.VILLAGE})
 		_pyre = PYRE_SCENE.instantiate()

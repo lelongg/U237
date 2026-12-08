@@ -1,0 +1,197 @@
+{
+ "name": "task_sneak_shadows",
+ "description": "Mini-jeu « Filer dans l'ombre » (Roublard, --touch-ui) : une lanterne balaie la rue ; toucher fait filer à l'ombre suivante, et arriver dans la lumière renvoie à l'ombre de départ (raté). Quatre ombres franchies terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "little_girl"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "little_girl"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "little_girl",
+    "sneak_shadows"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "sneak_shadows"
+  },
+  {
+   "at": 50,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 50,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 52,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 52,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 60,
+   "do": "screenshot",
+   "name": "01_street"
+  },
+  {
+   "at": 163,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 165,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 184,
+   "do": "screenshot",
+   "name": "02_spotted"
+  },
+  {
+   "at": 185,
+   "do": "assert",
+   "key": "TaskMinigame.game.spotted",
+   "equals": 1
+  },
+  {
+   "at": 185,
+   "do": "assert",
+   "key": "TaskMinigame.game.spot",
+   "equals": 1
+  },
+  {
+   "at": 187,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 189,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 211,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 213,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 235,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 237,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 305,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 305,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 305,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 305,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 310,
+   "do": "quit"
+  }
+ ]
+}

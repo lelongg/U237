@@ -17,7 +17,13 @@ func _exit_tree() -> void:
 	Voice.stop_mixing()
 
 
-func mix(listener: Character, camera: Camera3D, everyone: Array[Character], council: bool) -> void:
+func mix(
+	listener: Character,
+	camera: Camera3D,
+	everyone: Array[Character],
+	council: bool,
+	hears_dead := false
+) -> void:
 	if listener != null and not listener.is_inside_tree():
 		listener = null
 	var listener_alive := listener != null and listener.alive
@@ -31,8 +37,8 @@ func mix(listener: Character, camera: Camera3D, everyone: Array[Character], coun
 			continue
 		var offset := speaker.global_position - ear.origin
 		var entry := {
-			"gain": gain(listener_alive, speaker, offset.length(), council),
-			"pan": _pan(ear.basis, offset),
+			"gain": gain(listener_alive, speaker, offset.length(), council, hears_dead),
+			"pan": 0.0 if not speaker.alive else _pan(ear.basis, offset),
 		}
 		gains[String(speaker.name)] = entry
 		var peer := peer_of(speaker)
@@ -42,11 +48,13 @@ func mix(listener: Character, camera: Camera3D, everyone: Array[Character], coun
 	Voice.transmitting = listener == null or listener.form != Character.Form.MONSTER
 
 
-func gain(listener_alive: bool, speaker: Character, distance: float, council: bool) -> float:
+func gain(
+	listener_alive: bool, speaker: Character, distance: float, council: bool, hears_dead := false
+) -> float:
 	if speaker.form == Character.Form.MONSTER:
 		return 0.0
 	if not speaker.alive:
-		return 0.0 if listener_alive else 1.0
+		return 0.0 if listener_alive and not hears_dead else 1.0
 	if council:
 		return 1.0
 	return settings.falloff(distance)

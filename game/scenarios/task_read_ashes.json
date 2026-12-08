@@ -1,6 +1,6 @@
 {
  "name": "task_read_ashes",
- "description": "Mini-jeu « Lire les cendres » (Voyante, lancer avec --touch-ui) : un signe luit un instant dans les cendres, puis il faut le toucher parmi trois. Une erreur montre un nouveau signe sans avancer ; trois signes retrouvés terminent la tâche.",
+ "description": "Mini-jeu « Lire les cendres » (Prêcheur, lancer avec --touch-ui) : un signe luit un instant dans les cendres, puis il faut le toucher parmi trois. Une erreur montre un nouveau signe sans avancer ; trois signes retrouvés terminent la tâche.",
  "steps": [
   {
    "at": 10,
@@ -22,6 +22,16 @@
     [
      "seer"
     ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "seer",
+    "read_ashes"
    ]
   },
   {

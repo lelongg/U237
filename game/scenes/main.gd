@@ -1,5 +1,7 @@
 extends Node3D
 
+signal quit_requested
+
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
 const LEVEL_GROUP := &"level"
@@ -37,6 +39,7 @@ var _hud_push_left := 0.0
 @onready var spectator_camera: Camera3D = $SpectatorCamera
 @onready var shader_warmup: ShaderWarmup = $ShaderWarmup
 @onready var voice_mixer: VoiceMixer = $VoiceMixer
+@onready var thermal_vision: ThermalVision = $ThermalVision
 
 
 func _ready() -> void:
@@ -45,6 +48,7 @@ func _ready() -> void:
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
 	game_match.watch_shown.connect(hud.show_watch)
+	game_match.mue_spread.connect(rules.check_balance)
 	council.finished.connect(_on_council_finished)
 	council.alarm_started.connect(_on_alarm_started)
 	council.alarm_raised.connect(_on_alarm_raised)
@@ -65,9 +69,11 @@ func _ready() -> void:
 	for door in get_tree().get_nodes_in_group(HouseDoor.GROUP):
 		(door as HouseDoor).smashed.connect(_on_door_smashed.bind(door))
 	debug_panel.command_requested.connect(debug_commands.request)
+	debug_panel.minigame_requested.connect(hud.minigame.try_game)
 	hud.task_step.connect(_on_task_step)
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.mic_toggled.connect(Voice.set_muted)
+	hud.quit_requested.connect(quit_requested.emit)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return
@@ -108,22 +114,33 @@ func _process(delta: float) -> void:
 		council_chat.local_id = game_match.player.name
 	elif not spectator_camera.current:
 		spectator_camera.make_current()
-	voice_mixer.mix(
-		game_match.player,
-		get_viewport().get_camera_3d(),
-		game_match.all_characters(),
-		cycle.phase == DayNightCycle.Phase.COUNCIL
-	)
 	hud.show_voice(Voice.is_available(), Voice.mic_state, Voice.muted)
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
+	var upgrades: Array = state.get("upgrades", {}).get("ids", [])
+	thermal_vision.far_sight = upgrades.has("girl_sharp_eyes")
+	thermal_vision.update(game_match.player, game_match.all_characters())
+	voice_mixer.mix(
+		game_match.player if is_instance_valid(game_match.player) else null,
+		get_viewport().get_camera_3d(),
+		game_match.all_characters(),
+		cycle.phase == DayNightCycle.Phase.COUNCIL,
+		upgrades.has("seer_hear_dead")
+	)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
+	hud.show_mue_extras(state.get("bite", false), state.get("erase", ""))
+	hud.show_scream(state.get("scream", false))
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
-	hud.show_work(state.get("work", false), state.get("station", ""), state.get("steps", []))
+	hud.show_work(
+		state.get("work", false),
+		state.get("station", ""),
+		state.get("steps", []),
+		state.get("game", "")
+	)
 	hud.show_mission(state.get("mission_verb", ""), state.get("mission_steps", []))
 	hud.show_door(state.get("door", ""))
 	mission_board.show_local(state)
@@ -145,6 +162,9 @@ func hud_state(character: Character) -> Dictionary:
 	if carrier:
 		var monster := carrier.state == Carrier.State.MONSTER
 		state["attack"] = monster
+		state["bite"] = monster and carrier.can_bite()
+		state["erase"] = clue_board.erase_label(character)
+		state["scream"] = carrier.can_scream()
 		if carrier.can_mutate():
 			state["mutate"] = "Muer (F)"
 		elif monster:
@@ -279,12 +299,13 @@ func _on_upgrade_chosen(id: String) -> void:
 		(input as PlayerInput).choose_upgrade(id)
 
 
-func _on_vote_requested(target: StringName) -> void:
+func _on_vote_requested(target: StringName, examine: bool) -> void:
 	Sfx.play(&"ui_vote")
 	if multiplayer.is_server():
-		council.cast_vote(game_match.player.name if game_match.player else LOCAL_PLAYER, target)
+		var voter := game_match.player.name if game_match.player else LOCAL_PLAYER
+		council.cast_vote(voter, target, examine)
 	else:
-		council.request_vote(target)
+		council.request_vote(target, examine)
 
 
 func _on_alarm_started(summons: String) -> void:

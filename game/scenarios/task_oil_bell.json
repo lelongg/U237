@@ -25,6 +25,16 @@
    ]
   },
   {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "bellringer",
+    "oil_bell"
+   ]
+  },
+  {
    "at": 12,
    "do": "call",
    "node": "TaskBoard",
