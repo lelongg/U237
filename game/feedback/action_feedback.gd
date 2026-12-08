@@ -203,7 +203,7 @@ func _peer_of(c: Character) -> int:
 
 
 func _is_local(c: Character) -> bool:
-	return c != null and c.input != null and c.input.is_multiplayer_authority() and _has_local()
+	return c != null and c.input != null and c.input.is_local() and _has_local()
 
 
 func _has_local() -> bool:

@@ -1,0 +1,65 @@
+{
+  "name": "net_retake_server",
+  "description": "Serveur de net_retake_a/b : en pleine partie, coupe toutes les connexions ; chaque personnage est tenu par un bot puis repris par son joueur revenu. Couper une connexion pendant que netfox envoie l'état donne une erreur de WebSocket bénigne, tolérée ici.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 300
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 3,
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "disconnect_all"
+    },
+    {
+      "at": 4,
+      "do": "wait_until",
+      "key": "Match.seats.held_count",
+      "gt": 0,
+      "timeout_s": 30
+    },
+    {
+      "at": 5,
+      "do": "wait_until",
+      "key": "Match.seats.reclaimed",
+      "equals": 2,
+      "timeout_s": 240
+    },
+    {
+      "at": 6,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 2
+    },
+    {
+      "at": 6,
+      "do": "assert",
+      "key": "Match.seats.held_count",
+      "equals": 0
+    },
+    {
+      "at": 7,
+      "do": "wait",
+      "seconds": 400
+    }
+  ],
+  "allowed_server_errors": [
+    "ready_state != STATE_OPEN"
+  ]
+}

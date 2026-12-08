@@ -25,6 +25,11 @@ const ROOM_BUSY := (
 )
 const ROOM_FULL := "Le salon %s est complet."
 const ROOM_MEMORY_SECONDS := 7200.0
+const KEY_LENGTH := 16
+const TAB_KEY_JS := (
+	"(function(k){var s=window.sessionStorage;var v=s.getItem('u237_key');"
+	+ "if(!v){v=k;s.setItem('u237_key',v);}return v;})('%s')"
+)
 
 @export var level_root: Node
 
@@ -39,6 +44,8 @@ var room_code := ""
 var invite_status := ""
 var last_room := ""
 var room_active := false
+var owners := {}
+var player_key := ""
 
 var min_characters := SETTINGS.min_characters
 var countdown_seconds := SETTINGS.countdown_seconds
@@ -55,12 +62,14 @@ var _level_resources: Array = []
 var _host_preparing := -1.0
 var _preparing_broadcast_left := 0.0
 var _room_left := -1.0
+var _keys := {}
 
 @onready var panel: LobbyPanel = $LobbyPanel
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
+	add_to_group(SeatKeeper.LOBBY_GROUP)
 	_load_profile()
 	panel.name_submitted.connect(set_player_name)
 	panel.ready_toggled.connect(set_ready)
@@ -121,6 +130,9 @@ func _process(delta: float) -> void:
 	elif _return_left >= 0.0 and multiplayer.is_server():
 		_return_left -= delta
 		if _return_left < 0.0:
+			back_to_lobby()
+	elif state == State.PLAYING and players.is_empty() and multiplayer.is_server():
+		if not _seats_held():
 			back_to_lobby()
 	if _room_left >= 0.0 and multiplayer.is_server():
 		_room_left -= delta
@@ -218,11 +230,17 @@ func set_countdown_seconds(value: float) -> void:
 	countdown_seconds = maxf(value, 0.0)
 
 
+func hand_seat(seat: String, peer: int) -> void:
+	owners[seat] = peer
+	_broadcast()
+
+
 func back_to_lobby() -> void:
 	if not multiplayer.is_server():
 		return
 	_return_left = -1.0
 	state = State.WAITING
+	owners.clear()
 	for child in level_root.get_children():
 		level_root.remove_child(child)
 		child.queue_free()
@@ -299,6 +317,7 @@ func dump_state() -> Dictionary:
 		"rehearsing": _rehearsal != null,
 		"host_preparing": _host_preparing,
 		"loading_visible": _loading.visible,
+		"owners": owners,
 	}
 
 
@@ -315,7 +334,7 @@ func _on_peer_connected(peer: int) -> void:
 	print("lobby: peer %d connected, waiting for its request" % peer)
 
 
-func _enter(peer: int, how: int, code: String, wanted: String) -> void:
+func _enter(peer: int, how: int, code: String, wanted: String, key: String) -> void:
 	if players.has(peer):
 		return
 	if how == Network.Intent.CREATE:
@@ -333,7 +352,11 @@ func _enter(peer: int, how: int, code: String, wanted: String) -> void:
 		_refuse(peer, ROOM_FULL % room_code)
 		return
 	_room_left = -1.0
+	_keys[peer] = key
 	_add_player(peer, _clean_name(wanted))
+	if state == State.PLAYING and _current_match() and _current_match().seats.reclaim(key, peer):
+		players[peer]["spectator"] = false
+		_broadcast()
 	_check_autostart()
 
 
@@ -354,12 +377,13 @@ func _refuse(peer: int, text: String) -> void:
 
 
 func _on_peer_disconnected(peer: int) -> void:
+	_keys.erase(peer)
 	if not players.erase(peer):
 		return
 	if players.is_empty():
 		_room_left = SETTINGS.room_keep_seconds
 	_elect_host()
-	if players.is_empty() and state != State.WAITING:
+	if players.is_empty() and state == State.COUNTDOWN:
 		back_to_lobby.call_deferred()
 		return
 	if state == State.WAITING:
@@ -492,6 +516,7 @@ func _launch(fill_with_bots := true) -> void:
 					"slot": p["slot"],
 					"order": p["order"],
 					"role": p.get("role", RANDOM_ROLE),
+					"key": _keys.get(peer, ""),
 				}
 			)
 		)
@@ -507,6 +532,7 @@ func _launch(fill_with_bots := true) -> void:
 	matches += 1
 	state = State.PLAYING
 	last_result = ""
+	owners.clear()
 	level_root.add_child(level)
 	(level.get_node("GameRules") as GameRules).game_over.connect(_on_game_over)
 	_broadcast()
@@ -529,6 +555,7 @@ func _snapshot() -> Dictionary:
 		"room_code": room_code,
 		"players": players,
 		"preparing": _rehearsal.progress() if _launch_pending and _rehearsal else -1.0,
+		"owners": owners,
 	}
 
 
@@ -539,7 +566,8 @@ func _broadcast() -> void:
 
 
 func _send_enter() -> void:
-	_request_enter.rpc_id(1, Network.intent, Network.wanted_room, local_name)
+	_ensure_key()
+	_request_enter.rpc_id(1, Network.intent, Network.wanted_room, local_name, player_key)
 
 
 func _clean_name(value: String) -> String:
@@ -550,6 +578,7 @@ func _load_profile() -> void:
 	var config := ConfigFile.new()
 	if config.load(PROFILE_PATH) == OK:
 		local_name = _clean_name(str(config.get_value("player", "name", "")))
+		player_key = str(config.get_value("player", "key", ""))
 		var saved_at := float(config.get_value("room", "saved_at", 0.0))
 		if Time.get_unix_time_from_system() - saved_at < ROOM_MEMORY_SECONDS:
 			last_room = Invite.clean_code(str(config.get_value("room", "code", "")))
@@ -559,6 +588,7 @@ func _load_profile() -> void:
 func _save_profile() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "name", local_name)
+	config.set_value("player", "key", player_key)
 	if last_room:
 		config.set_value("room", "code", last_room)
 		config.set_value("room", "saved_at", Time.get_unix_time_from_system())
@@ -578,6 +608,30 @@ func _remember_room(code: String) -> void:
 	_save_profile()
 
 
+func _current_match() -> Match:
+	for level in level_root.get_children():
+		var found := level.get_node_or_null("Match") as Match
+		if found and not level.is_queued_for_deletion():
+			return found
+	return null
+
+
+func _seats_held() -> bool:
+	var found := _current_match()
+	return found != null and not found.seats.held.is_empty()
+
+
+func _ensure_key() -> void:
+	var fresh := Crypto.new().generate_random_bytes(KEY_LENGTH).hex_encode()
+	if OS.has_feature("web"):
+		player_key = str(JavaScriptBridge.eval(TAB_KEY_JS % fresh, true))
+		return
+	if player_key:
+		return
+	player_key = fresh
+	_save_profile()
+
+
 func _user_args() -> Dictionary:
 	var result := {}
 	for arg in OS.get_cmdline_user_args():
@@ -588,9 +642,9 @@ func _user_args() -> Dictionary:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_enter(how: int, code: String, wanted: String) -> void:
+func _request_enter(how: int, code: String, wanted: String, key: String) -> void:
 	if multiplayer.is_server():
-		_enter(multiplayer.get_remote_sender_id(), how, code, wanted)
+		_enter(multiplayer.get_remote_sender_id(), how, code, wanted, key.left(KEY_LENGTH * 2))
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -638,6 +692,9 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	min_characters = snapshot["min_characters"]
 	room_code = snapshot.get("room_code", "")
 	players = snapshot["players"]
+	owners = snapshot.get("owners", {})
+	if _current_match():
+		_current_match().seats.apply_owners(owners)
 	_remember_room(room_code)
 	_show_host_preparing(snapshot.get("preparing", -1.0))
 	changed.emit()
