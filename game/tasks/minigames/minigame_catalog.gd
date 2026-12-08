@@ -3,7 +3,8 @@ extends RefCounted
 
 const GAMES := {
 	"sort_ore": ["Trier le minerai", preload("res://tasks/minigames/sort_ore.gd"), 6],
-	"distill_lueur": ["Distiller la Lueur", preload("res://tasks/minigames/distill_lueur.gd"), 6],
+	"distill_remedy":
+	["Distiller le remède", preload("res://tasks/minigames/distill_remedy.gd"), 6],
 	"sweep_square": ["Balayer la place", preload("res://tasks/minigames/sweep_square.gd"), 5],
 	"read_ashes": ["Lire les cendres", preload("res://tasks/minigames/read_ashes.gd"), 3],
 	"listen_doors": ["Écouter aux portes", preload("res://tasks/minigames/listen_doors.gd"), 3],
@@ -22,6 +23,8 @@ const GAMES := {
 	"shoo_pigeons": ["Chasser les pigeons", preload("res://tasks/minigames/shoo_pigeons.gd"), 5],
 	"arm_trap": ["Armer le piège", preload("res://tasks/minigames/arm_trap.gd"), 3],
 	"shore_gallery": ["Étayer la galerie", preload("res://tasks/minigames/shore_gallery.gd"), 4],
+	"recipe_rush": ["Recette express", preload("res://tasks/minigames/recipe_rush.gd"), 3],
+	"stir_cauldron": ["Remuer le chaudron", preload("res://tasks/minigames/stir_cauldron.gd"), 4],
 	"oil_bell": ["Huiler la cloche", preload("res://tasks/minigames/oil_bell.gd"), 4],
 	"crank_well": ["Remonter le puits", preload("res://tasks/minigames/crank_well.gd"), 4],
 	"chop_wood": ["Fendre le bois", preload("res://tasks/minigames/chop_wood.gd"), 4],
@@ -29,7 +32,7 @@ const GAMES := {
 }
 const POOLS := {
 	"miner": ["sort_ore", "arm_trap", "shore_gallery"],
-	"apothecary": ["distill_lueur"],
+	"apothecary": ["distill_remedy", "recipe_rush", "stir_cauldron"],
 	"villager": ["sweep_square"],
 	"seer": ["read_ashes", "herb_mortar", "light_candles"],
 	"little_girl": ["listen_doors", "pick_pocket", "sneak_shadows"],
