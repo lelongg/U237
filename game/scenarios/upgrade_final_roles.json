@@ -295,9 +295,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        0.8,
+        -0.5,
         1,
-        10.6
+        9.7
       ]
     },
     {
@@ -306,9 +306,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        1.6,
+        -1.0,
         1,
-        11.2
+        9.4
       ]
     },
     {
@@ -317,9 +317,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        2.4000000000000004,
+        -1.5,
         1,
-        11.8
+        9.1
       ]
     },
     {
@@ -328,9 +328,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        3.2,
+        -2.0,
         1,
-        12.4
+        8.8
       ]
     },
     {
@@ -339,9 +339,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        4.0,
+        -2.5,
         1,
-        13.0
+        8.5
       ]
     },
     {
@@ -350,9 +350,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        4.800000000000001,
+        -3.0,
         1,
-        13.6
+        8.2
       ]
     },
     {
@@ -361,9 +361,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        5.6000000000000005,
+        -3.5,
         1,
-        14.2
+        7.9
       ]
     },
     {
@@ -372,9 +372,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        6.4,
+        -4.0,
         1,
-        14.8
+        7.6
       ]
     },
     {
@@ -383,9 +383,9 @@
       "node": "Characters/Bot1",
       "method": "teleport",
       "args": [
-        7.2,
+        -4.5,
         1,
-        15.399999999999999
+        7.3
       ]
     },
     {

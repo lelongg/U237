@@ -110,7 +110,7 @@
       "node": "Characters/Bot2",
       "method": "teleport",
       "args": [
-        -3,
+        2.5,
         1,
         16
       ]
@@ -121,9 +121,9 @@
       "node": "Characters/Bot3",
       "method": "teleport",
       "args": [
-        3,
+        -1,
         1,
-        -30
+        -20.5
       ]
     },
     {
