@@ -1,6 +1,6 @@
 {
  "name": "net_task_score_client",
- "description": "Client tactile en ligne (avec net_task_score_server.json, --touch-ui) : ouvre « Viser juste » au poste du Chasseur ; le jeu envoie un score de bronze (6) puis d'or (18) au serveur, qui les vérifie (pas plus vite que le jeu ne le permet), termine la tâche au bronze et retire le poste à l'or : le mini-jeu se ferme et le joueur repart au joystick.",
+ "description": "Client tactile en ligne (avec net_task_score_server.json, --touch-ui) : ouvre « Viser juste » au poste du Chasseur ; le jeu envoie un score de bronze (6) puis d'or (18) au serveur, qui les vérifie (pas plus vite que le jeu ne le permet), termine la tâche au bronze et retire le poste à l'or : le mini-jeu se ferme, le sceau de l'or propose ses améliorations (« Plus tard ») et le joueur repart au joystick.",
  "steps": [
   {
    "at": 1,
@@ -48,12 +48,7 @@
    "name": "01_open"
   },
   {
-   "at": 9,
-   "do": "wait",
-   "seconds": 3
-  },
-  {
-   "at": 10,
+   "at": 40,
    "do": "call",
    "node": "Hud/TaskMinigame",
    "method": "_on_scored",
@@ -62,17 +57,12 @@
    ]
   },
   {
-   "at": 14,
+   "at": 44,
    "do": "screenshot",
    "name": "02_bronze"
   },
   {
-   "at": 15,
-   "do": "wait",
-   "seconds": 4
-  },
-  {
-   "at": 16,
+   "at": 90,
    "do": "call",
    "node": "Hud/TaskMinigame",
    "method": "_on_scored",
@@ -81,31 +71,45 @@
    ]
   },
   {
-   "at": 46,
+   "at": 126,
    "do": "wait_until",
    "key": "Hud.work_button",
    "equals": false,
    "timeout_s": 30
   },
   {
-   "at": 47,
+   "at": 127,
    "do": "wait_until",
    "key": "TaskMinigame.open",
    "equals": false,
    "timeout_s": 10
   },
   {
-   "at": 49,
+   "at": 129,
    "do": "screenshot",
    "name": "03_done"
   },
   {
-   "at": 49,
+   "at": 129,
    "do": "dump",
    "name": "03_done"
   },
   {
-   "at": 50,
+   "at": 130,
+   "do": "touch",
+   "x": 809,
+   "y": 118,
+   "pressed": true
+  },
+  {
+   "at": 131,
+   "do": "touch",
+   "x": 809,
+   "y": 118,
+   "pressed": false
+  },
+  {
+   "at": 136,
    "do": "touch",
    "index": 1,
    "x": 150,
@@ -113,7 +117,7 @@
    "pressed": true
   },
   {
-   "at": 51,
+   "at": 137,
    "do": "drag",
    "index": 1,
    "x": 150,
@@ -121,13 +125,13 @@
    "dy": -60
   },
   {
-   "at": 66,
+   "at": 152,
    "do": "assert",
    "key": "Match.local_input.move",
    "gt": 0.5
   },
   {
-   "at": 67,
+   "at": 153,
    "do": "touch",
    "index": 1,
    "x": 150,
@@ -135,7 +139,7 @@
    "pressed": false
   },
   {
-   "at": 71,
+   "at": 157,
    "do": "quit"
   }
  ]
