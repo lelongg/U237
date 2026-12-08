@@ -60,7 +60,7 @@ const MEDALS := {
 	"throw_charge": [5, 12, 20, 1.5],
 	"pour_dose": [5, 12, 20, 1.5],
 	"sort_herbs": [12, 30, 50, 3.0],
-	"shoot_crows": [10, 25, 45, 3.0],
+	"shoot_crows": [12, 30, 50, 4.0],
 	"track_beast": [8, 18, 30, 1.1],
 	"keep_candles": [12, 25, 45, 1.1],
 	"juggle_lantern": [8, 20, 35, 4.0],
