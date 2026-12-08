@@ -111,8 +111,19 @@ if [ -n "$HOST_SCENARIO" ]; then
   wait "$SERVER" || STATUS=1
   SERVER_LOG="$ROOT/out/$HOST_NAME/godot.log"
 else
+  if [ ${#SERVER_SCENARIO[@]} -gt 0 ]; then
+    for _ in $(seq "${SERVER_GRACE_S:-20}"); do
+      kill -0 "$SERVER" 2>/dev/null || break
+      sleep 1
+    done
+  fi
   kill "$SERVER" 2>/dev/null
   wait "$SERVER" 2>/dev/null
+  if grep -q "harness: ASSERT FAILED" "$SERVER_LOG"; then
+    echo "== server: scénario serveur en échec"
+    grep "harness: ASSERT FAILED" "$SERVER_LOG" | head -10
+    STATUS=1
+  fi
 fi
 ERROR_LINES="$(grep -E "SCRIPT ERROR|^ERROR|Parse Error" "$SERVER_LOG" || true)"
 if [ -n "$SERVER_ALLOWED" ]; then

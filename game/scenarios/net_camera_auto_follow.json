@@ -19,6 +19,7 @@
     {"at": 104, "do": "assert", "key": "Match.local_camera.follow_gap", "lt": 0.1},
     {"at": 104, "do": "assert", "key": "Match.local_camera.follow_gap", "gt": -0.1},
     {"at": 104, "do": "assert", "key": "Match.local_motion.stalls", "equals": 0},
+    {"at": 104, "do": "assert", "key": "Match.local_motion.samples", "gt": 30},
     {"at": 104, "do": "release", "action": "move_left"},
     {"at": 104, "do": "release", "action": "move_forward"},
     {"at": 124, "do": "quit"}

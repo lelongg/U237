@@ -4,6 +4,8 @@ extends Node3D
 const HEAD_OFFSET := Vector3(0, 0.6, 0)
 const BIG_JUMP := 1.0
 const MOTION_WARMUP := 10
+const LATE_FRAME_FACTOR := 2.5
+const LATE_RECOVERY_USEC := 250000
 const LOCAL_GROUP := &"local_camera"
 const PREFS_PATH := "user://settings.cfg"
 const FOLLOW_LEVELS := [["non", 0.0], ["douce", 1.2], ["normale", 2.5], ["rapide", 5.0]]
@@ -69,6 +71,9 @@ var _last_distance := -1.0
 var _last_usec := 0
 var _last_origin := Vector3.ZERO
 var _speeds: Array[float] = []
+var _late_frames := 0
+var _excused_samples := 0
+var _excuse_until := 0
 var _areas := {}
 var _since_look := INF
 var _moving_for := 0.0
@@ -266,6 +271,9 @@ func reset_smoothness() -> void:
 	_last_yaw = yaw
 	_last_distance = -1.0
 	_speeds.clear()
+	_late_frames = 0
+	_excused_samples = 0
+	_excuse_until = 0
 
 
 func set_yaw(value: float) -> void:
@@ -374,17 +382,34 @@ func _measure_smoothness() -> void:
 	_last_distance = distance
 	var now := Time.get_ticks_usec()
 	var origin := character.get_global_transform_interpolated().origin
+	if _last_usec > 0 and (now - _last_usec) / 1e6 > LATE_FRAME_FACTOR / _expected_fps():
+		_late_frames += 1
+		_excuse_until = now + LATE_RECOVERY_USEC
 	if _last_usec > 0 and direction.length_squared() > 0.01:
-		var step := Vector2(origin.x - _last_origin.x, origin.z - _last_origin.z).length()
-		_speeds.append(step / ((now - _last_usec) / 1e6))
+		if now <= _excuse_until:
+			_excused_samples += 1
+		else:
+			var step := Vector2(origin.x - _last_origin.x, origin.z - _last_origin.z).length()
+			_speeds.append(step / ((now - _last_usec) / 1e6))
 	_last_usec = now
 	_last_origin = origin
+
+
+func _expected_fps() -> float:
+	return float(Engine.max_fps) if Engine.max_fps > 0 else 60.0
 
 
 func motion_stats() -> Dictionary:
 	var samples := _speeds.slice(MOTION_WARMUP)
 	if samples.size() < 2:
-		return {"samples": samples.size(), "speed_mean": 0.0, "speed_jitter": 0.0, "stalls": 0}
+		return {
+			"samples": samples.size(),
+			"speed_mean": 0.0,
+			"speed_jitter": 0.0,
+			"stalls": 0,
+			"late_frames": _late_frames,
+			"excused": _excused_samples,
+		}
 	var mean := 0.0
 	for v in samples:
 		mean += v
@@ -400,6 +425,8 @@ func motion_stats() -> Dictionary:
 		"speed_mean": snappedf(mean, 0.01),
 		"speed_jitter": snappedf(sqrt(variance / samples.size()) / maxf(mean, 0.001), 0.01),
 		"stalls": stalls,
+		"late_frames": _late_frames,
+		"excused": _excused_samples,
 	}
 
 
