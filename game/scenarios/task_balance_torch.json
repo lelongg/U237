@@ -1,0 +1,93 @@
+{
+ "name": "task_balance_torch",
+ "description": "Prototype façon Playus « Torche en équilibre » (debug, entraînement, --touch-ui) : sans doigt, la torche penche et tombe (une manche perdue), puis un singe tactile tape et glisse 400 images sans planter le jeu.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "balance_torch"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "balance_torch"
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "01_upright"
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "02_fallen"
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "gt": 0.5
+  },
+  {
+   "at": 220,
+   "do": "monkey",
+   "frames": 400,
+   "seed": 3,
+   "avoid": [
+    [
+     0,
+     0,
+     960,
+     150
+    ]
+   ]
+  },
+  {
+   "at": 630,
+   "do": "screenshot",
+   "name": "03_after_monkey"
+  },
+  {
+   "at": 630,
+   "do": "dump",
+   "name": "03_after_monkey"
+  },
+  {
+   "at": 630,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": true
+  },
+  {
+   "at": 640,
+   "do": "quit"
+  }
+ ]
+}
