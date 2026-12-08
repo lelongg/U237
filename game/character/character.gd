@@ -10,6 +10,7 @@ const GROUP := &"characters"
 const BODY_SAMPLES := [-0.7, 0.0, 0.7]
 const GRAVITY := 9.8
 const FEET_OFFSET := 0.9
+const LEVEL_HEIGHT := 1.5
 const EYE_HEIGHT := 0.6
 const CORPSE_COLOR := Color(0.25, 0.22, 0.2)
 const SIGHT_MASK := 5
@@ -311,6 +312,14 @@ func teleport(x: float, y: float, z: float) -> void:
 
 func feet_position() -> Vector3:
 	return global_position + Vector3.DOWN * FEET_OFFSET
+
+
+static func same_level(a: Vector3, b: Vector3) -> bool:
+	return absf(a.y - b.y) <= LEVEL_HEIGHT
+
+
+func on_level_of(point: Vector3) -> bool:
+	return same_level(feet_position(), point)
 
 
 func body_position() -> Vector3:

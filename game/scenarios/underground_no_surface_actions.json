@@ -1,0 +1,168 @@
+{
+ "name": "underground_no_surface_actions",
+ "description": "Sous terre, on ne peut ni travailler au poste ni ouvrir la porte qui sont juste au-dessus, dans la rue : le bouton Travailler reste caché dans le tunnel sous le puits et sous une porte de maison, et réapparaît une fois remonté dans la rue au même endroit.",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "well"
+    ]
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -17.8,
+    -2.0,
+    10.5
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud/NoticeLabel",
+   "method": "hide"
+  },
+  {
+   "at": 60,
+   "do": "dump",
+   "name": "01_tunnel_sous_puits"
+  },
+  {
+   "at": 60,
+   "do": "screenshot",
+   "name": "01_tunnel_sous_puits"
+  },
+  {
+   "at": 60,
+   "do": "assert",
+   "key": "Player.position.1",
+   "lt": -1.5
+  },
+  {
+   "at": 60,
+   "do": "assert",
+   "key": "Hud.work_button",
+   "equals": false
+  },
+  {
+   "at": 70,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -17.8,
+    1.0,
+    10.5
+   ]
+  },
+  {
+   "at": 110,
+   "do": "dump",
+   "name": "02_rue_au_puits"
+  },
+  {
+   "at": 110,
+   "do": "screenshot",
+   "name": "02_rue_au_puits"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "Hud.work_button",
+   "equals": true
+  },
+  {
+   "at": 120,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    26.76,
+    -2.0,
+    -9.5
+   ]
+  },
+  {
+   "at": 170,
+   "do": "dump",
+   "name": "03_tunnel_sous_porte"
+  },
+  {
+   "at": 170,
+   "do": "screenshot",
+   "name": "03_tunnel_sous_porte"
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "Player.position.1",
+   "lt": -1.5
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "Hud.work_button",
+   "equals": false
+  },
+  {
+   "at": 180,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    27.9,
+    1.0,
+    -9.8
+   ]
+  },
+  {
+   "at": 220,
+   "do": "dump",
+   "name": "04_rue_devant_porte"
+  },
+  {
+   "at": 220,
+   "do": "screenshot",
+   "name": "04_rue_devant_porte"
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Fermer la porte (T)"
+  },
+  {
+   "at": 225,
+   "do": "quit"
+  }
+ ]
+}
