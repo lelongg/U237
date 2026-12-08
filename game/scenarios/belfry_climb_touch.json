@@ -1,6 +1,6 @@
 {
   "name": "belfry_climb_touch",
-  "description": "Même montée que belfry_climb, au joystick tactile poussé à droite (lancer avec --touch-ui) : le Sonneur monte les sept volées sans rester coincé, la caméra de cage d'escalier reste à distance à chaque palier.",
+  "description": "Même montée que belfry_climb, au joystick tactile poussé vers le haut (lancer avec --touch-ui) : le Sonneur monte les sept volées sans rester coincé, la caméra reste derrière lui et à distance à chaque palier.",
   "steps": [
     {
       "at": 2,
@@ -59,36 +59,6 @@
       "y": 300,
       "dx": 0,
       "dy": -33
-    },
-    {
-      "at": 75,
-      "do": "touch",
-      "x": 150,
-      "y": 300,
-      "pressed": false
-    },
-    {
-      "at": 90,
-      "do": "touch",
-      "x": 150,
-      "y": 400,
-      "pressed": true
-    },
-    {
-      "at": 91,
-      "do": "drag",
-      "x": 216,
-      "y": 400,
-      "dx": 66,
-      "dy": 0
-    },
-    {
-      "at": 92,
-      "do": "drag",
-      "x": 250,
-      "y": 400,
-      "dx": 34,
-      "dy": 0
     },
     {
       "at": 112,
@@ -261,8 +231,8 @@
     {
       "at": 470,
       "do": "touch",
-      "x": 250,
-      "y": 400,
+      "x": 150,
+      "y": 300,
       "pressed": false
     },
     {

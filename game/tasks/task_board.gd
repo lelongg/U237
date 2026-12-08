@@ -312,6 +312,8 @@ func _helper_for(character: Character) -> Character:
 func _in_reach(character: Character, id: String) -> bool:
 	if not day or not character.alive:
 		return false
+	if not character.on_level_of(station_position(id)):
+		return false
 	var offset := station_position(id) - character.global_position
 	offset.y = 0
 	return offset.length() <= work_radius

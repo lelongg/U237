@@ -131,6 +131,8 @@ func dump_state() -> Dictionary:
 
 
 func _touches(c: Character, distance: float) -> bool:
+	if not c.on_level_of(global_position):
+		return false
 	var local := to_local(c.global_position)
 	if closed:
 		return local.x > -0.3 and local.x < width + 0.3 and absf(local.z) <= distance
