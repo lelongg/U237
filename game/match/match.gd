@@ -145,6 +145,7 @@ var participants: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var carriers: Array[Carrier] = []
 var party := PartySize.new()
+var rules := MatchRules.new()
 var player: Character
 var marks := BiteMarks.new()
 var seats := SeatKeeper.new()
@@ -185,7 +186,8 @@ func begin() -> void:
 		)
 		c.died.connect(roster.eliminate.bind(c.name, &"attack"))
 	roster.player_eliminated.connect(_on_player_eliminated)
-	party = PARTY_TABLE.for_count(all.size())
+	party = rules.apply_to_party(PARTY_TABLE.for_count(all.size()))
+	marks.bites_per_game = rules.bites
 	_deal_roles(all)
 	var seats := all.duplicate()
 	for i in mini(party.carriers, all.size() - 1):
@@ -350,10 +352,12 @@ func dump_state() -> Dictionary:
 	var alive := all.filter(func(c: Character) -> bool: return c.alive)
 	var humans := all.filter(func(c: Character) -> bool: return c.has_node("PlayerInput"))
 	var roles := {}
+	var role_ids := {}
 	for c in all:
 		var role := c.get_node_or_null("Role") as Role
 		if role:
 			roles[String(c.name)] = role.role_name()
+			role_ids[role.role_id] = role_ids.get(role.role_id, 0) + 1
 	var others_moved := 0.0
 	for c: Character in humans:
 		if c == player:
@@ -376,12 +380,14 @@ func dump_state() -> Dictionary:
 			"day_count": party.day_count,
 			"attack_cooldown": party.attack_cooldown,
 		},
+		"rules": rules.to_dict(),
 		"alive_count": alive.size(),
 		"humans": humans.size(),
 		"characters": all.size(),
 		"others_moved": snappedf(others_moved, 0.01),
 		"roles": roles,
 		"roles_dealt": roles.size(),
+		"role_ids": role_ids,
 		"carrier_has_role":
 		(
 			not carriers.is_empty()
@@ -540,13 +546,15 @@ func _deal_roles(all: Array[Character]) -> void:
 	var chosen := {}
 	var taken: Array[String] = []
 	for c in all:
-		var wanted: String = _wanted_roles.get(c.name, "")
-		if wanted == VILLAGER_ROLE or (ROLES.has(wanted) and wanted not in taken):
+		var wanted: String = _wanted_roles.get(c.name, "") if rules.role_choice else ""
+		var allowed := ROLES.has(wanted) and rules.allows_role(wanted)
+		if wanted == VILLAGER_ROLE or (allowed and wanted not in taken):
 			chosen[c] = wanted
 			if wanted != VILLAGER_ROLE:
 				taken.append(wanted)
 	var extra: Array = ROLES.keys().filter(
-		func(id: String) -> bool: return id not in GUARANTEED_ROLES and id not in taken
+		func(id: String) -> bool:
+			return id not in GUARANTEED_ROLES and id not in taken and rules.allows_role(id)
 	)
 	for i in range(extra.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -554,7 +562,7 @@ func _deal_roles(all: Array[Character]) -> void:
 		extra[i] = extra[j]
 		extra[j] = swap
 	var guaranteed: Array = GUARANTEED_ROLES.filter(
-		func(id: String) -> bool: return id not in taken
+		func(id: String) -> bool: return id not in taken and rules.allows_role(id)
 	)
 	var deck: Array = (guaranteed + extra).slice(0, maxi(party.special_roles - taken.size(), 0))
 	for c: Character in chosen:

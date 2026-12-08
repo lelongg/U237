@@ -69,6 +69,7 @@ func force_next(took: bool) -> void:
 func dump_state() -> Dictionary:
 	return {
 		"bites_used": bites_used,
+		"bites_per_game": bites_per_game,
 		"marked": marked.keys().map(func(id: StringName) -> String: return String(id)),
 		"marked_count": marked.size(),
 		"waiting": waiting.size(),

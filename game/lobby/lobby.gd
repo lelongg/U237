@@ -46,6 +46,7 @@ var last_room := ""
 var room_active := false
 var owners := {}
 var player_key := ""
+var rules := MatchRules.new()
 
 var min_characters := SETTINGS.min_characters
 var countdown_seconds := SETTINGS.countdown_seconds
@@ -83,6 +84,8 @@ func _ready() -> void:
 	panel.join_pressed.connect(_join_room)
 	panel.solo_pressed.connect(_play_solo)
 	panel.cancel_launch_pressed.connect(_cancel_launch)
+	panel.rules_changed.connect(_send_rules)
+	rules.apply_minigames()
 	changed.connect(panel.refresh.bind(self))
 	level_root.child_entered_tree.connect(_on_level_added)
 	_loading = LOADING_SCENE.instantiate() as LoadingScreen
@@ -321,6 +324,13 @@ func dump_state() -> Dictionary:
 		"loading_visible": _loading.visible,
 		"back_votes": _back_votes.size(),
 		"owners": owners,
+		"rules": rules.to_dict(),
+		"rules_open": panel.rules_panel.visible,
+		"rules_editable": panel.rules_panel.editable,
+		"rules_taps": panel.rules_panel.tap_points(),
+		"rules_summary": panel.rules_summary,
+		"medal_scale": MinigameCatalog.medal_scale,
+		"disabled_games": MinigameCatalog.disabled.duplicate(),
 	}
 
 
@@ -460,12 +470,35 @@ func _stop_countdown() -> void:
 func _set_role(peer: int, role_id: String) -> void:
 	if state != State.WAITING or not players.has(peer):
 		return
-	var known := role_id == RANDOM_ROLE or Match.ROLES.has(role_id)
+	var known := (
+		role_id == RANDOM_ROLE
+		or (Match.ROLES.has(role_id) and rules.role_choice and rules.allows_role(role_id))
+	)
 	var holder := role_holder(role_id)
 	if not known or (holder != 0 and holder != peer):
 		_broadcast()
 		return
 	players[peer]["role"] = role_id
+	_broadcast()
+
+
+func _send_rules(data: Dictionary) -> void:
+	if multiplayer.is_server():
+		_set_rules(multiplayer.get_unique_id(), data)
+	else:
+		_request_rules.rpc_id(1, data)
+
+
+func _set_rules(peer: int, data: Dictionary) -> void:
+	if state != State.WAITING or peer != host:
+		_broadcast()
+		return
+	rules = MatchRules.from_dict(data)
+	rules.apply_minigames()
+	for p: Dictionary in players.values():
+		var role_id: String = p.get("role", RANDOM_ROLE)
+		if role_id != RANDOM_ROLE and not (rules.role_choice and rules.allows_role(role_id)):
+			p["role"] = RANDOM_ROLE
 	_broadcast()
 
 
@@ -533,6 +566,7 @@ func _launch(fill_with_bots := true) -> void:
 	if fill_with_bots:
 		game_match.bot_count = bots_needed()
 	game_match.rng_seed = SETTINGS.base_seed + matches
+	game_match.rules = MatchRules.from_dict(rules.to_dict())
 	matches += 1
 	state = State.PLAYING
 	last_result = ""
@@ -562,6 +596,7 @@ func _snapshot() -> Dictionary:
 		"preparing": _rehearsal.progress() if _launch_pending and _rehearsal else -1.0,
 		"owners": owners,
 		"back_votes": _back_votes.keys(),
+		"rules": rules.to_dict(),
 	}
 
 
@@ -709,6 +744,12 @@ func _request_role(role_id: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
+func _request_rules(data: Dictionary) -> void:
+	if multiplayer.is_server():
+		_set_rules(multiplayer.get_remote_sender_id(), data)
+
+
+@rpc("any_peer", "call_remote", "reliable")
 func _request_start() -> void:
 	if multiplayer.is_server():
 		_try_start(multiplayer.get_remote_sender_id())
@@ -734,6 +775,8 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	_back_votes.clear()
 	for peer: int in snapshot.get("back_votes", []):
 		_back_votes[peer] = true
+	rules = MatchRules.from_dict(snapshot.get("rules", {}))
+	rules.apply_minigames()
 	if _current_match():
 		_current_match().seats.apply_owners(owners)
 	_remember_room(room_code)

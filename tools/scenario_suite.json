@@ -150,6 +150,7 @@
   {"name": "hero_voyante", "ci_seconds": 22, "run": ["run_scenario.sh", "hero_voyante.json"]},
   {"name": "house_interiors", "ci_seconds": 99, "run": ["run_scenario.sh", "house_interiors.json"]},
   {"name": "lobby_role_choice", "ci_seconds": 36, "run": ["run_scenario.sh", "lobby_role_choice.json"]},
+  {"name": "net_rules", "ci_seconds": 90, "run": ["run_net_scenario.sh", "net_rules_host.json", "net_rules_guest.json", "--server-scenario", "net_rules_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "mue_bite", "ci_seconds": 33, "run": ["run_scenario.sh", "mue_bite.json"]},
   {"name": "night_vision", "ci_seconds": 27, "run": ["run_scenario.sh", "night_vision.json"]},
   {"name": "upgrade_carrier", "ci_seconds": 36, "run": ["run_scenario.sh", "upgrade_carrier.json"]},
