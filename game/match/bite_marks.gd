@@ -18,8 +18,20 @@ func _ready() -> void:
 	add_to_group("dumpable")
 
 
-func can_bite() -> bool:
-	return bites_used < bites_per_game
+func can_bite(extra := 0) -> bool:
+	return bites_used < bites_per_game + extra
+
+
+func cure(id: StringName) -> bool:
+	if not waiting.has(id):
+		return false
+	waiting.erase(id)
+	outcomes[id] = false
+	return true
+
+
+func is_waiting(id: StringName) -> bool:
+	return waiting.has(id)
 
 
 func mark(id: StringName) -> void:
