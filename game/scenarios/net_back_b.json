@@ -1,0 +1,72 @@
+{
+  "name": "net_back_b",
+  "lobby": true,
+  "join_delay_s": 10,
+  "description": "Fin de partie en ligne, second joueur (avec net_back_a) : il touche le bouton après le premier, et les deux reviennent en salle tout de suite.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 11,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 90
+    },
+    {
+      "at": 12,
+      "do": "wait_until",
+      "key": "GameOverPanel.visible",
+      "equals": true,
+      "timeout_s": 240
+    },
+    {
+      "at": 13,
+      "do": "wait_until",
+      "key": "Harness.signals.a_voted",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
+      "at": 15,
+      "do": "call",
+      "node": "GameOverPanel/Root/Panel/VBox/ReturnButton",
+      "method": "emit_signal",
+      "args": [
+        "pressed"
+      ]
+    },
+    {
+      "at": 22,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "waiting",
+      "timeout_s": 60
+    },
+    {
+      "at": 30,
+      "do": "screenshot",
+      "name": "02_back_in_lobby"
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "Lobby.matches",
+      "equals": 1
+    },
+    {
+      "at": 31,
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "at": 32,
+      "do": "quit"
+    }
+  ]
+}
