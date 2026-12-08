@@ -2,7 +2,7 @@ class_name ThermalVision
 extends CanvasLayer
 
 const SHADER := preload("res://roles/thermal_silhouette.gdshader")
-const GIRL_TITLE := "Petite Fille"
+const GIRL_TITLE := "Roublard"
 const WARM := Color(1.0, 0.55, 0.12, 0.85)
 const HOT := Color(1.0, 0.05, 0.03, 0.95)
 const COLD := Color(0.25, 0.45, 0.85, 0.7)
