@@ -124,6 +124,7 @@ func _process(delta: float) -> void:
 		phase_transition.black > 0.05,
 		council_panel.side_width() if council_panel.root.visible else 0.0
 	)
+	$TouchControls.set_blocked(council_panel.root.visible or game_over_panel.root.visible)
 	_show_twilight(running)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
@@ -396,7 +397,7 @@ func _on_game_over(winner: Roster.Team, reason: String) -> void:
 		if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 			_show_game_over.rpc(winner, reason, roster.teams())
 	hud.hide()
-	$TouchControls.hide()
+	$TouchControls.set_blocked(true)
 	var local_id := game_match.player.name if is_instance_valid(game_match.player) else &""
 	game_over_panel.show_result(winner, reason, roster, local_id)
 

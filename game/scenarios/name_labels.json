@@ -1,0 +1,107 @@
+{
+ "name": "name_labels",
+ "bots": 4,
+ "description": "Noms des autres joueurs discrets : plus petits, un peu transparents, effacés au-delà de 18 m ; le sien n'est jamais affiché.",
+ "steps": [
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": "Hud/RoleCard",
+   "method": "hide"
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    -1.4,
+    1,
+    3.4
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    1.6,
+    1,
+    3.0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Characters/Bot3",
+   "method": "teleport",
+   "args": [
+    0.3,
+    1,
+    4.4
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Characters/Bot4",
+   "method": "teleport",
+   "args": [
+    2,
+    1,
+    40
+   ]
+  },
+  {
+   "at": 400,
+   "do": "screenshot",
+   "name": "01_labels"
+  },
+  {
+   "at": 400,
+   "do": "dump",
+   "name": "01_labels"
+  },
+  {
+   "at": 400,
+   "do": "assert",
+   "key": "Player.name_label",
+   "equals": false
+  },
+  {
+   "at": 400,
+   "do": "assert",
+   "key": "Bot1.name_label",
+   "equals": true
+  },
+  {
+   "at": 402,
+   "do": "quit"
+  }
+ ]
+}
