@@ -875,6 +875,10 @@ def furnish(index, house, theme_name, lib, tiles):
 
 
 PLOT = "--plot" in sys.argv
+SHADOW_MATERIAL = "contact_shadow"
+SHADOW_PAD = 0.12
+SHADOW_SPREAD = 0.15
+SHADOW_LIFT = 0.046
 
 
 def _shape(obj):
@@ -929,13 +933,49 @@ def _godot_point(v):
     return [round(v.x, 3), round(v.z, 3), round(-v.y, 3)]
 
 
-def _export(objs, name):
+def _contact_shadows(room, name):
+    verts, faces, uvs = [], [], []
+    for item in room.items:
+        placed = item.get("placed")
+        if placed is None or item["wall"] in ("small", "hang") or item["pos"].z > 0.05:
+            continue
+        hull, _, _ = _shape(placed)
+        minx, miny, maxx, maxy = hull.bounds
+        pad = SHADOW_PAD + SHADOW_SPREAD * max(maxx - minx, maxy - miny)
+        area = rect(minx - pad, miny - pad, maxx + pad, maxy + pad).intersection(room.area)
+        if area.is_empty:
+            continue
+        x0, y0, x1, y1 = rect(minx - pad, miny - pad, maxx + pad, maxy + pad).bounds
+        ax0, ay0, ax1, ay1 = area.bounds
+        base = len(verts)
+        for x, y in ((ax0, ay0), (ax1, ay0), (ax1, ay1), (ax0, ay1)):
+            verts.append((x, y, SHADOW_LIFT))
+            uvs.append(((x - x0) / (x1 - x0), (y - y0) / (y1 - y0)))
+        faces.append((base, base + 1, base + 2, base + 3))
+    if not faces:
+        return None
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    uv = mesh.uv_layers.new(name="UVMap")
+    for poly_ in mesh.polygons:
+        for li in poly_.loop_indices:
+            uv.data[li].uv = uvs[mesh.loops[li].vertex_index]
+    material = bpy.data.materials.get(SHADOW_MATERIAL) or bpy.data.materials.new(SHADOW_MATERIAL)
+    mesh.materials.append(material)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def _export(objs, name, shadows=None):
     obj = _join(objs, name)
     obj.data.materials.clear()
     obj.data.materials.append(kit._mats["interior"])
     tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
+    if shadows is not None:
+        shadows.select_set(True)
     bpy.ops.export_scene.gltf(
         filepath=str(out_dir / f"{name}.gltf"),
         export_format="GLTF_SEPARATE",
@@ -947,6 +987,8 @@ def _export(objs, name):
     )
     print(f"{name}.gltf: {tris} triangles{'' if tris <= INTERIOR_BUDGET else '  OVER BUDGET'}")
     bpy.data.objects.remove(obj)
+    if shadows is not None:
+        bpy.data.objects.remove(shadows)
     return tris
 
 
@@ -1004,7 +1046,7 @@ def main(only=None):
             continue
         room, objs, light = furnish(index, house, theme, lib, tiles)
         name = f"int_house_{index}"
-        tris = _export(objs, name) if objs else 0
+        tris = _export(objs, name, _contact_shadows(room, f"{name}_shadows")) if objs else 0
         furniture = []
         spots = []
         for item in room.items:
@@ -1025,6 +1067,7 @@ def main(only=None):
             "search_spots": spots,
             "light": _godot_point(light),
             "hearth": _godot_point(Vector((room.hearth[0], room.hearth[1] + room.hearth[3] + 0.25, 0.45))),
+            "fire": _godot_point(Vector((room.hearth[0], room.hearth[1] - room.hearth[3] + 0.32, 0.14))),
             "items": sorted(i["name"] for i in room.items),
         })
     if only is None:

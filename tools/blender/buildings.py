@@ -288,13 +288,47 @@ def hearth(b, w, length, h, door_x, rnd, solids):
     iw, il = w - 2 * t, length - 2 * t
     hx = -0.5 * (1 if door_x > 0 else -1) * max(0.0, iw / 2 - 1.0)
     hy = -il / 2
-    b.box((hx, hy + 0.3, 0.6), (1.4, 0.6, 1.2), "stone", jitter=0.01)
-    b.box((hx, hy + 0.32, 0.45), (0.8, 0.6, 0.7), "coal")
-    b.box((hx, hy + 0.5, 0.12), (0.6, 0.3, 0.1), "ember")
-    b.box((hx, hy + 0.3, 1.25), (1.6, 0.7, 0.12), "stone", jitter=0.01)
-    b.box((hx, hy + 0.15, (1.3 + h) / 2), (0.8, 0.3, h - 1.3), "stone", jitter=0.01)
+    scratch = Builder(rnd)
+    scratch.box((hx, hy + 0.3, 0.6), (1.4, 0.6, 1.2), "stone", jitter=0.01)
+    scratch.box((hx, hy + 0.32, 0.45), (0.8, 0.6, 0.7), "coal")
+    scratch.box((hx, hy + 0.5, 0.12), (0.6, 0.3, 0.1), "ember")
+    scratch.box((hx, hy + 0.3, 1.25), (1.6, 0.7, 0.12), "stone", jitter=0.01)
+    scratch.box((hx, hy + 0.15, (1.3 + h) / 2), (0.8, 0.3, h - 1.3), "stone", jitter=0.01)
+    main_rnd, b.rnd = b.rnd, random.Random(round(hx * 1000 + w * 100 + length))
+    fireplace(b, hx, hy, h)
+    b.rnd = main_rnd
     solids.append((hx, hy + 0.35, 0.65, 1.6, 0.7, 1.3))
     _replay_old_furniture_rnd(rnd, w, length, door_x)
+
+
+def fireplace(b, hx, hy, h):
+    depth, width, mouth, mouth_h, base = 0.65, 1.6, 0.9, 0.95, 0.1
+    cheek = (width - mouth) / 2
+    b.box((hx, hy + depth / 2 + 0.05, base / 2), (width + 0.1, depth + 0.1, base), "stone", jitter=0.008)
+    for side in (-1, 1):
+        b.box((hx + side * (mouth + cheek) / 2, hy + depth / 2, base + mouth_h / 2), (cheek, depth, mouth_h), "stone", jitter=0.012)
+    top = base + mouth_h
+    b.box((hx, hy + depth / 2 + 0.02, top + 0.12), (width + 0.06, depth + 0.06, 0.24), "stone", jitter=0.01)
+    b.box((hx, hy + depth / 2 + 0.07, top + 0.28), (width + 0.26, depth + 0.16, 0.08), "wood_dark", jitter=0.004)
+    b.box((hx, hy + 0.04, base + mouth_h / 2), (mouth, 0.08, mouth_h), "coal")
+    b.box((hx, hy + depth / 2, top - 0.02), (mouth, depth - 0.04, 0.04), "coal")
+    b.box((hx, hy + 0.3, base + 0.015), (0.62, 0.32, 0.03), "ember")
+    for side in (-1, 1):
+        b.beam((hx - side * 0.28, hy + 0.2, base + 0.07), (hx + side * 0.24, hy + 0.42, base + 0.12), Z, 0.1, 0.1, "timber")
+    shelf = top + 0.32
+    b.box((hx, hy + 0.27, shelf + 0.2), (1.35, 0.54, 0.4), "stone", jitter=0.01)
+    b.box((hx, hy + 0.2, (shelf + 0.4 + h) / 2), (0.95, 0.4, h - shelf - 0.4), "stone", jitter=0.01)
+
+
+def door_frames(b, length, door_x, back_door):
+    main_rnd, b.rnd = b.rnd, random.Random(round(door_x * 1000 + length * 10))
+    inner = length / 2 - WALL_T - 0.04
+    for sign in (1, -1) if back_door else (1,):
+        y = sign * inner
+        for side in (-1, 1):
+            b.box((door_x + side * (DOOR_W / 2 + 0.07), y, DOOR_H / 2), (0.14, 0.08, DOOR_H), "timber", jitter=0.004)
+        b.box((door_x, y, DOOR_H + 0.07), (DOOR_W + 0.28, 0.08, 0.14), "timber", jitter=0.004)
+    b.rnd = main_rnd
 
 
 def _replay_old_furniture_rnd(rnd, w, length, door_x):
@@ -359,6 +393,7 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
     solids.append(door_x)
     shell(b, w, length, h, door_x, "stone" if stone else "plaster", solids)
     hearth(b, w, length, h, door_x, rnd, furniture)
+    door_frames(b, length, door_x, door_front)
     gap = (door_s - DOOR_W / 2 - 0.05, door_s + DOOR_W / 2 + 0.05)
     plinth_y = 0.3 if stone else 0.5
     plinth_t = 0.12 if stone else 0.1
