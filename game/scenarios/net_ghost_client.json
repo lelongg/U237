@@ -1,0 +1,132 @@
+{
+ "name": "net_ghost_client",
+ "description": "Client en ligne (avec net_ghost_server.json) : vivant, il voit le corps d'Agnès mais pas son fantôme ; mort, il voit son propre fantôme et celui d'Agnès, et traverse la maison devant lui, prédit en local et validé par le serveur.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.connected",
+   "timeout_s": 60,
+   "equals": true
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Match.local.has_role",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 4,
+   "do": "wait_until",
+   "key": "Bot1.alive",
+   "equals": false,
+   "timeout_s": 120
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Match",
+   "method": "set_local_yaw",
+   "args": [
+    -1.5708
+   ]
+  },
+  {
+   "at": 6,
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "at": 20,
+   "do": "screenshot",
+   "name": "00_vivant"
+  },
+  {
+   "at": 20,
+   "do": "dump",
+   "name": "00_vivant"
+  },
+  {
+   "at": 20,
+   "do": "assert",
+   "key": "Bot1.ghost_visible",
+   "equals": false
+  },
+  {
+   "at": 21,
+   "do": "wait_until",
+   "key": "Match.local.alive",
+   "equals": false,
+   "timeout_s": 30
+  },
+  {
+   "at": 22,
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "at": 30,
+   "do": "screenshot",
+   "name": "01_fantome"
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "Match.local.ghost",
+   "equals": true
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "Bot1.ghost_visible",
+   "equals": true
+  },
+  {
+   "at": 31,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 32,
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "at": 33,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 34,
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "at": 40,
+   "do": "screenshot",
+   "name": "02_traverse"
+  },
+  {
+   "at": 40,
+   "do": "dump",
+   "name": "02_traverse"
+  },
+  {
+   "at": 40,
+   "do": "assert",
+   "key": "Match.local.position.0",
+   "gt": 25.0
+  },
+  {
+   "at": 41,
+   "do": "quit"
+  }
+ ]
+}

@@ -101,6 +101,7 @@
   {"name": "net_smooth_move_low_fps", "ci_seconds": 12, "quarantine": "#81", "run": ["run_net_scenario.sh", "net_smooth_move_low_fps.json", "--latency", "60:20", "--fps", "20"]},
   {"name": "net_council", "ci_seconds": 36, "run": ["run_net_scenario.sh", "net_client_council.json", "--server-scenario", "net_council_server.json"]},
   {"name": "net_role_powers", "ci_seconds": 90, "run": ["run_net_scenario.sh", "net_role_powers_client.json", "--server-scenario", "net_role_powers_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
+  {"name": "net_ghost", "ci_seconds": 60, "run": ["run_net_scenario.sh", "net_ghost_client.json", "--server-scenario", "net_ghost_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_minecart", "ci_seconds": 90, "run": ["run_net_scenario.sh", "net_minecart_client.json", "--server-scenario", "net_minecart_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_ladder", "ci_seconds": 90, "run": ["run_net_scenario.sh", "net_ladder_client.json", "--server-scenario", "net_ladder_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_sync", "ci_seconds": 85, "run": ["run_net_scenario.sh", "net_sync_client.json", "--server-scenario", "net_sync_server.json"]},

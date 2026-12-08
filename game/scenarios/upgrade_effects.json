@@ -82,12 +82,6 @@
    "at": 30,
    "do": "assert",
    "key": "VoiceMixer.gains.Bot1.gain",
-   "equals": 1.0
-  },
-  {
-   "at": 30,
-   "do": "assert",
-   "key": "VoiceMixer.gains.Bot1.pan",
    "equals": 0.0
   },
   {
@@ -99,6 +93,31 @@
    "at": 30,
    "do": "dump",
    "name": "01_voyante"
+  },
+  {
+   "at": 31,
+   "do": "call",
+   "node": "Characters/Player/Role",
+   "method": "listen_to_dead",
+   "args": []
+  },
+  {
+   "at": 34,
+   "do": "assert",
+   "key": "VoiceMixer.gains.Bot1.gain",
+   "equals": 1.0
+  },
+  {
+   "at": 34,
+   "do": "assert",
+   "key": "VoiceMixer.gains.Bot1.pan",
+   "equals": 0.0
+  },
+  {
+   "at": 34,
+   "do": "assert",
+   "key": "Player.seer.hear_dead_left",
+   "lt": 15.0
   },
   {
    "at": 40,

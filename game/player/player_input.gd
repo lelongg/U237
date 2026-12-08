@@ -63,6 +63,7 @@ var _was_riding := false
 var _ride_heading := 0.0
 var _latched_input := Vector2.ZERO
 var _latched_stairwell := false
+var _camera_mask := 0
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -83,6 +84,7 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		return
 	add_to_group(LOCAL_GROUP)
+	_camera_mask = pcam.collision_mask
 	pcam.follow_target = character
 	($StairwellRail as Path3D).curve = BelfryStairwell.rail()
 	stair_pcam.follow_target = character
@@ -100,9 +102,12 @@ func _process(delta: float) -> void:
 	_set_stairwell(not lookout and BelfryStairwell.contains(character.global_position))
 	_set_shaft(Ladder.viewing(character))
 	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
-	var distance := indoor_distance if indoor else outdoor_distance
+	var distance := indoor_distance if indoor and character.alive else outdoor_distance
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
 	character.set_first_person(not shaft and pcam.spring_length < body_hide_distance)
+	var mask := _camera_mask if character.alive else 0
+	if pcam.collision_mask != mask:
+		pcam.collision_mask = mask
 	character.hide_label = shaft or underground
 	if lookout:
 		_place_lookout()
@@ -366,7 +371,7 @@ func _follow(input: Vector2, delta: float) -> void:
 	_since_look += delta
 	if not _camera_touches.is_empty():
 		_hold_follow()
-	var moving := input != Vector2.ZERO and character.alive and not character.frozen
+	var moving := input != Vector2.ZERO and not character.frozen
 	_moving_for = _moving_for + delta if moving else 0.0
 	var waited := _since_look >= look_delay and _moving_for >= move_delay
 	_follow_blend = move_toward(_follow_blend, 1.0 if waited else 0.0, delta / follow_ramp)

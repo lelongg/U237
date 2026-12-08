@@ -1,0 +1,81 @@
+{
+ "name": "net_ghost_server",
+ "description": "Serveur dédié du test du mode fantôme en ligne (avec net_ghost_client.json) : place le client devant une maison, tue Agnès à côté de lui, puis tue le client.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "timeout_s": 90,
+   "gt": 0.5
+  },
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.humans",
+   "timeout_s": 90,
+   "gt": 0.5
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 41,
+   "do": "call",
+   "node": "Match",
+   "method": "teleport_first_human",
+   "args": [
+    18.22,
+    1.0,
+    7.0
+   ]
+  },
+  {
+   "at": 41,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    17.0,
+    1.0,
+    8.6
+   ]
+  },
+  {
+   "at": 42,
+   "do": "wait",
+   "seconds": 20
+  },
+  {
+   "at": 43,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "die"
+  },
+  {
+   "at": 44,
+   "do": "wait",
+   "seconds": 15
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "Characters/@human",
+   "method": "die"
+  },
+  {
+   "at": 46,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "timeout_s": 240,
+   "lt": 0.5
+  },
+  {
+   "at": 47,
+   "do": "quit"
+  }
+ ]
+}
