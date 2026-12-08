@@ -1,0 +1,171 @@
+{
+ "name": "task_shell_cups",
+ "description": "Jeu à score de la charrette « Le bonneteau » (suivre des yeux, debug, entraînement, --touch-ui) : la pièce va sous un gobelet, on les mélange de plus en plus vite, puis on touche le bon ; quatre gobelets dès la cinquième manche. Le scénario trouve la pièce quatre fois (bronze à 4), puis touche un mauvais gobelet : la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "villager"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "shell_cups"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "shell_cups"
+  },
+  {
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 252,
+   "do": "touch",
+   "x": 675,
+   "y": 364,
+   "pressed": true
+  },
+  {
+   "at": 253,
+   "do": "touch",
+   "x": 675,
+   "y": 364,
+   "pressed": false
+  },
+  {
+   "at": 309,
+   "do": "screenshot",
+   "name": "01_piece"
+  },
+  {
+   "at": 510,
+   "do": "touch",
+   "x": 675,
+   "y": 364,
+   "pressed": true
+  },
+  {
+   "at": 511,
+   "do": "touch",
+   "x": 675,
+   "y": 364,
+   "pressed": false
+  },
+  {
+   "at": 650,
+   "do": "screenshot",
+   "name": "02_melange"
+  },
+  {
+   "at": 783,
+   "do": "touch",
+   "x": 675,
+   "y": 364,
+   "pressed": true
+  },
+  {
+   "at": 784,
+   "do": "touch",
+   "x": 675,
+   "y": 364,
+   "pressed": false
+  },
+  {
+   "at": 1060,
+   "do": "touch",
+   "x": 675,
+   "y": 364,
+   "pressed": true
+  },
+  {
+   "at": 1061,
+   "do": "touch",
+   "x": 675,
+   "y": 364,
+   "pressed": false
+  },
+  {
+   "at": 1339,
+   "do": "screenshot",
+   "name": "03_quatre_gobelets"
+  },
+  {
+   "at": 1341,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 4
+  },
+  {
+   "at": 1341,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 1343,
+   "do": "touch",
+   "x": 246,
+   "y": 364,
+   "pressed": true
+  },
+  {
+   "at": 1344,
+   "do": "touch",
+   "x": 246,
+   "y": 364,
+   "pressed": false
+  },
+  {
+   "at": 1351,
+   "do": "screenshot",
+   "name": "04_perdu"
+  },
+  {
+   "at": 1363,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1363,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 4
+  },
+  {
+   "at": 1383,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1388,
+   "do": "quit"
+  }
+ ]
+}
