@@ -10,6 +10,16 @@
       "timeout_s": 90
     },
     {
+      "at": 59,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "@human",
+        "seer"
+      ]
+    },
+    {
       "at": 60,
       "do": "call",
       "node": "Match",

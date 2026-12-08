@@ -7,7 +7,7 @@ uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
 uniform vec4 tint : source_color = vec4(0.5, 0.52, 0.55, 1.0);
 uniform float opacity = 0.2;
 uniform float layer_opacity = 1.0;
-uniform float density = 0.9;
+uniform float density = 0.5;
 uniform vec4 mask_rect = vec4(-40.0, -40.0, 80.0, 80.0);
 uniform float near_fade = 1.5;
 uniform float far_fade = 60.0;

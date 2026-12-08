@@ -2,6 +2,7 @@
   "name": "underground",
   "description": "Le joueur descend l'escalier du quai jusqu'aux égouts et longe le canal, puis entre dans la galerie de la mine jusqu'à la salle de Lueur. La caméra reste dans les tunnels.",
   "steps": [
+    {"at": 2, "do": "call", "node": "Match", "method": "force_role", "args": ["Player", "seer"]},
     {"at": 5, "do": "call", "node": "Characters/Player", "method": "teleport", "args": [29.0, 1.0, -3.0]},
     {"at": 6, "do": "call", "node": "Characters/Player/PlayerInput", "method": "set_yaw", "args": [0.0]},
     {"at": 30, "do": "screenshot", "name": "00_quay_stair"},

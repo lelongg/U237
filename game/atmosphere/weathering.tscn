@@ -29,7 +29,7 @@ grime = 0.0
 grime_height = 1.0
 streaks = 0.0
 porosity = 0.9
-wet_roughness = 0.12
+wet_roughness = 0.05
 
 [sub_resource type="Resource" id="roofs"]
 script = ExtResource("1")

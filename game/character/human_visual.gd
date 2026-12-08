@@ -123,7 +123,9 @@ func _process(delta: float) -> void:
 	_window_time = 0.0
 	var wanted := &"Idle"
 	_animation.speed_scale = 1.0
-	if crouching and _animation.has_animation(&"Crouch_Idle"):
+	if _riding():
+		wanted = &"Idle"
+	elif crouching and _animation.has_animation(&"Crouch_Idle"):
 		wanted = &"Crouch_Idle"
 	elif _on_rungs() and _animation.has_animation(CLIMB):
 		wanted = CLIMB
@@ -136,6 +138,11 @@ func _process(delta: float) -> void:
 	if _animation.current_animation != wanted:
 		_animation.play(wanted, BLEND)
 		switches += 1
+
+
+func _riding() -> bool:
+	var body := get_parent().get_parent() as Character
+	return body != null and body.riding()
 
 
 func _on_rungs() -> bool:

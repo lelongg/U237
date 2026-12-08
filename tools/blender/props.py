@@ -240,5 +240,28 @@ def pyre():
     finish("prop_pyre", "prop_pyre.gltf", DECOR_BUDGET, ground_dark=0.35, height=0.8)
 
 
-for build in (crate, stall, cart, brazier, lantern_post, lueur_ore, pyre):
+def minecart():
+    kit.reset()
+    r = 0.17
+    for sy in (-0.42, 0.42):
+        segment((-0.5, sy, r), (0.5, sy, r), 0.035, "iron", verts=6)
+        for sx in (-0.45, 0.45):
+            segment((sx - 0.035, sy, r), (sx + 0.035, sy, r), r, "iron", verts=12)
+            segment((sx - 0.05, sy, r), (sx + 0.05, sy, r), 0.05, "wood_dark", verts=6)
+    box((0, 0, 0.3), (0.84, 1.24, 0.07), "wood_dark", jitter=0.004)
+    for sx in (-1, 1):
+        box((sx * 0.46, 0, 0.64), (0.06, 1.3, 0.64), "wood", rot=(0, sx * 0.12, 0), jitter=0.004)
+    for sy in (-1, 1):
+        box((0, sy * 0.66, 0.64), (0.98, 0.06, 0.64), "wood", rot=(-sy * 0.12, 0, 0), jitter=0.004)
+    for z, grow in ((0.42, 0.0), (0.9, 0.11)):
+        for sx in (-1, 1):
+            box((sx * (0.47 + grow / 2), 0, z), (0.035, 1.34 + grow * 2, 0.07), "iron")
+        for sy in (-1, 1):
+            box((0, sy * (0.67 + grow / 2), z), (1.0 + grow * 2, 0.035, 0.07), "iron")
+    for sy in (-1, 1):
+        segment((-0.2, sy * 0.74, 0.5), (0.2, sy * 0.74, 0.5), 0.03, "iron", verts=6)
+    finish("prop_minecart", "prop_minecart.gltf", PROP_BUDGET, ground_dark=0.4, height=0.6)
+
+
+for build in (crate, stall, cart, brazier, lantern_post, lueur_ore, pyre, minecart):
     build()

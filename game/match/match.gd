@@ -390,6 +390,7 @@ func dump_state() -> Dictionary:
 			"alive": player != null and player.alive,
 			"position": Character.vec_to_array(player.global_position) if placed else [],
 			"ladder": placed and Ladder.around(player) != null,
+			"riding": placed and player.riding(),
 			"animation": player.human_visual.current_animation() if player else "",
 			"chained": player.chain_name() if player else "",
 		},
