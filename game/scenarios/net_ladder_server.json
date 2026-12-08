@@ -10,6 +10,13 @@
       "timeout_s": 90
     },
     {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Harness.signals.ready",
+      "equals": true,
+      "timeout_s": 180
+    },
+    {
       "at": 58,
       "do": "call",
       "node": "DayNightCycle",
@@ -27,6 +34,24 @@
         "@human",
         "seer"
       ]
+    },
+    {
+      "at": 60,
+      "do": "call",
+      "node": "Match",
+      "method": "teleport_first_human",
+      "args": [
+        29.0,
+        1.0,
+        -3.0
+      ]
+    },
+    {
+      "at": 60,
+      "do": "wait_until",
+      "key": "@human.position.2",
+      "lt": -2.5,
+      "timeout_s": 30
     },
     {
       "at": 60,

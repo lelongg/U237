@@ -23,6 +23,11 @@
    "method": "hide"
   },
   {
+   "at": 3,
+   "do": "signal",
+   "name": "ready"
+  },
+  {
    "at": 4,
    "do": "wait_until",
    "key": "Bot1.alive",
@@ -60,11 +65,16 @@
    "equals": false
   },
   {
+   "at": 20,
+   "do": "signal",
+   "name": "alive_seen"
+  },
+  {
    "at": 21,
    "do": "wait_until",
    "key": "Match.local.alive",
    "equals": false,
-   "timeout_s": 30
+   "timeout_s": 120
   },
   {
    "at": 22,

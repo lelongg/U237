@@ -150,6 +150,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
 - `run_net_scenario.sh --server-scenario s.json` fait aussi jouer un scénario au serveur dédié (sans captures). Étapes
   `{"do": "wait_until", "key": ..., "equals"/"gt"/"lt": ..., "timeout_s": N}` (attend une condition, horloge réelle) et
   `{"do": "wait", "seconds": N}` pour synchroniser serveur et client (`net_sync_client.json` + `net_sync_server.json`).
+  `{"do": "signal", "name": "pret"}` côté client et `{"do": "wait_until", "key": "Harness.signals.pret", "equals": true}` côté serveur : le serveur attend que le client lent ait atteint ce point, au lieu d'une attente fixe (indispensable en CI) ; pendant un test de nuit, `DayNightCycle.set_process(false)` empêche la nuit de finir avant le client (`net_role_powers`, `net_mue`) ; le signal part aussi du serveur vers les clients, et d'un client à l'autre (`net_mover` + `net_watcher`). Côté serveur, la clé `@human` des dumps désigne le premier joueur humain (`@human.position.2`) : attendre qu'il soit vraiment arrivé avant d'enchaîner, la téléportation d'un joueur prédit s'applique en retard.
 
 ## Version web / téléphone
 - Le web n'a que le renderer Compatibility (OpenGL) : le rendu diffère de Forward+ (couleurs, ombres). Vérifier un changement visuel avec

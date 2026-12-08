@@ -10,6 +10,18 @@
    "equals": true
   },
   {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.local.has_role",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 1,
+   "do": "signal",
+   "name": "ready"
+  },
+  {
    "at": 2,
    "do": "wait_until",
    "key": "Match.local.role",
@@ -69,7 +81,7 @@
    "at": 13,
    "do": "wait_until",
    "key": "Hud.power_button",
-   "timeout_s": 30,
+   "timeout_s": 90,
    "equals": "Poser une trappe (R)"
   },
   {
@@ -90,6 +102,18 @@
    "equals": 1
   },
   {
+   "at": 16,
+   "do": "wait_until",
+   "key": "Match.local.position.2",
+   "gt": 9.0,
+   "timeout_s": 60
+  },
+  {
+   "at": 16,
+   "do": "signal",
+   "name": "trap_seen"
+  },
+  {
    "at": 17,
    "do": "call",
    "node": "Match",
@@ -106,26 +130,32 @@
    "equals": 1
   },
   {
-   "at": 24,
+   "at": 19,
+   "do": "wait_until",
+   "key": "Bot1.chained",
+   "equals": "trapped",
+   "timeout_s": 15
+  },
+  {
+   "at": 20,
    "do": "screenshot",
    "name": "01_trappe_prise"
   },
   {
-   "at": 24,
+   "at": 20,
    "do": "dump",
    "name": "01_trappe_prise"
   },
   {
-   "at": 24,
-   "do": "assert",
-   "key": "Bot1.chained",
-   "equals": "trapped"
-  },
-  {
-   "at": 24,
+   "at": 20,
    "do": "assert",
    "key": "Bot1.form",
    "equals": "monster"
+  },
+  {
+   "at": 20,
+   "do": "signal",
+   "name": "trapped_seen"
   },
   {
    "at": 25,

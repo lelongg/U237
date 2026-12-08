@@ -17,6 +17,13 @@
    "gt": 0.5
   },
   {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Harness.signals.ready",
+   "equals": true,
+   "timeout_s": 180
+  },
+  {
    "at": 40,
    "do": "call",
    "node": "Characters/Bot1/BotBrain",
@@ -57,8 +64,10 @@
   },
   {
    "at": 44,
-   "do": "wait",
-   "seconds": 15
+   "do": "wait_until",
+   "key": "Harness.signals.alive_seen",
+   "equals": true,
+   "timeout_s": 180
   },
   {
    "at": 45,

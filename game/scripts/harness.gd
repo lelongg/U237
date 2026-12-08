@@ -30,6 +30,7 @@ var _render_lead := -1
 var _shot_frames: Array[int] = []
 var _pace_usec := 0
 var _pace_start_usec := 0
+var _signals := {}
 
 
 func _ready() -> void:
@@ -50,7 +51,9 @@ func _ready() -> void:
 	bots = data.get("bots", -1)
 	_check_stuck = data.get("check_stuck_input", true)
 	_steps = data.get("steps", [])
-	_steps.sort_custom(func(a, b): return int(a["at"]) < int(b["at"]))
+	for i in _steps.size():
+		_steps[i]["_order"] = i
+	_steps.sort_custom(_step_before)
 	if args.has("sparse-render") and not data.get("render_every_frame", false):
 		_render_lead = int(args["sparse-render"])
 		for step: Dictionary in _steps:
@@ -134,10 +137,18 @@ func _run_step(step: Dictionary) -> void:
 			_check(step)
 		"wait":
 			pass
+		"signal":
+			_receive_signal.rpc(step["name"])
 		"quit":
 			_finish()
 		_:
 			push_error("harness: unknown step %s" % kind)
+
+
+func _step_before(a: Dictionary, b: Dictionary) -> bool:
+	if int(a["at"]) != int(b["at"]):
+		return int(a["at"]) < int(b["at"])
+	return int(a["_order"]) < int(b["_order"])
 
 
 func _call_target(root: Node, path: String) -> Node:
@@ -268,7 +279,16 @@ func collect_state() -> Dictionary:
 	}
 	for node in get_tree().get_nodes_in_group("dumpable"):
 		state["nodes"][node.name] = node.dump_state()
+		if node.has_node(^"PlayerInput") and not state["nodes"].has(HUMAN_NODE):
+			state["nodes"][HUMAN_NODE] = state["nodes"][node.name]
+	state["nodes"]["Harness"] = {"signals": _signals}
 	return state
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _receive_signal(signal_name: String) -> void:
+	if _active:
+		_signals[signal_name] = true
 
 
 func _lookup(state: Dictionary, key: String):

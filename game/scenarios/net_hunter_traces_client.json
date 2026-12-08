@@ -40,6 +40,11 @@
     },
     {
       "at": 4,
+      "do": "signal",
+      "name": "hunter"
+    },
+    {
+      "at": 4,
       "do": "dump",
       "name": "00_hunter"
     },
@@ -65,6 +70,13 @@
       "at": 7,
       "do": "screenshot",
       "name": "01_traces"
+    },
+    {
+      "at": 8,
+      "do": "wait_until",
+      "key": "Harness.signals.traces_done",
+      "equals": true,
+      "timeout_s": 120
     },
     {
       "at": 10,
