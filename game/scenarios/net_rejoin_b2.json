@@ -1,0 +1,60 @@
+{
+  "name": "net_rejoin_b2",
+  "net_client": "menu",
+  "lobby": true,
+  "join_delay_s": 100,
+  "user_data": "rejoin_guest",
+  "description": "Reconnexion après rechargement (avec net_rejoin_b, même profil) : le jeu rouvert sans lien revient tout seul dans le salon BXKT où l'invité était resté, avec son nom, au lieu de s'arrêter sur l'accueil.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 300
+    },
+    {
+      "at": 2,
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "at": 10,
+      "do": "screenshot",
+      "name": "00_back_after_reload"
+    },
+    {
+      "at": 10,
+      "do": "dump",
+      "name": "00_back_after_reload"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Lobby.name",
+      "equals": "Bertille"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Network.intent",
+      "equals": "join"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Lobby.home_visible",
+      "equals": false
+    },
+    {
+      "at": 12,
+      "do": "quit"
+    }
+  ]
+}
