@@ -21,7 +21,6 @@ var hits := 0
 
 var _animation: AnimationPlayer
 var _flinch: Tween
-var _turn: Tween
 var _flash_material: StandardMaterial3D
 var _last_position := Vector3.ZERO
 var _attacking := false
@@ -71,23 +70,7 @@ func play_attack(clip := &"", toward: Variant = null) -> void:
 	_attacking = true
 	_animation.speed_scale = 1.0
 	_animation.play(full, BLEND * 0.5)
-	_turn_toward(toward, _animation.get_animation(full).length)
-
-
-func _turn_toward(toward: Variant, seconds: float) -> void:
-	if _turn:
-		_turn.kill()
-	if not toward is Vector3:
-		rotation.y = 0.0
-		return
-	var to: Vector3 = toward - global_position
-	if Vector2(to.x, to.z).length_squared() < 0.01:
-		return
-	var parent_yaw := get_parent_node_3d().global_rotation.y
-	rotation.y = wrapf(atan2(-to.x, -to.z) - parent_yaw, -PI, PI)
-	_turn = create_tween()
-	_turn.tween_interval(seconds * 0.7)
-	_turn.tween_property(self, "rotation:y", 0.0, seconds * 0.3)
+	FaceTarget.turn(self, toward, _animation.get_animation(full).length)
 
 
 func _add_actions() -> void:
