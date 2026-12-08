@@ -177,6 +177,20 @@ layout_mode = 2
 focus_mode = 0
 text = "☰"
 
+[node name="TopFullscreenButton" type="Button" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -176.0
+offset_top = 84.0
+offset_right = -16.0
+offset_bottom = 136.0
+grow_horizontal = 0
+focus_mode = 0
+text = "Plein écran"
+script = ExtResource("7")
+only_when_windowed = true
 
 [node name="HintPanel" parent="." instance=ExtResource("4")]
 unique_name_in_owner = true

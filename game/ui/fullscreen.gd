@@ -12,30 +12,46 @@ const STATE_JS := """
 (function () {
 	var d = document;
 	if (d.fullscreenElement || d.webkitFullscreenElement) return 2;
-	if (navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return 3;
+	var app = '(display-mode: fullscreen), (display-mode: standalone)';
+	if (navigator.standalone || matchMedia(app).matches) return 3;
 	return (d.fullscreenEnabled || d.webkitFullscreenEnabled) ? 1 : 0;
 })();
 """
 const ENTER_JS := """
 (function () {
-	var lock = function () {
-		if (screen.orientation && screen.orientation.lock && /Android|iPhone|iPad/.test(navigator.userAgent)) {
-			screen.orientation.lock('landscape').catch(function () {});
-		}
-	};
-	var root = document.documentElement;
-	if (document.fullscreenElement || document.webkitFullscreenElement) {
-		lock();
-	} else if (root.requestFullscreen) {
-		root.requestFullscreen({navigationUI: 'hide'}).then(lock).catch(lock);
-	} else if (root.webkitRequestFullscreen) {
-		root.webkitRequestFullscreen();
+	if (!window.u237Fullscreen) {
+		var keeper = window.u237Fullscreen = {wanted: false};
+		keeper.full = function () {
+			return !!(document.fullscreenElement || document.webkitFullscreenElement);
+		};
+		keeper.lock = function () {
+			var phone = /Android|iPhone|iPad/.test(navigator.userAgent);
+			if (phone && screen.orientation && screen.orientation.lock) {
+				screen.orientation.lock('landscape').catch(function () {});
+			}
+		};
+		keeper.request = function () {
+			var root = document.documentElement;
+			if (keeper.full()) {
+				keeper.lock();
+			} else if (root.requestFullscreen) {
+				root.requestFullscreen({navigationUI: 'hide'}).then(keeper.lock).catch(keeper.lock);
+			} else if (root.webkitRequestFullscreen) {
+				root.webkitRequestFullscreen();
+			}
+		};
+		document.addEventListener('touchend', function () {
+			if (keeper.wanted && !keeper.full()) keeper.request();
+		}, true);
 	}
+	window.u237Fullscreen.wanted = true;
+	window.u237Fullscreen.request();
 })();
 """
 const EXIT_JS := """
 (function () {
 	var d = document;
+	if (window.u237Fullscreen) window.u237Fullscreen.wanted = false;
 	if (d.exitFullscreen) d.exitFullscreen().catch(function () {});
 	else if (d.webkitExitFullscreen) d.webkitExitFullscreen();
 })();
