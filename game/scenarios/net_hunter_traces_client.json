@@ -1,6 +1,6 @@
 {
   "name": "net_hunter_traces_client",
-  "description": "En ligne, un client devient Chasseur (commande debug envoyée au serveur) : la nuit, les traces rouges du Rongeur, créées sur le serveur, lui sont envoyées et s'affichent chez lui.",
+  "description": "En ligne, un client devient Chasseur (commande debug envoyée au serveur) : la nuit, les traces rouges du Rongeur, créées sur le serveur, lui sont envoyées et s'affichent chez lui. Quand il redevient humain, les traces disparaissent aussi chez le client.",
   "steps": [
     {
       "at": 1,
@@ -77,6 +77,22 @@
       "key": "Harness.signals.traces_done",
       "equals": true,
       "timeout_s": 120
+    },
+    {
+      "at": 9,
+      "do": "assert",
+      "key": "Match.traces",
+      "equals": 0.0
+    },
+    {
+      "at": 9,
+      "do": "dump",
+      "name": "02_reverted"
+    },
+    {
+      "at": 9,
+      "do": "screenshot",
+      "name": "02_reverted_no_traces"
     },
     {
       "at": 10,
