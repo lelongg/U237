@@ -6,8 +6,9 @@
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("cue")
 actor_clip = &"Sword_Attack"
+monster_clip = &"pounce"
 target_clip = &"Hit_Chest"
-target_delay = 0.25
+target_delay = 0.22
 target_burst = &"blood"
 shake_actor = 0.5
 shake_target = 1.0
@@ -20,8 +21,10 @@ vibrate_target_ms = 300
 [sub_resource type="Resource" id="bite"]
 script = ExtResource("cue")
 actor_clip = &"Sword_Attack"
+monster_clip = &"bite"
 target_clip = &"Hit_Chest"
-target_delay = 0.25
+target_clip_speed = 0.5
+target_delay = 0.37
 target_burst = &"blood"
 shake_actor = 0.3
 shake_target = 0.7
@@ -178,6 +181,7 @@ sound = &"door_close"
 script = ExtResource("cue")
 sound = &"splinter"
 actor_clip = &"Sword_Attack"
+monster_clip = &"swipe"
 actor_burst = &"splinters"
 shake_actor = 0.5
 shake_near = 0.5

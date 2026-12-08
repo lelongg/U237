@@ -313,7 +313,7 @@
    "at": 598,
    "do": "assert",
    "key": "Bot1.monster_action",
-   "equals": "attack"
+   "equals": "pounce"
   },
   {
    "at": 598,
