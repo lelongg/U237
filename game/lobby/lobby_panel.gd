@@ -52,7 +52,7 @@ func _ready() -> void:
 	start_button.pressed.connect(func() -> void: start_pressed.emit())
 	invite_button.pressed.connect(func() -> void: invite_pressed.emit())
 	leave_button.pressed.connect(func() -> void: leave_pressed.emit())
-	var ids: Array = [Lobby.RANDOM_ROLE, Match.VILLAGER_ROLE] + Match.ROLES.keys()
+	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()
 		button.name = "Role_" + (role_id if role_id else "random")

@@ -201,7 +201,7 @@ func _taken_roles() -> Dictionary:
 
 
 func _on_peer_connected(peer: int) -> void:
-	if players.size() >= Network.SETTINGS.max_players:
+	if players.size() >= mini(Network.SETTINGS.max_players, Match.ROLES.size()):
 		push_warning("lobby: full, refusing peer %d" % peer)
 		multiplayer.multiplayer_peer.disconnect_peer(peer)
 		return
@@ -276,7 +276,7 @@ func _set_ready(peer: int, value: bool) -> void:
 func _set_role(peer: int, role_id: String) -> void:
 	if state != State.WAITING or not players.has(peer):
 		return
-	var known := role_id in [RANDOM_ROLE, Match.VILLAGER_ROLE] or Match.ROLES.has(role_id)
+	var known := role_id == RANDOM_ROLE or Match.ROLES.has(role_id)
 	var holder := role_holder(role_id)
 	if not known or (holder != 0 and holder != peer):
 		_broadcast()

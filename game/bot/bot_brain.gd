@@ -7,6 +7,9 @@ extends Node
 @export var night_gather_radius := 2.0
 @export var task_patience := 10.0
 @export var help_radius := 15.0
+@export var mission_skip_chance := 0.25
+@export var leave_home_radius := 1.9
+@export var last_steps_radius := 4.0
 @export_range(0.0, 1.0) var bite_chance := 0.3
 
 var waypoints: Array = []
@@ -21,6 +24,7 @@ var _fed := false
 var _will_bite := false
 var _task_index := 0
 var _task_wait := 0.0
+var _skip_mission := false
 
 @onready var character: Character = get_parent()
 @onready var agent: NavigationAgent3D = character.get_node("NavigationAgent3D")
@@ -41,10 +45,13 @@ func _physics_process(delta: float) -> void:
 	var role := character.get_node_or_null("Role") as Role
 	if role:
 		role.think_as_bot()
+	_open_doors()
+	if night and _leave_home():
+		return
 	if carrier and _think_as_carrier():
 		_follow_path(delta)
 		return
-	if not night and _think_about_tasks(delta):
+	if _think_about_mission(delta) if night else _think_about_tasks(delta):
 		return
 	if agent.is_navigation_finished():
 		character.move_direction = Vector3.ZERO
@@ -63,6 +70,7 @@ func hold() -> void:
 func set_night(value: bool) -> void:
 	night = value
 	_fed = false
+	_skip_mission = rng.randf() < mission_skip_chance
 	_will_bite = value and rng.randf() < bite_chance
 	_pick_destination()
 
@@ -124,6 +132,58 @@ func _think_about_tasks(delta: float) -> bool:
 	return true
 
 
+func _think_about_mission(delta: float) -> bool:
+	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
+	if board == null or _skip_mission or character.form != Character.Form.HUMAN:
+		return false
+	var mission := board.mission_of(character)
+	if mission.is_empty() or mission["done"]:
+		return false
+	if board.in_reach(character):
+		character.move_direction = Vector3.ZERO
+		if board.step(character) and board.mission_of(character)["done"]:
+			_pick_destination()
+		return true
+	agent.target_position = mission["at"]
+	if agent.is_navigation_finished() and _flat_distance(mission["at"]) < last_steps_radius:
+		var last := (mission["at"] as Vector3) - character.global_position
+		last.y = 0
+		character.move_direction = last.normalized()
+		return true
+	_follow_path(delta)
+	return true
+
+
+func _open_doors() -> void:
+	if character.form != Character.Form.HUMAN or character.move_direction == Vector3.ZERO:
+		return
+	var door := HouseDoor.nearest(get_tree(), character)
+	if door and door.closed:
+		door.toggle()
+
+
+func _leave_home() -> bool:
+	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
+	if board == null or not board.homes.has(character):
+		return false
+	if _flat_distance(board.home_of(character)) >= leave_home_radius:
+		return false
+	var mission := board.mission_of(character)
+	var errand: bool = not _skip_mission and not mission.is_empty() and not mission["done"]
+	if carrier == null and not errand:
+		return false
+	var out := board.door_of(character) - character.global_position
+	out.y = 0
+	character.move_direction = out.normalized()
+	return true
+
+
+func _flat_distance(spot: Vector3) -> float:
+	return Vector2(spot.x, spot.z).distance_to(
+		Vector2(character.global_position.x, character.global_position.z)
+	)
+
+
 func _nearest_prey() -> Character:
 	var best: Character = null
 	var best_distance := INF
@@ -140,6 +200,11 @@ func _nearest_prey() -> Character:
 
 func _pick_destination() -> void:
 	var is_villager_at_night := night and carrier == null
+	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
+	if is_villager_at_night and board and board.homes.has(character):
+		agent.target_position = board.home_of(character)
+		_pause = rng.randf_range(min_pause, max_pause)
+		return
 	var pool := (
 		night_waypoints if is_villager_at_night and not night_waypoints.is_empty() else waypoints
 	)
