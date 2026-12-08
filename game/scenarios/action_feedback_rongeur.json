@@ -1,0 +1,243 @@
+{
+ "name": "action_feedback_rongeur",
+ "bots": 4,
+ "description": "Retour des actions, lot 4. De jour, pour bien voir, le Rongeur (forme forcée) mord (bond de la tête, gueule grande ouverte, mâchoire qui se referme puis secoue, la victime encaisse au moment de la morsure), casse une porte d'un coup de griffe, puis tue : bond griffes en avant, il plaque la victime au sol, mord, se relève et crie. Il se tourne vers sa cible. Le meurtre rejoue l'ordre du serveur (Carrier.attack) : la victime meurt puis le retour d'action part.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0.8,
+    1,
+    3.4
+   ]
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    -0.9,
+    1,
+    3.2
+   ]
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    7.4
+   ]
+  },
+  {
+   "at": 201,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.3
+   ]
+  },
+  {
+   "at": 205,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "set_form",
+   "args": [
+    1
+   ]
+  },
+  {
+   "at": 230,
+   "do": "assert",
+   "key": "Bot1.form",
+   "equals": "monster"
+  },
+  {
+   "at": 240,
+   "do": "call",
+   "node": "ActionFeedback",
+   "method": "_play",
+   "args": [
+    "bite",
+    "Bot1",
+    "Bot2"
+   ]
+  },
+  {
+   "at": 256,
+   "do": "screenshot",
+   "name": "00_morsure_gueule_ouverte"
+  },
+  {
+   "at": 256,
+   "do": "dump",
+   "name": "00_morsure_gueule_ouverte"
+  },
+  {
+   "at": 266,
+   "do": "screenshot",
+   "name": "01_morsure_machoire_serree"
+  },
+  {
+   "at": 266,
+   "do": "dump",
+   "name": "01_morsure_machoire_serree"
+  },
+  {
+   "at": 266,
+   "do": "assert",
+   "key": "Bot1.monster_action",
+   "equals": "bite"
+  },
+  {
+   "at": 266,
+   "do": "assert",
+   "key": "Bot2.action",
+   "equals": "Hit_Chest"
+  },
+  {
+   "at": 278,
+   "do": "screenshot",
+   "name": "02_morsure_secousse"
+  },
+  {
+   "at": 278,
+   "do": "dump",
+   "name": "02_morsure_secousse"
+  },
+  {
+   "at": 360,
+   "do": "call",
+   "node": "ActionFeedback",
+   "method": "_play",
+   "args": [
+    "door_smash",
+    "Bot1",
+    ""
+   ]
+  },
+  {
+   "at": 372,
+   "do": "screenshot",
+   "name": "03_coup_de_griffe"
+  },
+  {
+   "at": 372,
+   "do": "dump",
+   "name": "03_coup_de_griffe"
+  },
+  {
+   "at": 372,
+   "do": "assert",
+   "key": "Bot1.monster_action",
+   "equals": "swipe"
+  },
+  {
+   "at": 460,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "die",
+   "args": [
+    "rongeur"
+   ]
+  },
+  {
+   "at": 460,
+   "do": "call",
+   "node": "ActionFeedback",
+   "method": "_play",
+   "args": [
+    "attack",
+    "Bot1",
+    "Bot2"
+   ]
+  },
+  {
+   "at": 462,
+   "do": "assert",
+   "key": "Bot2.alive",
+   "equals": false
+  },
+  {
+   "at": 462,
+   "do": "assert",
+   "key": "Bot1.monster_action",
+   "equals": "pounce"
+  },
+  {
+   "at": 472,
+   "do": "screenshot",
+   "name": "04_bond"
+  },
+  {
+   "at": 472,
+   "do": "dump",
+   "name": "04_bond"
+  },
+  {
+   "at": 496,
+   "do": "screenshot",
+   "name": "05_curee"
+  },
+  {
+   "at": 496,
+   "do": "dump",
+   "name": "05_curee"
+  },
+  {
+   "at": 550,
+   "do": "screenshot",
+   "name": "06_cri"
+  },
+  {
+   "at": 550,
+   "do": "dump",
+   "name": "06_cri"
+  },
+  {
+   "at": 560,
+   "do": "quit"
+  }
+ ]
+}

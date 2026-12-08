@@ -183,6 +183,8 @@ func in_reach(character: Character) -> bool:
 		return false
 	if character.form != Character.Form.HUMAN:
 		return false
+	if not character.on_level_of(mission["at"]):
+		return false
 	var offset: Vector3 = mission["at"] - character.global_position
 	offset.y = 0
 	return offset.length() <= reach

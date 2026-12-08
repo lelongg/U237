@@ -3,6 +3,8 @@ extends Resource
 
 @export var actor_clip := &""
 @export var actor_clip_speed := 1.0
+@export var monster_clip := &""
+@export var target_clip_speed := 1.0
 @export var target_clip := &""
 @export var target_delay := 0.0
 @export var actor_burst := &""

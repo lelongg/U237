@@ -10,6 +10,7 @@ const GROUP := &"characters"
 const BODY_SAMPLES := [-0.7, 0.0, 0.7]
 const GRAVITY := 9.8
 const FEET_OFFSET := 0.9
+const LEVEL_HEIGHT := 1.5
 const EYE_HEIGHT := 0.6
 const CORPSE_COLOR := Color(0.25, 0.22, 0.2)
 const SIGHT_MASK := 5
@@ -313,6 +314,14 @@ func feet_position() -> Vector3:
 	return global_position + Vector3.DOWN * FEET_OFFSET
 
 
+static func same_level(a: Vector3, b: Vector3) -> bool:
+	return absf(a.y - b.y) <= LEVEL_HEIGHT
+
+
+func on_level_of(point: Vector3) -> bool:
+	return same_level(feet_position(), point)
+
+
 func body_position() -> Vector3:
 	return global_position if alive else corpse_position
 
@@ -340,14 +349,16 @@ func can_see(target: Character, max_range: float) -> bool:
 	return target.visibility_from(eye_position()) > 0.0
 
 
-func visibility_from(from: Vector3) -> float:
+func visibility_from(from: Vector3, ignore: Array[RID] = []) -> float:
 	if hiding:
 		return 0.0
 	var space := get_world_3d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	exclude.append_array(ignore)
 	var seen := 0
 	for h in BODY_SAMPLES:
 		var ray := PhysicsRayQueryParameters3D.create(
-			from, global_position + Vector3(0, h, 0), SIGHT_MASK, [get_rid()]
+			from, global_position + Vector3(0, h, 0), SIGHT_MASK, exclude
 		)
 		if space.intersect_ray(ray).is_empty():
 			seen += 1

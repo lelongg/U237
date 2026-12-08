@@ -190,7 +190,10 @@ func _inspect() -> void:
 				continue
 			var offset: Vector3 = clue["node"].global_position - looker.global_position
 			offset.y = 0
-			if offset.length() <= inspect_radius:
+			if (
+				offset.length() <= inspect_radius
+				and looker.on_level_of(clue["node"].global_position)
+			):
 				clue["found_by"].append(looker)
 				character_notice.emit(looker, "Indice : " + clue["text"])
 
@@ -225,7 +228,7 @@ func _can_erase(character: Character) -> bool:
 	var carrier := character.get_node_or_null("Carrier") as Carrier
 	if carrier == null or carrier.state != Carrier.State.HUMAN:
 		return false
-	return not _mud_near(character.global_position).is_empty()
+	return not _mud_near(character.feet_position()).is_empty()
 
 
 func _mud_near(pos: Vector3) -> Array[Dictionary]:
@@ -235,7 +238,10 @@ func _mud_near(pos: Vector3) -> Array[Dictionary]:
 			continue
 		var offset: Vector3 = clue["node"].global_position - pos
 		offset.y = 0
-		if offset.length() <= erase_radius:
+		if (
+			offset.length() <= erase_radius
+			and Character.same_level(pos, clue["node"].global_position)
+		):
 			near.append(clue)
 	return near
 
@@ -259,10 +265,10 @@ func _tick_erasing(delta: float) -> void:
 		var online := not multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 		if not broken:
 			character.frozen = false
-			var count := _erase_at(character.global_position)
+			var count := _erase_at(character.feet_position())
 			character_notice.emit(character, "Vous avez effacé %d empreintes de boue." % count)
 			if online:
-				_erase_remote.rpc(character.global_position)
+				_erase_remote.rpc(character.feet_position())
 		_show_crouch(character.name, false)
 		if online:
 			_show_crouch.rpc(character.name, false)

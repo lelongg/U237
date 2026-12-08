@@ -72,6 +72,7 @@ runpy.run_path(str(Path(__file__).with_name("buildings.py")), run_name="__main__
 runpy.run_path(str(Path(__file__).with_name("street_props.py")), run_name="__main__")
 runpy.run_path(str(Path(__file__).with_name("props.py")), run_name="__main__")
 runpy.run_path(str(Path(__file__).with_name("village_env.py")), run_name="__main__")
+runpy.run_path(str(Path(__file__).with_name("signposts.py")), run_name="__main__")
 runpy.run_path(str(Path(__file__).with_name("survivors.py")), run_name="__main__")
 
 print(f"exported: {sorted(p.name for p in out_dir.glob('*.glb'))}")
