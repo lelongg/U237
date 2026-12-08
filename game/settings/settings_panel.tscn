@@ -96,6 +96,7 @@ custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
+max_value = 200.0
 step = 5.0
 value = 100.0
 

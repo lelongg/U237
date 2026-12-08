@@ -10,6 +10,7 @@ const VOICE := &"voice"
 const EFFECTS := &"effects"
 const AMBIENCE := &"ambience"
 const BUSES: Dictionary[StringName, StringName] = {EFFECTS: &"Effets", AMBIENCE: &"Ambiance"}
+const MAX_VOLUMES: Dictionary[StringName, float] = {VOICE: 2.0, EFFECTS: 1.0, AMBIENCE: 1.0}
 const PANEL_SCENE := preload("res://settings/settings_panel.tscn")
 
 var quality := "auto"
@@ -35,7 +36,9 @@ func reload() -> void:
 	var saved := str(config.get_value(SECTION, "quality", "auto"))
 	quality = saved if QUALITIES.has(saved) else "auto"
 	for key in volumes:
-		volumes[key] = clampf(float(config.get_value(SECTION, "volume_" + key, 1.0)), 0.0, 1.0)
+		volumes[key] = clampf(
+			float(config.get_value(SECTION, "volume_" + key, 1.0)), 0.0, MAX_VOLUMES[key]
+		)
 	_apply_volumes()
 
 
@@ -59,7 +62,7 @@ func set_quality(value: String) -> void:
 func set_volume(key: StringName, value: float) -> void:
 	if not volumes.has(key):
 		return
-	volumes[key] = clampf(value, 0.0, 1.0)
+	volumes[key] = clampf(value, 0.0, MAX_VOLUMES[key])
 	_apply_volumes()
 	save()
 
