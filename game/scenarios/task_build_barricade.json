@@ -1,0 +1,198 @@
+{
+ "name": "task_build_barricade",
+ "description": "Jeu à score du Garde « Dresser la barricade » (debug, entraînement, --touch-ui) : un sac de sable passe d'un bord à l'autre, un tap le lâche sur la pile et ce qui dépasse tombe ; 7 sacs posés (bronze à 6), puis un sac lâché à côté et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "build_barricade"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "build_barricade"
+  },
+  {
+   "at": 150,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 151,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 250,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 251,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 343,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 344,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 432,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 433,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 438,
+   "do": "screenshot",
+   "name": "01_stack"
+  },
+  {
+   "at": 516,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 517,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 596,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 597,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 672,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 673,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 676,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 676,
+   "do": "assert",
+   "key": "TaskMinigame.game.height",
+   "equals": 8
+  },
+  {
+   "at": 693,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 694,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 699,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 699,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 7
+  },
+  {
+   "at": 714,
+   "do": "screenshot",
+   "name": "02_fall"
+  },
+  {
+   "at": 724,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 729,
+   "do": "quit"
+  }
+ ]
+}

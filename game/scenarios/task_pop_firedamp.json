@@ -1,0 +1,248 @@
+{
+ "name": "task_pop_firedamp",
+ "description": "Jeu à score du Mineur « Chasser le grisou » (debug, entraînement, --touch-ui) : des poches de grisou montent de plus en plus vite vers les lampes, un tap les crève ; 12 poches crevées (bronze à 10), puis on les laisse monter : trois atteignent les lampes et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "miner"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "pop_firedamp"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "pop_firedamp"
+  },
+  {
+   "at": 115,
+   "do": "touch",
+   "x": 311,
+   "y": 451,
+   "pressed": true
+  },
+  {
+   "at": 116,
+   "do": "touch",
+   "x": 311,
+   "y": 451,
+   "pressed": false
+  },
+  {
+   "at": 178,
+   "do": "touch",
+   "x": 512,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 179,
+   "do": "touch",
+   "x": 512,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 241,
+   "do": "touch",
+   "x": 785,
+   "y": 451,
+   "pressed": true
+  },
+  {
+   "at": 242,
+   "do": "touch",
+   "x": 785,
+   "y": 451,
+   "pressed": false
+  },
+  {
+   "at": 301,
+   "do": "touch",
+   "x": 362,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 301,
+   "do": "screenshot",
+   "name": "01_bubbles"
+  },
+  {
+   "at": 302,
+   "do": "touch",
+   "x": 362,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 361,
+   "do": "touch",
+   "x": 641,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 362,
+   "do": "touch",
+   "x": 641,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 420,
+   "do": "touch",
+   "x": 212,
+   "y": 450,
+   "pressed": true
+  },
+  {
+   "at": 421,
+   "do": "touch",
+   "x": 212,
+   "y": 450,
+   "pressed": false
+  },
+  {
+   "at": 477,
+   "do": "touch",
+   "x": 495,
+   "y": 451,
+   "pressed": true
+  },
+  {
+   "at": 478,
+   "do": "touch",
+   "x": 495,
+   "y": 451,
+   "pressed": false
+  },
+  {
+   "at": 532,
+   "do": "touch",
+   "x": 685,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 533,
+   "do": "touch",
+   "x": 685,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 587,
+   "do": "touch",
+   "x": 343,
+   "y": 451,
+   "pressed": true
+  },
+  {
+   "at": 588,
+   "do": "touch",
+   "x": 343,
+   "y": 451,
+   "pressed": false
+  },
+  {
+   "at": 639,
+   "do": "touch",
+   "x": 548,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 640,
+   "do": "touch",
+   "x": 548,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 643,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 691,
+   "do": "touch",
+   "x": 179,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 692,
+   "do": "touch",
+   "x": 179,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 741,
+   "do": "touch",
+   "x": 421,
+   "y": 451,
+   "pressed": true
+  },
+  {
+   "at": 742,
+   "do": "touch",
+   "x": 421,
+   "y": 451,
+   "pressed": false
+  },
+  {
+   "at": 1010,
+   "do": "screenshot",
+   "name": "02_blast"
+  },
+  {
+   "at": 1012,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1012,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 12
+  },
+  {
+   "at": 1037,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1042,
+   "do": "quit"
+  }
+ ]
+}

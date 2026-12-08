@@ -1,8 +1,7 @@
-extends TaskMinigame
+extends ScoreMinigame
 
 const RADIUS := 34.0
 const HIT_RADIUS := 80.0
-const STEP_EVERY := 5
 const BRASS := Color(0.78, 0.6, 0.3)
 
 @export var base_gravity := 900.0
@@ -11,12 +10,9 @@ const BRASS := Color(0.78, 0.6, 0.3)
 @export var side_kick := 7.0
 @export var restart_seconds := 1.0
 
-var _left := 0
-var _total := 1
 var _pos := Vector2.ZERO
 var _vel := Vector2.ZERO
 var _score := 0
-var _best := 0
 var _runs := 0
 var _broken := 0.0
 var _shards: Array[Dictionary] = []
@@ -29,19 +25,13 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func begin(steps_left: int, steps_total: int) -> void:
-	_left = steps_left
-	_total = maxi(1, steps_total)
-	_best = (steps_total - steps_left) * STEP_EVERY
-
-
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED and _pos == Vector2.ZERO:
+	if what == NOTIFICATION_RESIZED and _score == 0 and _broken <= 0.0:
 		_reset()
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed) or _left <= 0 or _broken > 0.0:
+	if not (event is InputEventMouseButton and event.pressed) or _broken > 0.0:
 		return
 	if event.position.distance_to(_pos) > HIT_RADIUS:
 		return
@@ -49,13 +39,7 @@ func _gui_input(event: InputEvent) -> void:
 	_score += 1
 	_flash = 0.15
 	Sfx.play(&"task_hit")
-	if _score > _best:
-		_best = _score
-		while _left > 0 and _best >= (_total - _left + 1) * STEP_EVERY:
-			_left -= 1
-			stepped.emit()
-			if _left == 0:
-				finished.emit()
+	record(_score)
 
 
 func _process(delta: float) -> void:
@@ -69,7 +53,7 @@ func _process(delta: float) -> void:
 			_reset()
 		queue_redraw()
 		return
-	if _left <= 0 or size.x <= 0.0:
+	if medal() >= 3 or size.x <= 0.0:
 		queue_redraw()
 		return
 	_vel.y += (base_gravity + gravity_per_hit * _score) * delta
@@ -98,17 +82,17 @@ func _draw() -> void:
 		draw_circle(shard.at, 4, Color(1.0, 0.85, 0.5, maxf(0.0, _broken)))
 	MinigameArt.shade(self, size, _pos, size.x * 0.7)
 	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
-	var text := "Record : %d   (objectif %d)" % [_best, _total * STEP_EVERY]
-	MinigameArt.caption(self, Vector2(0, size.y - 22), size.x, text, 18)
+	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
+	draw_medals(Vector2(size.x - 236, 14), 220)
 	if _broken > 0.0:
 		MinigameArt.caption(self, Vector2(0, size.y * 0.45), size.x, "Crac ! On recommence", 26)
 
 
 func dump_state() -> Dictionary:
 	return {
-		"left": _left,
 		"score": _score,
-		"best": _best,
+		"best": best,
+		"medal": medal(),
 		"runs": _runs,
 		"broken": _broken > 0.0,
 		"lantern": get_global_rect().position + _pos,
@@ -127,6 +111,7 @@ func _reset() -> void:
 
 func _break() -> void:
 	_runs += 1
+	report()
 	_broken = restart_seconds
 	Sfx.play(&"task_miss")
 	for i in 10:
