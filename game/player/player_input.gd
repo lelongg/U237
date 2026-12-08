@@ -29,6 +29,18 @@ const DEFAULT_FOLLOW_LEVEL := 2
 @export var backpedal_fade := 0.4
 @export var relatch_angle := 0.35
 @export var cart_follow := 6.0
+@export var tunnel_distance := 2.0
+@export var tunnel_min_pitch := -0.2
+@export var tunnel_max_pitch := 0.1
+@export var stair_distance := 2.4
+@export var stair_pitch := -0.25
+@export var stair_descent_pitch := -0.5
+@export var stair_descent_distance := 2.0
+@export var stair_back := 1.6
+@export var stair_lookahead := 0.45
+@export var stair_turn := 5.0
+@export var stair_dead_zone := 0.3
+@export var view_pitch_rate := 5.0
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
@@ -63,12 +75,15 @@ var _move_yaw := 0.0
 var _was_riding := false
 var _ride_heading := 0.0
 var _latched_input := Vector2.ZERO
-var _latched_stairwell := false
+var _stair_sign := 1.0
+var _stair_climb := 0.0
+var _was_stairwell := false
+var _pitch_zone := -1
+var _pitch_offset := 0.0
 var _camera_mask := 0
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
-@onready var stair_pcam: PhantomCamera3D = $StairwellCamera
 @onready var lookout_pcam: PhantomCamera3D = $LookoutCamera
 @onready var shaft_pcam: PhantomCamera3D = $ShaftCamera
 @onready var camera: Camera3D = $Camera3D
@@ -77,7 +92,6 @@ var _camera_mask := 0
 func _ready() -> void:
 	if not is_multiplayer_authority():
 		pcam.queue_free()
-		stair_pcam.queue_free()
 		lookout_pcam.queue_free()
 		shaft_pcam.queue_free()
 		camera.queue_free()
@@ -87,9 +101,6 @@ func _ready() -> void:
 	add_to_group(LOCAL_GROUP)
 	_camera_mask = pcam.collision_mask
 	pcam.follow_target = character
-	($StairwellRail as Path3D).curve = BelfryStairwell.rail()
-	stair_pcam.follow_target = character
-	stair_pcam.look_at_target = character
 	shaft_pcam.look_at_target = character
 	camera.make_current()
 	if not Harness.is_running():
@@ -100,16 +111,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_set_lookout(_bellringer() and BelfryTop.contains(character.global_position))
-	_set_stairwell(not lookout and BelfryStairwell.contains(character.global_position))
+	stairwell = (
+		not lookout and character.alive and BelfryStairwell.contains(character.feet_position())
+	)
 	_set_shaft(Ladder.viewing(character))
-	pcam.set_third_person_rotation(Vector3(pitch, yaw, 0))
-	var distance := indoor_distance if indoor and character.alive else outdoor_distance
+	pcam.set_third_person_rotation(Vector3(_blend_pitch(delta), yaw, 0))
+	var distance := _view_distance()
 	pcam.spring_length = move_toward(pcam.spring_length, distance, distance_speed * delta)
 	character.set_first_person(not shaft and pcam.spring_length < body_hide_distance)
 	var mask := _camera_mask if character.alive else 0
 	if pcam.collision_mask != mask:
 		pcam.collision_mask = mask
-	character.hide_label = shaft or underground
+	character.hide_label = shaft or stairwell or underground
 	if lookout:
 		_place_lookout()
 	_measure_smoothness()
@@ -135,11 +148,39 @@ func _place_lookout() -> void:
 	lookout_pcam.global_rotation = Vector3(view_pitch, yaw, 0)
 
 
-func _set_stairwell(value: bool) -> void:
-	if value == stairwell:
-		return
-	stairwell = value
-	stair_pcam.priority = pcam.priority + 1 if value else 0
+func _blend_pitch(delta: float) -> float:
+	var zone := 0
+	if stairwell:
+		zone = 2 if _stair_sign > 0.0 else 3
+	elif tunnels:
+		zone = 1
+	var target := _zone_pitch(zone)
+	if zone != _pitch_zone and _pitch_zone >= 0:
+		_pitch_offset += _zone_pitch(_pitch_zone) - target
+	_pitch_zone = zone
+	_pitch_offset *= exp(-view_pitch_rate * delta)
+	return target + _pitch_offset
+
+
+func _zone_pitch(zone: int) -> float:
+	match zone:
+		3:
+			return stair_descent_pitch
+		2:
+			return stair_pitch
+		1:
+			return clampf(pitch, tunnel_min_pitch, tunnel_max_pitch)
+	return pitch
+
+
+func _view_distance() -> float:
+	if not character.alive:
+		return outdoor_distance
+	if stairwell:
+		return stair_distance if _stair_sign > 0.0 else stair_descent_distance
+	if tunnels:
+		return tunnel_distance
+	return indoor_distance if indoor else outdoor_distance
 
 
 func _set_shaft(ladder: Ladder) -> void:
@@ -248,7 +289,7 @@ func dump_extra() -> Dictionary:
 			"view_blocked": not hit.is_empty(),
 			"blocked_by": str(hit.get("collider").name) if not hit.is_empty() else "",
 			"inside_geometry": not inside.is_empty(),
-			"body_visible": character.visibility_from(camera.global_position),
+			"body_visible": character.visibility_from(camera.global_position, exclude),
 			"distance_to_head": snappedf(camera.global_position.distance_to(head), 0.01),
 			"screen_jitter_px": snappedf(_screen_jitter, 0.01),
 			"distance_jump": snappedf(_distance_jump, 0.01),
@@ -335,8 +376,6 @@ func _read_input(delta: float) -> void:
 	if turn != 0.0:
 		_hold_follow()
 		yaw -= turn * key_turn_speed * delta
-	if stairwell:
-		yaw = atan2(-character.global_position.x, -character.global_position.z)
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if (
 		_latched_input == Vector2.ZERO
@@ -345,11 +384,19 @@ func _read_input(delta: float) -> void:
 	):
 		_move_yaw = yaw
 		_latched_input = input
-		_latched_stairwell = stairwell
+		_stair_climb = 0.0
 	if input == Vector2.ZERO:
 		_latched_input = Vector2.ZERO
-	if stairwell and _latched_stairwell:
-		_move_yaw = yaw
+	if stairwell:
+		_climb_stairs(input, delta)
+		_was_stairwell = true
+		_read_actions()
+		return
+	if _was_stairwell:
+		_was_stairwell = false
+		if input != Vector2.ZERO and direction != Vector3.ZERO:
+			_move_yaw = _heading(direction) - _heading(Vector3(input.x, 0, input.y))
+			_latched_input = input
 	var cart := character.riding()
 	var flat := Vector2(character.velocity.x, character.velocity.z)
 	if cart and flat.length() > 1.0:
@@ -363,11 +410,51 @@ func _read_input(delta: float) -> void:
 	if not cart:
 		direction = Basis(Vector3.UP, _move_yaw) * direction
 	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
+	_read_actions()
+
+
+func _read_actions() -> void:
 	for action: StringName in [
 		&"mutate", &"attack", &"bite", &"erase", &"scream", &"power", &"alarm"
 	]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
+
+
+func _climb_stairs(input: Vector2, delta: float) -> void:
+	_since_look += delta
+	var curve := BelfryStairwell.path()
+	var feet := character.feet_position()
+	var offset := curve.get_closest_offset(feet)
+	var wanted := Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
+	if _stair_climb == 0.0 and input.length() > stair_dead_zone:
+		var ahead := _flat(
+			(
+				curve.sample_baked(offset + stair_lookahead)
+				- curve.sample_baked(offset - stair_lookahead)
+			)
+		)
+		var along := wanted.dot(ahead.normalized()) / wanted.length()
+		if absf(along) > stair_dead_zone:
+			_stair_climb = signf(along)
+			_stair_sign = _stair_climb
+	direction = Vector3.ZERO
+	if _stair_climb != 0.0:
+		var target := curve.sample_baked(offset + _stair_climb * stair_lookahead)
+		direction = _flat(target - feet).normalized() * input.length()
+	var anchor := curve.sample_baked(maxf(offset - _stair_sign * stair_back, 0.0))
+	var view := _flat(feet - anchor)
+	if view.length() > 0.1:
+		yaw += angle_difference(yaw, _heading(view)) * (1.0 - exp(-stair_turn * delta))
+	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
+
+
+static func _heading(v: Vector3) -> float:
+	return atan2(-v.x, -v.z)
+
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0, v.z)
 
 
 func _follow(input: Vector2, delta: float) -> void:

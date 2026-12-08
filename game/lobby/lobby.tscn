@@ -67,6 +67,14 @@ custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
 text = "Inviter"
 
+[node name="OnlineButton" type="Button" parent="LobbyPanel/Backdrop/Frame/Box/TitleRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Jouer en ligne"
+
 [node name="InviteLink" type="LineEdit" parent="LobbyPanel/Backdrop/Frame/Box"]
 unique_name_in_owner = true
 visible = false

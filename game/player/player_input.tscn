@@ -31,22 +31,6 @@ collision_mask = 1
 shape = SubResource("camera_probe")
 margin = 0.05
 
-[node name="StairwellRail" type="Path3D" parent="."]
-top_level = true
-
-[node name="StairwellCamera" type="Node3D" parent="." node_paths=PackedStringArray("follow_path")]
-top_level = true
-script = ExtResource("2")
-follow_mode = 4
-follow_path = NodePath("../StairwellRail")
-look_at_mode = 2
-tween_resource = SubResource("camera_cut")
-tween_on_load = false
-noise_emitter_layer = 1
-follow_offset = Vector3(0, 1.5, 0)
-follow_damping = true
-look_at_offset = Vector3(0, 0.3, 0)
-
 [node name="LookoutCamera" type="Node3D" parent="."]
 top_level = true
 script = ExtResource("2")
