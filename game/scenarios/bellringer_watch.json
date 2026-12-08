@@ -1,6 +1,6 @@
 {
   "name": "bellringer_watch",
-  "description": "Le joueur est le Sonneur (tâches validées d'office). La nuit, loin du beffroi, il ne peut pas guetter ; en haut du beffroi il guette et voit 3 torches sur la carte : les villageois humains dehors, ni Bastien descendu aux tunnels, ni le Rongeur (Agnès, mutée).",
+  "description": "Le joueur est le Sonneur (tâches validées d'office). La nuit, loin du beffroi, il ne peut pas guetter ; en haut du beffroi il guette et voit 3 torches sur la carte : les villageois humains dehors, ni Bastien descendu aux tunnels, ni le Rongeur (Agnès, mutée). Le couvre-feu renvoie chacun chez lui : le scénario sort et fige les trois villageois avant le guet.",
   "steps": [
     {
       "at": 2,
@@ -69,6 +69,57 @@
       "do": "assert",
       "key": "Hud.power_button",
       "equals": ""
+    },
+    {
+      "at": 440,
+      "do": "call",
+      "node": "Characters/Bot3/BotBrain",
+      "method": "hold"
+    },
+    {
+      "at": 440,
+      "do": "call",
+      "node": "Characters/Bot3",
+      "method": "teleport",
+      "args": [
+        6,
+        1,
+        12
+      ]
+    },
+    {
+      "at": 440,
+      "do": "call",
+      "node": "Characters/Bot4/BotBrain",
+      "method": "hold"
+    },
+    {
+      "at": 440,
+      "do": "call",
+      "node": "Characters/Bot4",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        16.6
+      ]
+    },
+    {
+      "at": 440,
+      "do": "call",
+      "node": "Characters/Bot5/BotBrain",
+      "method": "hold"
+    },
+    {
+      "at": 440,
+      "do": "call",
+      "node": "Characters/Bot5",
+      "method": "teleport",
+      "args": [
+        24,
+        1,
+        12.5
+      ]
     },
     {
       "at": 450,

@@ -56,6 +56,26 @@
    "method": "skip_to_next_phase"
   },
   {
+   "at": 180,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6
+   ]
+  },
+  {
+   "at": 181,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
    "at": 200,
    "do": "call",
    "node": "Characters/Bot1",
@@ -71,26 +91,6 @@
    "do": "call",
    "node": "Characters/Bot1/Carrier",
    "method": "start_mutation"
-  },
-  {
-   "at": 202,
-   "do": "call",
-   "node": "Characters/Player",
-   "method": "teleport",
-   "args": [
-    0,
-    1,
-    6
-   ]
-  },
-  {
-   "at": 203,
-   "do": "call",
-   "node": "Characters/Player/PlayerInput",
-   "method": "set_yaw",
-   "args": [
-    0.0
-   ]
   },
   {
    "at": 204,

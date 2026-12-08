@@ -1,6 +1,6 @@
 {
   "name": "council_alarm",
-  "description": "La cloche ne se sonne que la nuit, par le Sonneur, une fois par nuit : le Mineur n'a pas le bouton, le Sonneur non plus de jour. Nuit 1 : il sonne en haut du beffroi, le conseil s'ouvre 10 s plus tard et fait office d'aube. Nuit 2 : la cloche est de nouveau disponible ; le Rongeur (Bot2, cerveau de bot coupé) a mué, le Sonneur sonne : 10 s plus tard le Rongeur est forcé de redevenir humain, puis le conseil s'ouvre sans le démasquer.",
+  "description": "La cloche ne se sonne que la nuit, par le Sonneur, une fois par nuit : le Mineur n'a pas le bouton, le Sonneur non plus de jour. Nuit 1 : il sonne en haut du beffroi, le conseil s'ouvre 10 s plus tard et fait office d'aube. Nuit 2 : la cloche est de nouveau disponible ; le Rongeur (Bot2, cerveau de bot coupé) a mué, le Sonneur sonne : 10 s plus tard le Rongeur est forcé de redevenir humain, puis le conseil s'ouvre sans le démasquer. Le couvre-feu renvoie le Sonneur chez lui à la tombée de la nuit : le scénario le remonte au beffroi.",
   "steps": [
     {"at": 2, "do": "call", "node": "Match", "method": "force_carrier", "args": ["Bot2"]},
     {"at": 2, "do": "call", "node": "Match", "method": "force_role", "args": ["Player", "miner"]},
@@ -10,6 +10,7 @@
     {"at": 14, "do": "call", "node": "Match", "method": "force_role", "args": ["Player", "bellringer"]},
     {"at": 20, "do": "assert", "key": "Hud.alarm_button", "equals": ""},
     {"at": 22, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 24, "do": "call", "node": "Characters/Player", "method": "teleport", "args": [1.2, 11.4, -1.2]},
     {"at": 30, "do": "screenshot", "name": "00_bell_button"},
     {"at": 30, "do": "assert", "key": "DayNightCycle.phase", "equals": "night"},
     {"at": 30, "do": "assert", "key": "Hud.alarm_button", "equals": "Sonner la cloche (B)"},
@@ -37,6 +38,7 @@
     {"at": 680, "do": "assert", "key": "DayNightCycle.day", "equals": 2},
     {"at": 680, "do": "assert", "key": "Hud.alarm_button", "equals": ""},
     {"at": 682, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 684, "do": "call", "node": "Characters/Player", "method": "teleport", "args": [1.2, 11.4, -1.2]},
     {"at": 690, "do": "assert", "key": "DayNightCycle.phase", "equals": "night"},
     {"at": 690, "do": "assert", "key": "Hud.alarm_button", "equals": "Sonner la cloche (B)"},
     {"at": 692, "do": "call", "node": "Characters/Bot2", "method": "teleport", "args": [-10, 1, 5]},
