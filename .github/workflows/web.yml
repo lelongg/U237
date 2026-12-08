@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: [game/export_presets.cfg, game/project.godot, game/assets/**, game/voice/**, game/net/**, .github/workflows/web.yml]
+    paths: [game/export_presets.cfg, game/web/**, tools/export_web.sh, tools/check_web_packs.py, game/project.godot, game/assets/**, game/voice/**, game/net/**, .github/workflows/web.yml]
   workflow_dispatch:
 
 concurrency:
@@ -45,17 +45,9 @@ jobs:
 
       - name: Export web build
         run: |
-          mkdir -p build/web
           ~/godot/godot --headless --path game --import
-          ~/godot/godot --headless --path game --export-release Web ../build/web/index.html 2>&1 | tee export.log
-          test -f build/web/index.wasm
-          ! grep -E "^ERROR" export.log
-          size=$(stat -c %s build/web/index.pck)
-          echo "index.pck : $((size / 1048576)) Mo" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$size" -gt $((150 * 1048576)) ]; then
-            echo "::error::index.pck dépasse 150 Mo (téléchargement trop lourd sur téléphone)"
-            exit 1
-          fi
+          GODOT=~/godot/godot tools/export_web.sh build/web
+          python3 tools/check_web_packs.py build/web 150 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
