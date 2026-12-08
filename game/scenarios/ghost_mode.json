@@ -79,6 +79,18 @@
   {
    "at": 380,
    "do": "assert",
+   "key": "Bot1.ghost_animation",
+   "equals": "ghost/Float"
+  },
+  {
+   "at": 380,
+   "do": "assert",
+   "key": "Player.ghost_animation",
+   "equals": "ghost/Float"
+  },
+  {
+   "at": 380,
+   "do": "assert",
    "key": "Player.position.1",
    "gt": 1.1
   },

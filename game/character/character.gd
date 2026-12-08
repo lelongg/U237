@@ -331,6 +331,7 @@ func dump_state() -> Dictionary:
 		"alive": alive,
 		"ghost": ghost != null,
 		"ghost_visible": ghost != null and ghost.is_visible_in_tree(),
+		"ghost_animation": ghost.current_animation() if ghost else "",
 		"corpse": vec_to_array(corpse_position),
 		"form": "monster" if form == Form.MONSTER else "human",
 		"model": human_visual.model_title,

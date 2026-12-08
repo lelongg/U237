@@ -2,6 +2,8 @@ class_name Ghost
 extends HumanVisual
 
 const SHADER := preload("res://character/ghost.gdshader")
+const FLOAT_SCENE := preload("res://assets/anim_ghost_float.glb")
+const FLOAT := &"ghost/Float"
 const BOB_HEIGHT := 0.08
 const BOB_SPEED := 2.2
 
@@ -20,6 +22,9 @@ func show_role(title: String) -> void:
 	if title == model_title:
 		return
 	super(title)
+	_add_clip(_clip_source(FLOAT_SCENE), &"ghost", &"Float")
+	if _animation.has_animation(FLOAT):
+		_animation.play(FLOAT)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mesh.mesh.get_surface_count():
