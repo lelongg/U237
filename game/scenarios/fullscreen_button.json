@@ -1,0 +1,25 @@
+{
+  "name": "fullscreen_button",
+  "description": "Menu ☰ en partie : bouton « Plein écran » sous Continuer/Quitter. Le toucher passe la fenêtre en plein écran (sur le web : Fullscreen API sur la page) et le bouton devient « Quitter le plein écran » ; le retoucher revient en fenêtre.",
+  "steps": [
+    {"at": 50, "do": "touch", "x": 220, "y": 36, "pressed": true},
+    {"at": 52, "do": "touch", "x": 220, "y": 36, "pressed": false},
+    {"at": 60, "do": "assert", "key": "Hud.quit_panel", "equals": true},
+    {"at": 60, "do": "dump", "name": "00_menu"},
+    {"at": 60, "do": "screenshot", "name": "00_menu"},
+    {"at": 60, "do": "assert", "key": "MenuFullscreenButton.visible", "equals": true},
+    {"at": 60, "do": "assert", "key": "MenuFullscreenButton.text", "equals": "Plein écran"},
+    {"at": 62, "do": "touch", "x": 480, "y": 419, "pressed": true},
+    {"at": 64, "do": "touch", "x": 480, "y": 419, "pressed": false},
+    {"at": 90, "do": "dump", "name": "01_plein_ecran"},
+    {"at": 90, "do": "screenshot", "name": "01_plein_ecran"},
+    {"at": 90, "do": "assert", "key": "MenuFullscreenButton.state", "equals": 2},
+    {"at": 90, "do": "assert", "key": "MenuFullscreenButton.text", "equals": "Quitter le plein écran"},
+    {"at": 92, "do": "call", "node": "Hud/QuitPanel/Box/MenuFullscreenButton", "method": "emit_signal", "args": ["pressed"]},
+    {"at": 120, "do": "dump", "name": "02_fenetre"},
+    {"at": 120, "do": "screenshot", "name": "02_fenetre"},
+    {"at": 120, "do": "assert", "key": "MenuFullscreenButton.state", "equals": 1},
+    {"at": 120, "do": "assert", "key": "MenuFullscreenButton.text", "equals": "Plein écran"},
+    {"at": 122, "do": "quit"}
+  ]
+}
