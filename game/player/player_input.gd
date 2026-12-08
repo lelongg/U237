@@ -648,41 +648,26 @@ func _toggle_door() -> void:
 		ActionFeedback.send(get_tree(), &"door_close" if door.closed else &"door_open", character)
 
 
-func search() -> void:
+func item_action(id: String) -> void:
 	if multiplayer.is_server():
-		_search()
+		_item_action(id)
 	else:
-		_request_search.rpc_id(1)
+		_request_item_action.rpc_id(1, id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_search() -> void:
+func _request_item_action(id: String) -> void:
 	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
-		_search()
+		_item_action(id)
 
 
-func _search() -> void:
+func _item_action(id: String) -> void:
 	var board := get_tree().get_first_node_in_group(ItemBoard.GROUP) as ItemBoard
-	if board:
+	if board == null:
+		return
+	if id.is_empty():
 		board.start_search(character)
-
-
-func use_item(id: String) -> void:
-	if multiplayer.is_server():
-		_use_item(id)
 	else:
-		_request_use_item.rpc_id(1, id)
-
-
-@rpc("any_peer", "call_remote", "reliable")
-func _request_use_item(id: String) -> void:
-	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
-		_use_item(id)
-
-
-func _use_item(id: String) -> void:
-	var board := get_tree().get_first_node_in_group(ItemBoard.GROUP) as ItemBoard
-	if board:
 		board.use_item(character, StringName(id))
 
 

@@ -406,13 +406,13 @@ func _on_door_toggle() -> void:
 func _on_search() -> void:
 	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
 	if input:
-		(input as PlayerInput).search()
+		(input as PlayerInput).item_action("")
 
 
 func _on_item_used(id: String) -> void:
 	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
 	if input:
-		(input as PlayerInput).use_item(id)
+		(input as PlayerInput).item_action(id)
 
 
 func _on_mission_step() -> void:
