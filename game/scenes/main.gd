@@ -111,6 +111,7 @@ func _ready() -> void:
 	($BotVoter as BotVoter).rng.seed = hash([game_match.rng_seed, "voter"])
 	($BotChatter as BotChatter).rng.seed = hash([game_match.rng_seed, "chatter"])
 	mission_clues.rng.seed = hash([game_match.rng_seed, MissionClues.GROUP])
+	game_match.rules.apply_to_boards(item_board, clue_board, mission_clues, upgrade_board)
 	game_match.begin()
 	mission_board.assign_homes(game_match.all_characters(), game_match.rng_seed)
 	item_board.stock(game_match.all_characters(), game_match.rng_seed)

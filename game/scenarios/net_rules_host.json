@@ -25,7 +25,10 @@
         {
           "day_seconds": 120,
           "bites": 2,
-          "role_choice": false
+          "role_choice": false,
+          "items_per_character": 0,
+          "clues": false,
+          "upgrades": false
         }
       ]
     },

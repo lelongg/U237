@@ -50,6 +50,7 @@ var found := 0
 var searches := 0
 var last_frisk := ""
 var local_items: Array = []
+var disabled_items: Array = []
 
 var _searching := {}
 var _smoke := {}
@@ -83,11 +84,15 @@ func stock(characters: Array[Character], seed_value: int) -> void:
 		var swap: int = order[i]
 		order[i] = order[j]
 		order[j] = swap
-	var ids: Array = WEIGHTS.keys()
-	var weights := PackedFloat32Array(WEIGHTS.values())
+	var ids: Array = WEIGHTS.keys().filter(
+		func(id: StringName) -> bool: return id not in disabled_items
+	)
+	var weights := PackedFloat32Array(ids.map(func(id: StringName) -> int: return WEIGHTS[id]))
 	for spot in spots:
 		spot["item"] = &""
 	var count := mini(characters.size() * items_per_character, spots.size())
+	if ids.is_empty():
+		count = 0
 	for i in count:
 		spots[order[i]]["item"] = ids[rng.rand_weighted(weights)]
 
@@ -311,6 +316,7 @@ func dump_state() -> Dictionary:
 		"first_barrel": _spot_index("street_barrel"),
 		"first_pallet": _spot_index("pallet"),
 		"stocked": stocked,
+		"stocked_count": stocked.values().reduce(func(a: int, b: int) -> int: return a + b, 0),
 		"pockets": _pocket_names(),
 		"found": found,
 		"last_frisk": last_frisk,
