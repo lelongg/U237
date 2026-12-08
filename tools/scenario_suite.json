@@ -95,6 +95,7 @@
   {"name": "touch_monkey", "ci_seconds": 40, "run": ["run_scenario.sh", "touch_monkey.json", "--touch-ui"]},
   {"name": "tunnel_ladders", "ci_seconds": 96, "run": ["run_scenario.sh", "tunnel_ladders.json"]},
   {"name": "minecart_ride", "ci_seconds": 44, "run": ["run_scenario.sh", "minecart_ride.json", "--touch-ui"]},
+  {"name": "minecart_ride_fast", "ci_seconds": 40, "run": ["run_scenario.sh", "minecart_ride_fast.json", "--touch-ui"]},
   {"name": "mine_to_tunnels", "ci_seconds": 44, "run": ["run_scenario.sh", "mine_to_tunnels.json", "--touch-ui"]},
   {"name": "tunnel_ladder_touch", "ci_seconds": 50, "run": ["run_scenario.sh", "tunnel_ladder_touch.json", "--touch-ui"]},
   {"name": "two_thumbs", "ci_seconds": 63, "run": ["run_scenario.sh", "two_thumbs.json", "--touch-ui"]},

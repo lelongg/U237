@@ -2,7 +2,7 @@ class_name Match
 extends Node
 
 signal notice(text: String)
-signal watch_shown(torches: Array[Vector2])
+signal watch_shown(torches: Array[Vector2], trail: Array[Vector2])
 signal mue_spread
 
 const PLAYER_SCENE := preload("res://player/player.tscn")
@@ -420,6 +420,7 @@ func dump_state() -> Dictionary:
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
 		"traps": _trap_counts(),
 		"traces_visible": Carrier.traces_visible,
+		"trace_range": Carrier.trace_view_range,
 		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
 		"local_input": player.get_node("PlayerInput").input_state() if player else {},
 		"local_camera": player.get_node("PlayerInput").camera_state() if player else {},
@@ -813,21 +814,23 @@ func _on_poisoned(target: Character, _apothecary: Character) -> void:
 	tell(target, "Vous avez été empoisonné.")
 
 
-func _on_watched(torches: Array[Vector2], holder: Character) -> void:
+func _on_watched(torches: Array[Vector2], trail: Array[Vector2], holder: Character) -> void:
 	ActionFeedback.send(get_tree(), &"watch", holder)
 	if holder == player:
-		watch_shown.emit(torches)
+		watch_shown.emit(torches, trail)
 		return
 	var peer := human_peer(holder)
 	if peer != 0 and peer != multiplayer.get_unique_id():
-		_show_watch.rpc_id(peer, torches)
+		_show_watch.rpc_id(peer, torches, trail)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _show_watch(torches: Array) -> void:
+func _show_watch(torches: Array, trail: Array) -> void:
 	var points: Array[Vector2] = []
 	points.assign(torches)
-	watch_shown.emit(points)
+	var past: Array[Vector2] = []
+	past.assign(trail)
+	watch_shown.emit(points, past)
 
 
 func _on_hunter_shot(target: Character, hunter: Character) -> void:

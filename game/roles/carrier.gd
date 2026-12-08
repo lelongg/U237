@@ -29,6 +29,7 @@ const STATE_NAMES := {
 }
 
 static var traces_visible := false
+static var trace_view_range := 20.0
 
 @export var mutation_seconds := 4.0
 @export var fast_mutation_factor := 0.5
@@ -366,6 +367,14 @@ func _floor_under(pos: Vector3) -> Vector3:
 	return hit["position"] + Vector3.UP * TRACE_LIFT
 
 
+static func set_trace_view_range(tree: SceneTree, view_range: float) -> void:
+	if is_equal_approx(view_range, trace_view_range):
+		return
+	trace_view_range = view_range
+	for trace in tree.get_nodes_in_group(TRACE_GROUP):
+		(trace as GeometryInstance3D).visibility_range_end = view_range
+
+
 static func make_trace(
 	parent: Node, at: Vector3, angle: float, lifetime: float, glow := 1.0, glow_seconds := 0.0
 ) -> MeshInstance3D:
@@ -384,6 +393,7 @@ static func make_trace(
 	mesh.material = mat
 	trace.mesh = mesh
 	trace.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	trace.visibility_range_end = trace_view_range
 	parent.add_child(trace)
 	trace.global_position = at
 	trace.rotation.y = angle

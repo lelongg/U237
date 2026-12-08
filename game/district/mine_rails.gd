@@ -42,7 +42,7 @@ static func on_rails(feet: Vector3) -> bool:
 
 
 static func ride_velocity(
-	feet: Vector3, wanted: Vector3, current: Vector3, delta: float
+	feet: Vector3, wanted: Vector3, current: Vector3, delta: float, speed_scale := 1.0
 ) -> Vector3:
 	_load()
 	var p := Vector2(feet.x, feet.z)
@@ -78,9 +78,10 @@ static func ride_velocity(
 	var braking := want.normalized().dot(travel) < REVERSE
 	if braking or (travel == Vector2.ZERO and best_dot < REVERSE):
 		return Vector3.ZERO
-	var reach := SETTINGS.speed * minf(1.0, want.length()) * delta
+	var speed := SETTINGS.speed * speed_scale
+	var reach := speed * minf(1.0, want.length()) * delta
 	var target := _advance(best_seg, best, _closest(best_seg, p), reach, want)
-	var velocity := ((target - p) / delta).limit_length(SETTINGS.speed * 1.5)
+	var velocity := ((target - p) / delta).limit_length(speed * 1.5)
 	return Vector3(velocity.x, 0, velocity.y)
 
 

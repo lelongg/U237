@@ -1,6 +1,6 @@
 {
   "name": "seer_probe",
-  "description": "Le joueur est le Prêcheur. La nuit, il fait face à Agnès (porteur forcé) et le sonde : il apprend qu'il porte la marque de morsure (comme tout porteur). Un second sondage la même nuit est refusé. Les tâches du jour sont validées d'office pour charger le pouvoir.",
+  "description": "Le joueur est le Prêcheur. La nuit, il fait face à Agnès (porteur forcé) et le sonde en restant 3 s près de lui : il apprend qu'il porte la marque de morsure (comme tout porteur). Un second sondage la même nuit est refusé. Les tâches du jour sont validées d'office pour charger le pouvoir.",
   "steps": [
     {
       "at": 2,
@@ -48,6 +48,23 @@
       ]
     },
     {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot1/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "set",
+      "args": [
+        "frozen",
+        true
+      ]
+    },
+    {
       "at": 201,
       "do": "call",
       "node": "Characters/Player",
@@ -89,35 +106,46 @@
       "action": "power"
     },
     {
+      "at": 415,
+      "do": "screenshot",
+      "name": "02_revealed"
+    },
+    {
+      "at": 415,
+      "do": "dump",
+      "name": "02_revealed"
+    },
+    {
+      "at": 215,
+      "do": "assert",
+      "key": "Player.seer.probing",
+      "equals": "Bot1"
+    },
+    {
       "at": 215,
       "do": "screenshot",
-      "name": "01_revealed"
+      "name": "01_probing"
     },
     {
-      "at": 215,
-      "do": "dump",
-      "name": "01_revealed"
-    },
-    {
-      "at": 215,
+      "at": 415,
       "do": "assert",
       "key": "Player.seer.knowledge.Bot1",
       "equals": true
     },
     {
-      "at": 215,
+      "at": 415,
       "do": "assert",
       "key": "Hud.notice",
       "equals": "Agnès porte une marque de morsure !"
     },
     {
-      "at": 215,
+      "at": 415,
       "do": "assert",
       "key": "Hud.power_button",
       "equals": ""
     },
     {
-      "at": 220,
+      "at": 440,
       "do": "quit"
     }
   ]

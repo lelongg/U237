@@ -8,10 +8,13 @@ const OUTLINE := Color(0.55, 0.5, 0.4)
 const BELFRY_COLOR := Color(0.45, 0.42, 0.38)
 const TORCH_COLOR := Color(1.0, 0.68, 0.28)
 const TORCH_RADIUS := 6.0
+const TRAIL_COLOR := Color(1.0, 0.68, 0.28, 0.35)
+const TRAIL_RADIUS := 2.5
 
 @export var show_seconds := 6.0
 
 var torches: Array[Vector2] = []
+var trail: Array[Vector2] = []
 
 var _left := 0.0
 
@@ -28,8 +31,9 @@ func _process(delta: float) -> void:
 		hide()
 
 
-func show_torches(points: Array[Vector2]) -> void:
+func show_torches(points: Array[Vector2], past: Array[Vector2] = []) -> void:
 	torches = points
+	trail = past
 	_left = show_seconds
 	show()
 	queue_redraw()
@@ -42,6 +46,8 @@ func _draw() -> void:
 	draw_rect(area, OUTLINE, false, 2.0)
 	var belfry := Vector2.ONE * BELFRY_HALF
 	draw_rect(Rect2(_to_map(-belfry, side), belfry * 2.0 / (WORLD_HALF * 2.0) * side), BELFRY_COLOR)
+	for point in trail:
+		draw_circle(_to_map(point, side), TRAIL_RADIUS, TRAIL_COLOR)
 	for torch in torches:
 		var at := _to_map(torch, side).clamp(
 			Vector2.ONE * TORCH_RADIUS, Vector2.ONE * (side - TORCH_RADIUS)

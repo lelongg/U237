@@ -22,6 +22,9 @@ const GHOST_LIFT := 4.0
 const GHOST_STEP := 1.0
 const GHOST_PROBE := 30.0
 const FLOOR_MASK := 1
+const TUNNEL_FEET_Y := -1.5
+const TUNNEL_RUN_FACTOR := 2.0
+const TUNNEL_CART_FACTOR := 1.5
 const MINECART_SCENE := preload("res://assets/prop_minecart.gltf")
 
 static var ghosts_seen := false
@@ -185,7 +188,11 @@ func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
 		velocity = ladder.climb_velocity(feet_position(), is_on_floor(), dir, current_speed)
 	elif cart:
 		var ride := MineRails.ride_velocity(
-			feet_position(), Basis(Vector3.UP, facing) * dir, velocity, delta
+			feet_position(),
+			Basis(Vector3.UP, facing) * dir,
+			velocity,
+			delta,
+			TUNNEL_CART_FACTOR if _knows_tunnels() else 1.0
 		)
 		velocity.x = ride.x
 		velocity.z = ride.z
@@ -193,6 +200,8 @@ func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
 			velocity.y -= GRAVITY * delta
 		dir = Vector3(ride.x, 0, ride.z).normalized()
 	else:
+		if form == Form.HUMAN and _knows_tunnels() and feet_position().y < TUNNEL_FEET_Y:
+			current_speed *= TUNNEL_RUN_FACTOR
 		velocity.x = dir.x * current_speed
 		velocity.z = dir.z * current_speed
 		if not is_on_floor():
@@ -368,6 +377,10 @@ func visibility_from(from: Vector3, ignore: Array[RID] = []) -> float:
 
 func has_upgrade(id: StringName) -> bool:
 	return upgrades.has(id)
+
+
+func _knows_tunnels() -> bool:
+	return has_upgrade(&"miner_tunnels") and role_title == Match.ROLES["miner"]["title"]
 
 
 func dump_state() -> Dictionary:

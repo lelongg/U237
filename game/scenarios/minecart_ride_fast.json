@@ -1,0 +1,192 @@
+{
+  "name": "minecart_ride_fast",
+  "description": "Galeries connues : même trajet que minecart_ride (mine → quai au joystick tactile, lancer avec --touch-ui), mais le Mineur a l'amélioration : le wagonnet file une fois et demie plus vite et il arrive au quai bien avant l'image 640 du trajet normal.",
+  "bots": 0,
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "miner"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "force_upgrade",
+      "args": [
+        "Player",
+        "miner_tunnels"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -10.5,
+        1.0,
+        -49.5
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.5708
+      ]
+    },
+    {
+      "at": 31,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 32,
+      "do": "drag",
+      "x": 150,
+      "y": 333,
+      "dx": 0,
+      "dy": -67
+    },
+    {
+      "at": 33,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dx": 0,
+      "dy": -33
+    },
+    {
+      "at": 200,
+      "do": "dump",
+      "name": "t200"
+    },
+    {
+      "at": 240,
+      "do": "dump",
+      "name": "t240"
+    },
+    {
+      "at": 255,
+      "do": "screenshot",
+      "name": "00_depart"
+    },
+    {
+      "at": 255,
+      "do": "dump",
+      "name": "00_depart"
+    },
+    {
+      "at": 255,
+      "do": "assert",
+      "key": "Player.riding",
+      "equals": true
+    },
+    {
+      "at": 280,
+      "do": "dump",
+      "name": "t280"
+    },
+    {
+      "at": 320,
+      "do": "dump",
+      "name": "t320"
+    },
+    {
+      "at": 330,
+      "do": "screenshot",
+      "name": "01_wagonnet"
+    },
+    {
+      "at": 330,
+      "do": "dump",
+      "name": "01_wagonnet"
+    },
+    {
+      "at": 330,
+      "do": "assert",
+      "key": "Player.riding",
+      "equals": true
+    },
+    {
+      "at": 360,
+      "do": "dump",
+      "name": "t360"
+    },
+    {
+      "at": 400,
+      "do": "dump",
+      "name": "t400"
+    },
+    {
+      "at": 440,
+      "do": "dump",
+      "name": "t440"
+    },
+    {
+      "at": 450,
+      "do": "dump",
+      "name": "02_galerie"
+    },
+    {
+      "at": 480,
+      "do": "dump",
+      "name": "t480"
+    },
+    {
+      "at": 520,
+      "do": "dump",
+      "name": "t520"
+    },
+    {
+      "at": 560,
+      "do": "dump",
+      "name": "t560"
+    },
+    {
+      "at": 600,
+      "do": "dump",
+      "name": "t600"
+    },
+    {
+      "at": 640,
+      "do": "dump",
+      "name": "03_quai"
+    },
+    {
+      "at": 640,
+      "do": "dump",
+      "name": "t640"
+    },
+    {
+      "at": 540,
+      "do": "screenshot",
+      "name": "02_quai_plus_tot"
+    },
+    {
+      "at": 540,
+      "do": "dump",
+      "name": "02_quai_plus_tot"
+    },
+    {
+      "at": 540,
+      "do": "assert",
+      "key": "Player.position.0",
+      "gt": 27.0
+    },
+    {
+      "at": 560,
+      "do": "quit"
+    }
+  ]
+}
