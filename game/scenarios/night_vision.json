@@ -1,0 +1,143 @@
+{
+ "name": "night_vision",
+ "bots": 4,
+ "description": "Vision nocturne du Rongeur : la nuit, le joueur porte la Mue. Humain, la rue est sombre ; muté, l'image s'éclaircit en teinte froide, avec un léger vignettage, et Bastien se détache au bout de la rue. Redevenu humain, la vision normale revient.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    13
+   ]
+  },
+  {
+   "at": 202,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4
+   ]
+  },
+  {
+   "at": 204,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 230,
+   "do": "assert",
+   "key": "NightVision.active",
+   "equals": false
+  },
+  {
+   "at": 230,
+   "do": "screenshot",
+   "name": "01_nuit_humain"
+  },
+  {
+   "at": 230,
+   "do": "dump",
+   "name": "01_nuit_humain"
+  },
+  {
+   "at": 232,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "Player.form",
+   "equals": "monster"
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "NightVision.active",
+   "equals": true
+  },
+  {
+   "at": 500,
+   "do": "screenshot",
+   "name": "02_vision_nocturne"
+  },
+  {
+   "at": 500,
+   "do": "dump",
+   "name": "02_vision_nocturne"
+  },
+  {
+   "at": 502,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "start_revert"
+  },
+  {
+   "at": 780,
+   "do": "assert",
+   "key": "Player.form",
+   "equals": "human"
+  },
+  {
+   "at": 780,
+   "do": "assert",
+   "key": "NightVision.active",
+   "equals": false
+  },
+  {
+   "at": 785,
+   "do": "quit"
+  }
+ ]
+}
