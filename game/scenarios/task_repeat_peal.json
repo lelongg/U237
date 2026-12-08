@@ -1,0 +1,362 @@
+{
+ "name": "task_repeat_peal",
+ "description": "Jeu à score du Sonneur « Répéter la volée » (mémoire de séquence, debug, entraînement, --touch-ui) : quatre cloches sonnent une suite, on la rejoue ; une cloche de plus et un rythme plus vif à chaque manche. Le scénario rejoue quatre volées (3 à 6 cloches, bronze à 3), puis se trompe de cloche : la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "repeat_peal"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "repeat_peal"
+  },
+  {
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 237,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 238,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 249,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 250,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 261,
+   "do": "touch",
+   "x": 402,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 262,
+   "do": "touch",
+   "x": 402,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 522,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 523,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 534,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 535,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 546,
+   "do": "touch",
+   "x": 402,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 547,
+   "do": "touch",
+   "x": 402,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 558,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 559,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 696,
+   "do": "screenshot",
+   "name": "01_ecoute"
+  },
+  {
+   "at": 846,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 847,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 858,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 859,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 870,
+   "do": "touch",
+   "x": 402,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 871,
+   "do": "touch",
+   "x": 402,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 882,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 883,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 894,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 895,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 1205,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 1206,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 1217,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 1218,
+   "do": "touch",
+   "x": 714,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 1229,
+   "do": "touch",
+   "x": 402,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 1230,
+   "do": "touch",
+   "x": 402,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 1241,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 1242,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 1244,
+   "do": "screenshot",
+   "name": "02_a_vous"
+  },
+  {
+   "at": 1253,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 1254,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 1265,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 1266,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 1592,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 4
+  },
+  {
+   "at": 1592,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 1594,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 1595,
+   "do": "touch",
+   "x": 246,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 1602,
+   "do": "screenshot",
+   "name": "03_fausse_note"
+  },
+  {
+   "at": 1614,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1614,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 4
+  },
+  {
+   "at": 1624,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1629,
+   "do": "quit"
+  }
+ ]
+}

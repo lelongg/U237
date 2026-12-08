@@ -1,6 +1,6 @@
 {
  "name": "day_tasks",
- "description": "Le jour, le joueur fait la tâche de son rôle (jeu à score « Sonner à la volée » du Sonneur : un score de 8, la médaille de bronze, part au serveur et termine la tâche), puis sa tâche à deux (« Fendre au vol ») : seul au poste, son score est refusé ; dès qu'un autre personnage le rejoint (aucun binôme désigné), son score de bronze compte. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
+ "description": "Le jour, le joueur fait la tâche de son rôle (jeu à score « Répéter la volée » du Sonneur : un score de 3, la médaille de bronze, part au serveur et termine la tâche), puis sa tâche à deux (« Fendre au vol ») : seul au poste, son score est refusé ; dès qu'un autre personnage le rejoint (aucun binôme désigné), son score de bronze compte. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
  "steps": [
   {
    "at": 10,
@@ -37,7 +37,7 @@
    "method": "force_game",
    "args": [
     "bellringer",
-    "swing_bell"
+    "repeat_peal"
    ]
   },
   {
@@ -84,7 +84,7 @@
    "node": "Hud/TaskMinigame",
    "method": "_on_scored",
    "args": [
-    8
+    3
    ]
   },
   {

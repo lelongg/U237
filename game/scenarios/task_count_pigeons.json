@@ -1,0 +1,180 @@
+{
+ "name": "task_count_pigeons",
+ "description": "Jeu à score du Sonneur « Compter les pigeons » (compter d'un coup d'oeil, debug, entraînement, --touch-ui) : une nuée s'envole du beffroi, on touche le bon nombre parmi trois ; un pigeon de plus et un vol plus court à chaque manche. Le scénario compte juste cinq fois (bronze à 5), puis touche un mauvais nombre : la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "count_pigeons"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "count_pigeons"
+  },
+  {
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 216,
+   "do": "touch",
+   "x": 520,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 217,
+   "do": "touch",
+   "x": 520,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 380,
+   "do": "touch",
+   "x": 637,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 381,
+   "do": "touch",
+   "x": 637,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 536,
+   "do": "touch",
+   "x": 520,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 537,
+   "do": "touch",
+   "x": 520,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 604,
+   "do": "screenshot",
+   "name": "01_nuee"
+  },
+  {
+   "at": 681,
+   "do": "screenshot",
+   "name": "02_combien"
+  },
+  {
+   "at": 685,
+   "do": "touch",
+   "x": 520,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 686,
+   "do": "touch",
+   "x": 520,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 828,
+   "do": "touch",
+   "x": 520,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 829,
+   "do": "touch",
+   "x": 520,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 962,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 5
+  },
+  {
+   "at": 962,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 964,
+   "do": "touch",
+   "x": 637,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 965,
+   "do": "touch",
+   "x": 637,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 972,
+   "do": "screenshot",
+   "name": "03_rate"
+  },
+  {
+   "at": 984,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 984,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 5
+  },
+  {
+   "at": 994,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 999,
+   "do": "quit"
+  }
+ ]
+}
