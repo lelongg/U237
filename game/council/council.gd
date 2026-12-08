@@ -135,6 +135,8 @@ func raise_alarm(character: Character) -> bool:
 	if not multiplayer.is_server() or not _can_ring(character):
 		return false
 	bells_rung[character.name] = cycle.day
+	if character.has_upgrade(&"bell_knell"):
+		_knell()
 	_next_summons = "%s sonné la cloche du beffroi !" % _subject(character)
 	_next_caller = character.name
 	alarm_left = settings.alarm_seconds
@@ -321,6 +323,11 @@ func _can_ring(character: Character) -> bool:
 	if role == null or role.role_id != BELLRINGER:
 		return false
 	return BelfryTop.contains(character.global_position)
+
+
+func _knell() -> void:
+	for node in get_tree().get_nodes_in_group(Carrier.GROUP):
+		(node as Carrier).stun(settings.knell_seconds)
 
 
 func _subject(character: Character) -> String:

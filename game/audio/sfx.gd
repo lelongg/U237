@@ -50,7 +50,7 @@ func broadcast_at(id: StringName, at: Vector3) -> void:
 func broadcast(id: StringName) -> void:
 	play(id)
 	if multiplayer.is_server() and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
-		_play_remote_everywhere.rpc(id)
+		_play_remote_flat.rpc(id)
 
 
 func play_on(player: Node, id: StringName) -> void:
@@ -103,5 +103,5 @@ func _play_remote(id: StringName, at: Vector3) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _play_remote_everywhere(id: StringName) -> void:
+func _play_remote_flat(id: StringName) -> void:
 	play(id)

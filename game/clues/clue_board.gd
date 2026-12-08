@@ -126,6 +126,8 @@ func _on_poisoned(victim: Character) -> void:
 
 
 func _drop_mud(carrier: Carrier) -> void:
+	if not carrier.leaves_mud():
+		return
 	var pos := carrier.character.global_position
 	var last: Vector3 = _last_mud[carrier]
 	if last.distance_to(pos) < mud_spacing:

@@ -102,6 +102,13 @@ layout_mode = 2
 focus_mode = 0
 text = "Effacer (G)"
 
+[node name="ScreamButton" type="Button" parent="Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 80)
+layout_mode = 2
+focus_mode = 0
+text = "Crier (C)"
+
 [node name="PowerButton" type="Button" parent="Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 80)

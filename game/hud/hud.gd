@@ -53,6 +53,7 @@ var _minigame_game := ""
 @onready var attack_button: Button = %AttackButton
 @onready var bite_button: Button = %BiteButton
 @onready var erase_button: Button = %EraseButton
+@onready var scream_button: Button = %ScreamButton
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
 @onready var alarm_button: Button = %AlarmButton
@@ -79,6 +80,7 @@ func _ready() -> void:
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
 	bite_button.pressed.connect(_press_action.bind(&"bite"))
 	erase_button.pressed.connect(_press_action.bind(&"erase"))
+	scream_button.pressed.connect(_press_action.bind(&"scream"))
 	power_button.pressed.connect(_press_action.bind(&"power"))
 	alarm_button.pressed.connect(_press_action.bind(&"alarm"))
 	minigame = TaskMinigamePanel.new()
@@ -102,6 +104,7 @@ func _ready() -> void:
 	show_power("")
 	show_alarm("")
 	show_actions("", false)
+	show_scream(false)
 
 
 func show_phase(phase: DayNightCycle.Phase, day: int) -> void:
@@ -138,6 +141,10 @@ func show_mue_extras(can_bite: bool, erase_text: String) -> void:
 	bite_button.visible = can_bite
 	erase_button.visible = not erase_text.is_empty()
 	erase_button.text = erase_text
+
+
+func show_scream(can_scream: bool) -> void:
+	scream_button.visible = can_scream
 
 
 func show_power(text: String) -> void:
@@ -200,6 +207,7 @@ func dump_state() -> Dictionary:
 		"attack_button": attack_button.visible,
 		"bite_button": bite_button.visible,
 		"erase_button": erase_button.text if erase_button.visible else "",
+		"scream_button": scream_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
 		"minigame": minigame.visible,
@@ -221,6 +229,7 @@ func _smallest_visible_button_side() -> float:
 		attack_button,
 		bite_button,
 		erase_button,
+		scream_button,
 		power_button,
 		work_button,
 		role_button,

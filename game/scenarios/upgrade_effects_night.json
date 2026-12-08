@@ -1,0 +1,392 @@
+{
+ "name": "upgrade_effects_night",
+ "description": "Effets du lot 2 de nuit : Cri maîtrisé et Pas feutrés (Mue), Pressentiment (Voyante), Sixième sens (Chasseur), Diagnostic (Apothicaire), Éclair de mue, Silhouettes et Glas (Sonneur).",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot2"
+   ]
+  },
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Bot1",
+    "seer"
+   ]
+  },
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Bot3",
+    "hunter"
+   ]
+  },
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Bot4",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "set_physics_process",
+   "args": [
+    false
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "set_physics_process",
+   "args": [
+    false
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "set_physics_process",
+   "args": [
+    false
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "set_physics_process",
+   "args": [
+    false
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Characters/Bot5/BotBrain",
+   "method": "set_physics_process",
+   "args": [
+    false
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    1.2,
+    11.4,
+    -1.2
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    1.1,
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    2.2,
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3",
+   "method": "teleport",
+   "args": [
+    3.3,
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot4",
+   "method": "teleport",
+   "args": [
+    4.4,
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot5",
+   "method": "teleport",
+   "args": [
+    5.5,
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Bot2",
+    "mue_shout"
+   ]
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Bot2",
+    "mue_soft_steps"
+   ]
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Bot1",
+    "seer_omen"
+   ]
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Bot3",
+    "hunter_sixth_sense"
+   ]
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Bot4",
+    "apothecary_diagnosis"
+   ]
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "bell_mutation_flash"
+   ]
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "bell_silhouettes"
+   ]
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "bell_knell"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Characters/Bot5",
+   "method": "die"
+  },
+  {
+   "at": 14,
+   "do": "call",
+   "node": "Characters/Bot4/Role",
+   "method": "use_power",
+   "args": []
+  },
+  {
+   "at": 16,
+   "do": "assert",
+   "key": "Bot4.apothecary.diagnosed",
+   "equals": 1
+  },
+  {
+   "at": 22,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "night"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Characters/Bot2/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Bot2.carrier.state",
+   "equals": "monster"
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Bot2.carrier.leaves_mud",
+   "equals": false
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Bot1.seer.omens",
+   "equals": 1
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Bot3.hunter.breaths",
+   "gt": 0
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Player.bellringer.flashes",
+   "equals": 1
+  },
+  {
+   "at": 300,
+   "do": "dump",
+   "name": "01_mue_muette"
+  },
+  {
+   "at": 305,
+   "do": "call",
+   "node": "Characters/Bot2/Carrier",
+   "method": "scream",
+   "args": []
+  },
+  {
+   "at": 310,
+   "do": "assert",
+   "key": "Sfx.played.scream",
+   "equals": 1
+  },
+  {
+   "at": 311,
+   "do": "call",
+   "node": "Characters/Player/Role",
+   "method": "set",
+   "args": [
+    "charged",
+    true
+   ]
+  },
+  {
+   "at": 312,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 314,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 330,
+   "do": "assert",
+   "key": "Player.bellringer.last_silhouettes",
+   "equals": 1
+  },
+  {
+   "at": 330,
+   "do": "screenshot",
+   "name": "02_guet_silhouettes"
+  },
+  {
+   "at": 332,
+   "do": "press",
+   "action": "alarm"
+  },
+  {
+   "at": 334,
+   "do": "release",
+   "action": "alarm"
+  },
+  {
+   "at": 350,
+   "do": "assert",
+   "key": "Bot2.carrier.stunned",
+   "equals": 1
+  },
+  {
+   "at": 350,
+   "do": "screenshot",
+   "name": "03_glas"
+  },
+  {
+   "at": 350,
+   "do": "dump",
+   "name": "03_glas"
+  },
+  {
+   "at": 360,
+   "do": "quit"
+  }
+ ]
+}

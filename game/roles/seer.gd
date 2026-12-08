@@ -1,6 +1,9 @@
 class_name Seer
 extends Role
 
+const GROUP := &"seer"
+const OMEN_TEXT := "Vous frissonnez : quelqu'un vient de muer tout près."
+
 @export var probe_range := 4.0
 @export var far_probe_range := 8.0
 @export var probe_angle_degrees := 90.0
@@ -8,6 +11,17 @@ extends Role
 var knowledge := {}
 var probed_tonight := false
 var probes_tonight := 0
+var omens := 0
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+
+
+func sense_omen() -> void:
+	if character.alive and character.has_upgrade(&"seer_omen"):
+		omens += 1
+		revealed.emit(OMEN_TEXT)
 
 
 func power_label() -> String:
@@ -49,6 +63,7 @@ func dump_extra() -> Dictionary:
 			"probed_tonight": probed_tonight,
 			"range": _reach(),
 			"probes_per_night": _probes_per_night(),
+			"omens": omens,
 		}
 	}
 
