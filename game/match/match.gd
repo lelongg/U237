@@ -13,7 +13,7 @@ const ROLE_SCRIPT := preload("res://roles/role.gd")
 const ROLES := {
 	"seer":
 	{
-		"title": "Voyante",
+		"title": "Prêcheur",
 		"script": preload("res://roles/seer.gd"),
 		"intro": "Une fois par nuit, approchez-vous de quelqu'un et sondez-le (R).",
 	},
@@ -29,7 +29,7 @@ const ROLES := {
 	},
 	"little_girl":
 	{
-		"title": "Petite Fille",
+		"title": "Roublard",
 		"script": preload("res://roles/little_girl.gd"),
 		"intro":
 		(

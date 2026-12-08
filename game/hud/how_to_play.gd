@@ -18,7 +18,8 @@ const PAGES := [
 		(
 			"Le porteur de la Mue peut se changer en Rongeur à l'abri des regards et dévorer quelqu'un, "
 			+ "ou le mordre une fois par partie : le mordu porte sa marque et peut devenir porteur. "
-			+ "Les rôles à pouvoir agissent : la Voyante sonde, le Chasseur tire."
+			+ "Les rôles à pouvoir agissent : "
+			+ "le Prêcheur sonde, le Chasseur tire."
 		),
 	},
 	{
