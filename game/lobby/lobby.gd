@@ -264,6 +264,8 @@ func dump_state() -> Dictionary:
 		"home_code": panel.code_edit.text,
 		"home_in_view": panel.home_in_view(),
 		"taps": panel.tap_points(),
+		"qr_url": panel.qr_url(),
+		"qr_overlay": panel.qr_overlay.visible,
 		"last_room": last_room,
 		"ready_enabled": panel.ready_button.visible and not panel.ready_button.disabled,
 		"countdown": countdown,

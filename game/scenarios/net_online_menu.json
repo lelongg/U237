@@ -1,32 +1,191 @@
 {
   "name": "net_online_menu",
-  "description": "Créer une partie en ligne de bout en bout : le jeu s'ouvre sur l'accueil, « Créer une partie » réveille le serveur dédié (lancé par tools/run_net_scenario.sh) et ouvre un salon avec son code et le bouton Inviter ; seul dans le salon, « Prêt » ne lance pas la partie (il faut être deux, ou que l'hôte lance) ; l'hôte lance et joue en ligne avec des villageois simulés.",
+  "description": "Créer une partie en ligne de bout en bout : le jeu s'ouvre sur l'accueil, « Créer une partie » réveille le serveur dédié (lancé par tools/run_net_scenario.sh) et ouvre un salon avec son code, le bouton Inviter et un QR code du lien d'invitation (agrandi d'un toucher, refermé d'un autre) ; seul dans le salon, « Prêt » ne lance pas la partie (il faut être deux, ou que l'hôte lance) ; l'hôte lance et joue en ligne avec des villageois simulés.",
   "net_client": "menu",
   "lobby": true,
   "server_room": "BXKT",
   "steps": [
-    {"at": 20, "do": "screenshot", "name": "00_home"},
-    {"at": 20, "do": "assert", "key": "Lobby.home_visible", "equals": true},
-    {"at": 20, "do": "assert", "key": "Network.mode", "equals": "solo"},
-    {"at": 22, "do": "touch", "x": 480, "y": 238, "pressed": true},
-    {"at": 24, "do": "touch", "x": 480, "y": 238, "pressed": false},
-    {"at": 30, "do": "wait_until", "key": "Lobby.players", "equals": 1, "timeout_s": 90},
-    {"at": 40, "do": "screenshot", "name": "01_room_created"},
-    {"at": 40, "do": "dump", "name": "01_room_created"},
-    {"at": 40, "do": "assert", "key": "Network.connected", "equals": true},
-    {"at": 40, "do": "assert", "key": "Lobby.room_code", "equals": "BXKT"},
-    {"at": 40, "do": "assert", "key": "Lobby.host", "equals": true},
-    {"at": 40, "do": "assert", "key": "Lobby.invite_visible", "equals": true},
-    {"at": 40, "do": "assert", "key": "Lobby.home_visible", "equals": false},
-    {"at": 42, "do": "call", "node": "/root/Game/Lobby", "method": "set_ready", "args": [true]},
-    {"at": 50, "do": "wait_until", "key": "Lobby.ready", "equals": 1, "timeout_s": 20},
-    {"at": 51, "do": "wait", "seconds": 2},
-    {"at": 52, "do": "assert", "key": "Lobby.state", "equals": "waiting"},
-    {"at": 54, "do": "call", "node": "/root/Game/Lobby", "method": "start"},
-    {"at": 60, "do": "wait_until", "key": "Match.characters", "equals": 4, "timeout_s": 60},
-    {"at": 70, "do": "screenshot", "name": "02_playing"},
-    {"at": 70, "do": "assert", "key": "Lobby.state", "equals": "playing"},
-    {"at": 70, "do": "assert", "key": "Match.humans", "equals": 1},
-    {"at": 72, "do": "quit"}
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "00_home"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.home_visible",
+      "equals": true
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Network.mode",
+      "equals": "solo"
+    },
+    {
+      "at": 22,
+      "do": "touch",
+      "x": 480,
+      "y": 238,
+      "pressed": true
+    },
+    {
+      "at": 24,
+      "do": "touch",
+      "x": 480,
+      "y": 238,
+      "pressed": false
+    },
+    {
+      "at": 30,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 1,
+      "timeout_s": 90
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "01_room_created"
+    },
+    {
+      "at": 40,
+      "do": "dump",
+      "name": "01_room_created"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Network.connected",
+      "equals": true
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.host",
+      "equals": true
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.invite_visible",
+      "equals": true
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.home_visible",
+      "equals": false
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.qr_url",
+      "equals": "https://lelongg.github.io/U237/?salon=BXKT"
+    },
+    {
+      "at": 41,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel",
+      "method": "show_qr"
+    },
+    {
+      "at": 46,
+      "do": "screenshot",
+      "name": "01b_qr_large"
+    },
+    {
+      "at": 46,
+      "do": "assert",
+      "key": "Lobby.qr_overlay",
+      "equals": true
+    },
+    {
+      "at": 47,
+      "do": "touch",
+      "x": 480,
+      "y": 270,
+      "pressed": true
+    },
+    {
+      "at": 49,
+      "do": "touch",
+      "x": 480,
+      "y": 270,
+      "pressed": false
+    },
+    {
+      "at": 52,
+      "do": "assert",
+      "key": "Lobby.qr_overlay",
+      "equals": false
+    },
+    {
+      "at": 62,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_ready",
+      "args": [
+        true
+      ]
+    },
+    {
+      "at": 70,
+      "do": "wait_until",
+      "key": "Lobby.ready",
+      "equals": 1,
+      "timeout_s": 20
+    },
+    {
+      "at": 71,
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "at": 72,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "waiting"
+    },
+    {
+      "at": 74,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "start"
+    },
+    {
+      "at": 80,
+      "do": "wait_until",
+      "key": "Match.characters",
+      "equals": 4,
+      "timeout_s": 60
+    },
+    {
+      "at": 90,
+      "do": "screenshot",
+      "name": "02_playing"
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "playing"
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 1
+    },
+    {
+      "at": 92,
+      "do": "quit"
+    }
   ]
 }

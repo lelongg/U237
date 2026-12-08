@@ -43,6 +43,8 @@ const INVITE_DONE_TEXT := {"shared": "Invitation envoyée ✔", "copied": "Lien 
 
 var _role_buttons := {}
 var _counting := false
+var _qr_code := ""
+var _qr_url := ""
 
 @onready var backdrop: Control = %Backdrop
 @onready var frame: Control = $Backdrop/Frame
@@ -64,6 +66,11 @@ var _counting := false
 @onready var invite_button: Button = %InviteButton
 @onready var invite_link: LineEdit = %InviteLink
 @onready var home: Control = %Home
+@onready var qr_box: Control = %QrBox
+@onready var qr_button: TextureButton = %QrButton
+@onready var qr_overlay: Control = %QrOverlay
+@onready var qr_large: TextureRect = %QrLarge
+@onready var qr_title: Label = %QrTitle
 @onready var home_name_edit: LineEdit = %HomeNameEdit
 @onready var code_edit: LineEdit = %CodeEdit
 @onready var home_status: Label = %HomeStatus
@@ -93,6 +100,8 @@ func _ready() -> void:
 	TextPrompt.attach(code_edit, CODE_PROMPT, true, false)
 	settings_button.pressed.connect(Settings.open_panel)
 	home_settings_button.pressed.connect(Settings.open_panel)
+	qr_button.pressed.connect(show_qr)
+	qr_overlay.gui_input.connect(_on_qr_overlay_input)
 	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()
@@ -120,6 +129,7 @@ func refresh(lobby: Lobby) -> void:
 	backdrop.visible = not playing
 	spectator_banner.visible = lobby.is_spectating()
 	if playing:
+		qr_overlay.hide()
 		return
 	home.visible = Network.home_offered()
 	frame.visible = not home.visible
@@ -148,6 +158,7 @@ func refresh(lobby: Lobby) -> void:
 	status_label.text = _status(lobby, me)
 	invite_row.visible = not solo and not lobby.room_code.is_empty()
 	room_code_label.text = ROOM_TEXT % lobby.room_code
+	_refresh_qr(lobby.room_code if invite_row.visible else "")
 	result_label.text = LAST_RESULT_TEXT % lobby.last_result if lobby.last_result else ""
 	_refresh_roles(lobby, me, waiting)
 
@@ -163,6 +174,42 @@ func show_invite(text: String, status: String) -> void:
 
 func online_in_frame() -> bool:
 	return frame.get_global_rect().encloses(online_button.get_global_rect())
+
+
+func show_qr() -> void:
+	if _qr_code.is_empty():
+		return
+	qr_title.text = ROOM_TEXT % _qr_code
+	qr_overlay.show()
+
+
+func hide_qr() -> void:
+	qr_overlay.hide()
+
+
+func qr_url() -> String:
+	return _qr_url if qr_box.visible else ""
+
+
+func _refresh_qr(code: String) -> void:
+	qr_box.visible = not code.is_empty()
+	if code.is_empty():
+		qr_overlay.hide()
+	if code == _qr_code:
+		return
+	_qr_code = code
+	_qr_url = Invite.qr_link(code) if code else ""
+	var texture: Texture2D = Invite.qr_texture(_qr_url) if _qr_url else null
+	qr_button.texture_normal = texture
+	qr_large.texture = texture
+	qr_box.visible = texture != null
+
+
+func _on_qr_overlay_input(event: InputEvent) -> void:
+	var tap := event is InputEventScreenTouch or event is InputEventMouseButton
+	if tap and event.is_pressed():
+		qr_overlay.accept_event()
+		hide_qr()
 
 
 func enter_code(text: String) -> void:
