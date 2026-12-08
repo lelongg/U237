@@ -1,0 +1,146 @@
+{
+ "name": "net_task_score_client",
+ "description": "Client tactile en ligne (avec net_task_score_server.json, --touch-ui) : ouvre « Viser juste » au poste du Chasseur ; le jeu envoie un score de bronze (6) puis d'or (18) au serveur, qui les vérifie (pas plus vite que le jeu ne le permet), termine la tâche au bronze et retire le poste à l'or : le mini-jeu se ferme, le sceau de l'or propose ses améliorations (« Plus tard ») et le joueur repart au joystick.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.connected",
+   "equals": true,
+   "timeout_s": 60
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Hud.work_button",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 4,
+   "do": "touch",
+   "x": 845,
+   "y": 470,
+   "pressed": true
+  },
+  {
+   "at": 5,
+   "do": "touch",
+   "x": 845,
+   "y": 470,
+   "pressed": false
+  },
+  {
+   "at": 8,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": true
+  },
+  {
+   "at": 8,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "_on_scored",
+   "args": [
+    6
+   ]
+  },
+  {
+   "at": 44,
+   "do": "screenshot",
+   "name": "02_bronze"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "_on_scored",
+   "args": [
+    18
+   ]
+  },
+  {
+   "at": 126,
+   "do": "wait_until",
+   "key": "Hud.work_button",
+   "equals": false,
+   "timeout_s": 30
+  },
+  {
+   "at": 127,
+   "do": "wait_until",
+   "key": "TaskMinigame.open",
+   "equals": false,
+   "timeout_s": 10
+  },
+  {
+   "at": 129,
+   "do": "screenshot",
+   "name": "03_done"
+  },
+  {
+   "at": 129,
+   "do": "dump",
+   "name": "03_done"
+  },
+  {
+   "at": 130,
+   "do": "touch",
+   "x": 809,
+   "y": 118,
+   "pressed": true
+  },
+  {
+   "at": 131,
+   "do": "touch",
+   "x": 809,
+   "y": 118,
+   "pressed": false
+  },
+  {
+   "at": 136,
+   "do": "touch",
+   "index": 1,
+   "x": 150,
+   "y": 400,
+   "pressed": true
+  },
+  {
+   "at": 137,
+   "do": "drag",
+   "index": 1,
+   "x": 150,
+   "y": 340,
+   "dy": -60
+  },
+  {
+   "at": 152,
+   "do": "assert",
+   "key": "Match.local_input.move",
+   "gt": 0.5
+  },
+  {
+   "at": 153,
+   "do": "touch",
+   "index": 1,
+   "x": 150,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 157,
+   "do": "quit"
+  }
+ ]
+}

@@ -2,6 +2,7 @@ class_name TaskBoard
 extends Node3D
 
 signal character_notice(character: Character, text: String)
+signal gold_won(character: Character)
 
 const GROUP := &"task_board"
 const STATIONS := {
@@ -18,6 +19,8 @@ const STATIONS := {
 	"woodpile": ["Tas de bois", Vector3(4, 0, -19.8), 2],
 }
 const SHARED_STATIONS := ["cart", "well", "woodpile"]
+const MEDALS_SENDER := "Médailles du jour"
+const MEDAL_NOTICE := "Médaille %s : %s (%d)"
 
 @export var work_seconds := 6.0
 @export var shared_work_seconds := 5.0
@@ -27,6 +30,7 @@ const SHARED_STATIONS := ["cart", "well", "woodpile"]
 
 var day := false
 var highlighted: Array[String] = []
+var medals := TaskMedals.new()
 
 var _stations := {}
 var _tasks := {}
@@ -36,6 +40,8 @@ var _step_tokens := {}
 var _games := {}
 var _game_rng := RandomNumberGenerator.new()
 var _crews := {}
+var _arrived := {}
+var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -53,8 +59,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_clock += delta
 	for gone in _tasks.keys().filter(func(c: Variant) -> bool: return not is_instance_valid(c)):
 		_tasks.erase(gone)
+	_track_arrivals()
 	for character: Character in _tasks:
 		var waiting := station_in_reach(character)
 		if (
@@ -85,6 +93,8 @@ func deal(characters: Array[Character], seed_value: int) -> void:
 	_game_rng.seed = seed_value + 1
 	_tasks.clear()
 	_games.clear()
+	medals.clear()
+	_arrived.clear()
 	for id: String in MinigameCatalog.POOLS:
 		var games: Array = MinigameCatalog.pool(id)
 		_games[id] = games[_game_rng.randi() % games.size()]
@@ -117,6 +127,8 @@ func work(character: Character) -> bool:
 func step(character: Character, id: String) -> bool:
 	if not _has_minigame(id) or not _in_reach(character, id) or id not in pending(character):
 		return false
+	if MinigameCatalog.is_score(_game_of(id)):
+		return false
 	var now := Time.get_ticks_msec() / 1000.0
 	if _stations[id].workers_needed > 1 and not _has_partner(character, id):
 		return false
@@ -135,6 +147,41 @@ func step(character: Character, id: String) -> bool:
 	return true
 
 
+func score(character: Character, id: String, value: int) -> bool:
+	var game := _game_of(id)
+	if not MinigameCatalog.is_score(game) or not _tasks.get(character, {}).has(id):
+		return false
+	if not _in_reach(character, id):
+		return false
+	if _stations[id].workers_needed > 1 and not _has_partner(character, id):
+		return false
+	var since: float = _clock - _arrived.get(character, {}).get(id, INF)
+	if value > MinigameCatalog.max_rate(game) * since + 1.0 or value <= _best_score(character, id):
+		return false
+	var before := _medal(character, id)
+	medals.record(character, id, game, value)
+	var after := _medal(character, id)
+	if after > before:
+		character_notice.emit(
+			character,
+			MEDAL_NOTICE % [MinigameCatalog.medal_name(after), MinigameCatalog.title(game), value]
+		)
+		ActionFeedback.send(get_tree(), &"task_step", character)
+	if after >= 1 and id in pending(character):
+		_advance(character, id, _duration(id))
+	if after >= 3 and before < 3:
+		gold_won.emit(character)
+	return true
+
+
+func _best_score(character: Character, id: String) -> int:
+	return medals.best(character, id)
+
+
+func _medal(character: Character, id: String) -> int:
+	return medals.medal(character, id, _game_of(id))
+
+
 func _has_minigame(id: String) -> bool:
 	return not MinigameCatalog.pool(id).is_empty()
 
@@ -146,11 +193,14 @@ func force_game(id: String, game_id: String) -> void:
 
 func minigame_state(character: Character) -> Dictionary:
 	var id := station_in_reach(character)
+	if id.is_empty():
+		id = _score_station_in_reach(character)
 	if not _has_minigame(id):
 		return {}
 	return {
 		"station": id,
 		"game": _game_of(id),
+		"best": _best_score(character, id),
 		"steps": [_steps_done(character, id), _steps_total(id)],
 		"alone": _stations[id].workers_needed > 1 and not _has_partner(character, id),
 	}
@@ -207,6 +257,8 @@ func summary(character: Character) -> String:
 	for id: String in tasks:
 		var done: bool = tasks[id] >= _duration(id)
 		var line := "%s %s" % ["✓" if done else "○", _task_title(id)]
+		if _medal(character, id) > 0:
+			line += " : %s" % MinigameCatalog.medal_name(_medal(character, id))
 		if _stations[id].workers_needed > 1:
 			line += " (à deux)"
 		if not done and tasks[id] > 0.0:
@@ -270,6 +322,7 @@ func dump_state() -> Dictionary:
 			"pending": pending(character),
 			"done": _tasks[character].size() - pending(character).size(),
 			"charged": role != null and role.charged,
+			"best": medals.of(character),
 		}
 	return state
 
@@ -285,6 +338,28 @@ func _advance(character: Character, id: String, delta: float) -> void:
 	ActionFeedback.send(get_tree(), &"task_done", character)
 	if pending(character).is_empty():
 		_charge(character)
+
+
+func _score_station_in_reach(character: Character) -> String:
+	if not day or not character.alive:
+		return ""
+	for id: String in _tasks.get(character, {}):
+		if MinigameCatalog.is_score(_game_of(id)) and _medal(character, id) < 3:
+			if _in_reach(character, id):
+				return id
+	return ""
+
+
+func _track_arrivals() -> void:
+	for character: Character in _tasks:
+		var times: Dictionary = _arrived.get(character, {})
+		for id: String in _tasks[character]:
+			if _in_reach(character, id):
+				if not times.has(id):
+					times[id] = _clock
+			else:
+				times.erase(id)
+		_arrived[character] = times
 
 
 func _steps_done(character: Character, id: String) -> int:

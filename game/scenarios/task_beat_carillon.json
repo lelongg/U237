@@ -1,0 +1,304 @@
+{
+ "name": "task_beat_carillon",
+ "description": "Jeu à score du Sonneur « Battre le carillon » (debug, entraînement, --touch-ui) : des cloches descendent dans trois colonnes de plus en plus vite, un tap dans la bonne colonne quand elle passe sur la poutre la fait sonner ; 16 notes (bronze à 15), puis trois cloches manquées et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "beat_carillon"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "beat_carillon"
+  },
+  {
+   "at": 147,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 148,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 191,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 192,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 234,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 235,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 276,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 277,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 318,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 319,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 359,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 360,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 361,
+   "do": "screenshot",
+   "name": "01_hit"
+  },
+  {
+   "at": 400,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 401,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 440,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 441,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 479,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 480,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 517,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 518,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 555,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 556,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 593,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 594,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 629,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 630,
+   "do": "touch",
+   "x": 220,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 666,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 667,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 701,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 702,
+   "do": "touch",
+   "x": 740,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 705,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 736,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": true
+  },
+  {
+   "at": 737,
+   "do": "touch",
+   "x": 480,
+   "y": 432,
+   "pressed": false
+  },
+  {
+   "at": 850,
+   "do": "screenshot",
+   "name": "02_wrong"
+  },
+  {
+   "at": 852,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 852,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 16
+  },
+  {
+   "at": 877,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 882,
+   "do": "quit"
+  }
+ ]
+}

@@ -7,6 +7,7 @@ signal character_notice(character: Character, text: String)
 
 const GROUP := &"upgrade_board"
 const SEAL_NOTICE := "Mission réussie : un sceau ! Choisissez une amélioration."
+const GOLD_NOTICE := "Médaille d'or : un sceau ! Choisissez une amélioration."
 const FULL_NOTICE := "Mission réussie, mais votre pouvoir est à son plus haut."
 const TAKEN_NOTICE := "Amélioration acquise : %s."
 
@@ -39,7 +40,7 @@ func reward_mission(character: Character) -> void:
 	clue_earned.emit(character)
 
 
-func grant_seal(character: Character) -> bool:
+func grant_seal(character: Character, notice := SEAL_NOTICE) -> bool:
 	if not multiplayer.is_server() or character == null:
 		return false
 	var key := String(character.name)
@@ -49,7 +50,7 @@ func grant_seal(character: Character) -> bool:
 	if _pool(character).size() <= seals:
 		return false
 	_seals[key] = seals + 1
-	character_notice.emit(character, SEAL_NOTICE)
+	character_notice.emit(character, notice)
 	if offer(character).is_empty():
 		_draw(character)
 	if character.get_node_or_null("PlayerInput") == null:

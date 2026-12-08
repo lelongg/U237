@@ -2,6 +2,7 @@ class_name Hud
 extends CanvasLayer
 
 signal task_step(station_id: String)
+signal task_score(station_id: String, value: int)
 signal mission_step
 signal door_toggle
 signal mic_toggled(muted: bool)
@@ -68,6 +69,7 @@ var _mission_verb := ""
 var _door_label := ""
 var _can_work := false
 var _minigame_game := ""
+var _minigame_best := 0
 var _right_inset := 0.0
 var _covered := false
 
@@ -115,6 +117,7 @@ func _ready() -> void:
 	minigame.name = "TaskMinigame"
 	add_child(minigame)
 	minigame.step_done.connect(task_step.emit)
+	minigame.score_done.connect(task_score.emit)
 	upgrade_panel = UpgradePanel.new()
 	upgrade_panel.name = "UpgradePanel"
 	add_child(upgrade_panel)
@@ -197,8 +200,9 @@ func show_tasks(text: String) -> void:
 	tasks_label.text = text
 
 
-func show_work(can_work: bool, station_id := "", steps: Array = [], game := "") -> void:
+func show_work(can_work: bool, station_id := "", steps: Array = [], game := "", best := 0) -> void:
 	_can_work = can_work
+	_minigame_best = best
 	_minigame_station = station_id if not MinigameCatalog.pool(station_id).is_empty() else ""
 	_minigame_steps = steps
 	_minigame_game = game
@@ -301,7 +305,7 @@ func _smallest_visible_button_side() -> float:
 
 func open_minigame() -> void:
 	if not _minigame_station.is_empty():
-		minigame.open(_minigame_station, _minigame_steps, _minigame_game)
+		minigame.open(_minigame_station, _minigame_steps, _minigame_game, _minigame_best)
 
 
 func toggle_quit_panel() -> void:

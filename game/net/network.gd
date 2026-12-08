@@ -6,6 +6,7 @@ enum Intent { ANY, CREATE, JOIN }
 const SETTINGS: NetSettings = preload("res://net/net_settings.tres")
 const ONLINE_MENU := preload("res://net/online_menu.tscn")
 const UNREACHABLE_TEXT := "Serveur injoignable. Réessayez dans un instant ou jouez seul."
+const LOST_TEXT := "Connexion perdue avec le salon %s. Touchez Rejoindre pour y revenir."
 
 var mode := Mode.SOLO
 var server_url := ""
@@ -17,6 +18,9 @@ var intent := Intent.ANY
 var wanted_room := ""
 var solo_chosen := false
 var notice := ""
+var current_room := ""
+var reconnecting := false
+var auto_rejoin_done := false
 
 var _deadline_ms := 0
 
@@ -25,7 +29,7 @@ func _ready() -> void:
 	add_to_group("dumpable")
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_connection_failed)
-	multiplayer.server_disconnected.connect(_fall_back_to_solo)
+	multiplayer.server_disconnected.connect(_on_server_lost)
 	var args := _parse_args()
 	var port := int(args.get("port", SETTINGS.port))
 	online_url = args.get("server-url", online_url)
@@ -109,6 +113,8 @@ func refuse(text: String) -> void:
 		return
 	print("network: refused by %s (%s)" % [server_url, text])
 	notice = text
+	current_room = ""
+	reconnecting = false
 	_go_solo()
 
 
@@ -116,6 +122,8 @@ func leave() -> void:
 	if mode != Mode.CLIENT:
 		return
 	print("network: leaving %s" % server_url)
+	current_room = ""
+	reconnecting = false
 	_go_solo()
 
 
@@ -149,6 +157,8 @@ func dump_state() -> Dictionary:
 		"wanted_room": wanted_room,
 		"home": home_offered(),
 		"notice": notice,
+		"current_room": current_room,
+		"reconnecting": reconnecting,
 	}
 
 
@@ -193,11 +203,30 @@ func _on_connection_failed() -> void:
 	_fall_back_to_solo()
 
 
+func _on_server_lost() -> void:
+	if mode != Mode.CLIENT:
+		return
+	if current_room.is_empty() or reconnecting:
+		_fall_back_to_solo()
+		return
+	print("network: lost %s, rejoining room %s" % [server_url, current_room])
+	multiplayer.multiplayer_peer.close()
+	reconnecting = true
+	intent = Intent.JOIN
+	wanted_room = current_room
+	if join(server_url, SETTINGS.wake_timeout) == OK:
+		get_tree().reload_current_scene.call_deferred()
+	else:
+		_fall_back_to_solo()
+
+
 func _fall_back_to_solo() -> void:
 	if mode == Mode.SOLO:
 		return
 	fell_back = true
-	notice = UNREACHABLE_TEXT
+	notice = LOST_TEXT % current_room if reconnecting else UNREACHABLE_TEXT
+	reconnecting = false
+	current_room = ""
 	push_warning("network: lost %s, back to solo" % server_url)
 	_go_solo()
 

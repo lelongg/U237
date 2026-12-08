@@ -1,0 +1,169 @@
+{
+ "name": "task_swing_bell",
+ "description": "Jeu à score du Sonneur « Sonner à la volée » (debug, entraînement, --touch-ui) : un tap quand la cloche passe en bas l'élance ; chaque volée dont le haut tombe dans la bande dorée sonne, la bande se resserre ; trop fort elle se renverse, trop mou elle se tait. 9 volées (bronze à 8), puis on la laisse retomber et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "swing_bell"
+   ]
+  },
+  {
+   "at": 45,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 46,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "swing_bell"
+  },
+  {
+   "at": 77,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 78,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 132,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 133,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 188,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 189,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 219,
+   "do": "screenshot",
+   "name": "01_swing"
+  },
+  {
+   "at": 246,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 247,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 492,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 493,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 988,
+   "do": "screenshot",
+   "name": "02_ringing"
+  },
+  {
+   "at": 1043,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 1053,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1053,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 11
+  },
+  {
+   "at": 1058,
+   "do": "screenshot",
+   "name": "03_quiet"
+  },
+  {
+   "at": 1078,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1083,
+   "do": "quit"
+  }
+ ]
+}

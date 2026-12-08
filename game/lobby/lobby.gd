@@ -24,6 +24,7 @@ const ROOM_BUSY := (
 	+ "demandez son code à ses joueurs pour la rejoindre."
 )
 const ROOM_FULL := "Le salon %s est complet."
+const ROOM_MEMORY_SECONDS := 7200.0
 
 @export var level_root: Node
 
@@ -37,6 +38,7 @@ var local_name := ""
 var room_code := ""
 var invite_status := ""
 var last_room := ""
+var room_active := false
 
 var min_characters := SETTINGS.min_characters
 var countdown_seconds := SETTINGS.countdown_seconds
@@ -65,18 +67,24 @@ func _ready() -> void:
 	panel.start_pressed.connect(start)
 	panel.role_chosen.connect(set_role)
 	panel.invite_pressed.connect(invite)
-	panel.leave_pressed.connect(Network.leave)
+	panel.leave_pressed.connect(leave_room)
 	panel.online_pressed.connect(Network.go_home)
-	panel.create_pressed.connect(create_room)
-	panel.join_pressed.connect(join_room)
-	panel.solo_pressed.connect(play_solo)
-	panel.cancel_launch_pressed.connect(cancel_launch)
+	panel.create_pressed.connect(_create_room)
+	panel.join_pressed.connect(_join_room)
+	panel.solo_pressed.connect(_play_solo)
+	panel.cancel_launch_pressed.connect(_cancel_launch)
 	changed.connect(panel.refresh.bind(self))
 	level_root.child_entered_tree.connect(_on_level_added)
 	_loading = LOADING_SCENE.instantiate() as LoadingScreen
 	_loading.visible = false
 	add_child(_loading)
 	_start_rehearsal.call_deferred()
+	if Network.home_offered() and not Network.auto_rejoin_done:
+		Network.auto_rejoin_done = true
+		if room_active and last_room:
+			print("lobby: back to room %s" % last_room)
+			Network.join_room(last_room)
+	Network.auto_rejoin_done = true
 	if not multiplayer.is_server():
 		if (
 			multiplayer.multiplayer_peer.get_connection_status()
@@ -130,23 +138,23 @@ func set_player_name(value: String) -> void:
 		_request_name.rpc_id(1, local_name)
 
 
-func create_room() -> void:
+func _create_room() -> void:
 	set_player_name(panel.home_name())
 	Network.create_room()
 
 
-func join_room(code: String) -> void:
+func _join_room(code: String) -> void:
 	set_player_name(panel.home_name())
 	Network.join_room(code)
 
 
-func play_solo() -> void:
+func _play_solo() -> void:
 	set_player_name(panel.home_name())
 	Network.play_solo()
 	changed.emit()
 
 
-func cancel_launch() -> void:
+func _cancel_launch() -> void:
 	if multiplayer.is_server():
 		_cancel_countdown(multiplayer.get_unique_id())
 	else:
@@ -197,6 +205,15 @@ func set_min_characters(value: int) -> void:
 		_broadcast()
 
 
+func disconnect_all() -> void:
+	if not multiplayer.is_server() or is_solo():
+		return
+	for peer in multiplayer.get_peers():
+		if peer in multiplayer.get_peers():
+			multiplayer.multiplayer_peer.disconnect_peer(peer)
+			await get_tree().create_timer(REFUSE_DELAY * 2.0).timeout
+
+
 func set_countdown_seconds(value: float) -> void:
 	countdown_seconds = maxf(value, 0.0)
 
@@ -212,9 +229,15 @@ func back_to_lobby() -> void:
 	_broadcast()
 
 
+func leave_room() -> void:
+	room_active = false
+	_save_profile()
+	Network.leave()
+
+
 func leave_match() -> void:
 	if Network.mode == Network.Mode.CLIENT:
-		Network.leave()
+		leave_room()
 	else:
 		back_to_lobby()
 		if is_solo() and Network.online_offered:
@@ -264,7 +287,10 @@ func dump_state() -> Dictionary:
 		"home_code": panel.code_edit.text,
 		"home_in_view": panel.home_in_view(),
 		"taps": panel.tap_points(),
+		"qr_url": panel.qr_url(),
+		"qr_overlay": panel.qr_overlay.visible,
 		"last_room": last_room,
+		"room_active": room_active,
 		"ready_enabled": panel.ready_button.visible and not panel.ready_button.disabled,
 		"countdown": countdown,
 		"leave_text": panel.leave_button.text,
@@ -525,8 +551,9 @@ func _load_profile() -> void:
 	if config.load(PROFILE_PATH) == OK:
 		local_name = _clean_name(str(config.get_value("player", "name", "")))
 		var saved_at := float(config.get_value("room", "saved_at", 0.0))
-		if Time.get_unix_time_from_system() - saved_at < SETTINGS.room_keep_seconds:
+		if Time.get_unix_time_from_system() - saved_at < ROOM_MEMORY_SECONDS:
 			last_room = Invite.clean_code(str(config.get_value("room", "code", "")))
+			room_active = bool(config.get_value("room", "active", false))
 
 
 func _save_profile() -> void:
@@ -535,13 +562,19 @@ func _save_profile() -> void:
 	if last_room:
 		config.set_value("room", "code", last_room)
 		config.set_value("room", "saved_at", Time.get_unix_time_from_system())
+		config.set_value("room", "active", room_active)
 	config.save(PROFILE_PATH)
 
 
 func _remember_room(code: String) -> void:
-	if code.is_empty() or code == last_room or not Network.is_online() or multiplayer.is_server():
+	if code.is_empty() or not Network.is_online() or multiplayer.is_server():
+		return
+	Network.current_room = code
+	Network.reconnecting = false
+	if code == last_room and room_active:
 		return
 	last_room = code
+	room_active = true
 	_save_profile()
 
 
