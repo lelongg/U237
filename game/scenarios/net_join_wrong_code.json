@@ -1,0 +1,95 @@
+{
+  "name": "net_join_wrong_code",
+  "net_client": "menu",
+  "lobby": true,
+  "room": "zzzz",
+  "join_delay_s": 10,
+  "description": "Code faux (avec net_room_creator) : rejoindre le salon ZZZZ, qui n'existe pas, ramène à l'accueil avec un message clair (pas en solo, pas « serveur injoignable ») ; « Créer une partie » pendant qu'un autre salon est ouvert sur le serveur unique est refusé avec un message qui explique quoi faire.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.notice",
+      "equals": "Aucun salon ZZZZ sur le serveur. Vérifiez le code, ou créez une partie.",
+      "timeout_s": 90
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Lobby.home_visible",
+      "equals": true,
+      "timeout_s": 20
+    },
+    {
+      "at": 10,
+      "do": "screenshot",
+      "name": "00_wrong_code"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Network.mode",
+      "equals": "solo"
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Network.fell_back",
+      "equals": false
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Lobby.home_status",
+      "equals": "Aucun salon ZZZZ sur le serveur. Vérifiez le code, ou créez une partie."
+    },
+    {
+      "at": 11,
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "at": 12,
+      "do": "touch",
+      "x": 480,
+      "y": 238,
+      "pressed": true
+    },
+    {
+      "at": 14,
+      "do": "touch",
+      "x": 480,
+      "y": 238,
+      "pressed": false
+    },
+    {
+      "at": 20,
+      "do": "wait_until",
+      "key": "Network.notice",
+      "equals": "Une partie est déjà ouverte sur le serveur (salon unique pour l'instant) : demandez son code à ses joueurs pour la rejoindre.",
+      "timeout_s": 90
+    },
+    {
+      "at": 21,
+      "do": "wait_until",
+      "key": "Lobby.home_visible",
+      "equals": true,
+      "timeout_s": 20
+    },
+    {
+      "at": 30,
+      "do": "screenshot",
+      "name": "01_server_busy"
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "Network.mode",
+      "equals": "solo"
+    },
+    {
+      "at": 32,
+      "do": "quit"
+    }
+  ]
+}

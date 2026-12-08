@@ -1,0 +1,262 @@
+{
+ "name": "task_pour_dose",
+ "description": "Jeu à score de l'Apothicaire « Verser la dose » (debug, entraînement, --touch-ui) : le doigt posé verse le remède, qui coule encore un peu une fois lâché ; il doit s'arrêter dans la bande dorée, qui rétrécit pendant que le débit augmente. 6 doses justes (bronze à 5), puis trois fioles mal remplies et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "pour_dose"
+   ]
+  },
+  {
+   "at": 45,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "pour_dose"
+  },
+  {
+   "at": 114,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 146,
+   "do": "screenshot",
+   "name": "01_pour"
+  },
+  {
+   "at": 179,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 268,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 270,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 272,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 336,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 379,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 386,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 388,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 449,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 540,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 606,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 671,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 677,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 679,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 741,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 788,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 801,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 803,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 861,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 863,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 913,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 915,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 957,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 965,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": true
+  },
+  {
+   "at": 967,
+   "do": "touch",
+   "x": 480.0,
+   "y": 313.0,
+   "pressed": false
+  },
+  {
+   "at": 987,
+   "do": "screenshot",
+   "name": "02_judged"
+  },
+  {
+   "at": 1022,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1022,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 6
+  },
+  {
+   "at": 1047,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1052,
+   "do": "quit"
+  }
+ ]
+}

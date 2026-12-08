@@ -1,12 +1,19 @@
 class_name ShaderWarmup
 extends Node3D
 
+signal finished
+
 const CELL := 0.12
 const COLUMNS := 16
 const RIG_DEPTH := 2.6
 const SAMPLE_COLOR := Color(0.5, 0.5, 0.5)
 const CHARACTER_EYE := 1.0
 const CHARACTER_VIEW := 2.5
+const STAGE_LIGHTS := "Lumières du jour et de la nuit"
+const STAGE_CHARACTERS := "Habitants"
+const STAGE_STREETS := "Rues du village"
+
+static var warmed := false
 
 @export var phase_lighting: PhaseLighting
 @export var scan_root: Node
@@ -14,12 +21,18 @@ const CHARACTER_VIEW := 2.5
 @export var extra_materials: Array[Material] = []
 @export var frames_per_preset := 2
 @export var rig_origin := Vector3(0, -120, 0)
-@export var overlay: CanvasItem
+@export var overlay: LoadingScreen
+@export var street_view := Transform3D(Basis.IDENTITY, Vector3(0, 3, 9))
 
+var stand_ins: Array[Node3D] = []
 var copies := 0
 var presets := 0
 var visits := 0
 var done := false
+var running := false
+var stage := ""
+var _holds_total := 1
+var _hidden_lights: Array[Light3D] = []
 
 
 func _ready() -> void:
@@ -28,12 +41,15 @@ func _ready() -> void:
 		overlay.hide()
 
 
-func run() -> void:
+func run(show_overlay := true) -> void:
 	if DisplayServer.get_name() == "headless" or phase_lighting == null:
 		_finish()
 		return
-	if overlay:
-		overlay.show()
+	running = true
+	var visited := _visit_targets().size()
+	_holds_total = phase_lighting.all_presets().size() * (4 + 2 * visited)
+	if overlay and show_overlay:
+		_report(STAGE_LIGHTS)
 	var rig := Node3D.new()
 	add_child(rig)
 	rig.global_position = rig_origin
@@ -53,67 +69,132 @@ func run() -> void:
 	light.omni_range = size.length() + RIG_DEPTH
 	light.position = Vector3(0, 0, CELL * 2 - RIG_DEPTH)
 	rig.add_child(light)
+	stage = STAGE_LIGHTS
 	await _cycle_presets()
 	light.visible = false
 	await _cycle_presets()
+	if not is_inside_tree():
+		return
+	stage = STAGE_CHARACTERS
 	await _visit_characters(camera)
+	if not is_inside_tree():
+		return
+	stage = STAGE_STREETS
 	if is_instance_valid(previous):
 		previous.make_current()
+		rig.queue_free()
 	else:
-		camera.clear_current(true)
-	rig.queue_free()
+		camera.global_transform = street_view
+		for child in rig.get_children():
+			if child != camera:
+				child.queue_free()
 	await _cycle_presets()
 	await _cycle_presets(true)
+	if not is_inside_tree():
+		return
+	if is_instance_valid(rig):
+		rig.queue_free()
 	phase_lighting.release()
+	warmed = true
 	_finish()
 
 
+func progress() -> float:
+	return clampf(float(presets) / _holds_total, 0.0, 1.0)
+
+
 func dump_state() -> Dictionary:
-	return {"done": done, "copies": copies, "presets": presets, "visits": visits}
+	return {
+		"done": done,
+		"warmed": warmed,
+		"copies": copies,
+		"presets": presets,
+		"visits": visits,
+		"progress": progress(),
+	}
 
 
 func _cycle_presets(dark := false) -> void:
 	for preset in phase_lighting.all_presets():
 		phase_lighting.hold(preset, not dark)
 		presets += 1
-		var hidden: Array[Light3D] = []
 		if dark:
-			hidden = _hide_point_lights()
+			_hide_point_lights()
+			RenderingServer.frame_pre_draw.connect(_hide_point_lights)
 		for i in frames_per_preset:
+			if not is_inside_tree():
+				break
 			await get_tree().process_frame
-		for light in hidden:
-			light.visible = true
+		if dark:
+			_stop_hiding_lights()
+		if not is_inside_tree():
+			return
+		if overlay and overlay.visible:
+			_report(stage)
 
 
 func _visit_characters(camera: Camera3D) -> void:
-	for character: Node3D in get_tree().get_nodes_in_group(Character.GROUP):
+	for character: Node3D in _visit_targets():
 		var target := character.global_position + Vector3.UP * CHARACTER_EYE
 		camera.global_position = target + character.global_basis.z * CHARACTER_VIEW
 		camera.look_at(target)
-		var visual := character.get("visual") as Node3D
+		var visual := character.get("visual") as Node3D if character is Character else character
 		var was_visible := visual != null and visual.visible
 		if visual:
 			visual.visible = true
 		await _cycle_presets()
 		await _cycle_presets(true)
+		if not is_inside_tree():
+			return
 		if visual:
 			visual.visible = was_visible
 		visits += 1
 
 
-func _hide_point_lights() -> Array[Light3D]:
-	var hidden: Array[Light3D] = []
+func _visit_targets() -> Array[Node3D]:
+	var targets: Array[Node3D] = []
+	for character: Node3D in get_tree().get_nodes_in_group(Character.GROUP):
+		targets.append(character)
+	targets.append_array(stand_ins)
+	return targets
+
+
+func _report(text: String) -> void:
+	overlay.show_progress(progress(), text)
+
+
+func _exit_tree() -> void:
+	_stop_hiding_lights()
+
+
+func _stop_hiding_lights() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_hide_point_lights):
+		RenderingServer.frame_pre_draw.disconnect(_hide_point_lights)
+		_show_point_lights()
+
+
+func _hide_point_lights() -> void:
+	if not is_inside_tree():
+		return
 	for light: Light3D in get_tree().root.find_children("*", "Light3D", true, false):
 		if light.visible and not light is DirectionalLight3D:
 			light.visible = false
-			hidden.append(light)
-	return hidden
+			_hidden_lights.append(light)
+
+
+func _show_point_lights() -> void:
+	for light in _hidden_lights:
+		if is_instance_valid(light):
+			light.visible = true
+	_hidden_lights.clear()
 
 
 func _finish() -> void:
 	done = true
+	running = false
 	if overlay:
 		overlay.hide()
+	finished.emit()
 
 
 func _fill(grid: Node3D, root: Node) -> void:

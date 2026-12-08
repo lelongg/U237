@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=14 format=3]
+[gd_resource type="Theme" load_steps=22 format=3]
 
 [ext_resource type="FontVariation" path="res://ui/fonts/ui_font_serif.tres" id="ui_font"]
 [ext_resource type="FontVariation" path="res://ui/fonts/ui_font_title.tres" id="title_font"]
@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://ui/frames/button_hover.png" id="button_hover_tex"]
 [ext_resource type="Texture2D" path="res://ui/frames/button_pressed.png" id="button_pressed_tex"]
 [ext_resource type="Texture2D" path="res://ui/frames/button_disabled.png" id="button_disabled_tex"]
+[ext_resource type="Texture2D" path="res://ui/frames/slider_knob.png" id="slider_knob_tex"]
+[ext_resource type="Texture2D" path="res://ui/frames/slider_knob_lit.png" id="slider_knob_lit_tex"]
 
 [sub_resource type="StyleBoxTexture" id="button_normal"]
 content_margin_left = 18.0
@@ -68,6 +70,70 @@ texture_margin_bottom = 24.0
 [sub_resource type="StyleBoxEmpty" id="tab_panel"]
 content_margin_top = 8.0
 
+[sub_resource type="StyleBoxFlat" id="progress_fill"]
+bg_color = Color(0.96, 0.72, 0.38, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="progress_background"]
+bg_color = Color(0.16, 0.12, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.32, 0.2, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="slider_groove"]
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+bg_color = Color(0.06, 0.045, 0.035, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.32, 0.2, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+bg_color = Color(0.78, 0.47, 0.18, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="slider_fill_lit"]
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+bg_color = Color(0.96, 0.62, 0.28, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="notice"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.07, 0.05, 0.04, 0.82)
+border_width_bottom = 2
+border_color = Color(0.62, 0.45, 0.26, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font = ExtResource("ui_font")
 default_font_size = 21
@@ -94,6 +160,8 @@ Label/colors/font_outline_color = Color(0, 0, 0, 1)
 Label/constants/outline_size = 5
 Label/font_sizes/font_size = 21
 PanelContainer/styles/panel = SubResource("panel")
+NoticePanel/base_type = &"PanelContainer"
+NoticePanel/styles/panel = SubResource("notice")
 SmallLabel/base_type = &"Label"
 SmallLabel/font_sizes/font_size = 17
 TitleLabel/base_type = &"Label"
@@ -112,3 +180,10 @@ TabContainer/styles/tab_selected = SubResource("button_pressed")
 TabContainer/styles/tab_unselected = SubResource("button_normal")
 SmallButton/base_type = &"Button"
 SmallButton/font_sizes/font_size = 19
+ProgressBar/styles/background = SubResource("progress_background")
+ProgressBar/styles/fill = SubResource("progress_fill")
+HSlider/icons/grabber = ExtResource("slider_knob_tex")
+HSlider/icons/grabber_highlight = ExtResource("slider_knob_lit_tex")
+HSlider/styles/slider = SubResource("slider_groove")
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_fill_lit")

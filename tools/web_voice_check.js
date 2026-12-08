@@ -53,6 +53,7 @@ const onlyPeer = (s) => Object.values(s.peers)[0];
   const statsB = await waitVoice(b, heard, 'voice connected');
   console.log('A near:', JSON.stringify(statsA));
   console.log('B near:', JSON.stringify(statsB));
+  if (statsB.loopback !== 'on') throw new Error(`echo-cancelling loopback not running: ${statsB.loopback}`);
   const near = await waitVoice(b, (s) => onlyPeer(s).volume > 0.9, 'full volume when close', 30000);
   await a.page.screenshot({ path: `${outDir}/voice_a_near.png` });
   await b.page.screenshot({ path: `${outDir}/voice_b_near.png` });

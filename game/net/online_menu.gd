@@ -23,7 +23,7 @@ func _process(_delta: float) -> void:
 
 
 func go_online() -> void:
-	Network.join_online()
+	Network.go_home()
 
 
 func cancel() -> void:

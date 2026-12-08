@@ -92,6 +92,7 @@ const LANTERN_FLICKER := 0.08
 const INTERIOR_VISIBLE := 11.0
 const INTERIOR_FADE := 1.5
 const BAKED_SHADER := preload("res://district/baked_interior.gdshader")
+const EMBER_SHADER := preload("res://district/hearth_ember.gdshader")
 const INTERIOR_LIGHTMAP := "res://assets/textures/int_light_%d.png"
 const CONTACT_SHADOW := &"contact_shadow"
 const CONTACT_SHADOW_OPACITY := 0.9
@@ -111,6 +112,8 @@ var lanterns: Array[Vector3] = []
 var _candles := InteriorCandles.new()
 var _contact_shadow: StandardMaterial3D
 var _baked_materials := {}
+var _ember: ShaderMaterial
+var _kept := {}
 
 
 func _ready() -> void:
@@ -146,9 +149,9 @@ func _ready() -> void:
 	_build_ruins_edge(layout["ruins_x"], layout["wall_z"])
 	for chunk: Dictionary in VILLAGE_CHUNKS.data:
 		var origin := Vector3(chunk["origin"][0], 0, chunk["origin"][1])
-		_chunk_visual(load(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
+		_chunk_visual(_keep(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
 		if chunk["far"] != null:
-			_chunk_visual(load(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
+			_chunk_visual(_keep(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
 	for i in layout["houses"].size():
 		_house(layout["houses"][i], HOUSE_INTERIORS.data[i])
 	for piece: Array in layout["walls"]:
@@ -175,6 +178,10 @@ func _ready() -> void:
 		_task_prop(id, TASK_PROPS.data[id])
 	for p: Array in layout["waypoints"]:
 		waypoints.append(Vector3(p[0], 0, p[1]))
+
+
+func loaded_resources() -> Array:
+	return _kept.values()
 
 
 func _house(house: Dictionary, interior: Dictionary) -> void:
@@ -227,6 +234,8 @@ func _use_contact_shadow(geometry: GeometryInstance3D, lightmap: Texture2D) -> v
 		var material := mesh_instance.mesh.surface_get_material(i)
 		if material != null and material.resource_name == CONTACT_SHADOW:
 			mesh_instance.set_surface_override_material(i, _contact_shadow_material())
+		elif lightmap and material != null and material.resource_name.begins_with("ember"):
+			mesh_instance.set_surface_override_material(i, _ember_material())
 		elif lightmap and material is StandardMaterial3D and not material.emission_enabled:
 			mesh_instance.set_surface_override_material(i, _baked_material(material, lightmap))
 
@@ -241,6 +250,13 @@ func _baked_material(source: StandardMaterial3D, lightmap: Texture2D) -> ShaderM
 		material.set_shader_parameter("lightmap", lightmap)
 		_baked_materials[key] = material
 	return _baked_materials[key]
+
+
+func _ember_material() -> ShaderMaterial:
+	if _ember == null:
+		_ember = ShaderMaterial.new()
+		_ember.shader = EMBER_SHADER
+	return _ember
 
 
 func _contact_shadow_material() -> StandardMaterial3D:
@@ -264,13 +280,19 @@ func _contact_shadow_material() -> StandardMaterial3D:
 	return _contact_shadow
 
 
+func _keep(path: String) -> Resource:
+	if not _kept.has(path):
+		_kept[path] = load(path)
+	return _kept[path]
+
+
 func _interior(body: StaticBody3D, interior: Dictionary, room_half: Vector2) -> void:
 	if interior["model"] != "":
-		var node: Node3D = load(interior["model"]).instantiate()
+		var node: Node3D = _keep(interior["model"]).instantiate()
 		node.name = "Interior"
 		var lightmap_path := INTERIOR_LIGHTMAP % interior["house"]
 		var lightmap: Texture2D = (
-			load(lightmap_path) if ResourceLoader.exists(lightmap_path) else null
+			_keep(lightmap_path) if ResourceLoader.exists(lightmap_path) else null
 		)
 		for geometry: GeometryInstance3D in node.find_children(
 			"*", "GeometryInstance3D", true, false

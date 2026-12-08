@@ -85,10 +85,9 @@ const GUARANTEED_ROLES := ["seer", "hunter"]
 const VILLAGER_ROLE := "villager"
 const HUMAN_TARGET := "@human"
 const VILLAGER_TITLE := "Villageois"
-const CARRIER_INTRO := (
-	"Vous portez aussi la Mue, ce rôle est votre couverture. "
-	+ "La nuit, cachez-vous pour muer (F)."
-)
+const COVER_TEXT := "« %s » n'est que votre couverture : jouez-le pour ne pas être démasqué. "
+const ROLE_NOTICE := "Votre rôle : %s. Touchez Rôle pour le relire."
+const CARRIER_NOTICE := "Votre rôle : %s, et vous portez la Mue. Touchez Rôle pour le relire."
 const CHARGE_HINT := "Votre pouvoir se charge en finissant vos tâches du jour."
 const VILLAGER_POWER := "Aucun pouvoir : vos yeux et votre langue suffisent."
 const BITTEN_TEXT := (
@@ -148,6 +147,7 @@ var carriers: Array[Carrier] = []
 var party := PartySize.new()
 var player: Character
 var marks := BiteMarks.new()
+var seats := SeatKeeper.new()
 
 var _notices := 0
 var _spawn_points := {}
@@ -159,13 +159,17 @@ func _ready() -> void:
 	add_to_group("dumpable")
 	rng.seed = rng_seed
 	spawner.spawn_function = _spawn_character
+	seats.name = "Seats"
+	seats.game_match = self
+	seats.release_requested.connect(_remove_character)
+	add_child(seats)
 	marks.name = "BiteMarks"
 	marks.rng.seed = rng_seed + 1
 	add_child(marks)
 
 
 func begin() -> void:
-	multiplayer.peer_disconnected.connect(_remove_player)
+	multiplayer.peer_disconnected.connect(seats.on_peer_left)
 	if participants.is_empty() and Network.has_local_player():
 		participants.append({"peer": HOST_PEER, "name": "Joueur 1", "slot": 0})
 	for p in participants:
@@ -322,7 +326,10 @@ func role_card(character: Character) -> Dictionary:
 	var power: String = power_text(role.role_id)
 	if carrier_of(character):
 		team = Roster.Team.MUE
-		power = CARRIER_POWER
+		power = COVER_TEXT % role.title + CARRIER_POWER
+		var allies := _allies_of(character)
+		if not allies.is_empty():
+			power += " " + ALLIES_TEXT % allies
 	return {
 		"title": role.title,
 		"team": TEAM_TITLES[team],
@@ -401,6 +408,8 @@ func dump_state() -> Dictionary:
 		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
 		"local_input": player.get_node("PlayerInput").input_state() if player else {},
 		"local_camera": player.get_node("PlayerInput").camera_state() if player else {},
+		"local_name": String(player.name) if player else "",
+		"seats": seats.state(),
 	}
 
 
@@ -410,6 +419,7 @@ func _add_player(participant: Dictionary) -> void:
 	var side := 1 if slot % 2 else -1
 	var node_name := "Player" if peer == HOST_PEER else "Player%d" % peer
 	_wanted_roles[node_name] = participant.get("role", "")
+	seats.keys[node_name] = participant.get("key", "")
 	(
 		spawner
 		. spawn(
@@ -426,10 +436,7 @@ func _add_player(participant: Dictionary) -> void:
 	)
 
 
-func _remove_player(peer: int) -> void:
-	var node := characters.get_node_or_null("Player%d" % peer) as Character
-	if node == null:
-		return
+func _remove_character(node: Character) -> void:
 	for carrier in carriers:
 		carrier.witnesses.erase(node)
 	var leaving := carrier_of(node)
@@ -475,8 +482,13 @@ func _spawn_character(data: Dictionary) -> Node:
 	character.display_name = data["label"]
 	character.color = data["color"]
 	if not data["bot"]:
-		character.get_node("PlayerInput").set_multiplayer_authority(data["peer"])
-		if data["peer"] == multiplayer.get_unique_id():
+		var owner_peer: int = data["peer"]
+		var moved := seats.owner_override(data["name"])
+		if moved >= 0:
+			owner_peer = moved
+		character.get_node("PlayerInput").set_multiplayer_authority(owner_peer)
+		var held_here := moved >= 0 and multiplayer.is_server()
+		if owner_peer == multiplayer.get_unique_id() and not held_here:
 			character.display_name = LOCAL_LABEL
 			player = character
 	_spawn_points[character.name] = character.position
@@ -561,19 +573,19 @@ func _announce_role(character: Character) -> void:
 		return
 	var role := character.get_node_or_null("Role") as Role
 	var title := role.title if role else VILLAGER_TITLE
-	var intro: String = ROLES.get(role.role_id if role else "", {}).get("intro", "")
-	var text := "Votre rôle : %s." % title
+	var text := ROLE_NOTICE % title
 	if carrier_of(character):
-		text += " " + CARRIER_INTRO
-		var allies := carriers.filter(func(c: Carrier) -> bool: return c.character != character)
+		text = CARRIER_NOTICE % title
+		var allies := _allies_of(character)
 		if not allies.is_empty():
-			var names := allies.map(func(c: Carrier) -> String: return c.character.display_name)
-			text += " " + ALLIES_TEXT % ", ".join(names)
-	elif intro:
-		text += " " + power_text(role.role_id)
-	else:
-		text += " Survivez et démasquez le porteur de la Mue."
+			text += " " + ALLIES_TEXT % allies
 	tell(character, text)
+
+
+func _allies_of(character: Character) -> String:
+	var allies := carriers.filter(func(c: Carrier) -> bool: return c.character != character)
+	var names := allies.map(func(c: Carrier) -> String: return c.character.display_name)
+	return ", ".join(names)
 
 
 func _assign_role(character: Character, role_id: String) -> void:

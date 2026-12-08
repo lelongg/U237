@@ -2,6 +2,7 @@ class_name Hud
 extends CanvasLayer
 
 signal task_step(station_id: String)
+signal task_score(station_id: String, value: int)
 signal mission_step
 signal door_toggle
 signal mic_toggled(muted: bool)
@@ -49,10 +50,14 @@ const KEY_BUTTONS := [
 	["work", "work_button"],
 	["alarm", "alarm_button"],
 ]
-const QUIT_SOLO_TEXT := "Vous retournez à la salle d'attente."
-const QUIT_ONLINE_TEXT := "Vous quittez le serveur et rejouez en solo."
+const QUIT_SOLO_TEXT := "Quitter : vous retournez à la salle d'attente."
+const QUIT_ONLINE_TEXT := "Quitter : vous quittez le serveur et rejouez en solo."
 
 @export var notice_seconds := 4.0
+@export var notice_chars_per_second := 16.0
+@export var hint_gap := 6.0
+@export var top_width := 420.0
+@export var top_width_beside_panel := 320.0
 
 var minigame: TaskMinigamePanel
 var upgrade_panel: UpgradePanel
@@ -64,10 +69,15 @@ var _mission_verb := ""
 var _door_label := ""
 var _can_work := false
 var _minigame_game := ""
+var _minigame_best := 0
+var _right_inset := 0.0
+var _covered := false
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var time_label: Label = %TimeLabel
 @onready var notice_label: Label = %NoticeLabel
+@onready var notice_box: Control = %NoticeBox
+@onready var top: Control = $Top
 @onready var mutate_button: Button = %MutateButton
 @onready var attack_button: Button = %AttackButton
 @onready var bite_button: Button = %BiteButton
@@ -89,12 +99,13 @@ var _minigame_game := ""
 @onready var quit_panel: Control = %QuitPanel
 @onready var quit_text: Label = %QuitText
 @onready var resume_button: Button = %ResumeButton
+@onready var settings_button: Button = %SettingsButton
 @onready var quit_button: Button = %QuitButton
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
-	notice_label.modulate.a = 0.0
+	notice_box.modulate.a = 0.0
 	mutate_button.pressed.connect(_press_action.bind(&"mutate"))
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
 	bite_button.pressed.connect(_press_action.bind(&"bite"))
@@ -106,6 +117,7 @@ func _ready() -> void:
 	minigame.name = "TaskMinigame"
 	add_child(minigame)
 	minigame.step_done.connect(task_step.emit)
+	minigame.score_done.connect(task_score.emit)
 	upgrade_panel = UpgradePanel.new()
 	upgrade_panel.name = "UpgradePanel"
 	add_child(upgrade_panel)
@@ -118,6 +130,7 @@ func _ready() -> void:
 	role_card.how_to_play_requested.connect(how_to_play.open)
 	menu_button.pressed.connect(toggle_quit_panel)
 	resume_button.pressed.connect(quit_panel.hide)
+	settings_button.pressed.connect(_on_settings_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	for button: BaseButton in _juiced_buttons():
 		ButtonJuice.attach(button)
@@ -126,11 +139,12 @@ func _ready() -> void:
 	show_power("")
 	show_alarm("")
 	show_actions("", false)
-	show_scream(false)
+	show_mue_extras(false, "")
 
 
 func show_phase(phase: DayNightCycle.Phase, day: int) -> void:
 	phase_label.text = "%s %d" % [PHASE_LABELS[phase], day]
+	tasks_label.visible = phase == DayNightCycle.Phase.DAY
 	if phase == DayNightCycle.Phase.NIGHT:
 		hint_panel.offer("night", HINTS["night"])
 	elif phase == DayNightCycle.Phase.COUNCIL:
@@ -144,39 +158,38 @@ func show_time(seconds: float) -> void:
 
 func notify(text: String) -> void:
 	Sfx.play(&"ui_notice")
-	notice_label.text = text
+	notice_label.text = KeyHints.text(text)
 	if _notice_tween:
 		_notice_tween.kill()
-	notice_label.modulate.a = 1.0
+	notice_box.show()
+	notice_box.modulate.a = 1.0
 	_notice_tween = create_tween()
-	_notice_tween.tween_interval(notice_seconds)
-	_notice_tween.tween_property(notice_label, "modulate:a", 0.0, 0.5)
+	_notice_tween.tween_interval(maxf(notice_seconds, text.length() / notice_chars_per_second))
+	_notice_tween.tween_property(notice_box, "modulate:a", 0.0, 0.5)
 
 
-func show_actions(mutate_text: String, can_attack: bool) -> void:
+func show_actions(mutate_text: String, can_attack: bool, mutate_ready := true) -> void:
 	mutate_button.visible = not mutate_text.is_empty()
-	mutate_button.text = mutate_text
+	mutate_button.disabled = not mutate_ready
+	mutate_button.text = KeyHints.text(mutate_text)
 	attack_button.visible = can_attack
 
 
-func show_mue_extras(can_bite: bool, erase_text: String) -> void:
+func show_mue_extras(can_bite: bool, erase_text: String, can_scream := false) -> void:
+	scream_button.visible = can_scream
 	bite_button.visible = can_bite
 	erase_button.visible = not erase_text.is_empty()
-	erase_button.text = erase_text
-
-
-func show_scream(can_scream: bool) -> void:
-	scream_button.visible = can_scream
+	erase_button.text = KeyHints.text(erase_text)
 
 
 func show_power(text: String) -> void:
 	power_button.visible = not text.is_empty()
-	power_button.text = text
+	power_button.text = KeyHints.text(text)
 
 
 func show_alarm(text: String) -> void:
 	alarm_button.visible = not text.is_empty()
-	alarm_button.text = text
+	alarm_button.text = KeyHints.text(text)
 
 
 func show_watch(torches: Array[Vector2]) -> void:
@@ -187,8 +200,9 @@ func show_tasks(text: String) -> void:
 	tasks_label.text = text
 
 
-func show_work(can_work: bool, station_id := "", steps: Array = [], game := "") -> void:
+func show_work(can_work: bool, station_id := "", steps: Array = [], game := "", best := 0) -> void:
 	_can_work = can_work
+	_minigame_best = best
 	_minigame_station = station_id if not MinigameCatalog.pool(station_id).is_empty() else ""
 	_minigame_steps = steps
 	_minigame_game = game
@@ -203,13 +217,13 @@ func show_night_action(verb: String, steps: Array, door: String) -> void:
 	var door_shown := not door.is_empty() and _minigame_station.is_empty()
 	work_button.visible = _can_work or not verb.is_empty() or door_shown
 	if not verb.is_empty():
-		work_button.text = (
+		work_button.text = KeyHints.text(
 			"%s (T) %d/%d" % [verb, steps[0], steps[1]] if steps.size() == 2 else verb
 		)
 	elif door_shown:
-		work_button.text = door
+		work_button.text = KeyHints.text(door)
 	else:
-		work_button.text = WORK_TEXT
+		work_button.text = KeyHints.text(WORK_TEXT)
 
 
 func show_clues_found(count: int) -> void:
@@ -239,8 +253,13 @@ func show_role_card(card: Dictionary) -> void:
 
 func dump_state() -> Dictionary:
 	return {
-		"notice": notice_label.text if notice_label.modulate.a > 0.0 else "",
-		"mutate_button": mutate_button.visible,
+		"notice": notice_label.text if notice_box.modulate.a > 0.0 else "",
+		"key_hints": not KeyHints.touch,
+		"shown": visible,
+		"tasks_shown": tasks_label.visible,
+		"top_right": roundf(top.get_global_rect().end.x),
+		"mutate_button": mutate_button.visible and not mutate_button.disabled,
+		"mutate_text": mutate_button.text if mutate_button.visible else "",
 		"attack_button": attack_button.visible,
 		"bite_button": bite_button.visible,
 		"erase_button": erase_button.text if erase_button.visible else "",
@@ -286,7 +305,7 @@ func _smallest_visible_button_side() -> float:
 
 func open_minigame() -> void:
 	if not _minigame_station.is_empty():
-		minigame.open(_minigame_station, _minigame_steps, _minigame_game)
+		minigame.open(_minigame_station, _minigame_steps, _minigame_game, _minigame_best)
 
 
 func toggle_quit_panel() -> void:
@@ -307,7 +326,53 @@ func _juiced_buttons() -> Array[BaseButton]:
 	]
 
 
+func _process(_delta: float) -> void:
+	hint_panel.paused = (
+		_covered
+		or minigame.visible
+		or upgrade_panel.is_open()
+		or role_card.visible
+		or how_to_play.visible
+		or quit_panel.visible
+	)
+	_place_hint()
+
+
+func set_layout(covered: bool, pixels: float) -> void:
+	_covered = covered
+	$Actions.visible = pixels <= 0.0
+	if is_equal_approx(pixels, _right_inset):
+		return
+	_right_inset = pixels
+	var width := top_width
+	var center := 0.0
+	if pixels > 0.0:
+		var view := get_viewport().get_visible_rect().size.x
+		var left := hint_gap
+		for button: Control in $TopLeft.get_children():
+			if button.visible:
+				left = maxf(left, button.get_global_rect().end.x + hint_gap)
+		width = minf(top_width_beside_panel, view - pixels - left)
+		center = (left + view - pixels) / 2.0 - view / 2.0
+	top.offset_left = center - width / 2.0
+	top.offset_right = center + width / 2.0
+
+
+func _place_hint() -> void:
+	if not hint_panel.visible:
+		return
+	var box := top.get_global_rect()
+	var bottom := box.position.y
+	for child: Control in top.get_children():
+		if child.visible and child.modulate.a > 0.0:
+			bottom = maxf(bottom, child.get_global_rect().end.y)
+	hint_panel.size = Vector2(box.size.x, 0.0)
+	hint_panel.global_position = Vector2(box.position.x, bottom + hint_gap)
+
+
 func _input(event: InputEvent) -> void:
+	if KeyHints.track(event):
+		role_card.refresh()
 	for pair: Array in KEY_BUTTONS:
 		if event.is_action_pressed(pair[0]) and not event.is_echo():
 			ButtonJuice.punch(get(pair[1]))
@@ -319,6 +384,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		toggle_quit_panel()
 		get_viewport().set_input_as_handled()
+
+
+func _on_settings_pressed() -> void:
+	quit_panel.hide()
+	Settings.open_panel()
 
 
 func _on_quit_pressed() -> void:

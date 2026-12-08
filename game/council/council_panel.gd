@@ -7,10 +7,11 @@ signal message_submitted(text: String)
 
 const STAGE_TEXT := {
 	Council.Stage.GATHERING: "La cloche du beffroi sonne : le conseil se réunit.",
-	Council.Stage.DEBATE: "Brûler ou examiner ? Touchez un nom pour voter en secret.",
-	Council.Stage.VOTE: "Derniers instants : qui monte au bûcher, ou qui examiner ?",
+	Council.Stage.DEBATE:
+	"Choisissez Brûler ou Examiner, puis touchez un nom : votre vote reste secret.",
+	Council.Stage.VOTE: "Derniers instants : touchez un nom pour voter.",
 }
-const CHOICE_TEXT := "Votre vote secret : %s. Touchez un autre nom pour changer d'avis."
+const CHOICE_TEXT := "Vous votez : %s. Touchez un autre nom pour changer."
 const BURN_LABEL := "Brûler"
 const EXAMINE_LABEL := "Examiner"
 const VERB := {false: "brûler", true: "examiner"}
@@ -20,6 +21,10 @@ const COUNT_TEXT := "Votes : %d / %d. Le débat s'achève quand tous ont voté."
 const ACCUSE_LABEL := "J'accuse !"
 const DEAD_TEXT := "Vous êtes mort : vous assistez au conseil."
 const NOBODY_LABEL := "Personne"
+const BURN_YOU_TEXT := {
+	true: "Vous montez au bûcher... et vous portiez la Mue.",
+	false: "Vous montez au bûcher... et vous ne portiez pas la Mue.",
+}
 const VOTED_MARK := "✓ "
 const DEAD_COLOR := "#9a9a9a"
 const NAME_COLOR := "#e8c87a"
@@ -45,6 +50,7 @@ var _exam_button: Button
 @onready var root: Control = %Root
 @onready var tabs: TabContainer = %Tabs
 @onready var status_label: Label = %StatusLabel
+@onready var info_label: Label = %InfoLabel
 @onready var button_row: GridContainer = %ButtonRow
 @onready var verdict_row: HBoxContainer = %VerdictRow
 @onready var message_edit: LineEdit = %MessageEdit
@@ -152,20 +158,25 @@ func _on_verdict_reached(condemned: StringName, tally: Dictionary) -> void:
 		var button: Button = _buttons[target]
 		button.text = "%s (%d)" % [_label_for(target), tally.get(target, 0)]
 	if council.examined != Council.NOBODY:
-		status_label.text = (
-			EXAM_TEXT
-			% [roster.display_name_of(council.examined), MARK_TEXT[council.examined_marked]]
+		var who := (
+			"vous" if council.examined == local_id else roster.display_name_of(council.examined)
 		)
+		_show_verdict(EXAM_TEXT % [who, MARK_TEXT[council.examined_marked]])
 		return
 	if condemned == Council.NOBODY:
-		status_label.text = "Pas de majorité : personne ne monte au bûcher."
+		_show_verdict("Pas de majorité : personne ne monte au bûcher.")
 		return
-	var role := (
-		"portait la Mue"
-		if roster.team_of(condemned) == Roster.Team.MUE
-		else "ne portait pas la Mue"
-	)
-	status_label.text = "%s monte au bûcher... et %s." % [roster.display_name_of(condemned), role]
+	var mue := roster.team_of(condemned) == Roster.Team.MUE
+	if condemned == local_id:
+		_show_verdict(BURN_YOU_TEXT[mue])
+		return
+	var role := "portait la Mue" if mue else "ne portait pas la Mue"
+	_show_verdict("%s monte au bûcher... et %s." % [roster.display_name_of(condemned), role])
+
+
+func _show_verdict(text: String) -> void:
+	info_label.text = text
+	status_label.text = ""
 
 
 func _build_buttons() -> void:
@@ -200,10 +211,14 @@ func _on_name_pressed(target: StringName) -> void:
 	_refresh()
 
 
+func side_width() -> float:
+	return ($Root/Side as Control).size.x + 12.0
+
+
 func dump_state() -> Dictionary:
 	return {
 		"visible": root.visible,
-		"status": status_label.text,
+		"status": " ".join([info_label.text, status_label.text]).strip_edges(),
 		"choice": String(choice) if has_choice else "-",
 		"examine": examine,
 		"marked":
@@ -226,17 +241,19 @@ func _refresh() -> void:
 		var voted := target != Council.NOBODY and council.ballots.has(target)
 		button.text = (VOTED_MARK if voted else "") + _label_for(target)
 		button.set_pressed_no_signal(has_choice and target == choice)
-	var lines: Array[String] = [STAGE_TEXT.get(council.stage, "")]
+	var info: String = STAGE_TEXT.get(council.stage, "")
 	if council.stage == Council.Stage.GATHERING and not council.summons.is_empty():
-		lines[0] = council.summons
+		info = council.summons
+	var lines: Array[String] = []
 	if council.is_voting():
 		if has_choice and choice == Council.NOBODY:
-			lines[0] = CHOICE_TEXT % NOBODY_LABEL
+			info = CHOICE_TEXT % NOBODY_LABEL
 		elif has_choice:
-			lines[0] = CHOICE_TEXT % (VERB[examine] + " " + _label_for(choice))
+			info = CHOICE_TEXT % (VERB[examine] + " " + _label_for(choice))
 		lines.append(COUNT_TEXT % [council.voted_count(), roster.alive_ids().size()])
 	if not roster.is_alive(local_id):
 		lines.append(DEAD_TEXT)
+	info_label.text = info
 	status_label.text = "\n".join(lines)
 	_set_buttons_enabled(council.can_vote(local_id))
 	_burn_button.disabled = not council.can_vote(local_id)

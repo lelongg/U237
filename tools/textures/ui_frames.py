@@ -71,6 +71,20 @@ def frame(size: int, fill_top, fill_bottom, fill_alpha, border, border_lit, stud
     return Image.fromarray((out * 255).astype(np.uint8), "RGBA")
 
 
+def knob(size: int, rim, rim_lit, core) -> Image.Image:
+    y, x = np.mgrid[0:size, 0:size] + 0.5
+    c = size / 2
+    r = np.hypot(x - c, y - c) / c
+    light = np.clip(1.0 - np.hypot(x - c * 0.75, y - c * 0.7) / c, 0, 1)[:, :, None]
+    rgb = np.array(rim) * (1 - light) + np.array(rim_lit) * light
+    inner = (r < 0.55)[:, :, None]
+    rgb = np.where(inner, np.array(core) * (0.7 + 0.5 * light), rgb)
+    rgb[(r > 0.9) | ((r > 0.52) & (r < 0.6))] = 0.03
+    alpha = np.clip((1.0 - r) * c, 0, 1)
+    out = np.dstack([np.clip(rgb, 0, 1), alpha])
+    return Image.fromarray((out * 255).astype(np.uint8), "RGBA")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     frame(96, (0.075, 0.06, 0.05), (0.04, 0.032, 0.028), 0.93, BRONZE, BRONZE_LIT, True).save(
@@ -88,6 +102,8 @@ def main() -> None:
     frame(48, (0.07, 0.065, 0.06), (0.05, 0.045, 0.045), 0.7, (0.22, 0.2, 0.18), (0.3, 0.27, 0.24), False).save(
         OUT / "button_disabled.png"
     )
+    knob(40, BRONZE, BRONZE_LIT, EMBER).save(OUT / "slider_knob.png")
+    knob(40, BRONZE_LIT, (0.85, 0.62, 0.32), (1.0, 0.75, 0.4)).save(OUT / "slider_knob_lit.png")
 
 
 if __name__ == "__main__":

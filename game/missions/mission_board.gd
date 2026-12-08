@@ -42,6 +42,8 @@ const CRIER := "Le crieur"
 const ALL_DONE := "Cette nuit, chacun a rempli sa mission."
 const FAILED := "%s n'a pas rempli sa mission."
 const FAILED_MANY := "%s n'ont pas rempli leur mission."
+const FAILED_YOU := "Vous n'avez pas rempli votre mission."
+const FAILED_WITH_YOU := "%s et vous n'avez pas rempli votre mission."
 const MARKER_COLOR := Color(0.95, 0.85, 0.45, 0.55)
 const MARKER_HEIGHT := 30.0
 
@@ -168,6 +170,9 @@ func dawn(characters: Array[Character]) -> String:
 	_missions.clear()
 	if failed.is_empty():
 		return ALL_DONE
+	if Match.LOCAL_LABEL in failed:
+		failed.remove_at(failed.find(Match.LOCAL_LABEL))
+		return FAILED_WITH_YOU % ", ".join(failed) if not failed.is_empty() else FAILED_YOU
 	if failed.size() == 1:
 		return FAILED % failed[0]
 	return FAILED_MANY % (", ".join(failed.slice(0, -1)) + " et " + failed[-1])
@@ -266,6 +271,15 @@ func dump_state() -> Dictionary:
 	state["open_doors"] = (
 		doors.filter(func(d: Node) -> bool: return not (d as HouseDoor).closed).size()
 	)
+	var debris := 0
+	var debris_low := 0.0
+	for d: HouseDoor in doors:
+		var door_state := d.dump_state()
+		if door_state["debris"] > 0:
+			debris += door_state["debris"]
+			debris_low = door_state["debris_low"]
+	state["door_debris"] = debris
+	state["door_debris_low"] = debris_low
 	var done := 0
 	var humans_done := 0
 	for c: Character in _missions:

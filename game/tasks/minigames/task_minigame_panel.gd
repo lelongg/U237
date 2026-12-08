@@ -2,6 +2,7 @@ class_name TaskMinigamePanel
 extends Control
 
 signal step_done(station_id: String)
+signal score_done(station_id: String, value: int)
 
 const FRAME_SIZE := Vector2(820, 460)
 const BACKDROP := Color(0, 0, 0, 0.6)
@@ -20,6 +21,7 @@ var _instruction: Label
 var _bar: ProgressBar
 var _content: Control
 var _alone: Label
+var _progress: Label
 
 
 func _ready() -> void:
@@ -46,8 +48,12 @@ func _ready() -> void:
 	_title.theme_type_variation = &"HeaderLabel"
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
+	_progress = Label.new()
+	_progress.theme_type_variation = &"SmallLabel"
+	_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(_progress)
 	var quit := Button.new()
-	quit.text = "Quitter"
+	quit.text = "Fermer"
 	quit.focus_mode = Control.FOCUS_NONE
 	quit.custom_minimum_size = Vector2(120, 56)
 	quit.pressed.connect(close)
@@ -84,14 +90,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func open(id: String, steps: Array, game := "") -> void:
+func open(id: String, steps: Array, game := "", best := 0) -> void:
 	if game.is_empty() and not MinigameCatalog.pool(id).is_empty():
 		game = MinigameCatalog.pool(id)[0]
 	if visible or not MinigameCatalog.has_game(game) or steps.size() < 2:
 		return
 	close()
 	station_id = id
-	_start(game, steps[0], steps[1])
+	_start(game, steps[0], steps[1], best)
 
 
 func try_game(game: String) -> void:
@@ -102,7 +108,7 @@ func try_game(game: String) -> void:
 	_start(game, 0, MinigameCatalog.steps(game))
 
 
-func _start(game: String, done: int, total: int) -> void:
+func _start(game: String, done: int, total: int, best := 0) -> void:
 	game_id = game
 	_done = done
 	_total = maxi(1, total)
@@ -112,6 +118,10 @@ func _start(game: String, done: int, total: int) -> void:
 	_content.add_child(_game)
 	_game.stepped.connect(_on_stepped)
 	_game.finished.connect(_on_finished)
+	if _game is ScoreMinigame:
+		(_game as ScoreMinigame).setup(game, best)
+		(_game as ScoreMinigame).scored.connect(_on_scored)
+	_bar.visible = not _game is ScoreMinigame
 	_game.begin(_total - _done, _total)
 	_instruction.text = _game.instruction
 	_refresh_bar()
@@ -138,6 +148,8 @@ func set_alone(value: bool) -> void:
 
 
 func close() -> void:
+	if _game is ScoreMinigame:
+		(_game as ScoreMinigame).report()
 	if _game:
 		_game.queue_free()
 		_game = null
@@ -156,6 +168,7 @@ func dump_state() -> Dictionary:
 		"done": _done,
 		"total": _total,
 		"alone": _alone.visible,
+		"progress": _progress.text,
 		"game": _game.dump_state() if _game else {},
 	}
 
@@ -166,6 +179,11 @@ func _on_stepped() -> void:
 	Sfx.play(_game.step_sound if _game else &"task_hit")
 	if not practice:
 		step_done.emit(station_id)
+
+
+func _on_scored(value: int) -> void:
+	if not practice:
+		score_done.emit(station_id, value)
 
 
 func _on_finished() -> void:
@@ -179,3 +197,6 @@ func _on_finished() -> void:
 func _refresh_bar() -> void:
 	_bar.max_value = _total
 	_bar.value = _done
+	_progress.text = (
+		"Étape %d / %d" % [mini(_done + 1, _total), _total] if _done < _total else "Fait !"
+	)

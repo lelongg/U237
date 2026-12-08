@@ -26,6 +26,8 @@ var _open_yaw := -PI / 2
 var _shape: CollisionShape3D
 var _leaf: MeshInstance3D
 var _tween: Tween
+var _debris: DoorDebris
+var _smash_side := 1.0
 
 
 static func _wood() -> StandardMaterial3D:
@@ -113,6 +115,7 @@ func set_closed(value: bool) -> void:
 func smash(by: Character, silent := false) -> void:
 	if broken or not multiplayer.is_server():
 		return
+	_smash_side = -1.0 if to_local(by.global_position).z > 0.0 else 1.0
 	_set_state(false, true)
 	smashed.emit(by, silent)
 
@@ -127,7 +130,12 @@ func label() -> String:
 
 
 func dump_state() -> Dictionary:
-	return {"closed": closed, "broken": broken}
+	return {
+		"closed": closed,
+		"broken": broken,
+		"debris": _debris.pieces.size() if _debris else 0,
+		"debris_low": _debris.dump_state()["lowest"] if _debris else 0.0,
+	}
 
 
 func _touches(c: Character, distance: float) -> bool:
@@ -141,26 +149,47 @@ func _touches(c: Character, distance: float) -> bool:
 
 
 func _set_state(is_closed: bool, is_broken: bool) -> void:
-	_apply(is_closed, is_broken)
+	_apply(is_closed, is_broken, _smash_side)
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
-		_mirror.rpc(is_closed, is_broken)
+		_mirror.rpc(is_closed, is_broken, _smash_side)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _mirror(is_closed: bool, is_broken: bool) -> void:
-	_apply(is_closed, is_broken)
+func _mirror(is_closed: bool, is_broken: bool, side: float) -> void:
+	_apply(is_closed, is_broken, side)
 
 
-func _apply(is_closed: bool, is_broken: bool) -> void:
+func _apply(is_closed: bool, is_broken: bool, side: float) -> void:
+	var shattering := is_broken and not broken
 	closed = is_closed
 	broken = is_broken
 	_shape.set_deferred("disabled", broken)
+	if shattering:
+		_shatter(side)
+	elif not broken and _debris:
+		_debris.queue_free()
+		_debris = null
+	_leaf.visible = not broken
 	if _tween:
 		_tween.kill()
+	if broken:
+		return
 	_tween = create_tween()
 	_tween.tween_property(self, "rotation:y", _target_yaw(), SWING_SECONDS)
-	_leaf.rotation.x = -1.3 if broken else 0.0
-	_leaf.position.y = height / 2 * (0.2 if broken else 1.0)
+
+
+func _shatter(side: float) -> void:
+	if _debris:
+		_debris.queue_free()
+	var parent := get_parent_node_3d()
+	var leaf_size := Vector3(width, height, THICKNESS)
+	_debris = DoorDebris.shatter(
+		parent, _leaf.global_transform, leaf_size, _wood(), side, hash(get_path())
+	)
+	var center := _leaf.global_position
+	var out := global_transform.basis.z * side
+	FeedbackBurst.spawn(parent, &"splinters", center, (out + Vector3.UP * 0.5).normalized())
+	FeedbackBurst.spawn(parent, &"dust", center - Vector3.UP * height * 0.4, Vector3.UP)
 
 
 func _target_yaw() -> float:

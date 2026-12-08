@@ -1,0 +1,31 @@
+{
+  "name": "hud_layout",
+  "description": "HUD lisible au doigt (lancer avec --touch-ui) : avis dans un bandeau sous l'objectif, boutons sans touche clavier ; l'aide de la nuit attend la fin du rideau ; au conseil la liste des tâches disparaît et le haut de l'écran se range à gauche du panneau de vote, sans le couvrir.",
+  "onboarding": true,
+  "steps": [
+    {"at": 3, "do": "call", "node": "Match", "method": "force_carrier", "args": ["Bot1"]},
+    {"at": 20, "do": "call", "node": "Hud/RoleCard", "method": "hide"},
+    {"at": 22, "do": "call", "node": "TaskBoard", "method": "move_to_task", "args": ["Player", 0]},
+    {"at": 90, "do": "screenshot", "name": "00_day"},
+    {"at": 90, "do": "dump", "name": "00_day"},
+    {"at": 90, "do": "assert", "key": "Hud.work_text", "equals": "Travailler"},
+    {"at": 90, "do": "assert", "key": "Hud.tasks_shown", "equals": true},
+    {"at": 90, "do": "assert", "key": "Hud.min_button_px", "gt": 59.0},
+    {"at": 92, "do": "call", "node": "Hud/HintPanel", "method": "_close"},
+    {"at": 94, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 100, "do": "dump", "name": "01_curtain"},
+    {"at": 100, "do": "assert", "key": "HintPanel.key", "equals": "night"},
+    {"at": 100, "do": "assert", "key": "HintPanel.paused", "equals": true},
+    {"at": 100, "do": "assert", "key": "HintPanel.visible", "equals": false},
+    {"at": 280, "do": "screenshot", "name": "02_night"},
+    {"at": 280, "do": "dump", "name": "02_night"},
+    {"at": 280, "do": "assert", "key": "HintPanel.visible", "equals": true},
+    {"at": 280, "do": "assert", "key": "Hud.tasks_shown", "equals": false},
+    {"at": 282, "do": "call", "node": "Hud/HintPanel", "method": "_close"},
+    {"at": 284, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 460, "do": "screenshot", "name": "03_council"},
+    {"at": 460, "do": "dump", "name": "03_council"},
+    {"at": 460, "do": "assert", "key": "Hud.top_right", "lt": 625.0},
+    {"at": 462, "do": "quit"}
+  ]
+}

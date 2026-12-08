@@ -251,6 +251,12 @@ def _unlit(obj):
     keep = ("Base Color", "Emission Color")
     for m in obj.data.materials:
         tree = m.node_tree
+        bsdf = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        base = bsdf.inputs["Base Color"] if bsdf else None
+        mix = base.links[0].from_node if base and base.is_linked and base.links[0].from_node.type == "MIX" else None
+        texture = next((link.from_node for s in mix.inputs if mix for link in s.links if link.from_node.type == "TEX_IMAGE"), None) if mix else None
+        if texture is not None:
+            tree.links.new(texture.outputs["Color"], base)
         for node in list(tree.nodes):
             if node.type == "NORMAL_MAP":
                 tree.nodes.remove(node)

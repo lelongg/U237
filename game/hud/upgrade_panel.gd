@@ -3,16 +3,18 @@ extends Control
 
 signal chosen(id: String)
 
-const FRAME_SIZE := Vector2(820, 380)
-const CARD_SIZE := Vector2(240, 230)
+const FRAME_SIZE := Vector2(820, 410)
+const CARD_SIZE := Vector2(240, 260)
 const BACKDROP := Color(0, 0, 0, 0.6)
 const MUE_COLOR := Color(0.85, 0.3, 0.25)
 const ROLE_COLOR := Color(0.96, 0.72, 0.38)
-const SEAL_BUTTON_SIZE := Vector2(150, 64)
-const SEAL_BUTTON_OFFSET := Vector2(-170, 160)
+const SEAL_BUTTON_SIZE := Vector2(170, 64)
+const SEAL_BUTTON_OFFSET := Vector2(-190, 160)
 const TITLE := "Sceau : gardez une amélioration"
 const SUBTITLE := "Secrète, elle agit tout de suite. À l'aube, le hasard choisit pour vous."
-const SEAL_LABEL := "Sceau (%d)"
+const SEAL_LABEL := "Améliorer (%d)"
+const PICK_LABEL := "Choisir"
+const CARD_MARGIN := 12.0
 const TAKEN_LABEL := "Acquises : %s"
 const MUE_TAG := "Mue"
 const LATER_LABEL := "Plus tard"
@@ -100,6 +102,10 @@ func sync(state: Dictionary) -> void:
 		open()
 
 
+func is_open() -> bool:
+	return _overlay.visible
+
+
 func open() -> void:
 	if cards.is_empty():
 		return
@@ -138,7 +144,11 @@ func _card(card: Dictionary, index: int) -> Button:
 	button.custom_minimum_size = CARD_SIZE
 	button.pressed.connect(_on_card_pressed.bind(index))
 	var column := VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	column.offset_left = CARD_MARGIN
+	column.offset_top = CARD_MARGIN
+	column.offset_right = -CARD_MARGIN
+	column.offset_bottom = -CARD_MARGIN
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(column)
 	if card.get("mue", false):
@@ -160,7 +170,14 @@ func _card(card: Dictionary, index: int) -> Button:
 	text.text = card["text"]
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(text)
+	var pick := Label.new()
+	pick.text = PICK_LABEL
+	pick.theme_type_variation = &"HeaderLabel"
+	pick.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(pick)
 	return button
 
 

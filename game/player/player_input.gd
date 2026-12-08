@@ -8,6 +8,7 @@ const LOCAL_GROUP := &"local_camera"
 const PREFS_PATH := "user://settings.cfg"
 const FOLLOW_LEVELS := [["non", 0.0], ["douce", 1.2], ["normale", 2.5], ["rapide", 5.0]]
 const DEFAULT_FOLLOW_LEVEL := 2
+const CAMERA_NODES := ["PlayerCamera", "LookoutCamera", "ShaftCamera", "Camera3D"]
 
 @export var key_turn_speed := 2.5
 @export var mouse_sensitivity := 0.005
@@ -44,6 +45,7 @@ const DEFAULT_FOLLOW_LEVEL := 2
 
 var direction := Vector3.ZERO
 var gaze := Vector3.FORWARD
+var autopilot := false
 var yaw := 0.0
 var pitch := -0.47
 var indoor := false
@@ -91,22 +93,44 @@ var _camera_mask := 0
 
 func _ready() -> void:
 	if not is_multiplayer_authority():
-		pcam.queue_free()
-		lookout_pcam.queue_free()
-		shaft_pcam.queue_free()
-		camera.queue_free()
-		set_process(false)
-		set_process_unhandled_input(false)
+		_park_cameras()
 		return
+	_take_cameras()
+	if not Harness.is_running():
+		var config := ConfigFile.new()
+		if config.load(PREFS_PATH) == OK:
+			set_follow_level(config.get_value("camera", "follow_level", follow_level))
+
+
+func take_control() -> void:
+	var fresh := (load(scene_file_path) as PackedScene).instantiate()
+	for node_name: String in CAMERA_NODES:
+		var node := fresh.get_node(node_name)
+		fresh.remove_child(node)
+		add_child(node)
+	fresh.free()
+	pcam = $PlayerCamera
+	lookout_pcam = $LookoutCamera
+	shaft_pcam = $ShaftCamera
+	camera = $Camera3D
+	set_process(true)
+	set_process_unhandled_input(true)
+	_take_cameras()
+
+
+func _park_cameras() -> void:
+	for node: Node in [pcam, lookout_pcam, shaft_pcam, camera]:
+		node.queue_free()
+	set_process(false)
+	set_process_unhandled_input(false)
+
+
+func _take_cameras() -> void:
 	add_to_group(LOCAL_GROUP)
 	_camera_mask = pcam.collision_mask
 	pcam.follow_target = character
 	shaft_pcam.look_at_target = character
 	camera.make_current()
-	if not Harness.is_running():
-		var config := ConfigFile.new()
-		if config.load(PREFS_PATH) == OK:
-			set_follow_level(config.get_value("camera", "follow_level", follow_level))
 
 
 func _process(delta: float) -> void:
@@ -122,7 +146,7 @@ func _process(delta: float) -> void:
 	var mask := _camera_mask if character.alive else 0
 	if pcam.collision_mask != mask:
 		pcam.collision_mask = mask
-	character.hide_label = shaft or stairwell or underground
+	character.hide_label = true
 	if lookout:
 		_place_lookout()
 	_measure_smoothness()
@@ -223,7 +247,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if is_multiplayer_authority():
+	if autopilot:
+		direction = character.move_direction
+		if direction != Vector3.ZERO:
+			gaze = direction
+	elif is_multiplayer_authority():
 		_read_input(delta)
 	character.move_direction = direction
 	character.gaze = gaze
@@ -261,8 +289,12 @@ func follow_label() -> String:
 	return FOLLOW_LEVELS[follow_level][0]
 
 
+func is_local() -> bool:
+	return is_multiplayer_authority() and not autopilot
+
+
 func dump_extra() -> Dictionary:
-	if not is_multiplayer_authority():
+	if not is_local():
 		return {}
 	var head := character.global_position + HEAD_OFFSET
 	var space := get_world_3d().direct_space_state
@@ -496,6 +528,25 @@ func task_step(station_id: String) -> void:
 		_step_task(station_id)
 	else:
 		_request_task_step.rpc_id(1, station_id)
+
+
+func task_score(station_id: String, value: int) -> void:
+	if multiplayer.is_server():
+		_score_task(station_id, value)
+	else:
+		_request_task_score.rpc_id(1, station_id, value)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_task_score(station_id: String, value: int) -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_score_task(station_id, value)
+
+
+func _score_task(station_id: String, value: int) -> void:
+	var board := get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
+	if board:
+		board.score(character, station_id, value)
 
 
 func door_toggle() -> void:

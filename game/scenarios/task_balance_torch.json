@@ -1,6 +1,6 @@
 {
  "name": "task_balance_torch",
- "description": "Prototype façon Playus « Torche en équilibre » (debug, entraînement, --touch-ui) : sans doigt, la torche penche et tombe (une manche perdue), puis un singe tactile tape et glisse 400 images sans planter le jeu.",
+ "description": "Jeu à score façon Playus « Torche en équilibre » (debug, entraînement, --touch-ui) : sans doigt, la torche penche et tombe (une manche perdue), puis un singe tactile tape et glisse 400 images sans planter le jeu. Le record et les médailles (bronze 8 s, argent 20 s, or 40 s) s'affichent en haut à droite.",
  "steps": [
   {
    "at": 10,
@@ -84,6 +84,12 @@
    "do": "assert",
    "key": "TaskMinigame.open",
    "equals": true
+  },
+  {
+   "at": 630,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "lt": 3
   },
   {
    "at": 640,

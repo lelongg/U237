@@ -1,14 +1,19 @@
 window.u237Voice = (() => {
   const ua = navigator.userAgent;
-  const useMediaElement = /Chrome\//.test(ua) && !/iPhone|iPad/.test(ua);
+  const chromeAec = /Chrome\//.test(ua) && !/iPhone|iPad/.test(ua);
+  const MAX_GAIN = 2;
   const peers = new Map();
   const outbox = [];
   let config = { iceServers: [] };
+  let output = { boost: 1, threshold: -12, ratio: 12 };
   let stream = null;
   let mic = 'off';
   let transmitting = true;
   let muted = false;
   let ctx = null;
+  let master = null;
+  let speaker = null;
+  let loopback = 'off';
 
   function post(to, kind, data) {
     outbox.push({ to, kind, data: JSON.stringify(data) });
@@ -19,8 +24,63 @@ window.u237Voice = (() => {
     return ctx;
   }
 
+  function masterBus() {
+    if (master) return master;
+    const c = audioContext();
+    master = c.createGain();
+    master.gain.value = output.boost;
+    const limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = output.threshold;
+    limiter.knee.value = 6;
+    limiter.ratio.value = output.ratio;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.25;
+    master.connect(limiter);
+    if (chromeAec) startLoopback(limiter);
+    else limiter.connect(c.destination);
+    return master;
+  }
+
+  function opusStereo(sdp) {
+    return sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*)/g, (line, pt, params) =>
+      /stereo=1/.test(params) ? line : `a=fmtp:${pt} ${params};stereo=1;sprop-stereo=1;maxaveragebitrate=128000`
+    );
+  }
+
+  async function startLoopback(limiter) {
+    loopback = 'starting';
+    const c = audioContext();
+    const dest = c.createMediaStreamDestination();
+    limiter.connect(dest);
+    const send = new RTCPeerConnection();
+    const recv = new RTCPeerConnection();
+    send.onicecandidate = (e) => e.candidate && recv.addIceCandidate(e.candidate).catch(() => {});
+    recv.onicecandidate = (e) => e.candidate && send.addIceCandidate(e.candidate).catch(() => {});
+    recv.ontrack = (e) => {
+      speaker = new Audio();
+      speaker.autoplay = true;
+      speaker.srcObject = e.streams[0] || new MediaStream([e.track]);
+      speaker.play().catch(() => {});
+      loopback = 'on';
+    };
+    try {
+      for (const t of dest.stream.getAudioTracks()) send.addTrack(t, dest.stream);
+      const offer = await send.createOffer();
+      await send.setLocalDescription(offer);
+      await recv.setRemoteDescription({ type: 'offer', sdp: opusStereo(offer.sdp) });
+      const answer = await recv.createAnswer();
+      await recv.setLocalDescription({ type: 'answer', sdp: opusStereo(answer.sdp) });
+      await send.setRemoteDescription({ type: 'answer', sdp: opusStereo(answer.sdp) });
+    } catch (err) {
+      console.warn('voice: loopback failed, playing without echo cancellation', err);
+      loopback = 'failed';
+      limiter.connect(c.destination);
+    }
+  }
+
   function unlock() {
     if (ctx && ctx.state !== 'running') ctx.resume();
+    if (speaker && speaker.paused) speaker.play().catch(() => {});
     for (const p of peers.values()) {
       if (p.audio && p.audio.paused) p.audio.play().catch(() => {});
     }
@@ -36,18 +96,14 @@ window.u237Voice = (() => {
     if (!p || p.audio) return;
     p.audio = new Audio();
     p.audio.autoplay = true;
+    p.audio.muted = true;
     p.audio.srcObject = remote;
-    if (useMediaElement) {
-      p.audio.volume = p.gain;
-    } else {
-      p.audio.muted = true;
-      const c = audioContext();
-      p.source = c.createMediaStreamSource(remote);
-      p.gainNode = c.createGain();
-      p.panNode = c.createStereoPanner();
-      p.source.connect(p.gainNode).connect(p.panNode).connect(c.destination);
-      p.gainNode.gain.value = p.gain;
-    }
+    const c = audioContext();
+    p.source = c.createMediaStreamSource(remote);
+    p.gainNode = c.createGain();
+    p.panNode = c.createStereoPanner();
+    p.source.connect(p.gainNode).connect(p.panNode).connect(masterBus());
+    p.gainNode.gain.value = p.gain;
     p.audio.play().catch(() => {});
   }
 
@@ -113,12 +169,14 @@ window.u237Voice = (() => {
 
   return {
     start(configJson) {
-      config = JSON.parse(configJson);
+      const parsed = JSON.parse(configJson);
+      config = { iceServers: parsed.iceServers || [] };
+      if (parsed.output) output = Object.assign(output, parsed.output);
       if (mic !== 'off') return;
       mic = 'asking';
       document.addEventListener('pointerdown', unlock, true);
       document.addEventListener('keydown', unlock, true);
-      if (!useMediaElement) audioContext();
+      masterBus();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         mic = 'unsupported';
         return;
@@ -157,14 +215,12 @@ window.u237Voice = (() => {
       const mix = JSON.parse(json);
       for (const [key, p] of peers) {
         const m = mix[key] || { gain: 0, pan: 0 };
-        p.gain = Math.max(0, Math.min(1, m.gain));
+        p.gain = Math.max(0, Math.min(MAX_GAIN, m.gain));
         p.pan = Math.max(-1, Math.min(1, m.pan));
         if (p.gainNode) {
           const t = audioContext().currentTime;
           p.gainNode.gain.setTargetAtTime(p.gain, t, 0.05);
           p.panNode.pan.setTargetAtTime(p.pan, t, 0.05);
-        } else if (p.audio) {
-          p.audio.volume = p.gain;
         }
       }
     },
@@ -177,7 +233,7 @@ window.u237Voice = (() => {
       for (const id of [...peers.keys()]) close(id);
     },
     stats() {
-      const out = { mic, transmitting: transmitting && !muted, mediaElement: useMediaElement, peers: {} };
+      const out = { mic, transmitting: transmitting && !muted, loopback, boost: master ? master.gain.value : null, peers: {} };
       for (const [id, p] of peers) {
         p.pc.getStats().then((report) => {
           report.forEach((r) => {
@@ -190,7 +246,7 @@ window.u237Voice = (() => {
           receiving: !!p.audio,
           gain: p.gain,
           pan: p.pan,
-          volume: p.audio ? (useMediaElement ? p.audio.volume : p.gainNode.gain.value) : null,
+          volume: p.gainNode ? p.gainNode.gain.value : null,
         };
       }
       return JSON.stringify(out);

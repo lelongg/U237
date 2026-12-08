@@ -1,0 +1,436 @@
+{
+ "name": "task_keep_candles",
+ "description": "Jeu à score du Prêcheur « Garder les cierges » (debug, entraînement, --touch-ui) : cinq cierges se consument de plus en plus vite, un tap ravive la flamme ; 14 à 15 s tenues (bronze à 12 s), puis on les laisse : un cierge s'éteint et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "keep_candles"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "keep_candles"
+  },
+  {
+   "at": 183,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 184,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 200,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 201,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 223,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 224,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 254,
+   "do": "touch",
+   "x": 168,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 255,
+   "do": "touch",
+   "x": 168,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 256,
+   "do": "screenshot",
+   "name": "01_relight"
+  },
+  {
+   "at": 299,
+   "do": "touch",
+   "x": 480,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 300,
+   "do": "touch",
+   "x": 480,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 309,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 310,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 341,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 342,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 382,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 383,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 426,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 427,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 438,
+   "do": "touch",
+   "x": 168,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 439,
+   "do": "touch",
+   "x": 168,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 470,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 471,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 517,
+   "do": "touch",
+   "x": 480,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 518,
+   "do": "touch",
+   "x": 480,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 527,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 528,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 535,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 536,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 591,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 592,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 604,
+   "do": "touch",
+   "x": 168,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 605,
+   "do": "touch",
+   "x": 168,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 638,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 639,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 662,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 663,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 704,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 705,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 712,
+   "do": "touch",
+   "x": 480,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 713,
+   "do": "touch",
+   "x": 480,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 736,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 737,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 757,
+   "do": "touch",
+   "x": 168,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 758,
+   "do": "touch",
+   "x": 168,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 788,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 789,
+   "do": "touch",
+   "x": 792,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 811,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 812,
+   "do": "touch",
+   "x": 324,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 826,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 829,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 830,
+   "do": "touch",
+   "x": 636,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 979,
+   "do": "screenshot",
+   "name": "02_out"
+  },
+  {
+   "at": 981,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 981,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "gt": 13
+  },
+  {
+   "at": 981,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "lt": 16
+  },
+  {
+   "at": 996,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1001,
+   "do": "quit"
+  }
+ ]
+}

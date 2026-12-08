@@ -1,0 +1,237 @@
+{
+  "name": "net_room_creator",
+  "net_client": "menu",
+  "lobby": true,
+  "server_room": "BXKT",
+  "description": "Salon de bout en bout, côté créateur (avec net_invite_link et net_join_wrong_code) : Créer ouvre le salon BXKT ; l'invité arrive par le lien ; tous deux prêts lancent le compte à rebours, que l'invité annule en retirant « Prêt » : on reste dans le même salon, même code. Le créateur quitte la salle par erreur : l'accueil lui propose son salon (code prérempli), Rejoindre l'y ramène, avec le même code et l'invité toujours là.",
+  "steps": [
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "00_home"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.home_visible",
+      "equals": true
+    },
+    {
+      "at": 22,
+      "do": "touch",
+      "x": 480,
+      "y": 238,
+      "pressed": true
+    },
+    {
+      "at": 24,
+      "do": "touch",
+      "x": 480,
+      "y": 238,
+      "pressed": false
+    },
+    {
+      "at": 30,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 1,
+      "timeout_s": 90
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "01_room_created"
+    },
+    {
+      "at": 40,
+      "do": "dump",
+      "name": "01_room_created"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.host",
+      "equals": true
+    },
+    {
+      "at": 41,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 50,
+      "do": "screenshot",
+      "name": "02_friend_joined"
+    },
+    {
+      "at": 51,
+      "do": "wait_until",
+      "key": "Lobby.ready",
+      "equals": 1,
+      "timeout_s": 60
+    },
+    {
+      "at": 52,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_ready",
+      "args": [
+        true
+      ]
+    },
+    {
+      "at": 53,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "countdown",
+      "timeout_s": 30
+    },
+    {
+      "at": 60,
+      "do": "screenshot",
+      "name": "03_countdown"
+    },
+    {
+      "at": 60,
+      "do": "dump",
+      "name": "03_countdown"
+    },
+    {
+      "at": 60,
+      "do": "assert",
+      "key": "Lobby.ready_enabled",
+      "equals": true
+    },
+    {
+      "at": 61,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "waiting",
+      "timeout_s": 60
+    },
+    {
+      "at": 70,
+      "do": "screenshot",
+      "name": "04_countdown_cancelled"
+    },
+    {
+      "at": 70,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 70,
+      "do": "assert",
+      "key": "Lobby.players",
+      "equals": 2
+    },
+    {
+      "at": 72,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_ready",
+      "args": [
+        false
+      ]
+    },
+    {
+      "at": 74,
+      "do": "call",
+      "node": "/root/Network",
+      "method": "leave"
+    },
+    {
+      "at": 80,
+      "do": "wait_until",
+      "key": "Lobby.home_visible",
+      "equals": true,
+      "timeout_s": 30
+    },
+    {
+      "at": 90,
+      "do": "screenshot",
+      "name": "05_home_after_leave"
+    },
+    {
+      "at": 90,
+      "do": "dump",
+      "name": "05_home_after_leave"
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Lobby.home_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Lobby.last_room",
+      "equals": "BXKT"
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Network.mode",
+      "equals": "solo"
+    },
+    {
+      "at": 92,
+      "do": "touch",
+      "x": 660,
+      "y": 344,
+      "pressed": true
+    },
+    {
+      "at": 94,
+      "do": "touch",
+      "x": 660,
+      "y": 344,
+      "pressed": false
+    },
+    {
+      "at": 100,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 90
+    },
+    {
+      "at": 110,
+      "do": "screenshot",
+      "name": "06_back_in_room"
+    },
+    {
+      "at": 110,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 110,
+      "do": "assert",
+      "key": "Network.intent",
+      "equals": "join"
+    },
+    {
+      "at": 111,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 1,
+      "timeout_s": 90
+    },
+    {
+      "at": 120,
+      "do": "quit"
+    }
+  ]
+}

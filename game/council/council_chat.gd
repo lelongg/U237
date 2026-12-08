@@ -101,7 +101,12 @@ func _on_stage_changed(stage: Council.Stage) -> void:
 func _sender_for(peer: int) -> StringName:
 	for child in characters.get_children():
 		var input := child.get_node_or_null("PlayerInput")
-		if child is Character and input and input.get_multiplayer_authority() == peer:
+		if (
+			child is Character
+			and input
+			and not input.autopilot
+			and input.get_multiplayer_authority() == peer
+		):
 			return child.name
 	return Council.NOBODY
 

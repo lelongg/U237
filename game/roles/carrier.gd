@@ -13,6 +13,8 @@ const GROUP := &"carrier"
 const TRACE_GROUP := &"monster_trace"
 const TRACE_SIZE := Vector3(0.35, 0.02, 0.5)
 const TRACE_COLOR := Color(0.6, 0.05, 0.04)
+const WALL_MASK := 1
+const REACH_HEIGHT := Vector3(0, 0.5, 0)
 
 const STATE_NAMES := {
 	State.HUMAN: "human",
@@ -207,10 +209,20 @@ func nearest_prey(skip_marked := false) -> Character:
 		if skip_marked and marks and marks.has_mark(c.name):
 			continue
 		var d := c.global_position.distance_to(character.global_position)
-		if d <= best_distance:
+		if d <= best_distance and _within_reach(c):
 			best = c
 			best_distance = d
 	return best
+
+
+func _within_reach(c: Character) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(
+		character.global_position + REACH_HEIGHT,
+		c.global_position + REACH_HEIGHT,
+		WALL_MASK,
+		[character.get_rid(), c.get_rid()]
+	)
+	return character.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func attack() -> bool:

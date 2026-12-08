@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 func _focus(camera: Camera3D) -> Vector3:
 	for node in get_tree().get_nodes_in_group(Character.GROUP):
 		var input := node.get_node_or_null("PlayerInput")
-		if input and input.is_multiplayer_authority() and (node as Character).alive:
+		if input and input.is_local() and (node as Character).alive:
 			return (node as Node3D).global_position
 	return camera.global_position
 

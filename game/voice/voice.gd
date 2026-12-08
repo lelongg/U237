@@ -7,6 +7,7 @@ const FULL_MIX := {"gain": 1.0, "pan": 0.0}
 const SILENT_MIX := {"gain": 0.0, "pan": 0.0}
 
 var muted := false
+var volume := 1.0
 var transmitting := true
 var mic_state := "off"
 var ready_peers: PackedInt32Array = []
@@ -71,6 +72,7 @@ func dump_state() -> Dictionary:
 		"available": is_available(),
 		"mic": mic_state,
 		"muted": muted,
+		"volume": volume,
 		"transmitting": transmitting,
 		"ready_peers": ready_peers.size(),
 		"relayed": relayed,
@@ -82,7 +84,9 @@ func _peer_mix() -> Dictionary:
 	var result := {}
 	for id in ready_peers:
 		if id != multiplayer.get_unique_id():
-			result[id] = _mix.get(id, SILENT_MIX) if _mixing else FULL_MIX
+			var entry: Dictionary = (_mix.get(id, SILENT_MIX) if _mixing else FULL_MIX).duplicate()
+			entry["gain"] = float(entry["gain"]) * volume
+			result[id] = entry
 	return result
 
 

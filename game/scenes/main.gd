@@ -11,6 +11,8 @@ const OBJECTIVE_NIGHT := "Couvre-feu : restez chez vous ou sortez à vos risques
 const OBJECTIVE_MISSION := "Mission secrète : %s"
 const DOOR_NOISE := "Fracas tout près : une porte vole en éclats !"
 const DOOR_NOISE_RADIUS := 30.0
+const MUTATING_LABEL := "Mue en cours..."
+const DAY_MUTATE_LABEL := "Muer : la nuit"
 const OBJECTIVE_HUNT := "Cachez-vous pour muer, puis chassez."
 const OBJECTIVE_COUNCIL := "Débattez et votez : qui porte la Mue ?"
 const OBJECTIVE_DEAD := "Vous êtes mort : observez en silence."
@@ -71,6 +73,7 @@ func _ready() -> void:
 	upgrade_board.character_notice.connect(game_match.tell)
 	mission_board.character_notice.connect(game_match.tell)
 	mission_board.mission_completed.connect(upgrade_board.reward_mission)
+	task_board.gold_won.connect(upgrade_board.grant_seal.bind(UpgradeBoard.GOLD_NOTICE))
 	hud.mission_step.connect(_on_mission_step)
 	hud.door_toggle.connect(_on_door_toggle)
 	for door in get_tree().get_nodes_in_group(HouseDoor.GROUP):
@@ -78,6 +81,7 @@ func _ready() -> void:
 	debug_panel.command_requested.connect(debug_commands.request)
 	debug_panel.minigame_requested.connect(hud.minigame.try_game)
 	hud.task_step.connect(_on_task_step)
+	hud.task_score.connect(_on_task_score)
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.mic_toggled.connect(Voice.set_muted)
 	hud.quit_requested.connect(quit_requested.emit)
@@ -95,7 +99,7 @@ func _ready() -> void:
 
 
 func _warm_up_shaders() -> void:
-	if Harness.shader_warmup:
+	if Harness.shader_warmup and not ShaderWarmup.warmed:
 		shader_warmup.run()
 
 
@@ -116,6 +120,11 @@ func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
 	var running := cycle.is_processing() and not rules.over
 	phase_transition.update(delta, cycle.phase, cycle.time_left, running)
+	hud.set_layout(
+		phase_transition.black > 0.05,
+		council_panel.side_width() if council_panel.root.visible else 0.0
+	)
+	$TouchControls.set_blocked(council_panel.root.visible or game_over_panel.root.visible)
 	_show_twilight(running)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
@@ -145,9 +154,12 @@ func _process(delta: float) -> void:
 		cycle.phase == DayNightCycle.Phase.COUNCIL,
 		state.get("hear_dead", false)
 	)
-	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
-	hud.show_mue_extras(state.get("bite", false), state.get("erase", ""))
-	hud.show_scream(state.get("scream", false))
+	hud.show_actions(
+		state.get("mutate", ""), state.get("attack", false), state.get("mutate_ready", true)
+	)
+	hud.show_mue_extras(
+		state.get("bite", false), state.get("erase", ""), state.get("scream", false)
+	)
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
@@ -155,7 +167,8 @@ func _process(delta: float) -> void:
 		state.get("work", false),
 		state.get("station", ""),
 		state.get("steps", []),
-		state.get("game", "")
+		state.get("game", ""),
+		state.get("best", 0)
 	)
 	hud.show_night_action(
 		state.get("mission_verb", ""), state.get("mission_steps", []), state.get("door", "")
@@ -182,10 +195,17 @@ func hud_state(character: Character) -> Dictionary:
 		state["bite"] = monster and carrier.can_bite()
 		state["erase"] = clue_board.erase_label(character)
 		state["scream"] = carrier.can_scream()
+		state["mutate_ready"] = true
 		if carrier.can_mutate():
 			state["mutate"] = "Muer (F)"
 		elif monster:
 			state["mutate"] = "Humain (F)"
+		elif carrier.state != Carrier.State.HUMAN:
+			state["mutate"] = MUTATING_LABEL
+			state["mutate_ready"] = false
+		elif cycle.phase == DayNightCycle.Phase.DAY and character.alive:
+			state["mutate"] = DAY_MUTATE_LABEL
+			state["mutate_ready"] = false
 	var role := character.get_node_or_null("Role") as Role
 	if role and role.can_use_power():
 		state["power"] = role.power_label()
@@ -194,8 +214,9 @@ func hud_state(character: Character) -> Dictionary:
 	var clues := clue_board.summary(character)
 	state["clues"] = clue_board.found_count(character)
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
-	state["work"] = not task_board.station_in_reach(character).is_empty()
-	state.merge(task_board.minigame_state(character))
+	var minigame := task_board.minigame_state(character)
+	state["work"] = not (task_board.station_in_reach(character).is_empty() and minigame.is_empty())
+	state.merge(minigame)
 	state.merge(mission_board.hud_state(character))
 	var in_council := council.stage != Council.Stage.IDLE
 	if not (state["work"] or in_council) and state.get("mission_verb", "").is_empty():
@@ -278,6 +299,9 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	if not crier.is_empty():
 		game_match.tell_everyone("%s : %s" % [MissionBoard.CRIER, crier])
 		council_chat.announce(MissionBoard.CRIER, crier)
+	var medals := task_board.medals.report() if in_council else ""
+	if not medals.is_empty():
+		council_chat.announce(TaskBoard.MEDALS_SENDER, medals)
 
 
 func _show_twilight(running: bool) -> void:
@@ -325,6 +349,12 @@ func _on_task_step(station_id: String) -> void:
 		(input as PlayerInput).task_step(station_id)
 
 
+func _on_task_score(station_id: String, value: int) -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).task_score(station_id, value)
+
+
 func _on_upgrade_chosen(id: String) -> void:
 	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
 	if input:
@@ -366,7 +396,10 @@ func _on_game_over(winner: Roster.Team, reason: String) -> void:
 		council.abort()
 		if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 			_show_game_over.rpc(winner, reason, roster.teams())
-	game_over_panel.show_result(winner, reason, roster)
+	hud.hide()
+	$TouchControls.set_blocked(true)
+	var local_id := game_match.player.name if is_instance_valid(game_match.player) else &""
+	game_over_panel.show_result(winner, reason, roster, local_id)
 
 
 @rpc("authority", "call_remote", "reliable")

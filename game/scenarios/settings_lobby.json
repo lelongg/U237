@@ -1,0 +1,24 @@
+{
+  "name": "settings_lobby",
+  "lobby": true,
+  "description": "Salle d'attente : le bouton Réglages ouvre le même panneau ; la qualité Bas choisie ici s'applique à la partie lancée ensuite.",
+  "steps": [
+    {"at": 30, "do": "assert", "key": "Lobby.panel_visible", "equals": true},
+    {"at": 32, "do": "touch", "x": 855, "y": 60, "pressed": true},
+    {"at": 34, "do": "touch", "x": 855, "y": 60, "pressed": false},
+    {"at": 42, "do": "assert", "key": "Settings.panel_open", "equals": true},
+    {"at": 44, "do": "touch", "x": 579, "y": 135, "pressed": true},
+    {"at": 46, "do": "touch", "x": 579, "y": 135, "pressed": false},
+    {"at": 54, "do": "assert", "key": "Settings.quality", "equals": "low"},
+    {"at": 54, "do": "screenshot", "name": "00_reglages_salle"},
+    {"at": 56, "do": "touch", "x": 480, "y": 455, "pressed": true},
+    {"at": 58, "do": "touch", "x": 480, "y": 455, "pressed": false},
+    {"at": 66, "do": "assert", "key": "Settings.panel_open", "equals": false},
+    {"at": 68, "do": "touch", "x": 480, "y": 455, "pressed": true},
+    {"at": 70, "do": "touch", "x": 480, "y": 455, "pressed": false},
+    {"at": 200, "do": "assert", "key": "Lobby.state", "equals": "playing"},
+    {"at": 200, "do": "assert", "key": "GraphicsQuality.level", "equals": "low"},
+    {"at": 200, "do": "screenshot", "name": "01_partie_bas"},
+    {"at": 202, "do": "quit"}
+  ]
+}

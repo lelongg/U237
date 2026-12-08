@@ -1,0 +1,178 @@
+{
+ "name": "task_minecart_dodge",
+ "description": "Jeu à score du Mineur « Wagonnet fou » (debug, entraînement, --touch-ui) : le wagonnet file sur trois voies de plus en plus vite, un tap à gauche ou à droite change de voie pour éviter les éboulis ; 12 éboulis évités (bronze à 10), puis plus de tap : il s'écrase et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "miner"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "minecart_dodge"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "minecart_dodge"
+  },
+  {
+   "at": 115,
+   "do": "touch",
+   "x": 246,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 116,
+   "do": "touch",
+   "x": 246,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 172,
+   "do": "touch",
+   "x": 714,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 173,
+   "do": "touch",
+   "x": 714,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 326,
+   "do": "touch",
+   "x": 246,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 327,
+   "do": "touch",
+   "x": 246,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 337,
+   "do": "screenshot",
+   "name": "01_dodge"
+  },
+  {
+   "at": 377,
+   "do": "touch",
+   "x": 714,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 378,
+   "do": "touch",
+   "x": 714,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 426,
+   "do": "touch",
+   "x": 246,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 427,
+   "do": "touch",
+   "x": 246,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 522,
+   "do": "touch",
+   "x": 714,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 523,
+   "do": "touch",
+   "x": 714,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 568,
+   "do": "touch",
+   "x": 714,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 569,
+   "do": "touch",
+   "x": 714,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 633,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 639,
+   "do": "screenshot",
+   "name": "02_crash"
+  },
+  {
+   "at": 641,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 641,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 12
+  },
+  {
+   "at": 666,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 671,
+   "do": "quit"
+  }
+ ]
+}

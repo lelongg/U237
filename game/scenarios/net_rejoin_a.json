@@ -1,0 +1,152 @@
+{
+  "name": "net_rejoin_a",
+  "net_client": "menu",
+  "lobby": true,
+  "server_room": "BXKT",
+  "description": "Reconnexion, côté créateur (avec net_rejoin_b, net_rejoin_b2 et net_rejoin_server) : le serveur coupe toutes les connexions ; le créateur revient seul dans le salon BXKT (« retour au salon » affiché), sans repasser par l'accueil ; puis l'invité qui avait fermé son onglet rouvre le jeu et revient dans le salon avec son nom.",
+  "steps": [
+    {
+      "at": 20,
+      "do": "touch",
+      "x": 480,
+      "y": 238,
+      "pressed": true
+    },
+    {
+      "at": 22,
+      "do": "touch",
+      "x": 480,
+      "y": 238,
+      "pressed": false
+    },
+    {
+      "at": 30,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 1,
+      "timeout_s": 90
+    },
+    {
+      "at": 31,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_player_name",
+      "args": [
+        "Aubin"
+      ]
+    },
+    {
+      "at": 32,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "00_room_two"
+    },
+    {
+      "at": 41,
+      "do": "wait_until",
+      "key": "Network.reconnecting",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
+      "at": 42,
+      "do": "screenshot",
+      "name": "01_reconnecting"
+    },
+    {
+      "at": 42,
+      "do": "dump",
+      "name": "01_reconnecting"
+    },
+    {
+      "at": 43,
+      "do": "wait_until",
+      "key": "Network.reconnecting",
+      "equals": false,
+      "timeout_s": 90
+    },
+    {
+      "at": 43,
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "at": 44,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 90
+    },
+    {
+      "at": 50,
+      "do": "screenshot",
+      "name": "02_back_in_room"
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "Lobby.home_visible",
+      "equals": false
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "Lobby.name",
+      "equals": "Aubin"
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "Network.mode",
+      "equals": "client"
+    },
+    {
+      "at": 51,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 1,
+      "timeout_s": 120
+    },
+    {
+      "at": 52,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 400
+    },
+    {
+      "at": 60,
+      "do": "screenshot",
+      "name": "03_guest_back_after_reload"
+    },
+    {
+      "at": 60,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 61,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 1,
+      "timeout_s": 200
+    },
+    {
+      "at": 70,
+      "do": "quit"
+    }
+  ]
+}

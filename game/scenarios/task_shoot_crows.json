@@ -1,0 +1,253 @@
+{
+ "name": "task_shoot_crows",
+ "description": "Jeu à score du Chasseur « Tirer les corbeaux » (debug, entraînement, --touch-ui) : les corbeaux traversent de plus en plus vite, un tap dessus l'abat ; 12 corbeaux abattus (bronze à 10), puis trois s'échappent et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "shoot_crows"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "shoot_crows"
+  },
+  {
+   "at": 136,
+   "do": "touch",
+   "x": 242,
+   "y": 225,
+   "pressed": true
+  },
+  {
+   "at": 137,
+   "do": "touch",
+   "x": 242,
+   "y": 225,
+   "pressed": false
+  },
+  {
+   "at": 209,
+   "do": "touch",
+   "x": 720,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 210,
+   "do": "touch",
+   "x": 720,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 283,
+   "do": "touch",
+   "x": 242,
+   "y": 266,
+   "pressed": true
+  },
+  {
+   "at": 284,
+   "do": "touch",
+   "x": 242,
+   "y": 266,
+   "pressed": false
+  },
+  {
+   "at": 355,
+   "do": "touch",
+   "x": 717,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 356,
+   "do": "touch",
+   "x": 717,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 425,
+   "do": "touch",
+   "x": 243,
+   "y": 245,
+   "pressed": true
+  },
+  {
+   "at": 426,
+   "do": "touch",
+   "x": 243,
+   "y": 245,
+   "pressed": false
+  },
+  {
+   "at": 493,
+   "do": "touch",
+   "x": 718,
+   "y": 333,
+   "pressed": true
+  },
+  {
+   "at": 493,
+   "do": "screenshot",
+   "name": "01_aim"
+  },
+  {
+   "at": 494,
+   "do": "touch",
+   "x": 718,
+   "y": 333,
+   "pressed": false
+  },
+  {
+   "at": 496,
+   "do": "screenshot",
+   "name": "02_hit"
+  },
+  {
+   "at": 559,
+   "do": "touch",
+   "x": 240,
+   "y": 293,
+   "pressed": true
+  },
+  {
+   "at": 560,
+   "do": "touch",
+   "x": 240,
+   "y": 293,
+   "pressed": false
+  },
+  {
+   "at": 625,
+   "do": "touch",
+   "x": 719,
+   "y": 374,
+   "pressed": true
+  },
+  {
+   "at": 626,
+   "do": "touch",
+   "x": 719,
+   "y": 374,
+   "pressed": false
+  },
+  {
+   "at": 689,
+   "do": "touch",
+   "x": 241,
+   "y": 225,
+   "pressed": true
+  },
+  {
+   "at": 690,
+   "do": "touch",
+   "x": 241,
+   "y": 225,
+   "pressed": false
+  },
+  {
+   "at": 751,
+   "do": "touch",
+   "x": 719,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 752,
+   "do": "touch",
+   "x": 719,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 755,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 812,
+   "do": "touch",
+   "x": 244,
+   "y": 266,
+   "pressed": true
+  },
+  {
+   "at": 813,
+   "do": "touch",
+   "x": 244,
+   "y": 266,
+   "pressed": false
+  },
+  {
+   "at": 870,
+   "do": "touch",
+   "x": 717,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 871,
+   "do": "touch",
+   "x": 717,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 1207,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1207,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 12
+  },
+  {
+   "at": 1207,
+   "do": "screenshot",
+   "name": "03_flown"
+  },
+  {
+   "at": 1217,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1222,
+   "do": "quit"
+  }
+ ]
+}
