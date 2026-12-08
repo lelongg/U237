@@ -1,0 +1,221 @@
+{
+ "name": "minigame_lab",
+ "lobby": true,
+ "description": "Mode d'essai des mini-jeux (build debug ou playtest) : bouton Mini-jeux (touché) de la salle d'attente, liste des 31 jeux rangés par poste, on touche « Torche en équilibre » puis Liste, on lance « Jongler avec la lanterne » hors partie (pas de village ni de cycle), la lanterne tombe et se brise, Rejouer relance une manche neuve, Liste revient au catalogue, Retour ferme le mode.",
+ "steps": [
+  {
+   "at": 20,
+   "do": "assert",
+   "key": "Lobby.state",
+   "equals": "waiting"
+  },
+  {
+   "at": 20,
+   "do": "assert",
+   "key": "MinigameLab.open",
+   "equals": false
+  },
+  {
+   "at": 24,
+   "do": "screenshot",
+   "name": "01_salle_attente"
+  },
+  {
+   "at": 25,
+   "do": "touch",
+   "x": 89,
+   "y": 494,
+   "pressed": true
+  },
+  {
+   "at": 26,
+   "do": "touch",
+   "x": 89,
+   "y": 494,
+   "pressed": false
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "MinigameLab.open",
+   "equals": true
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "MinigameLab.games",
+   "equals": 31
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "MinigameLab.playing",
+   "equals": false
+  },
+  {
+   "at": 32,
+   "do": "screenshot",
+   "name": "02_liste"
+  },
+  {
+   "at": 33,
+   "do": "touch",
+   "x": 783,
+   "y": 174,
+   "pressed": true
+  },
+  {
+   "at": 34,
+   "do": "touch",
+   "x": 783,
+   "y": 174,
+   "pressed": false
+  },
+  {
+   "at": 38,
+   "do": "assert",
+   "key": "MinigameLab.game_id",
+   "equals": "balance_torch"
+  },
+  {
+   "at": 39,
+   "do": "touch",
+   "x": 883,
+   "y": 44,
+   "pressed": true
+  },
+  {
+   "at": 40,
+   "do": "touch",
+   "x": 883,
+   "y": 44,
+   "pressed": false
+  },
+  {
+   "at": 41,
+   "do": "assert",
+   "key": "MinigameLab.playing",
+   "equals": false
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/MinigameLab",
+   "method": "play",
+   "args": [
+    "juggle_lantern"
+   ]
+  },
+  {
+   "at": 46,
+   "do": "assert",
+   "key": "MinigameLab.playing",
+   "equals": true
+  },
+  {
+   "at": 46,
+   "do": "assert",
+   "key": "MinigameLab.game_id",
+   "equals": "juggle_lantern"
+  },
+  {
+   "at": 46,
+   "do": "assert",
+   "key": "Lobby.state",
+   "equals": "waiting"
+  },
+  {
+   "at": 50,
+   "do": "screenshot",
+   "name": "03_lanterne"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "MinigameLab.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 110,
+   "do": "screenshot",
+   "name": "04_brisee"
+  },
+  {
+   "at": 115,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/MinigameLab",
+   "method": "replay"
+  },
+  {
+   "at": 120,
+   "do": "assert",
+   "key": "MinigameLab.game.runs",
+   "equals": 0
+  },
+  {
+   "at": 125,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/MinigameLab",
+   "method": "play",
+   "args": [
+    "sweep_square"
+   ]
+  },
+  {
+   "at": 135,
+   "do": "assert",
+   "key": "MinigameLab.game_id",
+   "equals": "sweep_square"
+  },
+  {
+   "at": 140,
+   "do": "screenshot",
+   "name": "05_balayage"
+  },
+  {
+   "at": 145,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/MinigameLab",
+   "method": "show_list"
+  },
+  {
+   "at": 150,
+   "do": "assert",
+   "key": "MinigameLab.playing",
+   "equals": false
+  },
+  {
+   "at": 150,
+   "do": "assert",
+   "key": "MinigameLab.open",
+   "equals": true
+  },
+  {
+   "at": 155,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/MinigameLab",
+   "method": "close"
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "MinigameLab.open",
+   "equals": false
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "Lobby.panel_visible",
+   "equals": true
+  },
+  {
+   "at": 165,
+   "do": "screenshot",
+   "name": "06_retour"
+  },
+  {
+   "at": 170,
+   "do": "quit"
+  }
+ ]
+}
