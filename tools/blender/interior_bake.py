@@ -208,7 +208,8 @@ def bake(index):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(ASSETS / f"int_house_{index}.gltf"))
     imported = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
-    furniture = next(o for o in imported if not o.name.endswith("_shadows"))
+    furniture = next(o for o in imported if not o.name.endswith(("_shadows", "_dressing")))
+    dressing = next((o for o in imported if o.name.endswith("_dressing")), None)
     shadows = next((o for o in imported if o.name.endswith("_shadows")), None)
     if shadows is not None:
         bpy.data.objects.remove(shadows)
@@ -228,6 +229,8 @@ def bake(index):
     bpy.ops.object.select_all(action="DESELECT")
     shell.select_set(True)
     furniture.select_set(True)
+    if dressing is not None:
+        dressing.select_set(True)
     bpy.context.view_layer.objects.active = furniture
     bpy.ops.object.join()
     room = bpy.context.active_object
@@ -241,6 +244,23 @@ def bake(index):
     bpy.data.objects.remove(house_obj)
     for m in room.data.materials:
         m.node_tree.nodes.remove(m.node_tree.nodes["lightmap"])
+    _export(room, index)
+
+
+def _unlit(obj):
+    keep = ("Base Color", "Emission Color")
+    for m in obj.data.materials:
+        tree = m.node_tree
+        for node in list(tree.nodes):
+            if node.type == "NORMAL_MAP":
+                tree.nodes.remove(node)
+        for node in list(tree.nodes):
+            if node.type == "TEX_IMAGE" and not any(link.to_socket.name in keep for link in node.outputs["Color"].links):
+                tree.nodes.remove(node)
+
+
+def _export(room, index):
+    _unlit(room)
     bpy.ops.object.select_all(action="DESELECT")
     room.select_set(True)
     bpy.ops.export_scene.gltf(
@@ -255,8 +275,24 @@ def bake(index):
     print(f"int_house_{index}: {tris} triangles")
 
 
+def reexport(index):
+    _clear()
+    bpy.ops.import_scene.gltf(filepath=str(ASSETS / f"int_house_{index}.gltf"))
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    _export(bpy.context.active_object, index)
+
+
 if __name__ == "__main__":
     only = [int(v) for v in sys.argv[sys.argv.index("--only") + 1].split(",")]
     for i in only:
+        if "--reexport" in sys.argv:
+            reexport(i)
+            continue
         bake(i)
         print(f"baked house {i}")

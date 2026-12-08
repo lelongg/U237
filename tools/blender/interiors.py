@@ -366,7 +366,7 @@ def _padded(img):
 
 def build_atlas(stems):
     size = GRID * TILE
-    maps = {"diff": ("RGB", (128, 128, 128)), "nor": ("RGB", (128, 128, 255))}
+    maps = {"diff": ("RGB", (128, 128, 128))}
     for kind, (mode, fill) in maps.items():
         atlas = Image.new(mode, (size, size), fill)
         for index, stem in enumerate(stems):
@@ -382,6 +382,7 @@ def build_atlas(stems):
         suffix = "" if kind == "diff" else f"_{kind}"
         atlas.save(ATLAS_DIR / f"interior_atlas{suffix}.png", optimize=True)
     Image.new("L", (64, 64), ROUGHNESS).save(ATLAS_DIR / "interior_atlas_rough.png")
+    (ATLAS_DIR / "interior_atlas_nor.png").unlink(missing_ok=True)
 
 
 def _import(asset):
@@ -786,6 +787,157 @@ def place_small(room, name, obj, hosts, placed_small):
     return None
 
 
+def _windows(model, sx, sz):
+    key = (model["model"], sx, sz)
+    if key not in _window_cache:
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=str(ROOT / "game" / "assets" / Path(model["model"]).name))
+        boxes = []
+        for o in set(bpy.data.objects) - before:
+            if o.type == "MESH":
+                mats = [m.name.split(".")[0] if m else "" for m in o.data.materials]
+                for poly_ in o.data.polygons:
+                    if mats and mats[poly_.material_index] in GLASS:
+                        pts = [o.matrix_world @ o.data.vertices[v].co for v in poly_.vertices]
+                        boxes.append((min(q.x for q in pts) * sx, max(q.x for q in pts) * sx, min(q.y for q in pts) * sz, max(q.y for q in pts) * sz, min(q.z for q in pts), max(q.z for q in pts)))
+        for o in set(bpy.data.objects) - before:
+            bpy.data.objects.remove(o)
+        _window_cache[key] = boxes
+    return _window_cache[key]
+
+
+def _wall_gaps(room, wall, windows, z0, z1, margin):
+    hw, hl = room.hw, room.hl
+    gaps = []
+    for x0, x1, y0, y1, w0, w1 in windows:
+        if w1 < z0 or w0 > z1:
+            continue
+        if wall == "left" and x0 < -hw + 0.4:
+            gaps.append((y0 - margin, y1 + margin))
+        elif wall == "right" and x1 > hw - 0.4:
+            gaps.append((-y1 - margin, -y0 + margin))
+        elif wall == "front" and y1 > hl - 0.4:
+            gaps.append((x0 - margin, x1 + margin))
+        elif wall == "back" and y0 < -hl + 0.4:
+            gaps.append((-x1 - margin, -x0 + margin))
+    door = DRESS_DOOR_W / 2 + 0.16
+    if wall == "front" and z0 < 2.45:
+        gaps.append((room.door_x - door, room.door_x + door))
+    if wall == "back" and room.back_door and z0 < 2.45:
+        gaps.append((-room.door_x - door, -room.door_x + door))
+    hx, hy, hhw, hhl = room.hearth
+    if wall == "back":
+        gaps.append((-hx - hhw - 0.05, -hx + hhw + 0.05))
+    return gaps
+
+
+def _runs(length, gaps):
+    runs = [(-length / 2, length / 2)]
+    for g0, g1 in gaps:
+        nxt = []
+        for a, b in runs:
+            if g1 <= a or g0 >= b:
+                nxt.append((a, b))
+                continue
+            if g0 > a:
+                nxt.append((a, g0))
+            if g1 < b:
+                nxt.append((g1, b))
+        runs = nxt
+    return [(a, b) for a, b in runs if b - a > 0.08]
+
+
+def _board(parts, room, wall, a, b, z, height, depth, mat):
+    for name, mid, along, normal, length in room.walls():
+        if name != wall:
+            continue
+        c = mid + along * ((a + b) / 2) + normal * (depth / 2)
+        size = (abs(along.x) * (b - a) + abs(normal.x) * depth, abs(along.y) * (b - a) + abs(normal.y) * depth, height)
+        parts.append(kit.box((c.x, c.y, z + height / 2), size, mat))
+
+
+def _wall_dressing(room, index, model, house, lib, objs):
+    rnd = random.Random(5000 + index)
+    windows = _windows(model, house.get("sx", 1.0), house.get("sz", 1.0))
+    parts = []
+    for wall, mid, along, normal, length in room.walls():
+        for a, b in _runs(length, _wall_gaps(room, wall, windows, 0.0, SKIRTING[0], 0.0)):
+            _board(parts, room, wall, a, b, 0.04, SKIRTING[0], SKIRTING[1], "wood_dark")
+        for a, b in _runs(length, _wall_gaps(room, wall, windows, DRESS_CEILING - PLATE[0], DRESS_CEILING, 0.0)):
+            _board(parts, room, wall, a, b, DRESS_CEILING - PLATE[0], PLATE[0], PLATE[1], "timber")
+        rail_gaps = _wall_gaps(room, wall, windows, RAIL[2], RAIL[2] + RAIL[0], 0.05)
+        for a, b in _runs(length, rail_gaps):
+            _board(parts, room, wall, a, b, RAIL[2], RAIL[0], RAIL[1], "timber")
+        post_gaps = _wall_gaps(room, wall, windows, 0.0, DRESS_CEILING, 0.1)
+        hangs = []
+        for i in room.items:
+            if i["wall"] == "hang":
+                cx, cy = i["pos"].x, i["pos"].y
+                t = (Vector((cx, cy)) - mid).dot(along)
+                if abs((Vector((cx, cy)) - mid).dot(normal)) < 0.3:
+                    hangs.append((t - 0.35, t + 0.35))
+        count = max(1, round(length / POST_SPACING))
+        for k in range(1, count):
+            t = -length / 2 + k * length / count + rnd.uniform(-0.12, 0.12)
+            if any(g0 - POST[0] / 2 < t < g1 + POST[0] / 2 for g0, g1 in post_gaps + hangs):
+                continue
+            _board(parts, room, wall, t - POST[0] / 2, t + POST[0] / 2, 0.04 + SKIRTING[0], DRESS_CEILING - PLATE[0] - 0.04 - SKIRTING[0], POST[1], "timber")
+    shelf = _wall_shelf(room, rnd, windows, parts)
+    for o in parts:
+        kit.box_uv(o)
+    dressing = _join(parts, "dressing") if parts else None
+    if shelf is not None:
+        c, along, normal = shelf
+        top = SHELF[3]
+        slots = [-0.3, 0.0, 0.3]
+        for slot, name in zip(slots, rnd.sample(SHELF_ITEMS, 3)):
+            obj = lib[name]
+            size = max(obj.dimensions.x, obj.dimensions.y) / 2
+            fit = min(1.0, SHELF_ITEM_RADIUS / size)
+            p = c + along * (slot * SHELF[0]) + normal * 0.01
+            r = rect(p.x - size * fit, p.y - size * fit, p.x + size * fit, p.y + size * fit)
+            item = _add(room, name, obj, p, rnd.uniform(0, math.tau), r, False, "small", z=top)
+            placed = _placed_object(lib, item, [])
+            if fit < 1.0:
+                base = Vector((p.x, p.y, top))
+                for v in placed.data.vertices:
+                    v.co = base + (v.co - base) * fit
+            item["placed"] = placed
+            objs.append(placed)
+    return dressing
+
+
+def _wall_shelf(room, rnd, windows, parts):
+    length_s, depth, thick, z = SHELF
+    options = []
+    for wall, mid, along, normal, length in room.walls():
+        gaps = _wall_gaps(room, wall, windows, z - 0.4, z + 0.5, 0.1)
+        for a, b in _runs(length, gaps):
+            for k in range(int((b - a - length_s) / 0.1) + 1):
+                t = a + length_s / 2 + k * 0.1
+                c = mid + along * t + normal * (depth / 2 + 0.01)
+                hx = abs(along.x) * length_s + abs(normal.x) * depth
+                hy = abs(along.y) * length_s + abs(normal.y) * depth
+                r = rect(c.x - hx / 2, c.y - hy / 2, c.x + hx / 2, c.y + hy / 2)
+                options.append((rnd.random(), wall, t, c, r, along, normal))
+    options.sort(key=lambda o: o[0])
+    for _, wall, t, c, r, along, normal in options:
+        if r.intersects(room.hearth_rect.buffer(0.3)) or r.intersects(room.blocked):
+            continue
+        if any(i["rect"].intersects(r.buffer(0.15)) and (i["h"] + i["pos"].z > z - 0.45 or i["wall"] == "hang") for i in room.items):
+            continue
+        plank = kit.box((c.x, c.y, z - thick / 2), (r.bounds[2] - r.bounds[0], r.bounds[3] - r.bounds[1], thick), "wood_dark")
+        parts.append(plank)
+        for side in (-0.35, 0.35):
+            p = c + along * (side * length_s) - normal * (depth / 2 - 0.08)
+            bx = abs(along.x) * 0.04 + abs(normal.x) * 0.16
+            by = abs(along.y) * 0.04 + abs(normal.y) * 0.16
+            parts.append(kit.box((p.x, p.y, z - thick - 0.08), (bx, by, 0.16), "timber"))
+        room.items.append({"name": "shelf", "obj": plank, "pos": Vector((c.x, c.y, z - thick)), "yaw": 0.0, "rect": r, "solid": False, "wall": "hang", "tilt": None, "h": thick})
+        return c, along, normal
+    return None
+
+
 def _pick(rnd, entry):
     return rnd.choice(entry) if isinstance(entry, tuple) else entry
 
@@ -869,6 +1021,7 @@ def furnish(index, house, theme_name, lib, tiles):
                 light = item["pos"] + Vector((0, 0, obj.dimensions.z + 0.08))
     for p in pallets:
         bpy.data.objects.remove(p)
+    room.dressing = _wall_dressing(room, index, model, house, lib, objs)
     overlaps(room, index)
     if PLOT:
         _plot(room, index)
@@ -883,6 +1036,18 @@ SHADOW_MATERIAL = "contact_shadow"
 SHADOW_PAD = 0.12
 SHADOW_SPREAD = 0.15
 SHADOW_LIFT = 0.046
+DRESS_DOOR_W = 1.3
+DRESS_CEILING = 2.76
+SKIRTING = (0.14, 0.025)
+POST = (0.16, 0.05)
+POST_SPACING = 1.25
+RAIL = (0.1, 0.04, 0.95)
+PLATE = (0.16, 0.06)
+SHELF = (0.9, 0.3, 0.035, 1.55)
+SHELF_ITEM_RADIUS = 0.12
+SHELF_ITEMS = ("jar", "bowl", "plate", "brass_pot_small", "books", "onion")
+GLASS = ("glass", "window_lit")
+_window_cache = {}
 
 
 def _shape(obj):
@@ -971,7 +1136,7 @@ def _contact_shadows(room, name):
     return obj
 
 
-def _export(objs, name, shadows=None):
+def _export(objs, name, shadows=None, dressing=None):
     obj = _join(objs, name)
     obj.data.materials.clear()
     obj.data.materials.append(kit._mats["interior"])
@@ -980,6 +1145,10 @@ def _export(objs, name, shadows=None):
     obj.select_set(True)
     if shadows is not None:
         shadows.select_set(True)
+    if dressing is not None:
+        dressing.name = f"{name}_dressing"
+        dressing.select_set(True)
+        tris += sum(len(p.vertices) - 2 for p in dressing.data.polygons)
     bpy.ops.export_scene.gltf(
         filepath=str(out_dir / f"{name}.gltf"),
         export_format="GLTF_SEPARATE",
@@ -993,6 +1162,8 @@ def _export(objs, name, shadows=None):
     bpy.data.objects.remove(obj)
     if shadows is not None:
         bpy.data.objects.remove(shadows)
+    if dressing is not None:
+        bpy.data.objects.remove(dressing)
     return tris
 
 
@@ -1050,7 +1221,7 @@ def main(only=None):
             continue
         room, objs, light = furnish(index, house, theme, lib, tiles)
         name = f"int_house_{index}"
-        tris = _export(objs, name, _contact_shadows(room, f"{name}_shadows")) if objs else 0
+        tris = _export(objs, name, _contact_shadows(room, f"{name}_shadows"), room.dressing) if objs else 0
         furniture = []
         spots = []
         for item in room.items:

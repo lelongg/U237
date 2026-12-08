@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4rth7xnstdsf"
-path="res://.godot/imported/interior_atlas_nor.png-461e3a7b4987d4ae67ca0fb6df5f9a05.ctex"
+uid="uid://gcl8cgltauu8"
+path="res://.godot/imported/int_light_4.png-1c373ddaeac8a0e5630040b0c056fbb0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/interior_atlas_nor.png"
-dest_files=["res://.godot/imported/interior_atlas_nor.png-461e3a7b4987d4ae67ca0fb6df5f9a05.ctex"]
+source_file="res://assets/textures/int_light_4.png"
+dest_files=["res://.godot/imported/int_light_4.png-1c373ddaeac8a0e5630040b0c056fbb0.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

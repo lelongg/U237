@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buar1ayup0unc"
-path="res://.godot/imported/grey_plaster_02_nor.jpg-3aca5b4394fc344a3dc5246fcb54419c.ctex"
+uid="uid://dpxjgesa60yi"
+path="res://.godot/imported/int_light_32.png-2fafce9df59973a6e7f479ed2462b922.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/grey_plaster_02_nor.jpg"
-dest_files=["res://.godot/imported/grey_plaster_02_nor.jpg-3aca5b4394fc344a3dc5246fcb54419c.ctex"]
+source_file="res://assets/textures/int_light_32.png"
+dest_files=["res://.godot/imported/int_light_32.png-2fafce9df59973a6e7f479ed2462b922.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
