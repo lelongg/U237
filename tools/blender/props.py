@@ -252,5 +252,22 @@ def minecart():
     finish("prop_minecart", "prop_minecart.gltf", PROP_BUDGET, ground_dark=0.4, height=0.6)
 
 
-for build in (crate, stall, cart, brazier, lantern_post, lueur_ore, pyre, minecart):
+def remedy():
+    kit.reset()
+    rim = 0.16
+    profile = [(0.0, 0.0), (0.12, 0.0), (0.15, 0.04), (rim, 0.13), (rim - 0.015, 0.13), (0.13, 0.03), (0.0, 0.03)]
+    lathe("basket", profile, "straw", segments=12, radial_noise=0.01)
+    segment((-rim + 0.02, 0, 0.13), (rim - 0.02, 0, 0.13), 0.012, "wood_dark", verts=5)
+    for t in range(1, 6):
+        a = math.pi * t / 6
+        segment((-rim * math.cos(a - math.pi / 6), 0, 0.13 + rim * math.sin(a - math.pi / 6)), (-rim * math.cos(a), 0, 0.13 + rim * math.sin(a)), 0.012, "wood_dark", verts=5)
+    flask = [(0.0, 0.0), (0.045, 0.0), (0.055, 0.05), (0.045, 0.1), (0.018, 0.13), (0.018, 0.18), (0.0, 0.18)]
+    lathe("flask", flask, "glass_warm", segments=10, location=(0.05, 0.03, 0.03))
+    segment((0.05, 0.03, 0.18), (0.05, 0.03, 0.21), 0.02, "wood", verts=6)
+    ball((-0.06, -0.03, 0.09), (0.07, 0.06, 0.05), "cloth_ochre", segments=8, rings=5, jitter=0.01)
+    sack(-0.05, 0.06, 0.03, s=0.12, rz=0.6)
+    finish("prop_remedy", "prop_remedy.gltf", PROP_BUDGET, ground_dark=0.3, height=0.15)
+
+
+for build in (crate, stall, cart, brazier, lantern_post, lueur_ore, pyre, minecart, remedy):
     build()

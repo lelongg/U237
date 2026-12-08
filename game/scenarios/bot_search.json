@@ -1,0 +1,72 @@
+{
+ "name": "bot_search",
+ "bots": 5,
+ "description": "Les bots, tâches finies, vont parfois fouiller une cachette proche (tonneau, caisse, meuble) : au bout de 40 s, plusieurs fouilles ont eu lieu.",
+ "steps": [
+  {
+   "at": 5,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Bot2"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Bot3"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Bot4"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Bot5"
+   ]
+  },
+  {
+   "at": 2400,
+   "do": "dump",
+   "name": "01_bots"
+  },
+  {
+   "at": 2400,
+   "do": "assert",
+   "key": "ItemBoard.searches",
+   "gt": 1.5
+  },
+  {
+   "at": 2400,
+   "do": "screenshot",
+   "name": "01_bots"
+  },
+  {
+   "at": 2405,
+   "do": "quit"
+  }
+ ]
+}

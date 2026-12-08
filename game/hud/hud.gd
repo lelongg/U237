@@ -5,6 +5,8 @@ signal task_step(station_id: String)
 signal task_score(station_id: String, value: int)
 signal mission_step
 signal door_toggle
+signal search_requested
+signal item_used(id: String)
 signal mic_toggled(muted: bool)
 signal upgrade_chosen(id: String)
 signal quit_requested
@@ -67,6 +69,9 @@ var _minigame_station := ""
 var _minigame_steps: Array = []
 var _mission_verb := ""
 var _door_label := ""
+var _search_label := ""
+var _item_buttons: Array[Button] = []
+var _usable: Array = []
 var _can_work := false
 var _minigame_game := ""
 var _minigame_best := 0
@@ -87,7 +92,7 @@ var _timers := {}
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
 @onready var alarm_button: Button = %AlarmButton
-@onready var tasks_label: Label = %TasksLabel
+@onready var task_list: TaskList = %TaskList
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var role_button: Button = %RoleButton
 @onready var role_card: RoleCard = %RoleCard
@@ -138,7 +143,7 @@ func _ready() -> void:
 	for button: Button in [mutate_button, attack_button, bite_button, erase_button, power_button]:
 		_timers[button] = PowerTimer.attach(button)
 	show_work(false)
-	show_night_action("", [], "")
+	show_night_action("", [], "", "")
 	show_power("")
 	show_alarm("")
 	show_actions("", false)
@@ -147,7 +152,6 @@ func _ready() -> void:
 
 func show_phase(phase: DayNightCycle.Phase, day: int) -> void:
 	phase_label.text = "%s %d" % [PHASE_LABELS[phase], day]
-	tasks_label.visible = phase == DayNightCycle.Phase.DAY
 	if phase == DayNightCycle.Phase.NIGHT:
 		hint_panel.offer("night", HINTS["night"])
 	elif phase == DayNightCycle.Phase.COUNCIL:
@@ -209,12 +213,12 @@ func show_alarm(text: String) -> void:
 	alarm_button.text = KeyHints.text(text)
 
 
-func show_watch(torches: Array[Vector2]) -> void:
-	watch_map.show_torches(torches)
+func show_watch(torches: Array[Vector2], trail: Array[Vector2] = []) -> void:
+	watch_map.show_torches(torches, trail)
 
 
-func show_tasks(text: String) -> void:
-	tasks_label.text = text
+func show_tasks(text: String, targets: Array = []) -> void:
+	task_list.show_rows(text, targets)
 
 
 func show_work(can_work: bool, station_id := "", steps: Array = [], game := "", best := 0) -> void:
@@ -228,19 +232,47 @@ func show_work(can_work: bool, station_id := "", steps: Array = [], game := "", 
 		hint_panel.offer("work", HINTS["work"])
 
 
-func show_night_action(verb: String, steps: Array, door: String) -> void:
+func show_night_action(
+	verb: String, steps: Array, door: String, search := "", usable: Array = []
+) -> void:
+	_show_items(usable)
 	_mission_verb = verb
 	_door_label = door
-	var door_shown := not door.is_empty() and _minigame_station.is_empty()
-	work_button.visible = _can_work or not verb.is_empty() or door_shown
+	_search_label = search
+	var idle := _minigame_station.is_empty()
+	var door_shown := not door.is_empty() and idle
+	var search_shown := not search.is_empty() and idle
+	work_button.visible = _can_work or not verb.is_empty() or door_shown or search_shown
 	if not verb.is_empty():
 		work_button.text = KeyHints.text(
 			"%s (T) %d/%d" % [verb, steps[0], steps[1]] if steps.size() == 2 else verb
 		)
+	elif search_shown:
+		work_button.text = KeyHints.text(search)
 	elif door_shown:
 		work_button.text = KeyHints.text(door)
 	else:
 		work_button.text = KeyHints.text(WORK_TEXT)
+
+
+func _show_items(usable: Array) -> void:
+	_usable = usable
+	while _item_buttons.size() < usable.size():
+		var button := Button.new()
+		button.name = "ItemButton%d" % _item_buttons.size()
+		button.focus_mode = Control.FOCUS_NONE
+		button.custom_minimum_size = power_button.custom_minimum_size
+		button.size_flags_vertical = power_button.size_flags_vertical
+		var index := _item_buttons.size()
+		button.pressed.connect(_use_item.bind(index))
+		$Actions.add_child(button)
+		$Actions.move_child(button, work_button.get_index())
+		ButtonJuice.attach(button)
+		_item_buttons.append(button)
+	for i in _item_buttons.size():
+		_item_buttons[i].visible = i < usable.size()
+		if i < usable.size():
+			_item_buttons[i].text = KeyHints.text(usable[i][1])
 
 
 func show_clues_found(count: int) -> void:
@@ -273,7 +305,7 @@ func dump_state() -> Dictionary:
 		"notice": notice_label.text if notice_box.modulate.a > 0.0 else "",
 		"key_hints": not KeyHints.touch,
 		"shown": visible,
-		"tasks_shown": tasks_label.visible,
+		"tasks_shown": task_list.visible,
 		"top_right": roundf(top.get_global_rect().end.x),
 		"mutate_button": mutate_button.visible and not mutate_button.disabled,
 		"mutate_text": _label_of(mutate_button) if mutate_button.visible else "",
@@ -286,12 +318,14 @@ func dump_state() -> Dictionary:
 		"work_button": work_button.visible,
 		"work_text": work_button.text if work_button.visible else "",
 		"mission_verb": _mission_verb,
+		"item_buttons": _usable.map(func(u: Array) -> String: return u[1]),
 		"minigame": minigame.visible,
 		"alarm_button": alarm_button.text if alarm_button.visible else "",
 		"watch_torches": watch_map.torches.size() if watch_map.visible else -1,
-		"tasks": tasks_label.text,
+		"tasks": task_list.text,
+		"compass": task_list.directions(),
 		"objective": objective_label.text,
-		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
+		"tasks_lines": task_list.text.count("\n") + 1 if task_list.text else 0,
 		"min_button_px": _smallest_visible_button_side(),
 		"mic_button": mic_button.text if mic_button.visible else "",
 		"quit_panel": quit_panel.visible,
@@ -391,6 +425,7 @@ func set_layout(covered: bool, pixels: float) -> void:
 	if is_equal_approx(pixels, _right_inset):
 		return
 	_right_inset = pixels
+	upgrade_panel.set_right_inset(pixels)
 	var width := top_width
 	var center := 0.0
 	if pixels > 0.0:
@@ -428,6 +463,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("work"):
 		_on_work_pressed()
+	elif event.is_action_pressed("use_item"):
+		_use_item(0)
 	elif event.is_action_pressed("ui_cancel"):
 		toggle_quit_panel()
 		get_viewport().set_input_as_handled()
@@ -449,9 +486,18 @@ func _on_work_pressed() -> void:
 		mission_step.emit()
 	elif not _minigame_station.is_empty():
 		open_minigame()
+	elif not _search_label.is_empty():
+		Sfx.play(&"ui_click")
+		search_requested.emit()
 	elif not _door_label.is_empty():
 		Sfx.play(&"ui_click")
 		door_toggle.emit()
+
+
+func _use_item(index: int) -> void:
+	if index < _usable.size():
+		Sfx.play(&"ui_click")
+		item_used.emit(_usable[index][0])
 
 
 func _press_action(action: StringName) -> void:

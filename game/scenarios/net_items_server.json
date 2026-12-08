@@ -1,0 +1,262 @@
+{
+ "name": "net_items_server",
+ "description": "Serveur dédié du test des objets en ligne (avec net_items_client.json) : fait du client l'Apothicaire Herboriste, cache une amulette dans un tonneau près de lui, lui donne des herbes, puis le fait Garde avec Fouille, la nuit, devant Bastien qui porte une amulette et une craie.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "gt": 0.5,
+   "timeout_s": 90
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Match.humans",
+   "gt": 0.5,
+   "timeout_s": 90
+  },
+  {
+   "at": 3,
+   "do": "wait_until",
+   "key": "Harness.signals.ready",
+   "equals": true,
+   "timeout_s": 180
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "set_process",
+   "args": [
+    false
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 7,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 8,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "@human",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 9,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "@human",
+    "apothecary_herbalist"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "place",
+   "args": [
+    "street_barrel",
+    "amulet"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "move_to_spot",
+   "args": [
+    "@human",
+    "street_barrel"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "at": 13,
+   "do": "signal",
+   "name": "at_barrel"
+  },
+  {
+   "at": 14,
+   "do": "wait_until",
+   "key": "Harness.signals.found",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 15,
+   "do": "assert",
+   "key": "ItemBoard.found",
+   "equals": 1
+  },
+  {
+   "at": 16,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "give",
+   "args": [
+    "@human",
+    "herbs"
+   ]
+  },
+  {
+   "at": 17,
+   "do": "wait_until",
+   "key": "Harness.signals.smoked",
+   "equals": true,
+   "timeout_s": 90
+  },
+  {
+   "at": 18,
+   "do": "assert",
+   "key": "@human.smoked",
+   "equals": true
+  },
+  {
+   "at": 19,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "@human",
+    "guard"
+   ]
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "@human",
+    "guard_search"
+   ]
+  },
+  {
+   "at": 21,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "give",
+   "args": [
+    "Bot2",
+    "amulet"
+   ]
+  },
+  {
+   "at": 22,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "give",
+   "args": [
+    "Bot2",
+    "chalk"
+   ]
+  },
+  {
+   "at": 23,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 24,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "set_process",
+   "args": [
+    false
+   ]
+  },
+  {
+   "at": 25,
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4.3
+   ]
+  },
+  {
+   "at": 27,
+   "do": "call",
+   "node": "Match",
+   "method": "teleport_first_human",
+   "args": [
+    0,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 28,
+   "do": "wait_until",
+   "key": "@human.position.2",
+   "gt": 5.8,
+   "timeout_s": 30
+  },
+  {
+   "at": 29,
+   "do": "signal",
+   "name": "guard_ready"
+  },
+  {
+   "at": 30,
+   "do": "wait_until",
+   "key": "Harness.signals.done",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 31,
+   "do": "assert",
+   "key": "Bot2.chained",
+   "equals": "arrested"
+  },
+  {
+   "at": 32,
+   "do": "assert",
+   "key": "ItemBoard.last_frisk",
+   "equals": "Amulette de sel, Craie"
+  },
+  {
+   "at": 33,
+   "do": "wait",
+   "seconds": 5
+  },
+  {
+   "at": 34,
+   "do": "quit"
+  }
+ ]
+}

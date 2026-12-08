@@ -1,0 +1,122 @@
+{
+  "name": "net_rules_guest",
+  "lobby": true,
+  "join_delay_s": 6,
+  "description": "Invité en ligne des règles de partie : voit les règles réglées par l'hôte dans le panneau en lecture seule, sa tentative de les changer est refusée par le serveur.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Lobby.rules.bites",
+      "equals": 2,
+      "timeout_s": 60
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "Lobby.host",
+      "equals": false
+    },
+    {
+      "at": 4,
+      "do": "assert",
+      "key": "Lobby.rules_editable",
+      "equals": false
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "submit",
+      "args": [
+        {
+          "bites": 0
+        }
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_role",
+      "args": [
+        "hunter"
+      ]
+    },
+    {
+      "at": 7,
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "at": 8,
+      "do": "assert",
+      "key": "Lobby.rules.bites",
+      "equals": 2
+    },
+    {
+      "at": 9,
+      "do": "assert",
+      "key": "Lobby.rules.day_seconds",
+      "equals": 120
+    },
+    {
+      "at": 10,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": ""
+    },
+    {
+      "at": 11,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "show",
+      "args": []
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "00_invite_regles_lecture"
+    },
+    {
+      "at": 20,
+      "do": "dump",
+      "name": "00_invite_regles_lecture"
+    },
+    {
+      "at": 21,
+      "do": "signal",
+      "name": "vu"
+    },
+    {
+      "at": 22,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 60
+    },
+    {
+      "at": 23,
+      "do": "wait_until",
+      "key": "Harness.signals.fin",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
+      "at": 24,
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "at": 25,
+      "do": "quit"
+    }
+  ]
+}

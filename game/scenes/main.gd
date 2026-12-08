@@ -1,14 +1,19 @@
 extends Node3D
 
 signal quit_requested
+signal lobby_requested
 
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
+const START_SEAL_DELAY := 6.0
+const START_SEAL_NOTICE := "Sceau de départ : choisissez une amélioration."
 const LEVEL_GROUP := &"level"
 const OBJECTIVE_TASKS := "Faites vos tâches et cherchez des indices."
 const OBJECTIVE_CLUES := "Cherchez des indices et surveillez les autres."
 const OBJECTIVE_NIGHT := "Couvre-feu : restez chez vous ou sortez à vos risques."
 const OBJECTIVE_MISSION := "Mission secrète : %s"
+const MISSION_ROW := "Mission secrète"
+const MISSION_DONE_ROW := "✓ Mission accomplie"
 const DOOR_NOISE := "Fracas tout près : une porte vole en éclats !"
 const DOOR_NOISE_RADIUS := 30.0
 const MUTATING_LABEL := "Mue en cours..."
@@ -18,6 +23,8 @@ const OBJECTIVE_COUNCIL := "Débattez et votez : qui porte la Mue ?"
 const OBJECTIVE_DEAD := "Vous êtes mort : observez en silence."
 const DUSK_WARNING := "La cloche tinte : le soir tombe, la nuit arrive dans %d s."
 const DAWN_WARNING := "La cloche tinte : l'aube point, le village s'éveille dans %d s."
+const TRACE_RANGE := 20.0
+const TRACKER_RANGE := 40.0
 
 var night_vision := NightVision.new()
 var phase_transition := PhaseTransition.new()
@@ -39,7 +46,9 @@ var _hud_push_left := 0.0
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
 @onready var upgrade_board: UpgradeBoard = $UpgradeBoard
+@onready var mission_clues: MissionClues = $MissionClues
 @onready var mission_board: MissionBoard = $MissionBoard
+@onready var item_board: ItemBoard = $ItemBoard
 @onready var soundscape: Soundscape = $Soundscape
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
@@ -67,15 +76,22 @@ func _ready() -> void:
 	council_panel.vote_requested.connect(_on_vote_requested)
 	council_panel.accuse_requested.connect(council_chat.accuse)
 	council_panel.message_submitted.connect(council_chat.submit)
+	council_panel.mission_reveal_requested.connect(_on_mission_reveal)
+	mission_board.mission_revealed.connect(_on_mission_revealed)
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
 	upgrade_board.character_notice.connect(game_match.tell)
 	mission_board.character_notice.connect(game_match.tell)
+	item_board.character_notice.connect(game_match.tell)
 	mission_board.mission_completed.connect(upgrade_board.reward_mission)
+	upgrade_board.clue_earned.connect(mission_clues.give)
+	mission_clues.character_notice.connect(game_match.tell)
 	task_board.gold_won.connect(upgrade_board.grant_seal.bind(UpgradeBoard.GOLD_NOTICE))
 	hud.mission_step.connect(_on_mission_step)
 	hud.door_toggle.connect(_on_door_toggle)
+	hud.search_requested.connect(_on_search)
+	hud.item_used.connect(_on_item_used)
 	for door in get_tree().get_nodes_in_group(HouseDoor.GROUP):
 		(door as HouseDoor).smashed.connect(_on_door_smashed.bind(door))
 	debug_panel.command_requested.connect(debug_commands.request)
@@ -85,22 +101,41 @@ func _ready() -> void:
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.mic_toggled.connect(Voice.set_muted)
 	hud.quit_requested.connect(quit_requested.emit)
+	game_over_panel.return_pressed.connect(lobby_requested.emit)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		await get_tree().process_frame
 	upgrade_board.rng.seed = hash([game_match.rng_seed, UpgradeBoard.GROUP])
+	($BotVoter as BotVoter).rng.seed = hash([game_match.rng_seed, "voter"])
+	($BotChatter as BotChatter).rng.seed = hash([game_match.rng_seed, "chatter"])
+	mission_clues.rng.seed = hash([game_match.rng_seed, MissionClues.GROUP])
 	game_match.begin()
 	mission_board.assign_homes(game_match.all_characters(), game_match.rng_seed)
+	item_board.stock(game_match.all_characters(), game_match.rng_seed)
 	_apply_party(game_match.party)
+	if game_match.rules.start_upgrade:
+		_grant_start_seals()
 	cycle.start()
+	var sandbox := Sandbox.take()
+	if not sandbox.is_empty():
+		debug_commands.start_sandbox(sandbox)
 	_warm_up_shaders()
 
 
 func _warm_up_shaders() -> void:
 	if Harness.shader_warmup and not ShaderWarmup.warmed:
 		shader_warmup.run()
+
+
+func _grant_start_seals() -> void:
+	await get_tree().create_timer(START_SEAL_DELAY, false).timeout
+	if rules.over:
+		return
+	for character in game_match.all_characters():
+		upgrade_board.grant_seal(character, START_SEAL_NOTICE)
+	upgrade_board.settle_bots()
 
 
 func _apply_party(party: PartySize) -> void:
@@ -141,7 +176,23 @@ func _process(delta: float) -> void:
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
 	var upgrades: Array = state.get("upgrades", {}).get("ids", [])
+	if not multiplayer.is_server() and game_match.player:
+		game_match.player.upgrades.assign(
+			upgrades.map(func(id: String) -> StringName: return StringName(id))
+		)
 	thermal_vision.far_sight = upgrades.has("girl_sharp_eyes")
+	if game_match.player:
+		var player_input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
+		if player_input:
+			player_input.spyglass = upgrades.has("bell_spyglass")
+	thermal_vision.scent = upgrades.has("mue_scent")
+	thermal_vision.trails = upgrades.has("girl_trails")
+	thermal_vision.memory = upgrades.has("girl_memory")
+	thermal_vision.patrol = upgrades.has("guard_patrol")
+	thermal_vision.night = cycle.phase == DayNightCycle.Phase.NIGHT
+	Carrier.set_trace_view_range(
+		get_tree(), TRACKER_RANGE if upgrades.has("hunter_tracker") else TRACE_RANGE
+	)
 	thermal_vision.update(game_match.player, game_match.all_characters())
 	night_vision.update(
 		game_match.player if is_instance_valid(game_match.player) else null,
@@ -171,7 +222,10 @@ func _process(delta: float) -> void:
 		state.get("power", ""), state.get("power_ready", true), state.get("power_timer", [])
 	)
 	hud.show_alarm(state.get("alarm", ""))
-	hud.show_tasks(state.get("panel", ""))
+	hud.show_tasks(state.get("panel", ""), state.get("compass", []))
+	if game_match.player:
+		hud.task_list.origin = game_match.player.global_position
+	hud.task_list.has_origin = game_match.player != null
 	hud.show_work(
 		state.get("work", false),
 		state.get("station", ""),
@@ -180,9 +234,14 @@ func _process(delta: float) -> void:
 		state.get("best", 0)
 	)
 	hud.show_night_action(
-		state.get("mission_verb", ""), state.get("mission_steps", []), state.get("door", "")
+		state.get("mission_verb", ""),
+		state.get("mission_steps", []),
+		state.get("door", ""),
+		state.get("search", ""),
+		state.get("usable", [])
 	)
 	mission_board.show_local(state)
+	item_board.show_local(state)
 	hud.minigame.set_alone(state.get("alone", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
@@ -230,18 +289,35 @@ func hud_state(character: Character) -> Dictionary:
 			state["power_timer"] = [timer["left"], timer["total"], timer.get("active", false)]
 	state["alarm"] = council.alarm_label(character)
 	var tasks := task_board.summary(character)
-	var clues := clue_board.summary(character)
+	var clues := "\n\n".join(
+		[tasks, clue_board.summary(character), mission_clues.summary(character)].filter(
+			func(text: String) -> bool: return not text.is_empty()
+		)
+	)
 	state["clues"] = clue_board.found_count(character)
-	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
+	var pockets := item_board.summary(character)
+	state["panel"] = "\n\n".join(
+		[tasks, clues, pockets].filter(func(t: String) -> bool: return not t.is_empty())
+	)
+	state["compass"] = task_board.pending(character).map(
+		func(id: String) -> Array:
+			var at := task_board.station_position(id)
+			return [at.x, at.y, at.z]
+	)
+	state["panel"] = clues
 	var minigame := task_board.minigame_state(character)
 	state["work"] = not (task_board.station_in_reach(character).is_empty() and minigame.is_empty())
 	state.merge(minigame)
 	state.merge(mission_board.hud_state(character))
 	var in_council := council.stage != Council.Stage.IDLE
-	if not (state["work"] or in_council) and state.get("mission_verb", "").is_empty():
+	state.merge(item_board.hud_state(character))
+	if state["work"] or in_council or not state.get("mission_verb", "").is_empty():
+		state["search"] = ""
+	else:
 		var door := HouseDoor.nearest(get_tree(), character)
-		if door:
+		if door and door.distance_to(character) < item_board.spot_distance(character):
 			state["door"] = door.label()
+			state["search"] = ""
 	state["pending"] = task_board.pending(character)
 	state["role_card"] = game_match.role_card(character)
 	state["upgrades"] = upgrade_board.hud_state(character)
@@ -250,7 +326,22 @@ func hud_state(character: Character) -> Dictionary:
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
 	if state.has("mission") and character.alive and not state["mission_done"]:
 		state["objective"] = OBJECTIVE_MISSION % state["mission"]
+	_phase_panel(state, character)
 	return state
+
+
+func _phase_panel(state: Dictionary, character: Character) -> void:
+	if cycle.phase == DayNightCycle.Phase.DAY:
+		return
+	state["panel"] = ""
+	state["compass"] = []
+	if cycle.phase != DayNightCycle.Phase.NIGHT or not state.has("mission") or not character.alive:
+		return
+	if state["mission_done"]:
+		state["panel"] = MISSION_DONE_ROW
+	else:
+		state["panel"] = TaskList.PENDING_MARK + MISSION_ROW
+		state["compass"] = [state["mission_at"]]
 
 
 func _objective(character: Character, is_carrier: bool, has_tasks: bool) -> String:
@@ -356,10 +447,39 @@ func _on_door_toggle() -> void:
 		(input as PlayerInput).door_toggle()
 
 
+func _on_search() -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).item_action("")
+
+
+func _on_item_used(id: String) -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).item_action(id)
+
+
 func _on_mission_step() -> void:
 	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
 	if input:
 		(input as PlayerInput).mission_step()
+
+
+func _on_mission_reveal() -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).reveal_mission()
+
+
+func _on_mission_revealed(character: Character, done: bool, text: String) -> void:
+	var state: String = MissionBoard.REVEAL_STATE[done]
+	var who := roster.display_name_of(character.name)
+	var line := (
+		MissionBoard.REVEAL_YOU % [state, text]
+		if who == Match.LOCAL_LABEL
+		else MissionBoard.REVEAL % [who, state, text]
+	)
+	council_chat.announce(MissionBoard.CRIER, line)
 
 
 func _on_task_step(station_id: String) -> void:

@@ -1,0 +1,358 @@
+{
+  "name": "match_rules",
+  "lobby": true,
+  "description": "Solo : l'hôte ouvre « Règles de la partie » dans la salle d'attente, règle au doigt le jour à 1 min et les morsures à 3, puis le reste par submit (nuit 30 s, 2 nuits, hasard imposé, Mineur retiré, mini-jeux difficiles, les trois mini-jeux de la mine retirés : refusé, un poste garde au moins un jeu ; deux de l'Apothicaire retirés, amélioration au départ). Le choix d'un rôle est refusé. La partie applique durées, nuits, morsures et rôles, et chacun reçoit un choix d'amélioration 6 s après le début.",
+  "steps": [
+    {
+      "at": 10,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_player_name",
+      "args": [
+        "Hortense"
+      ]
+    },
+    {
+      "at": 12,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_role",
+      "args": [
+        "seer"
+      ]
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.rules_editable",
+      "equals": true
+    },
+    {
+      "at": 22,
+      "do": "screenshot",
+      "name": "00_salle"
+    },
+    {
+      "at": 24,
+      "do": "touch",
+      "x": 835,
+      "y": 122,
+      "pressed": true
+    },
+    {
+      "at": 26,
+      "do": "touch",
+      "x": 835,
+      "y": 122,
+      "pressed": false
+    },
+    {
+      "at": 34,
+      "do": "assert",
+      "key": "Lobby.rules_open",
+      "equals": true
+    },
+    {
+      "at": 40,
+      "do": "touch",
+      "x": 874,
+      "y": 140,
+      "pressed": true
+    },
+    {
+      "at": 42,
+      "do": "touch",
+      "x": 874,
+      "y": 140,
+      "pressed": false
+    },
+    {
+      "at": 50,
+      "do": "touch",
+      "x": 874,
+      "y": 311,
+      "pressed": true
+    },
+    {
+      "at": 52,
+      "do": "touch",
+      "x": 874,
+      "y": 311,
+      "pressed": false
+    },
+    {
+      "at": 60,
+      "do": "touch",
+      "x": 874,
+      "y": 311,
+      "pressed": true
+    },
+    {
+      "at": 62,
+      "do": "touch",
+      "x": 874,
+      "y": 311,
+      "pressed": false
+    },
+    {
+      "at": 68,
+      "do": "assert",
+      "key": "Lobby.rules.day_seconds",
+      "equals": 60
+    },
+    {
+      "at": 68,
+      "do": "assert",
+      "key": "Lobby.rules.bites",
+      "equals": 3
+    },
+    {
+      "at": 68,
+      "do": "assert",
+      "key": "Lobby.rules.nights",
+      "equals": 0
+    },
+    {
+      "at": 70,
+      "do": "screenshot",
+      "name": "01_regles_au_doigt"
+    },
+    {
+      "at": 72,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "submit",
+      "args": [
+        {
+          "day_seconds": 60,
+          "night_seconds": 30,
+          "nights": 2,
+          "bites": 3,
+          "role_choice": false,
+          "roles": [
+            "seer",
+            "hunter",
+            "little_girl",
+            "apothecary",
+            "bellringer",
+            "guard"
+          ],
+          "difficulty": "hard",
+          "disabled_games": [
+            "minecart_dodge",
+            "pop_firedamp",
+            "throw_charge",
+            "sort_herbs",
+            "pour_dose"
+          ],
+          "start_upgrade": true
+        }
+      ]
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.rules.night_seconds",
+      "equals": 30
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.rules.role_choice",
+      "equals": false
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.rules.disabled_games.0",
+      "equals": "pour_dose"
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.rules.disabled_games.2",
+      "equals": null
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.disabled_games.1",
+      "equals": "sort_herbs"
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.medal_scale",
+      "equals": 1.5
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": ""
+    },
+    {
+      "at": 78,
+      "do": "screenshot",
+      "name": "02_regles_reglees"
+    },
+    {
+      "at": 80,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "scroll_to",
+      "args": [
+        "Game_vial_pairs"
+      ]
+    },
+    {
+      "at": 96,
+      "do": "screenshot",
+      "name": "03_regles_roles_minijeux"
+    },
+    {
+      "at": 100,
+      "do": "touch",
+      "x": 480,
+      "y": 474,
+      "pressed": true
+    },
+    {
+      "at": 102,
+      "do": "touch",
+      "x": 480,
+      "y": 474,
+      "pressed": false
+    },
+    {
+      "at": 108,
+      "do": "assert",
+      "key": "Lobby.rules_open",
+      "equals": false
+    },
+    {
+      "at": 110,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_role",
+      "args": [
+        "miner"
+      ]
+    },
+    {
+      "at": 114,
+      "do": "assert",
+      "key": "Lobby.role",
+      "equals": ""
+    },
+    {
+      "at": 116,
+      "do": "screenshot",
+      "name": "04_salle_resume"
+    },
+    {
+      "at": 118,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "start",
+      "args": []
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "playing"
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.party.day_seconds",
+      "equals": 60
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.party.night_seconds",
+      "equals": 30
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.party.day_count",
+      "equals": 2
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.rules.bites",
+      "equals": 3
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "BiteMarks.bites_per_game",
+      "equals": 3
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.role_ids.miner",
+      "equals": null
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.role_ids.seer",
+      "equals": 1
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.roles_dealt",
+      "equals": 4
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "DayNightCycle.time_left",
+      "lt": 60.5
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "DayNightCycle.time_left",
+      "gt": 50
+    },
+    {
+      "at": 300,
+      "do": "assert",
+      "key": "UpgradeBoard.Player",
+      "equals": null
+    },
+    {
+      "at": 170,
+      "do": "dump",
+      "name": "05_partie"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 3
+    },
+    {
+      "at": 560,
+      "do": "dump",
+      "name": "06_sceau_depart"
+    },
+    {
+      "at": 560,
+      "do": "screenshot",
+      "name": "06_sceau_depart"
+    },
+    {
+      "at": 570,
+      "do": "quit"
+    }
+  ]
+}

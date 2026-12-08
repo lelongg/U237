@@ -10,6 +10,7 @@ const POISON := "poison"
 const MOMENTS := ["en début de nuit", "au milieu de la nuit", "en fin de nuit"]
 const FLOOR_OFFSET := 0.88
 const ERASE_LABEL := "Effacer (G)"
+const SUMMARY_LINES := 4
 
 @export var cycle: DayNightCycle
 @export var mud_spacing := 4.0
@@ -67,9 +68,16 @@ func summary(character: Character) -> String:
 	var found := _clues.filter(func(c: Dictionary) -> bool: return character in c["found_by"])
 	if found.is_empty():
 		return ""
-	var lines: PackedStringArray = ["Indices trouvés"]
+	var counts := {}
 	for clue: Dictionary in found:
-		lines.append("• " + clue["text"])
+		counts[clue["text"]] = counts.get(clue["text"], 0) + 1
+	var texts: Array = counts.keys()
+	var lines: PackedStringArray = ["Indices trouvés"]
+	if texts.size() > SUMMARY_LINES:
+		lines.append("… et %d plus anciens" % (texts.size() - SUMMARY_LINES))
+		texts = texts.slice(texts.size() - SUMMARY_LINES)
+	for text: String in texts:
+		lines.append("• " + text + (" (×%d)" % counts[text] if counts[text] > 1 else ""))
 	return "\n".join(lines)
 
 
@@ -93,6 +101,23 @@ func plant_mud(floor_spot: Vector3, heading: float) -> void:
 		"Empreintes boueuses du Rongeur, %s." % _moment(),
 		heading
 	)
+
+
+func mud_positions() -> Array[Vector3]:
+	var spots: Array[Vector3] = []
+	for clue in _clues:
+		if clue["kind"] == MUD and is_instance_valid(clue["node"]):
+			spots.append(clue["node"].global_position)
+	return spots
+
+
+func erase_near(pos: Vector3) -> int:
+	if not multiplayer.is_server():
+		return 0
+	var count := _erase_at(pos)
+	if count > 0 and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		_erase_remote.rpc(pos)
+	return count
 
 
 func dump_state() -> Dictionary:

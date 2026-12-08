@@ -88,10 +88,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.4, 0.37, 0.34))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.4, 0.37, 0.34)
+	)
 	var center := _center()
 	draw_set_transform(center, 0.0, Vector2(1.9, 1.0))
-	draw_circle(Vector2.ZERO, RIM + 26, Color(0.3, 0.28, 0.27))
+	draw_circle(Vector2.ZERO, RIM + 26, Color(0.48, 0.45, 0.42))
 	draw_circle(Vector2.ZERO, RIM - 26, Color(0.03, 0.04, 0.06))
 	draw_set_transform(Vector2.ZERO)
 	MinigameArt.tile(
@@ -104,9 +106,11 @@ func _draw() -> void:
 		var at := rat_at(rat)
 		var ahead := Vector2.from_angle(rat.angle + rat.dir * PI / 2) * Vector2(1.9, 1.0)
 		var face := ahead.normalized()
-		draw_circle(at, 16, Color(0.28, 0.22, 0.2))
-		draw_circle(at + face * 16, 9, Color(0.32, 0.25, 0.22))
-		draw_line(at - face * 14, at - face * 40, Color(0.6, 0.45, 0.45), 3.0)
+		draw_circle(at, 19, Color(0.1, 0.07, 0.06))
+		draw_circle(at + face * 16, 12, Color(0.1, 0.07, 0.06))
+		draw_circle(at, 16, Color(0.62, 0.47, 0.36))
+		draw_circle(at + face * 16, 9, Color(0.7, 0.54, 0.42))
+		draw_line(at - face * 14, at - face * 40, Color(0.9, 0.62, 0.6), 4.0)
 		draw_circle(at + face * 20 + face.orthogonal() * 4, 2, Color(1, 0.4, 0.3))
 	for h in _hits:
 		draw_arc(h.at, 24 + (0.3 - h.life) * 80, 0, TAU, 24, Color(1, 0.9, 0.6, h.life * 3), 3.0)

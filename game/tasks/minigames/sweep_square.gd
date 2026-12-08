@@ -23,7 +23,7 @@ func _init() -> void:
 
 func begin(steps_left: int, steps_total: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 4242
+	rng.seed = 4242 if Harness.fixed_seed() else randi()
 	for i in range(steps_total - steps_left, steps_total):
 		var specks := []
 		for k in 26:
@@ -53,7 +53,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(
+	MinigameArt.backdrop(
 		self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.7, 0.66, 0.6), 1.4
 	)
 	for pile in _piles:

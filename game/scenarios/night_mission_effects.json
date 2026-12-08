@@ -1,0 +1,551 @@
+{
+ "name": "night_mission_effects",
+ "description": "Effets des missions de nuit sur le monde : la lanterne à allumer est éteinte à la tombée de la nuit puis rallumée, la lanterne crevée s'éteint, la fiole volée coupe la charge de l'Apothicaire, le remède déposé reste devant la porte. Le joueur file un bot 20 s sans être vu. Au conseil, il montre sa mission à tous, une seule fois ; accusé, un bot qui a rempli la sienne la montre aussi.",
+ "bots": 5,
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "@human",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Characters/Bot5/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "force_kind",
+   "args": [
+    "Bot1",
+    "light"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "force_kind",
+   "args": [
+    "Bot2",
+    "smash"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "force_kind",
+   "args": [
+    "Bot3",
+    "steal"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "force_kind",
+   "args": [
+    "Bot4",
+    "remedy",
+    "Player"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "force_kind",
+   "args": [
+    "Player",
+    "tail",
+    "Bot5"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "force_kind",
+   "args": [
+    "Bot5",
+    "draw"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "MissionBoard.missions",
+   "equals": 6
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "MissionBoard.Bot1.kind",
+   "equals": "light"
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "MissionBoard.Bot3.dark",
+   "equals": true
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "MissionBoard.Player.kind",
+   "equals": "tail"
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "MissionBoard.Player.target",
+   "equals": "Bot5"
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "MissionBoard.lanterns_out",
+   "equals": 1
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "Player.apothecary.charged",
+   "equals": true
+  },
+  {
+   "at": 200,
+   "do": "dump",
+   "name": "01_nuit"
+  },
+  {
+   "at": 210,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "complete",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "MissionBoard.lanterns_out",
+   "equals": 0
+  },
+  {
+   "at": 240,
+   "do": "assert",
+   "key": "MissionBoard.lanterns_out",
+   "equals": 0
+  },
+  {
+   "at": 250,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "complete",
+   "args": [
+    "Bot3"
+   ]
+  },
+  {
+   "at": 260,
+   "do": "assert",
+   "key": "Player.apothecary.charged",
+   "equals": false
+  },
+  {
+   "at": 270,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "move_to_door",
+   "args": [
+    "Bot4",
+    "Player"
+   ]
+  },
+  {
+   "at": 290,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    30.0,
+    1.0,
+    -24.25
+   ]
+  },
+  {
+   "at": 291,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    1.5708
+   ]
+  },
+  {
+   "at": 291,
+   "do": "call",
+   "node": "Characters/Bot4",
+   "method": "teleport",
+   "args": [
+    30.0,
+    1.0,
+    -21.0
+   ]
+  },
+  {
+   "at": 280,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "complete",
+   "args": [
+    "Bot4"
+   ]
+  },
+  {
+   "at": 290,
+   "do": "assert",
+   "key": "MissionBoard.remedies",
+   "equals": 1
+  },
+  {
+   "at": 330,
+   "do": "screenshot",
+   "name": "02_remede_devant_la_porte"
+  },
+  {
+   "at": 340,
+   "do": "call",
+   "node": "Characters/Bot5",
+   "method": "teleport",
+   "args": [
+    0.0,
+    1.0,
+    8.0
+   ]
+  },
+  {
+   "at": 340,
+   "do": "call",
+   "node": "Characters/Bot5",
+   "method": "set",
+   "args": [
+    "facing",
+    0.0
+   ]
+  },
+  {
+   "at": 340,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0.0,
+    1.0,
+    15.0
+   ]
+  },
+  {
+   "at": 341,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 400,
+   "do": "dump",
+   "name": "03_filature_debut"
+  },
+  {
+   "at": 400,
+   "do": "screenshot",
+   "name": "03_filature"
+  },
+  {
+   "at": 700,
+   "do": "dump",
+   "name": "04_filature_milieu"
+  },
+  {
+   "at": 800,
+   "do": "call",
+   "node": "Characters/Bot5",
+   "method": "set",
+   "args": [
+    "facing",
+    3.14159
+   ]
+  },
+  {
+   "at": 830,
+   "do": "assert",
+   "key": "MissionBoard.Player.tailed",
+   "lt": 1.0
+  },
+  {
+   "at": 830,
+   "do": "assert",
+   "key": "MissionBoard.Player.done",
+   "equals": false
+  },
+  {
+   "at": 840,
+   "do": "call",
+   "node": "Characters/Bot5",
+   "method": "set",
+   "args": [
+    "facing",
+    0.0
+   ]
+  },
+  {
+   "at": 2100,
+   "do": "assert",
+   "key": "MissionBoard.Player.done",
+   "equals": true
+  },
+  {
+   "at": 2100,
+   "do": "dump",
+   "name": "05_filature_finie"
+  },
+  {
+   "at": 2300,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    3.32,
+    1.0,
+    -16.21
+   ]
+  },
+  {
+   "at": 2300,
+   "do": "call",
+   "node": "Hud/UpgradePanel",
+   "method": "close",
+   "args": []
+  },
+  {
+   "at": 2301,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    -0.2
+   ]
+  },
+  {
+   "at": 2301,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "pitch",
+    -0.05
+   ]
+  },
+  {
+   "at": 2380,
+   "do": "screenshot",
+   "name": "01_lanterne_allumee"
+  },
+  {
+   "at": 2385,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "complete",
+   "args": [
+    "Bot2"
+   ]
+  },
+  {
+   "at": 2395,
+   "do": "assert",
+   "key": "MissionBoard.lanterns_out",
+   "equals": 1
+  },
+  {
+   "at": 2400,
+   "do": "screenshot",
+   "name": "01_lanterne_crevee"
+  },
+  {
+   "at": 2400,
+   "do": "dump",
+   "name": "01_lanterne_crevee"
+  },
+  {
+   "at": 2510,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 2700,
+   "do": "assert",
+   "key": "MissionBoard.last_night",
+   "equals": 6
+  },
+  {
+   "at": 2700,
+   "do": "assert",
+   "key": "CouncilPanel.reveal_enabled",
+   "equals": true
+  },
+  {
+   "at": 2705,
+   "do": "call",
+   "node": "Hud/UpgradePanel",
+   "method": "close",
+   "args": []
+  },
+  {
+   "at": 2706,
+   "do": "call",
+   "node": "CouncilPanel/Root/Side/Tabs",
+   "method": "set",
+   "args": [
+    "current_tab",
+    1
+   ]
+  },
+  {
+   "at": 2710,
+   "do": "call",
+   "node": "CouncilPanel",
+   "method": "_on_reveal_pressed",
+   "args": []
+  },
+  {
+   "at": 2730,
+   "do": "assert",
+   "key": "MissionBoard.revealed",
+   "equals": 1
+  },
+  {
+   "at": 2730,
+   "do": "assert",
+   "key": "CouncilPanel.reveal_enabled",
+   "equals": false
+  },
+  {
+   "at": 2730,
+   "do": "dump",
+   "name": "06_conseil"
+  },
+  {
+   "at": 2735,
+   "do": "call",
+   "node": "BotChatter",
+   "method": "set",
+   "args": [
+    "reveal_chance",
+    1.0
+   ]
+  },
+  {
+   "at": 2740,
+   "do": "call",
+   "node": "CouncilChat",
+   "method": "accuse",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 3040,
+   "do": "assert",
+   "key": "MissionBoard.revealed",
+   "equals": 2
+  },
+  {
+   "at": 3040,
+   "do": "assert",
+   "key": "UpgradePanel.seal_button",
+   "equals": true
+  },
+  {
+   "at": 3040,
+   "do": "assert",
+   "key": "UpgradePanel.seal_right",
+   "lt": 625.0
+  },
+  {
+   "at": 3040,
+   "do": "dump",
+   "name": "07_bot_accuse"
+  },
+  {
+   "at": 3045,
+   "do": "screenshot",
+   "name": "07_bot_montre_sa_mission"
+  },
+  {
+   "at": 3050,
+   "do": "quit"
+  }
+ ]
+}

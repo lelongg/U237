@@ -11,7 +11,7 @@ const ROLE_COLOR := Color(0.96, 0.72, 0.38)
 const SEAL_BUTTON_SIZE := Vector2(170, 64)
 const SEAL_BUTTON_OFFSET := Vector2(-190, 160)
 const TITLE := "Sceau : gardez une amélioration"
-const SUBTITLE := "Secrète, elle agit tout de suite. À l'aube, le hasard choisit pour vous."
+const SUBTITLE := "Secrète, elle agit tout de suite. Rien ne presse : le sceau vous attend."
 const SEAL_LABEL := "Améliorer (%d)"
 const PICK_LABEL := "Choisir"
 const CARD_MARGIN := 12.0
@@ -102,6 +102,11 @@ func sync(state: Dictionary) -> void:
 		open()
 
 
+func set_right_inset(pixels: float) -> void:
+	_seal_button.offset_left = SEAL_BUTTON_OFFSET.x - pixels
+	_seal_button.offset_right = SEAL_BUTTON_OFFSET.x + SEAL_BUTTON_SIZE.x - pixels
+
+
 func is_open() -> bool:
 	return _overlay.visible
 
@@ -128,6 +133,7 @@ func dump_state() -> Dictionary:
 		"open": _overlay.visible,
 		"cards": cards.size(),
 		"seal_button": _seal_button.visible,
+		"seal_right": snappedf(_seal_button.get_global_rect().end.x, 1.0),
 		"titles": cards.map(func(c: Dictionary) -> String: return c["title"]),
 	}
 

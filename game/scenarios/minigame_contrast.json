@@ -1,0 +1,659 @@
+{
+ "name": "minigame_contrast",
+ "description": "Lisibilité des mini-jeux : ouvre chacun des 30 mini-jeux en entraînement, l'un après l'autre, et capture son écran peu après l'ouverture pour juger contraste et luminosité sur la même planche.",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "stack_crates"
+   ]
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "stack_crates"
+  },
+  {
+   "at": 90,
+   "do": "screenshot",
+   "name": "01_stack_crates"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "catch_parcels"
+   ]
+  },
+  {
+   "at": 150,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "catch_parcels"
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "02_catch_parcels"
+  },
+  {
+   "at": 160,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "cart_balance"
+   ]
+  },
+  {
+   "at": 210,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "cart_balance"
+  },
+  {
+   "at": 210,
+   "do": "screenshot",
+   "name": "03_cart_balance"
+  },
+  {
+   "at": 220,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "skip_stones"
+   ]
+  },
+  {
+   "at": 270,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "skip_stones"
+  },
+  {
+   "at": 270,
+   "do": "screenshot",
+   "name": "04_skip_stones"
+  },
+  {
+   "at": 280,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "whack_rats"
+   ]
+  },
+  {
+   "at": 330,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "whack_rats"
+  },
+  {
+   "at": 330,
+   "do": "screenshot",
+   "name": "05_whack_rats"
+  },
+  {
+   "at": 340,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "scrub_laundry"
+   ]
+  },
+  {
+   "at": 390,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "scrub_laundry"
+  },
+  {
+   "at": 390,
+   "do": "screenshot",
+   "name": "06_scrub_laundry"
+  },
+  {
+   "at": 400,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "chop_wood"
+   ]
+  },
+  {
+   "at": 450,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "chop_wood"
+  },
+  {
+   "at": 450,
+   "do": "screenshot",
+   "name": "07_chop_wood"
+  },
+  {
+   "at": 460,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "saw_log"
+   ]
+  },
+  {
+   "at": 510,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "saw_log"
+  },
+  {
+   "at": 510,
+   "do": "screenshot",
+   "name": "08_saw_log"
+  },
+  {
+   "at": 520,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "stack_logs"
+   ]
+  },
+  {
+   "at": 570,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "stack_logs"
+  },
+  {
+   "at": 570,
+   "do": "screenshot",
+   "name": "09_stack_logs"
+  },
+  {
+   "at": 580,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "build_barricade"
+   ]
+  },
+  {
+   "at": 630,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "build_barricade"
+  },
+  {
+   "at": 630,
+   "do": "screenshot",
+   "name": "10_build_barricade"
+  },
+  {
+   "at": 640,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "lantern_round"
+   ]
+  },
+  {
+   "at": 690,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "lantern_round"
+  },
+  {
+   "at": 690,
+   "do": "screenshot",
+   "name": "11_lantern_round"
+  },
+  {
+   "at": 700,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "pick_pocket"
+   ]
+  },
+  {
+   "at": 750,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "pick_pocket"
+  },
+  {
+   "at": 750,
+   "do": "screenshot",
+   "name": "12_pick_pocket"
+  },
+  {
+   "at": 760,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "sneak_shadows"
+   ]
+  },
+  {
+   "at": 810,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "sneak_shadows"
+  },
+  {
+   "at": 810,
+   "do": "screenshot",
+   "name": "13_sneak_shadows"
+  },
+  {
+   "at": 820,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "pick_lock"
+   ]
+  },
+  {
+   "at": 870,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "pick_lock"
+  },
+  {
+   "at": 870,
+   "do": "screenshot",
+   "name": "14_pick_lock"
+  },
+  {
+   "at": 880,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "swing_bell"
+   ]
+  },
+  {
+   "at": 930,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "swing_bell"
+  },
+  {
+   "at": 930,
+   "do": "screenshot",
+   "name": "15_swing_bell"
+  },
+  {
+   "at": 940,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "beat_carillon"
+   ]
+  },
+  {
+   "at": 990,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "beat_carillon"
+  },
+  {
+   "at": 990,
+   "do": "screenshot",
+   "name": "16_beat_carillon"
+  },
+  {
+   "at": 1000,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "haul_rope"
+   ]
+  },
+  {
+   "at": 1050,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "haul_rope"
+  },
+  {
+   "at": 1050,
+   "do": "screenshot",
+   "name": "17_haul_rope"
+  },
+  {
+   "at": 1060,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "minecart_dodge"
+   ]
+  },
+  {
+   "at": 1110,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "minecart_dodge"
+  },
+  {
+   "at": 1110,
+   "do": "screenshot",
+   "name": "18_minecart_dodge"
+  },
+  {
+   "at": 1120,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "pop_firedamp"
+   ]
+  },
+  {
+   "at": 1170,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "pop_firedamp"
+  },
+  {
+   "at": 1170,
+   "do": "screenshot",
+   "name": "19_pop_firedamp"
+  },
+  {
+   "at": 1180,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "throw_charge"
+   ]
+  },
+  {
+   "at": 1230,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "throw_charge"
+  },
+  {
+   "at": 1230,
+   "do": "screenshot",
+   "name": "20_throw_charge"
+  },
+  {
+   "at": 1240,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "pour_dose"
+   ]
+  },
+  {
+   "at": 1290,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "pour_dose"
+  },
+  {
+   "at": 1290,
+   "do": "screenshot",
+   "name": "21_pour_dose"
+  },
+  {
+   "at": 1300,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "sort_herbs"
+   ]
+  },
+  {
+   "at": 1350,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "sort_herbs"
+  },
+  {
+   "at": 1350,
+   "do": "screenshot",
+   "name": "22_sort_herbs"
+  },
+  {
+   "at": 1360,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "vial_pairs"
+   ]
+  },
+  {
+   "at": 1410,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "vial_pairs"
+  },
+  {
+   "at": 1410,
+   "do": "screenshot",
+   "name": "23_vial_pairs"
+  },
+  {
+   "at": 1420,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "shoot_crows"
+   ]
+  },
+  {
+   "at": 1470,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "shoot_crows"
+  },
+  {
+   "at": 1470,
+   "do": "screenshot",
+   "name": "24_shoot_crows"
+  },
+  {
+   "at": 1480,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "quick_shot"
+   ]
+  },
+  {
+   "at": 1530,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "quick_shot"
+  },
+  {
+   "at": 1530,
+   "do": "screenshot",
+   "name": "25_quick_shot"
+  },
+  {
+   "at": 1540,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "track_beast"
+   ]
+  },
+  {
+   "at": 1590,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "track_beast"
+  },
+  {
+   "at": 1590,
+   "do": "screenshot",
+   "name": "26_track_beast"
+  },
+  {
+   "at": 1600,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "keep_candles"
+   ]
+  },
+  {
+   "at": 1650,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "keep_candles"
+  },
+  {
+   "at": 1650,
+   "do": "screenshot",
+   "name": "27_keep_candles"
+  },
+  {
+   "at": 1660,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "stained_glass"
+   ]
+  },
+  {
+   "at": 1710,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "stained_glass"
+  },
+  {
+   "at": 1710,
+   "do": "screenshot",
+   "name": "28_stained_glass"
+  },
+  {
+   "at": 1720,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "sweep_square"
+   ]
+  },
+  {
+   "at": 1770,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "sweep_square"
+  },
+  {
+   "at": 1770,
+   "do": "screenshot",
+   "name": "29_sweep_square"
+  },
+  {
+   "at": 1780,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "juggle_lantern"
+   ]
+  },
+  {
+   "at": 1830,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "juggle_lantern"
+  },
+  {
+   "at": 1830,
+   "do": "screenshot",
+   "name": "30_juggle_lantern"
+  },
+  {
+   "at": 1840,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "balance_torch"
+   ]
+  },
+  {
+   "at": 1890,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "balance_torch"
+  },
+  {
+   "at": 1890,
+   "do": "screenshot",
+   "name": "31_balance_torch"
+  },
+  {
+   "at": 1900,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "close"
+  },
+  {
+   "at": 1905,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 1910,
+   "do": "quit"
+  }
+ ]
+}

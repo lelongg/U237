@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://hud/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://hud/role_card.tscn" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://hud/watch_map.gd" id="5"]
 [ext_resource type="Script" path="res://hud/rotate_prompt.gd" id="6"]
 [ext_resource type="Script" path="res://ui/fullscreen_button.gd" id="7"]
+[ext_resource type="Script" path="res://hud/task_list.gd" id="8"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -129,15 +130,14 @@ layout_mode = 2
 focus_mode = 0
 text = "Travailler (T)"
 
-[node name="TasksLabel" type="Label" parent="."]
+[node name="TaskList" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 offset_left = 16.0
 offset_top = 84.0
 offset_right = 262.0
 offset_bottom = 400.0
-autowrap_mode = 3
 mouse_filter = 2
-theme_type_variation = &"SmallLabel"
+script = ExtResource("8")
 
 [node name="TopLeft" type="HBoxContainer" parent="."]
 offset_left = 12.0
@@ -177,6 +177,20 @@ layout_mode = 2
 focus_mode = 0
 text = "☰"
 
+[node name="TopFullscreenButton" type="Button" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -176.0
+offset_top = 84.0
+offset_right = -16.0
+offset_bottom = 136.0
+grow_horizontal = 0
+focus_mode = 0
+text = "Plein écran"
+script = ExtResource("7")
+only_when_windowed = true
 
 [node name="HintPanel" parent="." instance=ExtResource("4")]
 unique_name_in_owner = true

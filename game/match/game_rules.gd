@@ -7,6 +7,7 @@ signal game_over(winner: Roster.Team, reason: String)
 @export var cycle: DayNightCycle
 
 var over := false
+var suspended := false
 var winner := Roster.Team.VILLAGE
 var reason := ""
 
@@ -50,7 +51,7 @@ func show_end(team: Roster.Team, why: String) -> void:
 
 
 func _end(team: Roster.Team, why: String) -> void:
-	if over:
+	if over or suspended:
 		return
 	over = true
 	winner = team

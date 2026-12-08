@@ -48,6 +48,11 @@ func set_night(value: bool) -> void:
 		_set_hiding(false)
 
 
+func refill() -> void:
+	super()
+	rest_left = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	rest_left = maxf(rest_left - delta, 0.0)
 	if not character.hiding:

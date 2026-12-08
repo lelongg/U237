@@ -28,6 +28,12 @@ func set_night(value: bool) -> void:
 		_clear_trap()
 
 
+func refill() -> void:
+	super()
+	trapped_tonight = false
+	traps_tonight = 0
+
+
 func can_use_power() -> bool:
 	return (
 		charged

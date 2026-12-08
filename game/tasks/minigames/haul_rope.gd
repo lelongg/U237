@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.32, 0.3, 0.32))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.32, 0.3, 0.32))
 	var track := Rect2(size.x * 0.5 - 50, 20, 100, size.y - 40)
 	MinigameArt.tile(self, track, MinigameArt.DARK_PLANKS, Color(0.3, 0.22, 0.16))
 	var zy := track.end.y - _zone * track.size.y

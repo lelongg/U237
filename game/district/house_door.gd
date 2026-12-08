@@ -11,8 +11,13 @@ const WOOD_TILE := 1.2
 const THICKNESS := 0.06
 const SWING_SECONDS := 0.25
 const SMASH_REACH := 0.9
+const CROSS_SIDE := 0.42
+const CROSS_HEIGHT := 1.55
+const CROSS_SIZE := 0.38
+const WALL_HALF := 0.17
 
 static var _material: StandardMaterial3D
+static var _chalk_material: StandardMaterial3D
 
 @export var width := 1.2
 @export var height := 2.15
@@ -20,6 +25,7 @@ static var _material: StandardMaterial3D
 
 var closed := false
 var broken := false
+var chalked := false
 
 var _facing := 0.0
 var _open_yaw := -PI / 2
@@ -28,6 +34,7 @@ var _leaf: MeshInstance3D
 var _tween: Tween
 var _debris: DoorDebris
 var _smash_side := 1.0
+var _cross: Node3D
 
 
 static func _wood() -> StandardMaterial3D:
@@ -93,7 +100,7 @@ func _physics_process(_delta: float) -> void:
 	for node in get_tree().get_nodes_in_group(Character.GROUP):
 		var c := node as Character
 		if c.alive and c.form == Character.Form.MONSTER and _touches(c, SMASH_REACH):
-			smash(c)
+			smash(c, c.has_upgrade(&"mue_silent_door"))
 			return
 
 
@@ -125,6 +132,24 @@ func repair() -> void:
 		_set_state(false, false)
 
 
+func set_chalked(value: bool) -> void:
+	chalked = value
+	if value and _cross == null:
+		_cross = _chalk_cross()
+		_cross.transform = (
+			Transform3D(Basis(Vector3.UP, _facing), position)
+			* Transform3D(Basis(), Vector3(width + CROSS_SIDE, CROSS_HEIGHT, 0))
+		)
+		get_parent().add_child(_cross)
+	if _cross:
+		_cross.visible = value
+
+
+func distance_to(c: Character) -> float:
+	var leaf := _leaf.global_position
+	return Vector2(leaf.x - c.global_position.x, leaf.z - c.global_position.z).length()
+
+
 func label() -> String:
 	return "Fermer la porte (T)" if not closed else "Ouvrir la porte (T)"
 
@@ -133,6 +158,7 @@ func dump_state() -> Dictionary:
 	return {
 		"closed": closed,
 		"broken": broken,
+		"chalked": chalked,
 		"debris": _debris.pieces.size() if _debris else 0,
 		"debris_low": _debris.dump_state()["lowest"] if _debris else 0.0,
 	}
@@ -190,6 +216,29 @@ func _shatter(side: float) -> void:
 	var out := global_transform.basis.z * side
 	FeedbackBurst.spawn(parent, &"splinters", center, (out + Vector3.UP * 0.5).normalized())
 	FeedbackBurst.spawn(parent, &"dust", center - Vector3.UP * height * 0.4, Vector3.UP)
+
+
+func _chalk_cross() -> Node3D:
+	if _chalk_material == null:
+		_chalk_material = StandardMaterial3D.new()
+		_chalk_material.albedo_color = Color(0.93, 0.92, 0.86)
+		_chalk_material.roughness = 1.0
+		_chalk_material.emission_enabled = true
+		_chalk_material.emission = Color(0.35, 0.35, 0.32)
+	var cross := Node3D.new()
+	cross.name = "ChalkCross"
+	var stroke := BoxMesh.new()
+	stroke.size = Vector3(0.06, CROSS_SIZE, 0.004)
+	stroke.material = _chalk_material
+	for side in [-1.0, 1.0]:
+		for tilt in [-PI / 4, PI / 4]:
+			var mark := MeshInstance3D.new()
+			mark.mesh = stroke
+			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mark.position = Vector3(0, 0, side * WALL_HALF)
+			mark.rotation.z = tilt
+			cross.add_child(mark)
+	return cross
 
 
 func _target_yaw() -> float:

@@ -1,6 +1,6 @@
 {
  "name": "lobby_warmup",
- "description": "Préchauffage des shaders pendant la salle d'attente : la salle s'affiche et la ville est rendue derrière elle (LevelRehearsal), on clique Commencer avant la fin, l'écran de chargement montre la barre et l'étape, puis la partie démarre sans rideau (ShaderWarmup ne repasse pas). Ensuite, mêmes premières fois que first_times : aucune image ne dépasse Perf.worst_ms. Avec --renderer gl_compatibility --quality low, caches de shaders vides.",
+ "description": "Préchauffage des shaders pendant la salle d'attente : la salle s'affiche et la ville est rendue derrière elle (LevelRehearsal) sans faire entendre le feu du bûcher qu'elle préchauffe, on clique Commencer avant la fin, l'écran de chargement montre la barre et l'étape, puis la partie démarre sans rideau (ShaderWarmup ne repasse pas). Ensuite, mêmes premières fois que first_times : aucune image ne dépasse Perf.worst_ms. Avec --renderer gl_compatibility --quality low, caches de shaders vides.",
  "lobby": true,
  "shader_warmup": true,
  "render_every_frame": true,
@@ -16,6 +16,12 @@
    "do": "assert",
    "key": "Lobby.rehearsing",
    "equals": true
+  },
+  {
+   "at": 20,
+   "do": "assert",
+   "key": "ShaderWarmup.sounds",
+   "equals": 0
   },
   {
    "at": 20,

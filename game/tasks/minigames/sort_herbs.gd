@@ -94,7 +94,7 @@ func _next() -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WOOD, Color(0.45, 0.35, 0.26))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WOOD, Color(0.45, 0.35, 0.26))
 	var left := Rect2(20, 70, 170, size.y - 90)
 	var right := Rect2(size.x - 190, 70, 170, size.y - 90)
 	draw_rect(left, Color(0.2, 0.35, 0.2, 0.6))

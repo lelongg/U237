@@ -32,6 +32,13 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
+func refill() -> void:
+	super()
+	potions_used = 0
+	has_poison = true
+	has_antidote = true
+
+
 func power_label() -> String:
 	if _downed() != null:
 		return "Soigner (R)"
@@ -88,6 +95,7 @@ func dump_extra() -> Dictionary:
 	return {
 		"apothecary":
 		{
+			"charged": charged,
 			"has_potion": has_potion,
 			"has_poison": has_poison,
 			"has_antidote": has_antidote,

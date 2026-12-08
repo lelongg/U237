@@ -60,7 +60,7 @@ if [ -n "$HOST_SCENARIO" ]; then
   done
   cp "$ROOT/out/$HOST_NAME/godot.log" "$SERVER_LOG" 2>/dev/null
 else
-  godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" --autostart="$AUTOSTART" "${SERVER_ROOM[@]}" "${SERVER_SCENARIO[@]}" >"$SERVER_LOG" 2>&1 &
+  godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" --seed=237 --autostart="$AUTOSTART" "${SERVER_ROOM[@]}" "${SERVER_SCENARIO[@]}" >"$SERVER_LOG" 2>&1 &
   SERVER=$!
 fi
 trap 'kill $SERVER 2>/dev/null' EXIT

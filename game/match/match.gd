@@ -2,7 +2,7 @@ class_name Match
 extends Node
 
 signal notice(text: String)
-signal watch_shown(torches: Array[Vector2])
+signal watch_shown(torches: Array[Vector2], trail: Array[Vector2])
 signal mue_spread
 
 const PLAYER_SCENE := preload("res://player/player.tscn")
@@ -125,6 +125,9 @@ const PALETTE := [
 ]
 const SPAWN_RADIUS := 6.0
 const LOUD_TRAP_RANGE := 25.0
+const TRAP_SPRUNG := "Votre trappe a pris le Rongeur %s, %s ! Il y est retenu."
+const TRAP_RECAP_DELAY := 6.0
+const TRAP_RECAP := "Cette nuit, votre trappe a pris le Rongeur %s, %s."
 const PLAYER_SPAWN := Vector3(0, 1, 6)
 const PLAYER_SPACING := 1.1
 const HOST_PEER := 1
@@ -145,6 +148,7 @@ var participants: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var carriers: Array[Carrier] = []
 var party := PartySize.new()
+var rules := MatchRules.new()
 var player: Character
 var marks := BiteMarks.new()
 var seats := SeatKeeper.new()
@@ -153,6 +157,7 @@ var _notices := 0
 var _spawn_points := {}
 var _wanted_roles := {}
 var _night := false
+var _trap_reports := {}
 
 
 func _ready() -> void:
@@ -185,7 +190,8 @@ func begin() -> void:
 		)
 		c.died.connect(roster.eliminate.bind(c.name, &"attack"))
 	roster.player_eliminated.connect(_on_player_eliminated)
-	party = PARTY_TABLE.for_count(all.size())
+	party = rules.apply_to_party(PARTY_TABLE.for_count(all.size()))
+	marks.bites_per_game = rules.bites
 	_deal_roles(all)
 	var seats := all.duplicate()
 	for i in mini(party.carriers, all.size() - 1):
@@ -252,6 +258,10 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 	if carriers.is_empty():
 		return
 	var night := phase == DayNightCycle.Phase.NIGHT
+	if _night and not night and not _trap_reports.is_empty():
+		_recap_traps.call_deferred(_trap_reports.duplicate())
+	if night:
+		_trap_reports.clear()
 	_night = night
 	if night:
 		_spread_bites()
@@ -350,10 +360,12 @@ func dump_state() -> Dictionary:
 	var alive := all.filter(func(c: Character) -> bool: return c.alive)
 	var humans := all.filter(func(c: Character) -> bool: return c.has_node("PlayerInput"))
 	var roles := {}
+	var role_ids := {}
 	for c in all:
 		var role := c.get_node_or_null("Role") as Role
 		if role:
 			roles[String(c.name)] = role.role_name()
+			role_ids[role.role_id] = role_ids.get(role.role_id, 0) + 1
 	var others_moved := 0.0
 	for c: Character in humans:
 		if c == player:
@@ -368,6 +380,7 @@ func dump_state() -> Dictionary:
 		"carrier": String(carrier.character.name) if carrier else "",
 		"carriers": carriers.map(func(c: Carrier) -> String: return String(c.character.name)),
 		"carrier_count": carriers.size(),
+		"trap_reports": _trap_reports.size(),
 		"party":
 		{
 			"min_characters": party.min_characters,
@@ -376,12 +389,14 @@ func dump_state() -> Dictionary:
 			"day_count": party.day_count,
 			"attack_cooldown": party.attack_cooldown,
 		},
+		"rules": rules.to_dict(),
 		"alive_count": alive.size(),
 		"humans": humans.size(),
 		"characters": all.size(),
 		"others_moved": snappedf(others_moved, 0.01),
 		"roles": roles,
 		"roles_dealt": roles.size(),
+		"role_ids": role_ids,
 		"carrier_has_role":
 		(
 			not carriers.is_empty()
@@ -405,6 +420,7 @@ func dump_state() -> Dictionary:
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
 		"traps": _trap_counts(),
 		"traces_visible": Carrier.traces_visible,
+		"trace_range": Carrier.trace_view_range,
 		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
 		"local_input": player.get_node("PlayerInput").input_state() if player else {},
 		"local_camera": player.get_node("PlayerInput").camera_state() if player else {},
@@ -540,13 +556,15 @@ func _deal_roles(all: Array[Character]) -> void:
 	var chosen := {}
 	var taken: Array[String] = []
 	for c in all:
-		var wanted: String = _wanted_roles.get(c.name, "")
-		if wanted == VILLAGER_ROLE or (ROLES.has(wanted) and wanted not in taken):
+		var wanted: String = _wanted_roles.get(c.name, "") if rules.role_choice else ""
+		var allowed := ROLES.has(wanted) and rules.allows_role(wanted)
+		if wanted == VILLAGER_ROLE or (allowed and wanted not in taken):
 			chosen[c] = wanted
 			if wanted != VILLAGER_ROLE:
 				taken.append(wanted)
 	var extra: Array = ROLES.keys().filter(
-		func(id: String) -> bool: return id not in GUARANTEED_ROLES and id not in taken
+		func(id: String) -> bool:
+			return id not in GUARANTEED_ROLES and id not in taken and rules.allows_role(id)
 	)
 	for i in range(extra.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -554,7 +572,7 @@ func _deal_roles(all: Array[Character]) -> void:
 		extra[i] = extra[j]
 		extra[j] = swap
 	var guaranteed: Array = GUARANTEED_ROLES.filter(
-		func(id: String) -> bool: return id not in taken
+		func(id: String) -> bool: return id not in taken and rules.allows_role(id)
 	)
 	var deck: Array = (guaranteed + extra).slice(0, maxi(party.special_roles - taken.size(), 0))
 	for c: Character in chosen:
@@ -697,6 +715,13 @@ func _on_arrested(target: Character, guard: Character) -> void:
 	tell(target, "Le Garde vous a enchaîné : %d s sans bouger." % seconds)
 
 
+func _recap_traps(reports: Dictionary) -> void:
+	await get_tree().create_timer(TRAP_RECAP_DELAY, false).timeout
+	for miner: Character in reports:
+		if is_instance_valid(miner) and miner.alive:
+			tell(miner, reports[miner])
+
+
 func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
 	ActionFeedback.send(get_tree(), &"trap_set", miner)
 	tell(miner, "Trappe posée. Vous seul la voyez.")
@@ -707,7 +732,10 @@ func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
 
 func _on_trap_sprung(trap: MinerTrap, prey: Character, miner: Character) -> void:
 	ActionFeedback.send(get_tree(), &"trap_sprung", null, prey)
-	tell(miner, "Votre trappe a pris le Rongeur ! Il est retenu là-bas.")
+	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
+	var spot := board.describe_spot(trap.global_position) if board else PackedStringArray(["", ""])
+	tell(miner, TRAP_SPRUNG % [spot[0], spot[1]])
+	_trap_reports[miner] = TRAP_RECAP % [spot[0], spot[1]]
 	tell(prey, "Une trappe ! Vous voilà pris pour %d s." % int(trap.hold_seconds))
 	var prey_carrier := prey.get_node_or_null("Carrier") as Carrier
 	if prey_carrier and miner.has_upgrade(&"miner_mark_trap"):
@@ -786,21 +814,23 @@ func _on_poisoned(target: Character, _apothecary: Character) -> void:
 	tell(target, "Vous avez été empoisonné.")
 
 
-func _on_watched(torches: Array[Vector2], holder: Character) -> void:
+func _on_watched(torches: Array[Vector2], trail: Array[Vector2], holder: Character) -> void:
 	ActionFeedback.send(get_tree(), &"watch", holder)
 	if holder == player:
-		watch_shown.emit(torches)
+		watch_shown.emit(torches, trail)
 		return
 	var peer := human_peer(holder)
 	if peer != 0 and peer != multiplayer.get_unique_id():
-		_show_watch.rpc_id(peer, torches)
+		_show_watch.rpc_id(peer, torches, trail)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _show_watch(torches: Array) -> void:
+func _show_watch(torches: Array, trail: Array) -> void:
 	var points: Array[Vector2] = []
 	points.assign(torches)
-	watch_shown.emit(points)
+	var past: Array[Vector2] = []
+	past.assign(trail)
+	watch_shown.emit(points, past)
 
 
 func _on_hunter_shot(target: Character, hunter: Character) -> void:

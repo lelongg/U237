@@ -24,6 +24,8 @@ const CAMERA_NODES := ["PlayerCamera", "LookoutCamera", "ShaftCamera", "Camera3D
 @export var lookout_height := 2.4
 @export var lookout_min_pitch := -0.8
 @export var lookout_max_pitch := 0.35
+@export var spyglass_max_zoom := 6.0
+@export var wheel_zoom_step := 1.15
 @export var body_hide_distance := 0.6
 @export var look_delay := 0.8
 @export var move_delay := 0.3
@@ -54,6 +56,8 @@ var indoor := false
 var underground := false
 var tunnels := false
 var lookout := false
+var spyglass := false
+var zoom := 1.0
 var stairwell := false
 var shaft := false
 var follow_level := DEFAULT_FOLLOW_LEVEL
@@ -88,6 +92,8 @@ var _was_stairwell := false
 var _pitch_zone := -1
 var _pitch_offset := 0.0
 var _camera_mask := 0
+var _base_fov := 70.0
+var _pinch := -1.0
 
 @onready var character: Character = get_parent()
 @onready var pcam: PhantomCamera3D = $PlayerCamera
@@ -133,6 +139,7 @@ func _park_cameras() -> void:
 func _take_cameras() -> void:
 	add_to_group(LOCAL_GROUP)
 	_camera_mask = pcam.collision_mask
+	_base_fov = camera.fov
 	pcam.follow_target = character
 	shaft_pcam.look_at_target = character
 	camera.make_current()
@@ -154,6 +161,7 @@ func _process(delta: float) -> void:
 	character.hide_label = true
 	if lookout:
 		_place_lookout()
+	_apply_zoom()
 	_measure_smoothness()
 
 
@@ -175,6 +183,34 @@ func _place_lookout() -> void:
 	lookout_pcam.global_position = eye + forward * reach
 	var view_pitch := clampf(pitch, lookout_min_pitch, lookout_max_pitch)
 	lookout_pcam.global_rotation = Vector3(view_pitch, yaw, 0)
+
+
+func set_zoom(value: float) -> void:
+	zoom = clampf(value, 1.0, spyglass_max_zoom)
+
+
+func _zooming() -> bool:
+	return lookout and spyglass
+
+
+func _apply_zoom() -> void:
+	if not _zooming():
+		zoom = 1.0
+	var fov := _base_fov / zoom
+	if not is_equal_approx(camera.fov, fov):
+		camera.fov = fov
+
+
+func _pinch_zoom() -> bool:
+	if not _zooming() or _camera_touches.size() < 2:
+		_pinch = -1.0
+		return false
+	var points: Array = _camera_touches.values()
+	var spread := (points[0] as Vector2).distance_to(points[1])
+	if _pinch > 0.0 and spread > 0.0:
+		set_zoom(zoom * spread / _pinch)
+	_pinch = spread
+	return true
 
 
 func _blend_pitch(delta: float) -> float:
@@ -238,10 +274,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			_camera_touches[event.index] = event.position
 		elif not event.pressed:
 			_camera_touches.erase(event.index)
+		_pinch = -1.0
 	elif event is InputEventScreenDrag:
 		if _camera_touches.has(event.index):
-			_orbit((event.position - _camera_touches[event.index]) * touch_sensitivity)
+			var moved: Vector2 = event.position - _camera_touches[event.index]
 			_camera_touches[event.index] = event.position
+			if not _pinch_zoom():
+				_orbit(moved * touch_sensitivity)
+	elif event is InputEventMagnifyGesture:
+		if _zooming():
+			set_zoom(zoom * event.factor)
+	elif event is InputEventMouseButton and event.pressed and _zooming():
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			set_zoom(zoom * wheel_zoom_step)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			set_zoom(zoom / wheel_zoom_step)
 	elif event is InputEventMouseMotion:
 		if (
 			event.device != InputEvent.DEVICE_ID_EMULATION
@@ -324,6 +371,8 @@ func dump_extra() -> Dictionary:
 			"underground": underground,
 			"tunnels": tunnels,
 			"lookout": lookout,
+			"zoom": snappedf(zoom, 0.01),
+			"fov": snappedf(camera.fov, 0.1),
 			"stairwell": stairwell,
 			"shaft": shaft,
 			"view_blocked": not hit.is_empty(),
@@ -359,6 +408,7 @@ func input_state() -> Dictionary:
 
 func _orbit(delta: Vector2) -> void:
 	_hold_follow()
+	delta /= zoom
 	yaw -= delta.x
 	pitch = clampf(pitch - delta.y, min_pitch, max_pitch)
 
@@ -598,6 +648,29 @@ func _toggle_door() -> void:
 		ActionFeedback.send(get_tree(), &"door_close" if door.closed else &"door_open", character)
 
 
+func item_action(id: String) -> void:
+	if multiplayer.is_server():
+		_item_action(id)
+	else:
+		_request_item_action.rpc_id(1, id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_item_action(id: String) -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_item_action(id)
+
+
+func _item_action(id: String) -> void:
+	var board := get_tree().get_first_node_in_group(ItemBoard.GROUP) as ItemBoard
+	if board == null:
+		return
+	if id.is_empty():
+		board.start_search(character)
+	else:
+		board.use_item(character, StringName(id))
+
+
 func mission_step() -> void:
 	if multiplayer.is_server():
 		_step_mission()
@@ -615,6 +688,26 @@ func _step_mission() -> void:
 	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
 	if board:
 		board.step(character)
+
+
+func reveal_mission() -> void:
+	if multiplayer.is_server():
+		_reveal_mission()
+	else:
+		_request_reveal_mission.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_reveal_mission() -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_reveal_mission()
+
+
+func _reveal_mission() -> void:
+	var council := get_tree().get_first_node_in_group(Council.GROUP) as Council
+	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
+	if council and board and council.is_running():
+		board.reveal(character)
 
 
 @rpc("any_peer", "call_remote", "reliable")

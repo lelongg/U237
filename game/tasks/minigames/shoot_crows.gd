@@ -1,16 +1,21 @@
 extends ScoreMinigame
 
-const HIT_RADIUS := 50.0
-const LANES := [0.24, 0.5, 0.36, 0.62, 0.3, 0.56, 0.44, 0.68]
+const HIT_RADIUS := 36.0
 const ESCAPES := 3
+const SEED := 4111
 const SKY_TOP := Color(0.16, 0.12, 0.2)
 const SKY_LOW := Color(0.55, 0.32, 0.2)
 
-@export var base_speed := 150.0
-@export var speed_per_hit := 9.0
-@export var base_interval := 1.3
+@export var base_speed := 200.0
+@export var speed_per_hit := 11.0
+@export var base_interval := 1.0
 @export var interval_per_hit := 0.03
-@export var min_interval := 0.45
+@export var min_interval := 0.32
+@export var pair_from := 8
+@export var swoop_per_hit := 2.5
+@export var max_swoop := 55.0
+@export var dove_from := 5
+@export var dove_chance := 0.22
 @export var restart_seconds := 1.0
 
 var _crows: Array[Dictionary] = []
@@ -24,10 +29,12 @@ var _over := 0.0
 var _aim := Vector2(-100, -100)
 var _aim_flash := 0.0
 var _time := 0.0
+var _doves_hit := 0
 
 
 func _init() -> void:
-	instruction = "Touchez les corbeaux avant qu'ils ne passent : trois qui s'échappent et c'est fini."
+	seed_rolls(SEED)
+	instruction = "Abattez les corbeaux, épargnez les colombes : trois fautes et c'est fini."
 	step_sound = &"task_ring"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
@@ -51,7 +58,11 @@ func _gui_input(event: InputEvent) -> void:
 	_crows.remove_at(target)
 	for k in 8:
 		var v := Vector2(cos(k * 0.8) * 120.0, -80.0 - (k % 3) * 60.0)
-		_feathers.append({"at": crow.at, "v": v, "life": 0.8})
+		_feathers.append({"at": crow.at, "v": v, "life": 0.8, "dove": crow.dove})
+	if crow.dove:
+		_doves_hit += 1
+		_fault()
+		return
 	_score += 1
 	Sfx.play(&"task_hit")
 	record(_score)
@@ -79,18 +90,15 @@ func _process(delta: float) -> void:
 		_spawn()
 	for crow in _crows:
 		crow.at.x += crow.dir * crow.speed * delta
+		crow.phase += crow.wave * delta
+		crow.at.y = crow.lane + sin(crow.phase) * crow.swoop
 	var gone := _crows.filter(
 		func(c: Dictionary) -> bool: return c.at.x < -40.0 or c.at.x > size.x + 40.0
 	)
 	for crow in gone:
 		_crows.erase(crow)
-		_escaped += 1
-		Sfx.play(&"task_miss")
-	if _escaped >= ESCAPES:
-		_runs += 1
-		_over = restart_seconds
-		_crows.clear()
-		report()
+		if not crow.dove:
+			_fault()
 	queue_redraw()
 
 
@@ -117,7 +125,8 @@ func _draw() -> void:
 	for crow in _crows:
 		_draw_crow(crow)
 	for f in _feathers:
-		draw_line(f.at, f.at + Vector2(6, -3), Color(0.05, 0.05, 0.07, f.life), 3.0)
+		var tint := Color(0.95, 0.93, 0.88) if f.dove else Color(0.05, 0.05, 0.07)
+		draw_line(f.at, f.at + Vector2(6, -3), Color(tint, f.life), 3.0)
 	if _aim_flash > 0.0:
 		draw_arc(_aim, 26, 0, TAU, 24, Color(1, 0.9, 0.7, _aim_flash * 4.0), 3.0)
 		draw_line(
@@ -147,19 +156,55 @@ func dump_state() -> Dictionary:
 		"medal": medal(),
 		"escaped": _escaped,
 		"runs": _runs,
+		"doves_hit": _doves_hit,
 		"crows": crows,
 		"spawned": _spawned,
 	}
 
 
 func _spawn() -> void:
-	var dir := 1.0 if _spawned % 2 == 0 else -1.0
+	var count := 2 if _score >= pair_from and roll() < 0.35 else 1
+	for k in count:
+		_add_crow()
+	_next = maxf(min_interval, base_interval - interval_per_hit * _score) * (0.8 + roll() * 0.5)
+
+
+func _add_crow() -> void:
+	var dir := 1.0 if roll() < 0.5 else -1.0
 	var start := -30.0 if dir > 0.0 else size.x + 30.0
-	var y: float = LANES[_spawned % LANES.size()] * size.y
-	var speed := base_speed + speed_per_hit * _score
-	_crows.append({"at": Vector2(start, y), "dir": dir, "speed": speed, "seed": _spawned})
+	var swoop := minf(max_swoop, swoop_per_hit * _score) * roll()
+	var lane := size.y * (0.28 + roll() * 0.22)
+	var speed := (base_speed + speed_per_hit * _score) * (0.85 + roll() * 0.35)
+	var phase := roll() * TAU
+	var wave := 2.0 + roll() * 2.5
+	var dove := _score >= dove_from and roll() < dove_chance
+	(
+		_crows
+		. append(
+			{
+				"at": Vector2(start, lane + sin(phase) * swoop),
+				"lane": lane,
+				"swoop": swoop,
+				"phase": phase,
+				"wave": wave,
+				"dir": dir,
+				"speed": speed,
+				"seed": _spawned,
+				"dove": dove,
+			}
+		)
+	)
 	_spawned += 1
-	_next = maxf(min_interval, base_interval - interval_per_hit * _score)
+
+
+func _fault() -> void:
+	_escaped += 1
+	Sfx.play(&"task_miss")
+	if _escaped >= ESCAPES:
+		_runs += 1
+		_over = restart_seconds
+		_crows.clear()
+		report()
 
 
 func _reset() -> void:
@@ -168,13 +213,14 @@ func _reset() -> void:
 	_spawned = 0
 	_next = 0.3
 	_crows.clear()
+	seed_rolls(SEED + _runs * 97)
 
 
 func _draw_crow(crow: Dictionary) -> void:
 	var flap := sin(_time * 14.0 + crow.seed) * 14.0
 	var dir: float = crow.dir
 	var at: Vector2 = crow.at
-	var black := Color(0.04, 0.03, 0.05)
+	var body := Color(0.94, 0.92, 0.86) if crow.dove else Color(0.04, 0.03, 0.05)
 	draw_colored_polygon(
 		PackedVector2Array(
 			[
@@ -186,7 +232,7 @@ func _draw_crow(crow: Dictionary) -> void:
 				at + Vector2(-6 * dir, 6),
 			]
 		),
-		black
+		body
 	)
 	draw_colored_polygon(
 		PackedVector2Array(
@@ -196,7 +242,7 @@ func _draw_crow(crow: Dictionary) -> void:
 				at + Vector2(-4 * dir, -26 - flap)
 			]
 		),
-		black
+		body
 	)
 	draw_colored_polygon(
 		PackedVector2Array(

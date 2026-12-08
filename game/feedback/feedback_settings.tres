@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FeedbackSettings" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="FeedbackSettings" load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://feedback/feedback_settings.gd" id="settings"]
 [ext_resource type="Script" path="res://feedback/feedback_cue.gd" id="cue"]
@@ -244,6 +244,41 @@ target_burst = &"sparkle"
 shake_near = 0.2
 near_range = 60.0
 
+[sub_resource type="Resource" id="search"]
+script = ExtResource("cue")
+sound = &"rustle"
+actor_burst = &"dust"
+vibrate_actor_ms = 30
+
+[sub_resource type="Resource" id="item_found"]
+script = ExtResource("cue")
+sound = &"success"
+actor_burst = &"sparkle"
+flash_actor = Color(0.95, 0.85, 0.5, 1)
+vibrate_actor_ms = 80
+private = true
+
+[sub_resource type="Resource" id="herbs"]
+script = ExtResource("cue")
+sound = &"cloth"
+actor_burst = &"smoke"
+vibrate_actor_ms = 40
+private = true
+
+[sub_resource type="Resource" id="chalk"]
+script = ExtResource("cue")
+sound = &"rustle"
+actor_clip = &"Interact"
+vibrate_actor_ms = 30
+private = true
+
+[sub_resource type="Resource" id="amulet"]
+script = ExtResource("cue")
+target_burst = &"sparkle"
+shake_target = 0.6
+flash_target = Color(0.9, 0.95, 1, 1)
+vibrate_target_ms = 250
+
 [resource]
 script = ExtResource("settings")
 cues = Dictionary[StringName, ExtResource("cue")]({
@@ -274,5 +309,10 @@ cues = Dictionary[StringName, ExtResource("cue")]({
 &"mission_done": SubResource("mission_done"),
 &"vote": SubResource("vote"),
 &"burn": SubResource("burn"),
-&"examine": SubResource("examine")
+&"examine": SubResource("examine"),
+&"search": SubResource("search"),
+&"item_found": SubResource("item_found"),
+&"herbs": SubResource("herbs"),
+&"chalk": SubResource("chalk"),
+&"amulet": SubResource("amulet")
 })

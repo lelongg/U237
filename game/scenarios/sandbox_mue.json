@@ -1,0 +1,330 @@
+{
+ "name": "sandbox_mue",
+ "lobby": true,
+ "description": "Bac à sable de debug en Rongeur : Mineur porteur de la Mue, Nuit, autres immobiles, recharge instantanée, améliorations Cri maîtrisé et Deux trappes. Décocher « Porteur de la Mue » retire Cri maîtrisé de la sélection. En jeu, le joueur mue puis tue trois villageois d'affilée sans attendre le délai entre attaques ; le dernier mort ne termine pas la partie (pas de fin de partie dans le bac à sable). Cri maîtrisé (C) part.",
+ "steps": [
+  {
+   "at": 20,
+   "do": "assert",
+   "key": "Lobby.state",
+   "equals": "waiting"
+  },
+  {
+   "at": 22,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel",
+   "method": "open_sandbox"
+  },
+  {
+   "at": 24,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "role",
+    "miner"
+   ]
+  },
+  {
+   "at": 25,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "carrier",
+    true
+   ]
+  },
+  {
+   "at": 25,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "phase",
+    "night"
+   ]
+  },
+  {
+   "at": 25,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "bots_move",
+    false
+   ]
+  },
+  {
+   "at": 25,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "instant",
+    true
+   ]
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "toggle_upgrade",
+   "args": [
+    "mue_shout"
+   ]
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "toggle_upgrade",
+   "args": [
+    "miner_two_traps"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "screenshot",
+   "name": "00_bac_a_sable_mue"
+  },
+  {
+   "at": 30,
+   "do": "dump",
+   "name": "00_bac_a_sable_mue"
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "SandboxPanel.config.upgrades.1",
+   "equals": "miner_two_traps"
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "carrier",
+    false
+   ]
+  },
+  {
+   "at": 34,
+   "do": "assert",
+   "key": "SandboxPanel.config.upgrades.0",
+   "equals": "miner_two_traps"
+  },
+  {
+   "at": 34,
+   "do": "assert",
+   "key": "SandboxPanel.config.upgrades.1",
+   "equals": null
+  },
+  {
+   "at": 36,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "carrier",
+    true
+   ]
+  },
+  {
+   "at": 36,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "toggle_upgrade",
+   "args": [
+    "mue_shout"
+   ]
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "launch"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "DebugCommands.sandbox",
+   "equals": true
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "Match.carrier_count",
+   "equals": 1
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "Player.carrier.state",
+   "equals": "human"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "Player.upgrades.1",
+   "equals": "mue_shout"
+  },
+  {
+   "at": 240,
+   "do": "press",
+   "action": "mutate"
+  },
+  {
+   "at": 242,
+   "do": "release",
+   "action": "mutate"
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "Player.form",
+   "equals": "monster"
+  },
+  {
+   "at": 502,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 504,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4.9
+   ]
+  },
+  {
+   "at": 510,
+   "do": "press",
+   "action": "attack"
+  },
+  {
+   "at": 512,
+   "do": "release",
+   "action": "attack"
+  },
+  {
+   "at": 516,
+   "do": "assert",
+   "key": "Bot1.alive",
+   "equals": false
+  },
+  {
+   "at": 520,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    0.8,
+    1,
+    5.0
+   ]
+  },
+  {
+   "at": 526,
+   "do": "press",
+   "action": "attack"
+  },
+  {
+   "at": 528,
+   "do": "release",
+   "action": "attack"
+  },
+  {
+   "at": 532,
+   "do": "assert",
+   "key": "Bot2.alive",
+   "equals": false
+  },
+  {
+   "at": 536,
+   "do": "call",
+   "node": "Characters/Bot3",
+   "method": "teleport",
+   "args": [
+    -0.8,
+    1,
+    5.0
+   ]
+  },
+  {
+   "at": 542,
+   "do": "press",
+   "action": "attack"
+  },
+  {
+   "at": 544,
+   "do": "release",
+   "action": "attack"
+  },
+  {
+   "at": 548,
+   "do": "assert",
+   "key": "Bot3.alive",
+   "equals": false
+  },
+  {
+   "at": 548,
+   "do": "assert",
+   "key": "Player.carrier.kills",
+   "equals": 3
+  },
+  {
+   "at": 560,
+   "do": "press",
+   "action": "scream"
+  },
+  {
+   "at": 562,
+   "do": "release",
+   "action": "scream"
+  },
+  {
+   "at": 566,
+   "do": "assert",
+   "key": "Sfx.played.scream",
+   "equals": 1
+  },
+  {
+   "at": 620,
+   "do": "screenshot",
+   "name": "01_trois_victimes"
+  },
+  {
+   "at": 620,
+   "do": "dump",
+   "name": "01_trois_victimes"
+  },
+  {
+   "at": 620,
+   "do": "assert",
+   "key": "GameRules.over",
+   "equals": false
+  },
+  {
+   "at": 620,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "night"
+  },
+  {
+   "at": 630,
+   "do": "quit"
+  }
+ ]
+}

@@ -1,0 +1,444 @@
+{
+  "name": "upgrade_final_roles",
+  "description": "Dernières améliorations des rôles. Garde avec Ronde : la nuit, Bastien sort de chez lui près du Garde, qui le voit 5 s en silhouette orange à travers les murs. Œil de pisteur porte la vue des traces rouges de 20 à 40 m. Le Sonneur avec Mémoire du guet garde 10 s de positions pour sa carte. Puis le joueur devient la Roublarde avec Traînées et Souvenir : cachée, le Rongeur qui avance laisse une traînée de chaleur ; en sortant, sa dernière silhouette rouge reste marquée.",
+  "bots": 3,
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "guard"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Bot3",
+        "bellringer"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "force_upgrade",
+      "args": [
+        "Player",
+        "guard_patrol"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "force_upgrade",
+      "args": [
+        "Player",
+        "girl_trails"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "force_upgrade",
+      "args": [
+        "Player",
+        "girl_memory"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "force_upgrade",
+      "args": [
+        "Bot3",
+        "bell_memory"
+      ]
+    },
+    {
+      "at": 6,
+      "do": "assert",
+      "key": "Match.trace_range",
+      "equals": 20.0
+    },
+    {
+      "at": 7,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "force_upgrade",
+      "args": [
+        "Player",
+        "hunter_tracker"
+      ]
+    },
+    {
+      "at": 9,
+      "do": "assert",
+      "key": "Match.trace_range",
+      "equals": 40.0
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot1/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot2/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot3/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase",
+      "args": []
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        8
+      ]
+    },
+    {
+      "at": 201,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "at": 215,
+      "do": "assert",
+      "key": "ThermalVision.spotted",
+      "equals": []
+    },
+    {
+      "at": 220,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        6,
+        1,
+        -1
+      ]
+    },
+    {
+      "at": 226,
+      "do": "assert",
+      "key": "ThermalVision.spotted.0",
+      "equals": "Bot2"
+    },
+    {
+      "at": 226,
+      "do": "assert",
+      "key": "ThermalVision.shown.Bot2",
+      "equals": "warm"
+    },
+    {
+      "at": 226,
+      "do": "assert",
+      "key": "Bot3.bellringer.memory_frames",
+      "gt": 0
+    },
+    {
+      "at": 228,
+      "do": "screenshot",
+      "name": "01_ronde"
+    },
+    {
+      "at": 228,
+      "do": "dump",
+      "name": "01_ronde"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "ThermalVision.spotted",
+      "equals": []
+    },
+    {
+      "at": 562,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "little_girl"
+      ]
+    },
+    {
+      "at": 563,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "complete_all",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 564,
+      "do": "call",
+      "node": "Characters/Bot1/Carrier",
+      "method": "start_mutation",
+      "args": []
+    },
+    {
+      "at": 566,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        2.42,
+        1,
+        27.59
+      ]
+    },
+    {
+      "at": 567,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "at": 820,
+      "do": "assert",
+      "key": "Bot1.form",
+      "equals": "monster"
+    },
+    {
+      "at": 822,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        10
+      ]
+    },
+    {
+      "at": 826,
+      "do": "assert",
+      "key": "Hud.power_button",
+      "equals": "Se cacher (R)"
+    },
+    {
+      "at": 828,
+      "do": "press",
+      "action": "power"
+    },
+    {
+      "at": 830,
+      "do": "release",
+      "action": "power"
+    },
+    {
+      "at": 836,
+      "do": "assert",
+      "key": "ThermalVision.active",
+      "equals": true
+    },
+    {
+      "at": 840,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        0.0,
+        1,
+        10.0
+      ]
+    },
+    {
+      "at": 846,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -0.5,
+        1,
+        9.7
+      ]
+    },
+    {
+      "at": 852,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -1.0,
+        1,
+        9.4
+      ]
+    },
+    {
+      "at": 858,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -1.5,
+        1,
+        9.1
+      ]
+    },
+    {
+      "at": 864,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -2.0,
+        1,
+        8.8
+      ]
+    },
+    {
+      "at": 870,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -2.5,
+        1,
+        8.5
+      ]
+    },
+    {
+      "at": 876,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -3.0,
+        1,
+        8.2
+      ]
+    },
+    {
+      "at": 882,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -3.5,
+        1,
+        7.9
+      ]
+    },
+    {
+      "at": 888,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -4.0,
+        1,
+        7.6
+      ]
+    },
+    {
+      "at": 894,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        -4.5,
+        1,
+        7.3
+      ]
+    },
+    {
+      "at": 900,
+      "do": "assert",
+      "key": "ThermalVision.marks",
+      "gt": 1
+    },
+    {
+      "at": 900,
+      "do": "screenshot",
+      "name": "02_trainees"
+    },
+    {
+      "at": 900,
+      "do": "dump",
+      "name": "02_trainees"
+    },
+    {
+      "at": 904,
+      "do": "press",
+      "action": "power"
+    },
+    {
+      "at": 906,
+      "do": "release",
+      "action": "power"
+    },
+    {
+      "at": 912,
+      "do": "assert",
+      "key": "ThermalVision.active",
+      "equals": false
+    },
+    {
+      "at": 912,
+      "do": "assert",
+      "key": "ThermalVision.memory_marks",
+      "equals": 1
+    },
+    {
+      "at": 914,
+      "do": "screenshot",
+      "name": "03_souvenir"
+    },
+    {
+      "at": 914,
+      "do": "dump",
+      "name": "03_souvenir"
+    },
+    {
+      "at": 920,
+      "do": "quit"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
  "name": "task_shoot_crows",
- "description": "Jeu à score du Chasseur « Tirer les corbeaux » (debug, entraînement, --touch-ui) : les corbeaux traversent de plus en plus vite, un tap dessus l'abat ; 12 corbeaux abattus (bronze à 10), puis trois s'échappent et la manche recommence.",
+ "description": "Jeu à score du Chasseur « Tirer les corbeaux » (debug, entraînement, --touch-ui) : corbeaux des deux côtés au hasard, qui ondulent de plus en plus et viennent parfois par deux, colombes blanches à épargner dès 5 ; 14 corbeaux abattus (bronze à 12), une colombe touchée compte une faute, puis trois fautes et la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -40,213 +40,267 @@
    "equals": "shoot_crows"
   },
   {
-   "at": 136,
+   "at": 91,
    "do": "touch",
-   "x": 242,
-   "y": 225,
-   "pressed": true
-  },
-  {
-   "at": 137,
-   "do": "touch",
-   "x": 242,
-   "y": 225,
-   "pressed": false
-  },
-  {
-   "at": 209,
-   "do": "touch",
-   "x": 720,
-   "y": 313,
-   "pressed": true
-  },
-  {
-   "at": 210,
-   "do": "touch",
-   "x": 720,
-   "y": 313,
-   "pressed": false
-  },
-  {
-   "at": 283,
-   "do": "touch",
-   "x": 242,
-   "y": 266,
-   "pressed": true
-  },
-  {
-   "at": 284,
-   "do": "touch",
-   "x": 242,
-   "y": 266,
-   "pressed": false
-  },
-  {
-   "at": 355,
-   "do": "touch",
-   "x": 717,
-   "y": 354,
-   "pressed": true
-  },
-  {
-   "at": 356,
-   "do": "touch",
-   "x": 717,
-   "y": 354,
-   "pressed": false
-  },
-  {
-   "at": 425,
-   "do": "touch",
-   "x": 243,
+   "x": 152,
    "y": 245,
    "pressed": true
   },
   {
-   "at": 426,
+   "at": 92,
    "do": "touch",
-   "x": 243,
+   "x": 152,
    "y": 245,
    "pressed": false
   },
   {
-   "at": 493,
+   "at": 152,
    "do": "touch",
-   "x": 718,
-   "y": 333,
+   "x": 810,
+   "y": 300,
    "pressed": true
   },
   {
-   "at": 493,
+   "at": 153,
+   "do": "touch",
+   "x": 810,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 199,
+   "do": "touch",
+   "x": 808,
+   "y": 297,
+   "pressed": true
+  },
+  {
+   "at": 200,
+   "do": "touch",
+   "x": 808,
+   "y": 297,
+   "pressed": false
+  },
+  {
+   "at": 254,
+   "do": "touch",
+   "x": 152,
+   "y": 292,
+   "pressed": true
+  },
+  {
+   "at": 255,
+   "do": "touch",
+   "x": 152,
+   "y": 292,
+   "pressed": false
+  },
+  {
+   "at": 310,
+   "do": "touch",
+   "x": 153,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 311,
+   "do": "touch",
+   "x": 153,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 378,
+   "do": "touch",
+   "x": 150,
+   "y": 268,
+   "pressed": true
+  },
+  {
+   "at": 379,
+   "do": "touch",
+   "x": 150,
+   "y": 268,
+   "pressed": false
+  },
+  {
+   "at": 470,
    "do": "screenshot",
-   "name": "01_aim"
+   "name": "01_dove"
   },
   {
-   "at": 494,
+   "at": 479,
    "do": "touch",
-   "x": 718,
-   "y": 333,
+   "x": 153,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 480,
+   "do": "touch",
+   "x": 153,
+   "y": 300,
    "pressed": false
   },
   {
-   "at": 496,
+   "at": 482,
    "do": "screenshot",
    "name": "02_hit"
   },
   {
-   "at": 559,
+   "at": 575,
    "do": "touch",
-   "x": 240,
+   "x": 807,
+   "y": 307,
+   "pressed": true
+  },
+  {
+   "at": 576,
+   "do": "touch",
+   "x": 807,
+   "y": 307,
+   "pressed": false
+  },
+  {
+   "at": 622,
+   "do": "touch",
+   "x": 810,
+   "y": 294,
+   "pressed": true
+  },
+  {
+   "at": 623,
+   "do": "touch",
+   "x": 810,
+   "y": 294,
+   "pressed": false
+  },
+  {
+   "at": 630,
+   "do": "touch",
+   "x": 774,
+   "y": 244,
+   "pressed": true
+  },
+  {
+   "at": 631,
+   "do": "touch",
+   "x": 774,
+   "y": 244,
+   "pressed": false
+  },
+  {
+   "at": 761,
+   "do": "touch",
+   "x": 151,
    "y": 293,
    "pressed": true
   },
   {
-   "at": 560,
+   "at": 762,
    "do": "touch",
-   "x": 240,
+   "x": 151,
    "y": 293,
    "pressed": false
   },
   {
-   "at": 625,
+   "at": 769,
    "do": "touch",
-   "x": 719,
-   "y": 374,
+   "x": 775,
+   "y": 295,
    "pressed": true
   },
   {
-   "at": 626,
+   "at": 770,
    "do": "touch",
-   "x": 719,
-   "y": 374,
+   "x": 775,
+   "y": 295,
    "pressed": false
   },
   {
-   "at": 689,
-   "do": "touch",
-   "x": 241,
-   "y": 225,
-   "pressed": true
-  },
-  {
-   "at": 690,
-   "do": "touch",
-   "x": 241,
-   "y": 225,
-   "pressed": false
-  },
-  {
-   "at": 751,
-   "do": "touch",
-   "x": 719,
-   "y": 313,
-   "pressed": true
-  },
-  {
-   "at": 752,
-   "do": "touch",
-   "x": 719,
-   "y": 313,
-   "pressed": false
-  },
-  {
-   "at": 755,
+   "at": 773,
    "do": "assert",
    "key": "TaskMinigame.game.medal",
    "equals": 1
   },
   {
+   "at": 789,
+   "do": "touch",
+   "x": 468,
+   "y": 292,
+   "pressed": true
+  },
+  {
+   "at": 790,
+   "do": "touch",
+   "x": 468,
+   "y": 292,
+   "pressed": false
+  },
+  {
+   "at": 810,
+   "do": "touch",
+   "x": 155,
+   "y": 292,
+   "pressed": true
+  },
+  {
+   "at": 811,
+   "do": "touch",
+   "x": 155,
+   "y": 292,
+   "pressed": false
+  },
+  {
+   "at": 811,
+   "do": "touch",
+   "x": 760,
+   "y": 273,
+   "pressed": true
+  },
+  {
    "at": 812,
    "do": "touch",
-   "x": 244,
-   "y": 266,
-   "pressed": true
-  },
-  {
-   "at": 813,
-   "do": "touch",
-   "x": 244,
-   "y": 266,
+   "x": 760,
+   "y": 273,
    "pressed": false
   },
   {
-   "at": 870,
-   "do": "touch",
-   "x": 717,
-   "y": 354,
-   "pressed": true
+   "at": 815,
+   "do": "assert",
+   "key": "TaskMinigame.game.doves_hit",
+   "equals": 1
   },
   {
-   "at": 871,
-   "do": "touch",
-   "x": 717,
-   "y": 354,
-   "pressed": false
+   "at": 815,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 14
   },
   {
-   "at": 1207,
+   "at": 1111,
    "do": "assert",
    "key": "TaskMinigame.game.runs",
    "equals": 1
   },
   {
-   "at": 1207,
+   "at": 1111,
    "do": "assert",
    "key": "TaskMinigame.game.best",
-   "equals": 12
+   "equals": 14
   },
   {
-   "at": 1207,
+   "at": 1111,
    "do": "screenshot",
    "name": "03_flown"
   },
   {
-   "at": 1217,
+   "at": 1121,
    "do": "dump",
    "name": "99_end"
   },
   {
-   "at": 1222,
+   "at": 1126,
    "do": "quit"
   }
  ]

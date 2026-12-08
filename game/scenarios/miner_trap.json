@@ -1,7 +1,7 @@
 {
  "name": "miner_trap",
  "bots": 4,
- "description": "Le joueur est le Mineur (tâches validées d'office), Agnès porte la Mue. La nuit, il pose une trappe (R) que lui seul voit, sur la place. Bastien, humain, marche dessus sans la déclencher. Agnès mutée y passe : la trappe se referme, elle est retenue 8 s, bruit de chaînes, et le Mineur est prévenu. Puis elle est libérée.",
+ "description": "Le joueur est le Mineur (tâches validées d'office), Agnès porte la Mue. La nuit, il pose une trappe (R) que lui seul voit, sur la place. Bastien, humain, marche dessus sans la déclencher. Agnès mutée y passe : la trappe se referme, elle est retenue 8 s, bruit de chaînes, et le Mineur est prévenu. Puis elle est libérée. Le Mineur apprend où et quand sa trappe a pris, et on le lui rappelle à l'aube.",
  "steps": [
   {
    "at": 2,
@@ -236,8 +236,8 @@
   {
    "at": 466,
    "do": "assert",
-   "key": "Hud.notice",
-   "equals": "Votre trappe a pris le Rongeur ! Il est retenu là-bas."
+   "key": "Match.trap_reports",
+   "equals": 1
   },
   {
    "at": 466,
@@ -268,6 +268,23 @@
   },
   {
    "at": 964,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 1400,
+   "do": "dump",
+   "name": "03_aube"
+  },
+  {
+   "at": 1400,
+   "do": "assert",
+   "key": "Hud.notice",
+   "equals": "Cette nuit, votre trappe a pris le Rongeur près de chez Agnès, à 0:53 avant l'aube."
+  },
+  {
+   "at": 1410,
    "do": "quit"
   }
  ]

@@ -22,6 +22,12 @@ func set_night(value: bool) -> void:
 	arrests_tonight = 0
 
 
+func refill() -> void:
+	super()
+	arrested_tonight = false
+	arrests_tonight = 0
+
+
 func can_use_power() -> bool:
 	return (
 		charged
@@ -45,6 +51,8 @@ func use_power() -> bool:
 	target.chain(Character.Chain.ARRESTED, _prisoner_seconds)
 	Sfx.broadcast_at(&"chain", target.global_position)
 	arrested.emit(target)
+	if character.has_upgrade(&"guard_search"):
+		character.get_tree().call_group(ItemBoard.GROUP, &"frisk", character, target)
 	return true
 
 

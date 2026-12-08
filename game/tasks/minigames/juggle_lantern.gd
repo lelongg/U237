@@ -70,7 +70,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.42, 0.39, 0.36))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.42, 0.39, 0.36)
+	)
 	var ground := Rect2(0, size.y - 14, size.x, 14)
 	draw_rect(ground, Color(0.12, 0.08, 0.05))
 	if _broken <= 0.0 and size.x > 0.0:

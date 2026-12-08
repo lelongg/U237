@@ -81,21 +81,22 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.3, 0.27, 0.25))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.3, 0.27, 0.25))
 	for lane in LANES:
 		var x := lane_x(lane)
 		for k in 10:
 			var y := fposmod(_scroll + k * 40.0, 400.0) - 40.0
 			draw_rect(Rect2(x - 40, y, 80, 8), Color(0.3, 0.2, 0.12))
-		draw_line(Vector2(x - 30, 0), Vector2(x - 30, size.y), Color(0.55, 0.5, 0.45), 4.0)
-		draw_line(Vector2(x + 30, 0), Vector2(x + 30, size.y), Color(0.55, 0.5, 0.45), 4.0)
+		draw_line(Vector2(x - 30, 0), Vector2(x - 30, size.y), Color(0.78, 0.74, 0.68), 4.0)
+		draw_line(Vector2(x + 30, 0), Vector2(x + 30, size.y), Color(0.78, 0.74, 0.68), 4.0)
 	for rock in _rocks:
 		var at := Vector2(lane_x(rock.lane), rock.y)
-		draw_circle(at, 30, Color(0.2, 0.18, 0.16))
-		draw_circle(at + Vector2(-8, -8), 16, Color(0.4, 0.36, 0.32))
+		draw_circle(at, 33, Color(0.08, 0.06, 0.05))
+		draw_circle(at, 30, Color(0.58, 0.54, 0.5))
+		draw_circle(at + Vector2(-8, -8), 14, Color(0.78, 0.75, 0.7))
 	var cart := Vector2(_cart_x, size.y * CART_Y)
 	MinigameArt.glow(self, cart + Vector2(0, -50), 150, Color(MinigameArt.CANDLE, 0.6))
-	draw_rect(Rect2(cart + Vector2(-36, -24), Vector2(72, 48)), Color(0.45, 0.3, 0.18))
+	draw_rect(Rect2(cart + Vector2(-36, -24), Vector2(72, 48)), Color(0.72, 0.48, 0.28))
 	draw_rect(Rect2(cart + Vector2(-36, -24), Vector2(72, 48)), Color(0.25, 0.25, 0.27), false, 5.0)
 	draw_circle(cart + Vector2(0, -34), 10, Color(1.0, 0.85, 0.5))
 	MinigameArt.vignette(self, size)

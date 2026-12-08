@@ -1,0 +1,399 @@
+{
+ "name": "task_vial_pairs",
+ "description": "Jeu à score de l'Apothicaire « Les fioles jumelles » (memory de paires, debug, entraînement, --touch-ui) : les fioles se montrent 1,4 s puis se rebouchent ; on débouche deux fioles, pareilles elles restent ouvertes. Le scénario vide la première grille (4 paires) et la deuxième (5 paires, bronze à 8), débouche deux fioles différentes qui se rebouchent, puis laisse le sablier se vider : la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "vial_pairs"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "vial_pairs"
+  },
+  {
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 100,
+   "do": "screenshot",
+   "name": "01_peek"
+  },
+  {
+   "at": 136,
+   "do": "touch",
+   "x": 312,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 137,
+   "do": "touch",
+   "x": 312,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 144,
+   "do": "touch",
+   "x": 536,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 145,
+   "do": "touch",
+   "x": 536,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 154,
+   "do": "touch",
+   "x": 424,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 155,
+   "do": "touch",
+   "x": 424,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 162,
+   "do": "touch",
+   "x": 648,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 163,
+   "do": "touch",
+   "x": 648,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 166,
+   "do": "screenshot",
+   "name": "02_two_pairs"
+  },
+  {
+   "at": 172,
+   "do": "touch",
+   "x": 536,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 173,
+   "do": "touch",
+   "x": 536,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 180,
+   "do": "touch",
+   "x": 424,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 181,
+   "do": "touch",
+   "x": 424,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 190,
+   "do": "touch",
+   "x": 312,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 191,
+   "do": "touch",
+   "x": 312,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 198,
+   "do": "touch",
+   "x": 648,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 199,
+   "do": "touch",
+   "x": 648,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 288,
+   "do": "touch",
+   "x": 368,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 289,
+   "do": "touch",
+   "x": 368,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 296,
+   "do": "touch",
+   "x": 704,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 297,
+   "do": "touch",
+   "x": 704,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 306,
+   "do": "touch",
+   "x": 256,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 307,
+   "do": "touch",
+   "x": 256,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 314,
+   "do": "touch",
+   "x": 592,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 315,
+   "do": "touch",
+   "x": 592,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 324,
+   "do": "touch",
+   "x": 480,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 325,
+   "do": "touch",
+   "x": 480,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 332,
+   "do": "touch",
+   "x": 368,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 333,
+   "do": "touch",
+   "x": 368,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 342,
+   "do": "touch",
+   "x": 480,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 343,
+   "do": "touch",
+   "x": 480,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 350,
+   "do": "touch",
+   "x": 704,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 351,
+   "do": "touch",
+   "x": 704,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 360,
+   "do": "touch",
+   "x": 592,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 361,
+   "do": "touch",
+   "x": 592,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 368,
+   "do": "touch",
+   "x": 256,
+   "y": 396,
+   "pressed": true
+  },
+  {
+   "at": 369,
+   "do": "touch",
+   "x": 256,
+   "y": 396,
+   "pressed": false
+  },
+  {
+   "at": 388,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 9
+  },
+  {
+   "at": 388,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 388,
+   "do": "assert",
+   "key": "TaskMinigame.game.board",
+   "equals": 2
+  },
+  {
+   "at": 458,
+   "do": "touch",
+   "x": 200,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 459,
+   "do": "touch",
+   "x": 200,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 466,
+   "do": "touch",
+   "x": 312,
+   "y": 284,
+   "pressed": true
+  },
+  {
+   "at": 467,
+   "do": "touch",
+   "x": 312,
+   "y": 284,
+   "pressed": false
+  },
+  {
+   "at": 472,
+   "do": "screenshot",
+   "name": "03_mismatch"
+  },
+  {
+   "at": 518,
+   "do": "assert",
+   "key": "TaskMinigame.game.found",
+   "equals": 0
+  },
+  {
+   "at": 518,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 9
+  },
+  {
+   "at": 1459,
+   "do": "screenshot",
+   "name": "04_timeout"
+  },
+  {
+   "at": 1489,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1489,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 9
+  },
+  {
+   "at": 1499,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1504,
+   "do": "quit"
+  }
+ ]
+}

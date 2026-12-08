@@ -29,6 +29,7 @@ const STATE_NAMES := {
 }
 
 static var traces_visible := false
+static var trace_view_range := 20.0
 
 @export var mutation_seconds := 4.0
 @export var fast_mutation_factor := 0.5
@@ -54,6 +55,7 @@ var exposed_at_dawn := false
 var muddy_left := 0.0
 var burrows := 0
 var burrowed := false
+var cooldown_left := 0.0
 
 var attack_timer: Array:
 	get:
@@ -68,7 +70,6 @@ var transition_timer: Array:
 
 var _progress := 0.0
 var _monster_time := 0.0
-var _cooldown := 0.0
 var _last_trace := Vector3.INF
 var _trace_side := 1.0
 
@@ -80,7 +81,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_cooldown = maxf(0.0, _cooldown - delta)
+	cooldown_left = maxf(0.0, cooldown_left - delta)
 	muddy_left = maxf(0.0, muddy_left - delta)
 	if state == State.MONSTER:
 		_monster_time += delta
@@ -107,6 +108,8 @@ func mutation_duration() -> float:
 
 
 func leaves_mud() -> bool:
+	if character.smoked:
+		return false
 	if muddy_left > 0.0:
 		return true
 	return not (character.has_upgrade(&"mue_soft_steps") and _monster_time < soft_steps_seconds)
@@ -214,7 +217,7 @@ func observers() -> Array[Character]:
 
 
 func nearest_prey(skip_marked := false) -> Character:
-	if state != State.MONSTER or _cooldown > 0.0 or character.chained != Character.Chain.NONE:
+	if state != State.MONSTER or cooldown_left > 0.0 or character.chained != Character.Chain.NONE:
 		return null
 	var marks := character.get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
 	var best: Character = null
@@ -246,10 +249,14 @@ func attack() -> bool:
 	var victim := nearest_prey()
 	if victim == null:
 		return false
+	var items := character.get_tree().get_first_node_in_group(ItemBoard.GROUP) as ItemBoard
+	if items and items.protect(character, victim):
+		cooldown_left = attack_cooldown
+		return true
 	victim.die(&"rongeur")
 	ActionFeedback.send(character.get_tree(), &"attack", character, victim)
 	kills += 1
-	_cooldown = attack_cooldown
+	cooldown_left = attack_cooldown
 	killed.emit(victim)
 	return true
 
@@ -266,7 +273,7 @@ func bite() -> bool:
 	if victim == null:
 		return false
 	ActionFeedback.send(character.get_tree(), &"bite", character, victim)
-	_cooldown = attack_cooldown
+	cooldown_left = attack_cooldown
 	bit.emit(victim)
 	return true
 
@@ -281,7 +288,7 @@ func dump_extra() -> Dictionary:
 			"witnesses": witnesses.map(func(c: Character) -> String: return String(c.name)),
 			"kills": kills,
 			"exposed_at_dawn": exposed_at_dawn,
-			"cooldown": snappedf(_cooldown, 0.1),
+			"cooldown": snappedf(cooldown_left, 0.1),
 			"leaves_mud": leaves_mud(),
 			"stunned": stunned,
 			"muddy_left": snappedf(muddy_left, 0.1),
@@ -342,6 +349,8 @@ func _hunters_have(id: StringName) -> bool:
 
 
 func _drop_trace() -> void:
+	if character.smoked:
+		return
 	var pos := character.global_position
 	if _last_trace.distance_to(pos) < trace_spacing:
 		return
@@ -369,6 +378,14 @@ func _floor_under(pos: Vector3) -> Vector3:
 	return hit["position"] + Vector3.UP * TRACE_LIFT
 
 
+static func set_trace_view_range(tree: SceneTree, view_range: float) -> void:
+	if is_equal_approx(view_range, trace_view_range):
+		return
+	trace_view_range = view_range
+	for trace in tree.get_nodes_in_group(TRACE_GROUP):
+		(trace as GeometryInstance3D).visibility_range_end = view_range
+
+
 static func make_trace(
 	parent: Node, at: Vector3, angle: float, lifetime: float, glow := 1.0, glow_seconds := 0.0
 ) -> MeshInstance3D:
@@ -388,6 +405,7 @@ static func make_trace(
 	mesh.material = mat
 	trace.mesh = mesh
 	trace.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	trace.visibility_range_end = trace_view_range
 	parent.add_child(trace)
 	trace.global_position = at
 	trace.rotation.y = angle

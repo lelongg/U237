@@ -111,7 +111,16 @@ func dump_state() -> Dictionary:
 		"presets": presets,
 		"visits": visits,
 		"progress": progress(),
+		"sounds": _sounds_playing(),
 	}
+
+
+func _sounds_playing() -> int:
+	var playing := 0
+	for node in find_children("*", "", true, false):
+		if node.get("playing") == true and node.has_method("get_playback_position"):
+			playing += 1
+	return playing
 
 
 func _cycle_presets(dark := false) -> void:
@@ -261,6 +270,10 @@ func _place(grid: Node3D, node: GeometryInstance3D) -> void:
 
 
 func _place_scene(grid: Node3D, scene: Node3D) -> void:
+	for node in scene.find_children("*", "", true, false):
+		if node is AudioStreamPlayer or node is AudioStreamPlayer2D or node is AudioStreamPlayer3D:
+			node.get_parent().remove_child(node)
+			node.free()
 	grid.add_child(scene)
 	var bounds := AABB()
 	for geometry: GeometryInstance3D in scene.find_children("*", "GeometryInstance3D", true, false):

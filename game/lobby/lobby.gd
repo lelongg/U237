@@ -36,6 +36,7 @@ const TAB_KEY_JS := (
 var state := State.WAITING
 var countdown := 0.0
 var matches := 0
+var seeds: Array[int] = []
 var host := 0
 var last_result := ""
 var players := {}
@@ -46,6 +47,7 @@ var last_room := ""
 var room_active := false
 var owners := {}
 var player_key := ""
+var rules := MatchRules.new()
 
 var min_characters := SETTINGS.min_characters
 var countdown_seconds := SETTINGS.countdown_seconds
@@ -63,6 +65,7 @@ var _host_preparing := -1.0
 var _preparing_broadcast_left := 0.0
 var _room_left := -1.0
 var _keys := {}
+var _back_votes := {}
 
 @onready var panel: LobbyPanel = $LobbyPanel
 
@@ -82,6 +85,9 @@ func _ready() -> void:
 	panel.join_pressed.connect(_join_room)
 	panel.solo_pressed.connect(_play_solo)
 	panel.cancel_launch_pressed.connect(_cancel_launch)
+	panel.rules_changed.connect(_send_rules)
+	rules.apply_minigames()
+	panel.sandbox_launched.connect(_start_sandbox)
 	changed.connect(panel.refresh.bind(self))
 	level_root.child_entered_tree.connect(_on_level_added)
 	_loading = LOADING_SCENE.instantiate() as LoadingScreen
@@ -166,6 +172,15 @@ func _play_solo() -> void:
 	changed.emit()
 
 
+func _start_sandbox(config: Dictionary) -> void:
+	if not is_solo() or state != State.WAITING:
+		return
+	Sandbox.request(config)
+	if Network.home_offered():
+		_play_solo()
+	start()
+
+
 func _cancel_launch() -> void:
 	if multiplayer.is_server():
 		_cancel_countdown(multiplayer.get_unique_id())
@@ -241,6 +256,7 @@ func back_to_lobby() -> void:
 	_return_left = -1.0
 	state = State.WAITING
 	owners.clear()
+	_back_votes.clear()
 	for child in level_root.get_children():
 		level_root.remove_child(child)
 		child.queue_free()
@@ -290,6 +306,8 @@ func dump_state() -> Dictionary:
 		"players": players.size(),
 		"ready": ready_count.size(),
 		"matches": matches,
+		"seeds_distinct": _distinct_seeds(),
+		"seeds_from_base": _seeds_from_base(),
 		"host": is_local_host(),
 		"spectating": is_spectating(),
 		"panel_visible": panel.is_shown(),
@@ -317,7 +335,15 @@ func dump_state() -> Dictionary:
 		"rehearsing": _rehearsal != null,
 		"host_preparing": _host_preparing,
 		"loading_visible": _loading.visible,
+		"back_votes": _back_votes.size(),
 		"owners": owners,
+		"rules": rules.to_dict(),
+		"rules_open": panel.rules_panel.visible,
+		"rules_editable": panel.rules_panel.editable,
+		"rules_taps": panel.rules_panel.tap_points(),
+		"rules_summary": panel.rules_summary,
+		"medal_scale": MinigameCatalog.medal_scale,
+		"disabled_games": MinigameCatalog.disabled.duplicate(),
 	}
 
 
@@ -378,6 +404,7 @@ func _refuse(peer: int, text: String) -> void:
 
 func _on_peer_disconnected(peer: int) -> void:
 	_keys.erase(peer)
+	_back_votes.erase(peer)
 	if not players.erase(peer):
 		return
 	if players.is_empty():
@@ -456,12 +483,35 @@ func _stop_countdown() -> void:
 func _set_role(peer: int, role_id: String) -> void:
 	if state != State.WAITING or not players.has(peer):
 		return
-	var known := role_id == RANDOM_ROLE or Match.ROLES.has(role_id)
+	var known := (
+		role_id == RANDOM_ROLE
+		or (Match.ROLES.has(role_id) and rules.role_choice and rules.allows_role(role_id))
+	)
 	var holder := role_holder(role_id)
 	if not known or (holder != 0 and holder != peer):
 		_broadcast()
 		return
 	players[peer]["role"] = role_id
+	_broadcast()
+
+
+func _send_rules(data: Dictionary) -> void:
+	if multiplayer.is_server():
+		_set_rules(multiplayer.get_unique_id(), data)
+	else:
+		_request_rules.rpc_id(1, data)
+
+
+func _set_rules(peer: int, data: Dictionary) -> void:
+	if state != State.WAITING or peer != host:
+		_broadcast()
+		return
+	rules = MatchRules.from_dict(data)
+	rules.apply_minigames()
+	for p: Dictionary in players.values():
+		var role_id: String = p.get("role", RANDOM_ROLE)
+		if role_id != RANDOM_ROLE and not (rules.role_choice and rules.allows_role(role_id)):
+			p["role"] = RANDOM_ROLE
 	_broadcast()
 
 
@@ -528,10 +578,13 @@ func _launch(fill_with_bots := true) -> void:
 	game_match.participants = participants
 	if fill_with_bots:
 		game_match.bot_count = bots_needed()
-	game_match.rng_seed = SETTINGS.base_seed + matches
+	game_match.rng_seed = _match_seed()
+	seeds.append(game_match.rng_seed)
+	game_match.rules = MatchRules.from_dict(rules.to_dict())
 	matches += 1
 	state = State.PLAYING
 	last_result = ""
+	_back_votes.clear()
 	owners.clear()
 	level_root.add_child(level)
 	(level.get_node("GameRules") as GameRules).game_over.connect(_on_game_over)
@@ -556,6 +609,8 @@ func _snapshot() -> Dictionary:
 		"players": players,
 		"preparing": _rehearsal.progress() if _launch_pending and _rehearsal else -1.0,
 		"owners": owners,
+		"back_votes": _back_votes.keys(),
+		"rules": rules.to_dict(),
 	}
 
 
@@ -608,6 +663,32 @@ func _remember_room(code: String) -> void:
 	_save_profile()
 
 
+func back_votes() -> Vector2i:
+	return Vector2i(_back_votes.size(), maxi(players.size(), 1))
+
+
+func _ask_back() -> void:
+	if multiplayer.is_server():
+		_vote_back(multiplayer.get_unique_id())
+	else:
+		_request_back.rpc_id(1)
+
+
+func _vote_back(peer: int) -> void:
+	if state != State.PLAYING or _return_left < 0.0:
+		return
+	if is_solo():
+		back_to_lobby()
+		return
+	if not players.has(peer):
+		return
+	_back_votes[peer] = true
+	if players.keys().all(func(p: int) -> bool: return _back_votes.has(p)):
+		back_to_lobby()
+	else:
+		_broadcast()
+
+
 func _current_match() -> Match:
 	for level in level_root.get_children():
 		var found := level.get_node_or_null("Match") as Match
@@ -630,6 +711,29 @@ func _ensure_key() -> void:
 		return
 	player_key = fresh
 	_save_profile()
+
+
+func _distinct_seeds() -> int:
+	var unique := {}
+	for value in seeds:
+		unique[value] = true
+	return unique.size()
+
+
+func _seeds_from_base() -> int:
+	var count := 0
+	for i in seeds.size():
+		if seeds[i] == SETTINGS.base_seed + i:
+			count += 1
+	return count
+
+
+func _match_seed() -> int:
+	var fixed: String = _user_args().get("seed", "")
+	if Harness.fixed_seed() or not fixed.is_empty():
+		var base := SETTINGS.base_seed if fixed.is_empty() else int(fixed)
+		return base + matches
+	return randi()
 
 
 func _user_args() -> Dictionary:
@@ -677,9 +781,21 @@ func _request_role(role_id: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
+func _request_rules(data: Dictionary) -> void:
+	if multiplayer.is_server():
+		_set_rules(multiplayer.get_remote_sender_id(), data)
+
+
+@rpc("any_peer", "call_remote", "reliable")
 func _request_start() -> void:
 	if multiplayer.is_server():
 		_try_start(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_back() -> void:
+	if multiplayer.is_server():
+		_vote_back(multiplayer.get_remote_sender_id())
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -693,6 +809,11 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	room_code = snapshot.get("room_code", "")
 	players = snapshot["players"]
 	owners = snapshot.get("owners", {})
+	_back_votes.clear()
+	for peer: int in snapshot.get("back_votes", []):
+		_back_votes[peer] = true
+	rules = MatchRules.from_dict(snapshot.get("rules", {}))
+	rules.apply_minigames()
 	if _current_match():
 		_current_match().seats.apply_owners(owners)
 	_remember_room(room_code)
@@ -740,3 +861,5 @@ func _on_level_added(level: Node) -> void:
 		_rehearsal = null
 	if level.has_signal(&"quit_requested"):
 		level.connect(&"quit_requested", leave_match)
+	if level.has_signal(&"lobby_requested"):
+		level.connect(&"lobby_requested", _ask_back)
