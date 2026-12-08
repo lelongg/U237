@@ -105,6 +105,7 @@
   {"name": "net_settings", "ci_seconds": 60, "run": ["run_net_scenario.sh", "net_settings_client.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_online_menu", "ci_seconds": 41, "run": ["run_net_scenario.sh", "net_online_menu.json"]},
   {"name": "net_rejoin", "ci_seconds": 150, "run": ["run_net_scenario.sh", "net_rejoin_a.json", "net_rejoin_b.json", "net_rejoin_b2.json", "--server-scenario", "net_rejoin_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
+  {"name": "net_retake", "ci_seconds": 180, "run": ["run_net_scenario.sh", "net_retake_a.json", "net_retake_b.json", "--server-scenario", "net_retake_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_room", "ci_seconds": 90, "run": ["run_net_scenario.sh", "net_room_creator.json", "net_invite_link.json", "net_join_wrong_code.json", "--server-scenario", "net_room_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_smooth_move", "ci_seconds": 11, "run": ["run_net_scenario.sh", "net_smooth_move.json", "--latency", "60:20"]},
   {"name": "net_smooth_move_low_fps", "ci_seconds": 12, "quarantine": "#81", "run": ["run_net_scenario.sh", "net_smooth_move_low_fps.json", "--latency", "60:20", "--fps", "20"]},

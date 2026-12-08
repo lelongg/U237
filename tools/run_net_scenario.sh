@@ -10,6 +10,7 @@ SCENARIOS=()
 OPTS=()
 LATENCY=""
 SERVER_SCENARIO=()
+SERVER_ALLOWED=""
 HOST_SCENARIO=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -20,6 +21,7 @@ while [ $# -gt 0 ]; do
       SERVER_NAME="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("name", ""))' "$2")"
       mkdir -p "$ROOT/out/$SERVER_NAME"
       SERVER_SCENARIO=(--scenario="$(realpath "$2")" --out="$ROOT/out/$SERVER_NAME")
+      SERVER_ALLOWED="$(python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1])).get("allowed_server_errors", [])))' "$2")"
       shift ;;
     --host-scenario) HOST_SCENARIO="$2"; shift ;;
     --fps) OPTS+=(--fps "$2"); shift ;;
@@ -112,7 +114,11 @@ else
   kill "$SERVER" 2>/dev/null
   wait "$SERVER" 2>/dev/null
 fi
-SERVER_ERRORS=$(grep -cE "SCRIPT ERROR|^ERROR|Parse Error" "$SERVER_LOG" || true)
+ERROR_LINES="$(grep -E "SCRIPT ERROR|^ERROR|Parse Error" "$SERVER_LOG" || true)"
+if [ -n "$SERVER_ALLOWED" ]; then
+  ERROR_LINES="$(printf '%s\n' "$ERROR_LINES" | grep -vF -- "$SERVER_ALLOWED" || true)"
+fi
+SERVER_ERRORS=$(printf '%s' "$ERROR_LINES" | grep -c . || true)
 echo "== server: engine_errors=$SERVER_ERRORS log=$SERVER_LOG"
-grep -E "SCRIPT ERROR|^ERROR" "$SERVER_LOG" | head -10
+printf '%s\n' "$ERROR_LINES" | head -10
 [ "$STATUS" = 0 ] && [ "$SERVER_ERRORS" = 0 ]

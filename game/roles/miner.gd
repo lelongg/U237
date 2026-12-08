@@ -53,7 +53,7 @@ func use_power() -> bool:
 	trap.hold_seconds = (
 		strong_trap_seconds if character.has_upgrade(&"miner_strong_trap") else trap_seconds
 	)
-	trap.visible = character.has_node("PlayerInput") and character.input.is_multiplayer_authority()
+	trap.visible = character.has_node("PlayerInput") and character.input.is_local()
 	character.get_parent().add_child(trap, true)
 	trap.global_position = character.feet_position()
 	trap.sprung.connect(_on_sprung.bind(trap))

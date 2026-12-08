@@ -356,7 +356,12 @@ func _online() -> bool:
 func _voter_for(peer: int) -> StringName:
 	for child in characters.get_children():
 		var input := child.get_node_or_null("PlayerInput")
-		if child is Character and input and input.get_multiplayer_authority() == peer:
+		if (
+			child is Character
+			and input
+			and not input.autopilot
+			and input.get_multiplayer_authority() == peer
+		):
 			return child.name
 	return NOBODY
 

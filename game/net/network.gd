@@ -20,6 +20,7 @@ var solo_chosen := false
 var notice := ""
 var current_room := ""
 var reconnecting := false
+var rejoins := 0
 var auto_rejoin_done := false
 
 var _deadline_ms := 0
@@ -159,6 +160,7 @@ func dump_state() -> Dictionary:
 		"notice": notice,
 		"current_room": current_room,
 		"reconnecting": reconnecting,
+		"rejoins": rejoins,
 	}
 
 
@@ -212,6 +214,7 @@ func _on_server_lost() -> void:
 	print("network: lost %s, rejoining room %s" % [server_url, current_room])
 	multiplayer.multiplayer_peer.close()
 	reconnecting = true
+	rejoins += 1
 	intent = Intent.JOIN
 	wanted_room = current_room
 	if join(server_url, SETTINGS.wake_timeout) == OK:

@@ -1,0 +1,98 @@
+{
+  "name": "net_retake_b",
+  "net_client": "menu",
+  "lobby": true,
+  "room": "rtke",
+  "join_delay_s": 15,
+  "user_data": "retake_b",
+  "description": "Reprise du personnage après une coupure, côté invité (avec net_retake_a) : il choisit Prêcheur ; coupé en pleine partie, il reprend son personnage et son rôle.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 2,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_role",
+      "args": [
+        "seer"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "wait_until",
+      "key": "Match.local.role",
+      "equals": "Prêcheur",
+      "timeout_s": 240
+    },
+    {
+      "at": 10,
+      "do": "screenshot",
+      "name": "00_in_match"
+    },
+    {
+      "at": 11,
+      "do": "wait_until",
+      "key": "Network.rejoins",
+      "equals": 1,
+      "timeout_s": 180
+    },
+    {
+      "at": 12,
+      "do": "wait_until",
+      "key": "Network.reconnecting",
+      "equals": false,
+      "timeout_s": 120
+    },
+    {
+      "at": 13,
+      "do": "wait_until",
+      "key": "Lobby.spectating",
+      "equals": false,
+      "timeout_s": 120
+    },
+    {
+      "at": 14,
+      "do": "wait_until",
+      "key": "Match.local.role",
+      "equals": "Prêcheur",
+      "timeout_s": 120
+    },
+    {
+      "at": 15,
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "01_back_in_character"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.spectating",
+      "equals": false
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Match.local.role",
+      "equals": "Prêcheur"
+    },
+    {
+      "at": 21,
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "at": 22,
+      "do": "quit"
+    }
+  ]
+}
