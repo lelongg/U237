@@ -20,6 +20,7 @@ var _instruction: Label
 var _bar: ProgressBar
 var _content: Control
 var _alone: Label
+var _progress: Label
 
 
 func _ready() -> void:
@@ -46,8 +47,12 @@ func _ready() -> void:
 	_title.theme_type_variation = &"HeaderLabel"
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
+	_progress = Label.new()
+	_progress.theme_type_variation = &"SmallLabel"
+	_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(_progress)
 	var quit := Button.new()
-	quit.text = "Quitter"
+	quit.text = "Fermer"
 	quit.focus_mode = Control.FOCUS_NONE
 	quit.custom_minimum_size = Vector2(120, 56)
 	quit.pressed.connect(close)
@@ -156,6 +161,7 @@ func dump_state() -> Dictionary:
 		"done": _done,
 		"total": _total,
 		"alone": _alone.visible,
+		"progress": _progress.text,
 		"game": _game.dump_state() if _game else {},
 	}
 
@@ -179,3 +185,6 @@ func _on_finished() -> void:
 func _refresh_bar() -> void:
 	_bar.max_value = _total
 	_bar.value = _done
+	_progress.text = (
+		"Étape %d / %d" % [mini(_done + 1, _total), _total] if _done < _total else "Fait !"
+	)

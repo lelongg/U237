@@ -11,6 +11,8 @@ const OBJECTIVE_NIGHT := "Couvre-feu : restez chez vous ou sortez à vos risques
 const OBJECTIVE_MISSION := "Mission secrète : %s"
 const DOOR_NOISE := "Fracas tout près : une porte vole en éclats !"
 const DOOR_NOISE_RADIUS := 30.0
+const MUTATING_LABEL := "Mue en cours..."
+const DAY_MUTATE_LABEL := "Muer : la nuit"
 const OBJECTIVE_HUNT := "Cachez-vous pour muer, puis chassez."
 const OBJECTIVE_COUNCIL := "Débattez et votez : qui porte la Mue ?"
 const OBJECTIVE_DEAD := "Vous êtes mort : observez en silence."
@@ -149,7 +151,9 @@ func _process(delta: float) -> void:
 		cycle.phase == DayNightCycle.Phase.COUNCIL,
 		state.get("hear_dead", false)
 	)
-	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
+	hud.show_actions(
+		state.get("mutate", ""), state.get("attack", false), state.get("mutate_ready", true)
+	)
 	hud.show_mue_extras(
 		state.get("bite", false), state.get("erase", ""), state.get("scream", false)
 	)
@@ -187,10 +191,17 @@ func hud_state(character: Character) -> Dictionary:
 		state["bite"] = monster and carrier.can_bite()
 		state["erase"] = clue_board.erase_label(character)
 		state["scream"] = carrier.can_scream()
+		state["mutate_ready"] = true
 		if carrier.can_mutate():
 			state["mutate"] = "Muer (F)"
 		elif monster:
 			state["mutate"] = "Humain (F)"
+		elif carrier.state != Carrier.State.HUMAN:
+			state["mutate"] = MUTATING_LABEL
+			state["mutate_ready"] = false
+		elif cycle.phase == DayNightCycle.Phase.DAY and character.alive:
+			state["mutate"] = DAY_MUTATE_LABEL
+			state["mutate_ready"] = false
 	var role := character.get_node_or_null("Role") as Role
 	if role and role.can_use_power():
 		state["power"] = role.power_label()
@@ -371,7 +382,10 @@ func _on_game_over(winner: Roster.Team, reason: String) -> void:
 		council.abort()
 		if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 			_show_game_over.rpc(winner, reason, roster.teams())
-	game_over_panel.show_result(winner, reason, roster)
+	hud.hide()
+	$TouchControls.hide()
+	var local_id := game_match.player.name if is_instance_valid(game_match.player) else &""
+	game_over_panel.show_result(winner, reason, roster, local_id)
 
 
 @rpc("authority", "call_remote", "reliable")

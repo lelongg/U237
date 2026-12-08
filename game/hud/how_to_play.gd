@@ -3,33 +3,54 @@ extends Control
 
 const PAGES := [
 	{
+		"title": "Le but",
+		"text":
+		(
+			"Un rongeur se cache parmi les villageois : le porteur de la Mue. "
+			+ "Le village gagne en le brûlant au conseil ou en tenant jusqu'à la dernière aube. "
+			+ "La Mue gagne quand ses porteurs sont aussi nombreux que les autres vivants."
+		),
+	},
+	{
+		"title": "Les commandes",
+		"touch":
+		(
+			"Joystick à gauche pour marcher. Glissez sur la moitié droite de l'écran pour "
+			+ "tourner la caméra. Les boutons d'action s'affichent en bas à droite "
+			+ "seulement quand une action est possible."
+		),
+		"text":
+		(
+			"ZQSD ou WASD pour marcher, clic gauche glissé ou flèches pour la caméra. "
+			+ "T : travailler, ouvrir une porte. R : pouvoir. F : muer, E : attaquer, "
+			+ "V : mordre, G : effacer la boue."
+		),
+	},
+	{
 		"title": "Le jour",
 		"text":
 		(
-			"On travaille et on enquête. Faites vos deux tâches (touchez Travailler près du "
-			+ "poste ; la tâche à deux se fait avec qui vient au poste) pour charger votre "
-			+ "pouvoir de nuit. Approchez-vous des traces pour trouver des indices : "
-			+ "ils disent où et quand, jamais qui."
+			"Faites vos deux tâches : allez au poste, touchez Travailler et jouez le mini-jeu. "
+			+ "Elles chargent votre pouvoir de nuit. Approchez-vous des traces pour trouver "
+			+ "des indices : ils disent où et quand, jamais qui."
 		),
 	},
 	{
 		"title": "La nuit",
 		"text":
 		(
-			"Le porteur de la Mue peut se changer en Rongeur à l'abri des regards et dévorer quelqu'un, "
-			+ "ou le mordre une fois par partie : le mordu porte sa marque et peut devenir porteur. "
-			+ "Les rôles à pouvoir agissent : "
-			+ "le Prêcheur sonde, le Chasseur tire."
+			"Couvre-feu : chacun rentre chez soi et reçoit une mission secrète, montrée "
+			+ "par une colonne de lumière. Les rôles utilisent leur pouvoir. Le porteur "
+			+ "peut muer à l'abri des regards et dévorer, ou mordre une fois par partie."
 		),
 	},
 	{
 		"title": "Le conseil",
 		"text":
 		(
-			"La cloche réunit tout le monde au beffroi. On débat et chacun vote en secret, pour brûler "
-			+ "ou pour examiner : l'examen montre à tous si la cible porte une marque de morsure, "
-			+ "sans bûcher ce jour-là. Le village gagne en brûlant la Mue ou en tenant jusqu'à la dernière "
-			+ "aube ; la Mue gagne quand elle est aussi nombreuse que les vivants."
+			"Tout le monde se réunit au beffroi. Débattez, puis votez en secret : brûler "
+			+ "quelqu'un, ou l'examiner pour montrer à tous s'il porte une marque de morsure. "
+			+ "Vous pouvez changer d'avis jusqu'au verdict."
 		),
 	},
 ]
@@ -69,7 +90,7 @@ func _turn(step: int) -> void:
 
 func _show_page() -> void:
 	title_label.text = PAGES[page]["title"]
-	text_label.text = PAGES[page]["text"]
+	text_label.text = PAGES[page].get("touch" if KeyHints.touch else "text", PAGES[page]["text"])
 	counter_label.text = "%d / %d" % [page + 1, PAGES.size()]
 	previous_button.disabled = page == 0
 	next_button.disabled = page == PAGES.size() - 1

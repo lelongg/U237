@@ -165,8 +165,9 @@ func notify(text: String) -> void:
 	_notice_tween.tween_property(notice_box, "modulate:a", 0.0, 0.5)
 
 
-func show_actions(mutate_text: String, can_attack: bool) -> void:
+func show_actions(mutate_text: String, can_attack: bool, mutate_ready := true) -> void:
 	mutate_button.visible = not mutate_text.is_empty()
+	mutate_button.disabled = not mutate_ready
 	mutate_button.text = KeyHints.text(mutate_text)
 	attack_button.visible = can_attack
 
@@ -250,9 +251,11 @@ func dump_state() -> Dictionary:
 	return {
 		"notice": notice_label.text if notice_box.modulate.a > 0.0 else "",
 		"key_hints": not KeyHints.touch,
+		"shown": visible,
 		"tasks_shown": tasks_label.visible,
 		"top_right": roundf(top.get_global_rect().end.x),
-		"mutate_button": mutate_button.visible,
+		"mutate_button": mutate_button.visible and not mutate_button.disabled,
+		"mutate_text": mutate_button.text if mutate_button.visible else "",
 		"attack_button": attack_button.visible,
 		"bite_button": bite_button.visible,
 		"erase_button": erase_button.text if erase_button.visible else "",
@@ -333,6 +336,7 @@ func _process(_delta: float) -> void:
 
 func set_layout(covered: bool, pixels: float) -> void:
 	_covered = covered
+	$Actions.visible = pixels <= 0.0
 	if is_equal_approx(pixels, _right_inset):
 		return
 	_right_inset = pixels
