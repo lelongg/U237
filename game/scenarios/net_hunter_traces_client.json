@@ -72,6 +72,13 @@
       "name": "01_traces"
     },
     {
+      "at": 8,
+      "do": "wait_until",
+      "key": "Harness.signals.traces_done",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
       "at": 10,
       "do": "quit"
     }

@@ -157,6 +157,13 @@
   },
   {
    "at": 51,
+   "do": "wait_until",
+   "key": "Bot1.form",
+   "equals": "monster",
+   "timeout_s": 60
+  },
+  {
+   "at": 51,
    "do": "call",
    "node": "Characters/Bot1",
    "method": "teleport",

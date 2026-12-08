@@ -140,6 +140,11 @@
       "name": "server_after"
     },
     {
+      "at": 13,
+      "do": "signal",
+      "name": "traces_done"
+    },
+    {
       "at": 14,
       "do": "wait_until",
       "key": "Network.peers",
