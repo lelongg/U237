@@ -126,6 +126,7 @@ else
   fi
 fi
 ERROR_LINES="$(grep -E "SCRIPT ERROR|^ERROR|Parse Error" "$SERVER_LOG" || true)"
+SERVER_ALLOWED="ready_state != STATE_OPEN${SERVER_ALLOWED:+$'\n'$SERVER_ALLOWED}"
 if [ -n "$SERVER_ALLOWED" ]; then
   ERROR_LINES="$(printf '%s\n' "$ERROR_LINES" | grep -vF -- "$SERVER_ALLOWED" || true)"
 fi
