@@ -7,8 +7,12 @@ signal start_pressed
 signal role_chosen(role_id: String)
 signal invite_pressed
 signal leave_pressed
+signal online_pressed
 
-const CONNECTING_TEXT := "Connexion au serveur…"
+const CONNECTING_TEXT := "Connexion au serveur… (jusqu'à 1 min s'il dormait)"
+const UNREACHABLE_TEXT := "Serveur injoignable : partie solo.\n"
+const LEAVE_TEXT := "Quitter la salle"
+const CANCEL_TEXT := "Annuler"
 const SOLO_TEXT := "Partie solo : %d villageois simulés vous accompagnent."
 const HOST_TEXT := "Lancez quand tout le monde est là, ou attendez que tous soient prêts."
 const GUEST_TEXT := "En attente de %s (hôte), ou que tous soient prêts."
@@ -29,6 +33,7 @@ const INVITE_DONE_TEXT := {"shared": "Invitation envoyée ✔", "copied": "Lien 
 var _role_buttons := {}
 
 @onready var backdrop: Control = %Backdrop
+@onready var frame: Control = $Backdrop/Frame
 @onready var name_edit: LineEdit = %NameEdit
 @onready var player_list: VBoxContainer = %PlayerList
 @onready var status_label: Label = %StatusLabel
@@ -36,6 +41,7 @@ var _role_buttons := {}
 @onready var ready_button: Button = %ReadyButton
 @onready var start_button: Button = %StartButton
 @onready var leave_button: Button = %LeaveButton
+@onready var online_button: Button = %OnlineButton
 @onready var spectator_banner: Control = %SpectatorBanner
 @onready var role_grid: GridContainer = %RoleGrid
 @onready var role_intro: Label = %RoleIntro
@@ -46,12 +52,14 @@ var _role_buttons := {}
 
 
 func _ready() -> void:
+	add_to_group("lobby_panel")
 	name_edit.text_submitted.connect(_submit_name)
 	name_edit.focus_exited.connect(func() -> void: _submit_name(name_edit.text))
 	ready_button.toggled.connect(func(on: bool) -> void: ready_toggled.emit(on))
 	start_button.pressed.connect(func() -> void: start_pressed.emit())
 	invite_button.pressed.connect(func() -> void: invite_pressed.emit())
 	leave_button.pressed.connect(func() -> void: leave_pressed.emit())
+	online_button.pressed.connect(func() -> void: online_pressed.emit())
 	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()
@@ -87,6 +95,8 @@ func refresh(lobby: Lobby) -> void:
 	ready_button.set_pressed_no_signal(me.get("ready", false))
 	start_button.visible = lobby.is_local_host() and waiting and not me.is_empty()
 	leave_button.visible = Network.mode == Network.Mode.CLIENT
+	leave_button.text = CANCEL_TEXT if me.is_empty() else LEAVE_TEXT
+	online_button.visible = Network.online_offered and Network.mode == Network.Mode.SOLO and waiting
 	start_button.text = "Commencer" if solo else "Lancer la partie"
 	status_label.text = _status(lobby, me)
 	invite_row.visible = not solo and not lobby.room_code.is_empty()
@@ -102,6 +112,10 @@ func show_invite(text: String, status: String) -> void:
 	if invite_link.visible:
 		invite_link.grab_focus()
 		invite_link.select_all()
+
+
+func online_in_frame() -> bool:
+	return frame.get_global_rect().encloses(online_button.get_global_rect())
 
 
 func role_button(role_id: String) -> Button:
@@ -135,7 +149,8 @@ func _status(lobby: Lobby, me: Dictionary) -> String:
 	if lobby.state == Lobby.State.COUNTDOWN:
 		return COUNTDOWN_TEXT % ceili(lobby.countdown)
 	if lobby.is_solo():
-		return SOLO_TEXT % lobby.bots_needed()
+		var solo_text := SOLO_TEXT % lobby.bots_needed()
+		return UNREACHABLE_TEXT + solo_text if Network.fell_back else solo_text
 	var text := HOST_TEXT
 	if not lobby.is_local_host():
 		text = GUEST_TEXT % lobby.players.get(lobby.host, {}).get("name", "?")
