@@ -1,0 +1,263 @@
+{
+ "name": "task_shoo_pigeons",
+ "description": "Mini-jeu « Chasser les pigeons » (Sonneur, --touch-ui) : des pigeons se posent sur la poutre de la cloche ; un geste du doigt qui les balaie les fait fuir, un pigeon resté trop longtemps salit la cloche (raté). Cinq pigeons chassés terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "bellringer"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "bellringer",
+    "shoo_pigeons"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "shoo_pigeons"
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 90,
+   "do": "touch",
+   "x": 420,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 92,
+   "do": "drag",
+   "x": 480,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 94,
+   "do": "drag",
+   "x": 540,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 96,
+   "do": "touch",
+   "x": 540,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 140,
+   "do": "touch",
+   "x": 136,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 142,
+   "do": "drag",
+   "x": 196,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 144,
+   "do": "drag",
+   "x": 256,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 146,
+   "do": "touch",
+   "x": 256,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 200,
+   "do": "screenshot",
+   "name": "02_perched"
+  },
+  {
+   "at": 250,
+   "do": "touch",
+   "x": 278,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 252,
+   "do": "drag",
+   "x": 338,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 254,
+   "do": "drag",
+   "x": 398,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 256,
+   "do": "touch",
+   "x": 398,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 300,
+   "do": "touch",
+   "x": 562,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 302,
+   "do": "drag",
+   "x": 622,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 304,
+   "do": "drag",
+   "x": 682,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 306,
+   "do": "touch",
+   "x": 682,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 330,
+   "do": "assert",
+   "key": "TaskMinigame.game.soiled",
+   "equals": 1
+  },
+  {
+   "at": 330,
+   "do": "assert",
+   "key": "TaskMinigame.game.shooed",
+   "equals": 4
+  },
+  {
+   "at": 360,
+   "do": "touch",
+   "x": 420,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 362,
+   "do": "drag",
+   "x": 480,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 364,
+   "do": "drag",
+   "x": 540,
+   "y": 300,
+   "dx": 60,
+   "dy": 0
+  },
+  {
+   "at": 366,
+   "do": "touch",
+   "x": 540,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 420,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 420,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 425,
+   "do": "quit"
+  }
+ ]
+}

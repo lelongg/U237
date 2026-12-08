@@ -1,0 +1,211 @@
+{
+ "name": "task_ring_carillon",
+ "description": "Mini-jeu « Accorder le carillon » (Sonneur, --touch-ui) : des notes descendent vers trois cloches ; on touche la cloche quand sa note l'atteint. Une cloche touchée sans note est un raté. Six notes justes terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "bellringer"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "bellringer",
+    "ring_carillon"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "ring_carillon"
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 172,
+   "do": "touch",
+   "x": 480,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 174,
+   "do": "touch",
+   "x": 480,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 200,
+   "do": "touch",
+   "x": 677,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 202,
+   "do": "touch",
+   "x": 677,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 217,
+   "do": "touch",
+   "x": 283,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 219,
+   "do": "touch",
+   "x": 283,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 232,
+   "do": "assert",
+   "key": "TaskMinigame.game.hits",
+   "equals": 2
+  },
+  {
+   "at": 232,
+   "do": "assert",
+   "key": "TaskMinigame.game.misses",
+   "equals": 1
+  },
+  {
+   "at": 255,
+   "do": "screenshot",
+   "name": "02_note"
+  },
+  {
+   "at": 262,
+   "do": "touch",
+   "x": 677,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 264,
+   "do": "touch",
+   "x": 677,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 307,
+   "do": "touch",
+   "x": 480,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 309,
+   "do": "touch",
+   "x": 480,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 352,
+   "do": "touch",
+   "x": 480,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 354,
+   "do": "touch",
+   "x": 480,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 397,
+   "do": "touch",
+   "x": 677,
+   "y": 413,
+   "pressed": true
+  },
+  {
+   "at": 399,
+   "do": "touch",
+   "x": 677,
+   "y": 413,
+   "pressed": false
+  },
+  {
+   "at": 450,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 450,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 450,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 450,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 455,
+   "do": "quit"
+  }
+ ]
+}
