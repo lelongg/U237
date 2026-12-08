@@ -109,7 +109,9 @@ static var _materials := {}
 var preset := &""
 
 
-static func spawn(parent: Node, kind: StringName, at: Vector3, heading := Vector3.UP) -> FeedbackBurst:
+static func spawn(
+	parent: Node, kind: StringName, at: Vector3, heading := Vector3.UP
+) -> FeedbackBurst:
 	if not PRESETS.has(kind):
 		return null
 	var p: Dictionary = PRESETS[kind]
