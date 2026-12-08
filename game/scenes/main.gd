@@ -191,7 +191,8 @@ func hud_state(character: Character) -> Dictionary:
 	state["work"] = not task_board.station_in_reach(character).is_empty()
 	state.merge(task_board.minigame_state(character))
 	state.merge(mission_board.hud_state(character))
-	if not state["work"] and state.get("mission_verb", "").is_empty():
+	var in_council := council.stage != Council.Stage.IDLE
+	if not (state["work"] or in_council) and state.get("mission_verb", "").is_empty():
 		var door := HouseDoor.nearest(get_tree(), character)
 		if door:
 			state["door"] = door.label()
