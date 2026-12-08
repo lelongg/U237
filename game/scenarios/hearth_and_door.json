@@ -1,0 +1,161 @@
+{
+ "name": "hearth_and_door",
+ "description": "Gros plans : fond d'âtre en pierre noircie de suie (jour, nuit), battant de porte fermé qui remplit son cadre, vu de la rue et de l'intérieur.",
+ "scene": "res://gallery/city_tour.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_hearth",
+   "args": [
+    "day",
+    38
+   ]
+  },
+  {
+   "at": 24,
+   "do": "screenshot",
+   "name": "hearth38_day"
+  },
+  {
+   "at": 24,
+   "do": "dump",
+   "name": "hearth38_day"
+  },
+  {
+   "at": 28,
+   "do": "call",
+   "node": ".",
+   "method": "show_hearth",
+   "args": [
+    "night",
+    38
+   ]
+  },
+  {
+   "at": 42,
+   "do": "screenshot",
+   "name": "hearth38_night"
+  },
+  {
+   "at": 42,
+   "do": "dump",
+   "name": "hearth38_night"
+  },
+  {
+   "at": 46,
+   "do": "call",
+   "node": ".",
+   "method": "show_hearth",
+   "args": [
+    "day",
+    9
+   ]
+  },
+  {
+   "at": 60,
+   "do": "screenshot",
+   "name": "hearth9_day"
+  },
+  {
+   "at": 60,
+   "do": "dump",
+   "name": "hearth9_day"
+  },
+  {
+   "at": 64,
+   "do": "call",
+   "node": ".",
+   "method": "show_door",
+   "args": [
+    "day",
+    38,
+    true
+   ]
+  },
+  {
+   "at": 78,
+   "do": "screenshot",
+   "name": "door38_out"
+  },
+  {
+   "at": 78,
+   "do": "dump",
+   "name": "door38_out"
+  },
+  {
+   "at": 82,
+   "do": "call",
+   "node": ".",
+   "method": "show_door",
+   "args": [
+    "day",
+    38,
+    false
+   ]
+  },
+  {
+   "at": 96,
+   "do": "screenshot",
+   "name": "door38_in"
+  },
+  {
+   "at": 96,
+   "do": "dump",
+   "name": "door38_in"
+  },
+  {
+   "at": 100,
+   "do": "call",
+   "node": ".",
+   "method": "show_door",
+   "args": [
+    "day",
+    9,
+    true
+   ]
+  },
+  {
+   "at": 114,
+   "do": "screenshot",
+   "name": "door9_out"
+  },
+  {
+   "at": 114,
+   "do": "dump",
+   "name": "door9_out"
+  },
+  {
+   "at": 118,
+   "do": "call",
+   "node": ".",
+   "method": "show_door",
+   "args": [
+    "night",
+    9,
+    false
+   ]
+  },
+  {
+   "at": 132,
+   "do": "screenshot",
+   "name": "door9_in_night"
+  },
+  {
+   "at": 132,
+   "do": "dump",
+   "name": "door9_in_night"
+  },
+  {
+   "at": 132,
+   "do": "assert",
+   "key": "CityTour.view",
+   "equals": "night_door9_in"
+  },
+  {
+   "at": 136,
+   "do": "quit"
+  }
+ ]
+}

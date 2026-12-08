@@ -89,6 +89,7 @@ const LANTERN_FLICKER := 0.08
 const INTERIOR_VISIBLE := 11.0
 const INTERIOR_FADE := 1.5
 const BAKED_SHADER := preload("res://district/baked_interior.gdshader")
+const EMBER_SHADER := preload("res://district/hearth_ember.gdshader")
 const INTERIOR_LIGHTMAP := "res://assets/textures/int_light_%d.png"
 const CONTACT_SHADOW := &"contact_shadow"
 const CONTACT_SHADOW_OPACITY := 0.9
@@ -108,6 +109,7 @@ var lanterns: Array[Vector3] = []
 var _candles := InteriorCandles.new()
 var _contact_shadow: StandardMaterial3D
 var _baked_materials := {}
+var _ember: ShaderMaterial
 
 
 func _ready() -> void:
@@ -222,6 +224,8 @@ func _use_contact_shadow(geometry: GeometryInstance3D, lightmap: Texture2D) -> v
 		var material := mesh_instance.mesh.surface_get_material(i)
 		if material != null and material.resource_name == CONTACT_SHADOW:
 			mesh_instance.set_surface_override_material(i, _contact_shadow_material())
+		elif lightmap and material != null and material.resource_name.begins_with("ember"):
+			mesh_instance.set_surface_override_material(i, _ember_material())
 		elif lightmap and material is StandardMaterial3D and not material.emission_enabled:
 			mesh_instance.set_surface_override_material(i, _baked_material(material, lightmap))
 
@@ -236,6 +240,13 @@ func _baked_material(source: StandardMaterial3D, lightmap: Texture2D) -> ShaderM
 		material.set_shader_parameter("lightmap", lightmap)
 		_baked_materials[key] = material
 	return _baked_materials[key]
+
+
+func _ember_material() -> ShaderMaterial:
+	if _ember == null:
+		_ember = ShaderMaterial.new()
+		_ember.shader = EMBER_SHADER
+	return _ember
 
 
 func _contact_shadow_material() -> StandardMaterial3D:
