@@ -17,6 +17,13 @@
    "gt": 0.5
   },
   {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Harness.signals.ready",
+   "equals": true,
+   "timeout_s": 180
+  },
+  {
    "at": 39,
    "do": "call",
    "node": "Match",
@@ -52,6 +59,15 @@
    "do": "call",
    "node": "DayNightCycle",
    "method": "skip_to_next_phase"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "set_process",
+   "args": [
+    false
+   ]
   },
   {
    "at": 43,
@@ -134,8 +150,10 @@
   },
   {
    "at": 50,
-   "do": "wait",
-   "seconds": 2
+   "do": "wait_until",
+   "key": "Harness.signals.trap_seen",
+   "equals": true,
+   "timeout_s": 60
   },
   {
    "at": 51,
@@ -157,8 +175,10 @@
   },
   {
    "at": 53,
-   "do": "wait",
-   "seconds": 2
+   "do": "wait_until",
+   "key": "Harness.signals.trapped_seen",
+   "equals": true,
+   "timeout_s": 60
   },
   {
    "at": 54,

@@ -30,6 +30,7 @@ var _render_lead := -1
 var _shot_frames: Array[int] = []
 var _pace_usec := 0
 var _pace_start_usec := 0
+var _signals := {}
 
 
 func _ready() -> void:
@@ -134,6 +135,8 @@ func _run_step(step: Dictionary) -> void:
 			_check(step)
 		"wait":
 			pass
+		"signal":
+			_receive_signal.rpc(step["name"])
 		"quit":
 			_finish()
 		_:
@@ -268,7 +271,14 @@ func collect_state() -> Dictionary:
 	}
 	for node in get_tree().get_nodes_in_group("dumpable"):
 		state["nodes"][node.name] = node.dump_state()
+	state["nodes"]["Harness"] = {"signals": _signals}
 	return state
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _receive_signal(signal_name: String) -> void:
+	if _active:
+		_signals[signal_name] = true
 
 
 func _lookup(state: Dictionary, key: String):

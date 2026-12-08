@@ -18,8 +18,10 @@
     },
     {
       "at": 3,
-      "do": "wait",
-      "seconds": 6
+      "do": "wait_until",
+      "key": "Harness.signals.hunter",
+      "equals": true,
+      "timeout_s": 180
     },
     {
       "at": 3,
@@ -40,6 +42,15 @@
       "do": "call",
       "node": "DayNightCycle",
       "method": "skip_to_next_phase"
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "set_process",
+      "args": [
+        false
+      ]
     },
     {
       "at": 6,

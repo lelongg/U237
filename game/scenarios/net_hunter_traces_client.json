@@ -40,6 +40,11 @@
     },
     {
       "at": 4,
+      "do": "signal",
+      "name": "hunter"
+    },
+    {
+      "at": 4,
       "do": "dump",
       "name": "00_hunter"
     },

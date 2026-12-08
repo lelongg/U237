@@ -10,6 +10,18 @@
    "equals": true
   },
   {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.local.has_role",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 1,
+   "do": "signal",
+   "name": "ready"
+  },
+  {
    "at": 2,
    "do": "wait_until",
    "key": "Match.local.role",
@@ -90,6 +102,11 @@
    "equals": 1
   },
   {
+   "at": 16,
+   "do": "signal",
+   "name": "trap_seen"
+  },
+  {
    "at": 17,
    "do": "call",
    "node": "Match",
@@ -126,6 +143,11 @@
    "do": "assert",
    "key": "Bot1.form",
    "equals": "monster"
+  },
+  {
+   "at": 24,
+   "do": "signal",
+   "name": "trapped_seen"
   },
   {
    "at": 25,

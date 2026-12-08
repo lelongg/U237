@@ -23,6 +23,11 @@
    "method": "hide"
   },
   {
+   "at": 3,
+   "do": "signal",
+   "name": "ready"
+  },
+  {
    "at": 4,
    "do": "wait_until",
    "key": "Bot1.alive",
