@@ -40,6 +40,12 @@ func set_night(value: bool) -> void:
 	probes_tonight = 0
 
 
+func refill() -> void:
+	super()
+	probed_tonight = false
+	probes_tonight = 0
+
+
 func can_use_power() -> bool:
 	return charged and night and character.alive and not probed_tonight and not _target().is_empty()
 

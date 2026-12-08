@@ -103,6 +103,9 @@ func _ready() -> void:
 	if game_match.rules.start_upgrade:
 		_grant_start_seals()
 	cycle.start()
+	var sandbox := Sandbox.take()
+	if not sandbox.is_empty():
+		debug_commands.start_sandbox(sandbox)
 	_warm_up_shaders()
 
 
