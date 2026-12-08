@@ -62,6 +62,7 @@ func _process(_delta: float) -> void:
 
 func host(port: int, as_mode: Mode) -> Error:
 	var peer := WebSocketMultiplayerPeer.new()
+	peer.handshake_timeout = SETTINGS.handshake_timeout
 	var err := peer.create_server(port)
 	if err != OK:
 		push_error("network: cannot listen on port %d (%s)" % [port, error_string(err)])
@@ -179,6 +180,7 @@ func _join_online(how: Intent, code: String) -> void:
 func _open_client() -> Error:
 	var peer := WebSocketMultiplayerPeer.new()
 	peer.inbound_buffer_size = SETTINGS.inbound_buffer_size
+	peer.handshake_timeout = SETTINGS.handshake_timeout
 	var err := peer.create_client(server_url)
 	if err != OK:
 		push_warning("network: cannot reach %s (%s)" % [server_url, error_string(err)])

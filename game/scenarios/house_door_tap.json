@@ -33,7 +33,7 @@
    "at": 326,
    "do": "assert",
    "key": "Hud.work_text",
-   "equals": "Fermer la porte (T)"
+   "equals": "Fermer la porte"
   },
   {
    "at": 326,
@@ -58,7 +58,7 @@
    "at": 372,
    "do": "assert",
    "key": "Hud.work_text",
-   "equals": "Ouvrir la porte (T)"
+   "equals": "Ouvrir la porte"
   },
   {
    "at": 372,

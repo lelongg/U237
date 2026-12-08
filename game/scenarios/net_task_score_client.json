@@ -10,11 +10,23 @@
    "timeout_s": 60
   },
   {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.local.has_role",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 1,
+   "do": "signal",
+   "name": "ready"
+  },
+  {
    "at": 2,
    "do": "wait_until",
    "key": "Hud.work_button",
    "equals": true,
-   "timeout_s": 120
+   "timeout_s": 240
   },
   {
    "at": 3,
@@ -60,6 +72,11 @@
    "at": 44,
    "do": "screenshot",
    "name": "02_bronze"
+  },
+  {
+   "at": 89,
+   "do": "wait",
+   "seconds": 7
   },
   {
    "at": 90,

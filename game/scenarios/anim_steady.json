@@ -1,6 +1,7 @@
 {
  "name": "anim_steady",
  "description": "La course ne relance pas son cycle à chaque image quand l'image et la physique ne tombent pas ensemble (écran 120 Hz : lancer aussi avec --fps 120). Au départ, au plus repos -> marche -> course ; l'ancien code basculait à chaque image (plus de 300 fois).",
+ "bots": 0,
  "steps": [
   {
    "at": 30,
