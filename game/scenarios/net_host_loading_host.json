@@ -1,0 +1,67 @@
+{
+ "name": "net_host_loading_host",
+ "description": "Hôte (--net=host, lancé par run_net_scenario.sh --host-scenario) : il lance la partie pendant que son préchauffage de salle d'attente tourne encore ; il voit l'écran de chargement, puis la partie démarre. Le client (net_host_loading_client.json) doit voir le même écran pendant l'attente. Le préchauffage de l'hôte est allongé (20 images par éclairage) pour que le client ait le temps d'arriver.",
+ "lobby": true,
+ "shader_warmup": true,
+ "steps": [
+  {
+   "at": 1,
+   "do": "call",
+   "node": "/root/Game/Lobby/LevelRehearsal/Main/ShaderWarmup",
+   "method": "set",
+   "args": [
+    "frames_per_preset",
+    20
+   ]
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Lobby.players",
+   "equals": 2,
+   "timeout_s": 180
+  },
+  {
+   "at": 3,
+   "do": "assert",
+   "key": "Lobby.rehearsing",
+   "equals": true
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "/root/Game/Lobby",
+   "method": "start",
+   "args": []
+  },
+  {
+   "at": 5,
+   "do": "wait_until",
+   "key": "Lobby.loading_visible",
+   "equals": true,
+   "timeout_s": 60
+  },
+  {
+   "at": 6,
+   "do": "wait_until",
+   "key": "Lobby.state",
+   "equals": "playing",
+   "timeout_s": 900
+  },
+  {
+   "at": 7,
+   "do": "assert",
+   "key": "Lobby.loading_visible",
+   "equals": false
+  },
+  {
+   "at": 200,
+   "do": "screenshot",
+   "name": "01_hote_en_partie"
+  },
+  {
+   "at": 200,
+   "do": "quit"
+  }
+ ]
+}

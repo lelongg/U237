@@ -146,6 +146,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   donc une image avant `Match.begin()` et `DayNightCycle.start()` (`main.gd`), sinon les RPC visent une partie que le client n'a pas.
   `run_net_scenario.sh` lance le serveur avec `--autostart=N` (N clients sans `"lobby"` ni `"join_delay_s"`) ; `"lobby": true` sur un client
   désactive le démarrage auto, `"join_delay_s"` retarde un client (`net_lobby_a/b/spectator.json` + `net_lobby_server.json`).
+- `run_net_scenario.sh --host-scenario h.json` remplace le serveur dédié par un hôte rendu (`run_scenario.sh --host PORT`, `--net=host`) qui joue `h.json` : hôte qui lance avant la fin de son préchauffage, ses clients voient « L'hôte prépare la partie » avec sa progression (`Lobby.host_preparing`, scénarios `net_host_loading_host.json` + `net_host_loading_client.json`, client retardé par `join_delay_s` car l'hôte bloque au chargement).
 - `run_net_scenario.sh --server-scenario s.json` fait aussi jouer un scénario au serveur dédié (sans captures). Étapes
   `{"do": "wait_until", "key": ..., "equals"/"gt"/"lt": ..., "timeout_s": N}` (attend une condition, horloge réelle) et
   `{"do": "wait", "seconds": N}` pour synchroniser serveur et client (`net_sync_client.json` + `net_sync_server.json`).
