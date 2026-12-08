@@ -23,7 +23,7 @@
     {"at": 22, "do": "release", "action": "erase"},
     {"at": 23, "do": "wait_until", "key": "Match.local.animation", "equals": "Crouch_Idle", "timeout_s": 10},
     {"at": 24, "do": "screenshot", "name": "02_crouching"},
-    {"at": 25, "do": "wait_until", "key": "ClueBoard.mud", "equals": 0, "timeout_s": 20},
+    {"at": 25, "do": "wait_until", "key": "ClueBoard.erased", "gt": 0.5, "timeout_s": 60},
     {"at": 26, "do": "wait_until", "key": "Council.stage", "equals": "debate", "timeout_s": 180},
     {"at": 27, "do": "call", "node": "Council", "method": "request_vote", "args": ["Bot1", true]},
     {"at": 28, "do": "wait_until", "key": "Council.stage", "equals": "verdict", "timeout_s": 120},

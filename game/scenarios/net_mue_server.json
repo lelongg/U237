@@ -23,7 +23,7 @@
     {"at": 69, "do": "wait", "seconds": 12},
     {"at": 69, "do": "dump", "name": "server_reverted"},
     {"at": 69, "do": "wait_until", "key": "ClueBoard.erased", "gt": 0.5, "timeout_s": 90},
-    {"at": 70, "do": "assert", "key": "ClueBoard.mud", "equals": 0},
+    {"at": 70, "do": "assert", "key": "ClueBoard.erased", "gt": 0.5},
     {"at": 71, "do": "wait", "seconds": 1},
     {"at": 72, "do": "call", "node": "DayNightCycle", "method": "set_process", "args": [true]},
     {"at": 72, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},

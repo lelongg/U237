@@ -90,6 +90,11 @@
       "name": "03_remplie"
     },
     {
+      "at": 14,
+      "do": "signal",
+      "name": "mission_seen"
+    },
+    {
       "at": 15,
       "do": "wait_until",
       "key": "CouncilChat.count",
@@ -105,6 +110,11 @@
       "at": 16,
       "do": "screenshot",
       "name": "04_crieur"
+    },
+    {
+      "at": 16,
+      "do": "signal",
+      "name": "crier_seen"
     },
     {
       "at": 17,

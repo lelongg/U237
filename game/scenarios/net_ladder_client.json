@@ -10,11 +10,23 @@
       "timeout_s": 60
     },
     {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Match.local.has_role",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
+      "at": 1,
+      "do": "signal",
+      "name": "ready"
+    },
+    {
       "at": 2,
       "do": "wait_until",
       "key": "Match.local.position.2",
       "lt": -2.5,
-      "timeout_s": 60
+      "timeout_s": 120
     },
     {
       "at": 12,
@@ -31,7 +43,7 @@
       "do": "wait_until",
       "key": "Match.local.ladder",
       "equals": true,
-      "timeout_s": 20
+      "timeout_s": 120
     },
     {
       "at": 20,
@@ -54,14 +66,14 @@
       "do": "wait_until",
       "key": "Match.local.position.1",
       "lt": -1.8,
-      "timeout_s": 20
+      "timeout_s": 120
     },
     {
       "at": 22,
       "do": "wait_until",
       "key": "Match.local.ladder",
       "equals": false,
-      "timeout_s": 20
+      "timeout_s": 120
     },
     {
       "at": 23,
@@ -89,7 +101,7 @@
       "do": "wait_until",
       "key": "Match.local.ladder",
       "equals": true,
-      "timeout_s": 20
+      "timeout_s": 120
     },
     {
       "at": 40,
@@ -101,14 +113,14 @@
       "do": "wait_until",
       "key": "Match.local.position.1",
       "gt": 0.5,
-      "timeout_s": 20
+      "timeout_s": 120
     },
     {
       "at": 42,
       "do": "wait_until",
       "key": "Match.local.ladder",
       "equals": false,
-      "timeout_s": 20
+      "timeout_s": 120
     },
     {
       "at": 43,

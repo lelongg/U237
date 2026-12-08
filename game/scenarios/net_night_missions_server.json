@@ -65,8 +65,10 @@
     },
     {
       "at": 11,
-      "do": "wait",
-      "seconds": 2
+      "do": "wait_until",
+      "key": "Harness.signals.mission_seen",
+      "equals": true,
+      "timeout_s": 120
     },
     {
       "at": 12,
@@ -76,8 +78,10 @@
     },
     {
       "at": 13,
-      "do": "wait",
-      "seconds": 20
+      "do": "wait_until",
+      "key": "Harness.signals.crier_seen",
+      "equals": true,
+      "timeout_s": 120
     },
     {
       "at": 14,
