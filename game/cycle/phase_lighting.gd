@@ -15,6 +15,7 @@ const UNLIT_GLASS := Color(0.3, 0.28, 0.27)
 @export var reflection_probes: Array[ReflectionProbe] = []
 @export var underground: LightingPreset
 @export var underground_seconds := 0.6
+@export var cave_ambient := 0.12
 @export var transition_seconds := 3.0
 @export var sun_yaw_degrees := 30.0
 
@@ -29,6 +30,7 @@ var _glow: Dictionary = {}
 var _tween: Tween
 var _phase_preset: LightingPreset
 var _below := false
+var _cave := false
 var _held: LightingPreset
 var _torches_held_off := false
 
@@ -51,14 +53,32 @@ func show_phase(phase: DayNightCycle.Phase) -> void:
 	}[phase]
 	_phase_preset = target
 	if not _below:
-		_blend_to(target, transition_seconds)
+		_blend_to(_target(), transition_seconds)
 
 
 func set_underground(value: bool) -> void:
 	if value == _below or underground == null:
 		return
 	_below = value
-	_blend_to(underground if value else _phase_preset, underground_seconds)
+	_blend_to(_target(), underground_seconds)
+
+
+func set_cave(value: bool) -> void:
+	if value == _cave:
+		return
+	_cave = value
+	if not _below:
+		_blend_to(_target(), underground_seconds)
+
+
+func _target() -> LightingPreset:
+	if _below:
+		return underground
+	if not _cave:
+		return _phase_preset
+	var dark := _phase_preset.duplicate() as LightingPreset
+	dark.ambient_energy *= cave_ambient
+	return dark
 
 
 func all_presets() -> Array[LightingPreset]:
@@ -102,6 +122,7 @@ func dump_state() -> Dictionary:
 		"wetness": snappedf(_current.wetness, 0.01),
 		"glow_materials": _glow.size(),
 		"underground": _below,
+		"cave": _cave,
 	}
 
 

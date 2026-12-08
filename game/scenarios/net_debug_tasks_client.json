@@ -1,0 +1,147 @@
+{
+  "name": "net_debug_tasks_client",
+  "description": "En ligne, le bouton debug « Tâches faites » d'un client fait valider par le serveur ses tâches du jour (pouvoir chargé), puis la nuit sa mission secrète.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.local.has_role",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 3,
+      "do": "wait_until",
+      "key": "Hud.tasks_lines",
+      "equals": 3,
+      "timeout_s": 30
+    },
+    {
+      "at": 4,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": true
+    },
+    {
+      "at": 19,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": false
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": true
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "01_client_panel"
+    },
+    {
+      "at": 25,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": true
+    },
+    {
+      "at": 30,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": false
+    },
+    {
+      "at": 35,
+      "do": "wait_until",
+      "key": "Hud.tasks_lines",
+      "equals": 4,
+      "timeout_s": 20
+    },
+    {
+      "at": 36,
+      "do": "assert",
+      "key": "Hud.tasks_lines",
+      "equals": 4
+    },
+    {
+      "at": 40,
+      "do": "touch",
+      "x": 412,
+      "y": 127,
+      "pressed": true
+    },
+    {
+      "at": 45,
+      "do": "touch",
+      "x": 412,
+      "y": 127,
+      "pressed": false
+    },
+    {
+      "at": 50,
+      "do": "wait_until",
+      "key": "DayNightCycle.phase",
+      "equals": "night",
+      "timeout_s": 30
+    },
+    {
+      "at": 55,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": true
+    },
+    {
+      "at": 60,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": false
+    },
+    {
+      "at": 65,
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "at": 70,
+      "do": "touch",
+      "x": 806,
+      "y": 478,
+      "pressed": true
+    },
+    {
+      "at": 75,
+      "do": "touch",
+      "x": 806,
+      "y": 478,
+      "pressed": false
+    },
+    {
+      "at": 80,
+      "do": "screenshot",
+      "name": "02_client_night"
+    },
+    {
+      "at": 80,
+      "do": "dump",
+      "name": "02_client"
+    },
+    {
+      "at": 110,
+      "do": "quit"
+    }
+  ]
+}

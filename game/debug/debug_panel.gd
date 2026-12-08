@@ -5,6 +5,7 @@ signal command_requested(command: StringName, arg: String)
 signal minigame_requested(game_id: String)
 
 const PHASES := [["Jour", "day"], ["Nuit", "night"], ["Conseil", "council"], ["Suivante", "next"]]
+const TASKS_LABEL := "Tâches faites"
 const FPS_LABELS := ["FPS : non", "FPS : court", "FPS : détail"]
 
 @export var hot_zone_size := Vector2(200, 80)
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_add_button(role_buttons, Match.VILLAGER_TITLE, &"role", Match.VILLAGER_ROLE)
 	for id: String in Match.ROLES:
 		_add_button(role_buttons, Match.ROLES[id]["title"], &"role", id)
+	_add_button(role_buttons, TASKS_LABEL, &"tasks", "")
 	carrier_button.pressed.connect(command_requested.emit.bind(&"carrier", ""))
 	seal_button.pressed.connect(command_requested.emit.bind(&"seal", ""))
 	fps_button.pressed.connect(_cycle_fps)

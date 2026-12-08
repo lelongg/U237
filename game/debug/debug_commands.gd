@@ -8,6 +8,8 @@ const MAX_PHASE_SKIPS := 3
 @export var cycle: DayNightCycle
 @export var game_match: Match
 @export var upgrade_board: UpgradeBoard
+@export var task_board: TaskBoard
+@export var mission_board: MissionBoard
 
 
 static func enabled() -> bool:
@@ -46,6 +48,8 @@ func _run(character: Character, command: StringName, arg: String) -> void:
 		&"seal":
 			if character:
 				upgrade_board.grant_seal(character)
+		&"tasks":
+			_complete_tasks(character)
 
 
 func _go_to_phase(target: String) -> void:
@@ -58,6 +62,17 @@ func _go_to_phase(target: String) -> void:
 		if cycle.phase_name() == target:
 			return
 		cycle.skip_to_next_phase()
+
+
+func _complete_tasks(character: Character) -> void:
+	if character == null:
+		return
+	task_board.complete_all(String(character.name))
+	var role := character.get_node_or_null("Role") as Role
+	if role:
+		role.charged = true
+	if cycle.phase == DayNightCycle.Phase.NIGHT:
+		mission_board.complete(String(character.name))
 
 
 func _toggle_carrier(character: Character) -> void:

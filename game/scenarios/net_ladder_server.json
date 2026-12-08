@@ -1,6 +1,6 @@
 {
   "name": "net_ladder_server",
-  "description": "Serveur dédié du test d'échelle en ligne : attend un client, le place en haut du puits du quai, puis s'arrête quand le client part.",
+  "description": "Serveur dédié du test d'échelle en ligne : attend un client, fige le jour (sinon le couvre-feu renvoie le joueur chez lui sur une CI lente), le place en haut du puits du quai, puis s'arrête quand le client part.",
   "steps": [
     {
       "at": 1,
@@ -8,6 +8,15 @@
       "key": "Network.peers",
       "gt": 0.5,
       "timeout_s": 90
+    },
+    {
+      "at": 58,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "set_process",
+      "args": [
+        false
+      ]
     },
     {
       "at": 59,
