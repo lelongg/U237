@@ -1,0 +1,295 @@
+{
+ "name": "house_interiors",
+ "description": "Int\u00e9rieur des maisons t\u00e9moins, vus d'un coin puis du coin oppos\u00e9, de jour et de nuit : meubles r\u00e9els, rien qui traverse un mur, passage libre derri\u00e8re la porte.",
+ "scene": "res://gallery/city_tour.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    38,
+    0
+   ]
+  },
+  {
+   "at": 22,
+   "do": "screenshot",
+   "name": "house38_0"
+  },
+  {
+   "at": 22,
+   "do": "dump",
+   "name": "house38_0"
+  },
+  {
+   "at": 26,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    38,
+    3
+   ]
+  },
+  {
+   "at": 38,
+   "do": "screenshot",
+   "name": "house38_3"
+  },
+  {
+   "at": 38,
+   "do": "dump",
+   "name": "house38_3"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    26,
+    0
+   ]
+  },
+  {
+   "at": 54,
+   "do": "screenshot",
+   "name": "house26_0"
+  },
+  {
+   "at": 54,
+   "do": "dump",
+   "name": "house26_0"
+  },
+  {
+   "at": 58,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    26,
+    3
+   ]
+  },
+  {
+   "at": 70,
+   "do": "screenshot",
+   "name": "house26_3"
+  },
+  {
+   "at": 70,
+   "do": "dump",
+   "name": "house26_3"
+  },
+  {
+   "at": 74,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    0,
+    0
+   ]
+  },
+  {
+   "at": 86,
+   "do": "screenshot",
+   "name": "house0_0"
+  },
+  {
+   "at": 86,
+   "do": "dump",
+   "name": "house0_0"
+  },
+  {
+   "at": 90,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    0,
+    3
+   ]
+  },
+  {
+   "at": 102,
+   "do": "screenshot",
+   "name": "house0_3"
+  },
+  {
+   "at": 102,
+   "do": "dump",
+   "name": "house0_3"
+  },
+  {
+   "at": 106,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    9,
+    0
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "house9_0"
+  },
+  {
+   "at": 118,
+   "do": "dump",
+   "name": "house9_0"
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    9,
+    3
+   ]
+  },
+  {
+   "at": 134,
+   "do": "screenshot",
+   "name": "house9_3"
+  },
+  {
+   "at": 134,
+   "do": "dump",
+   "name": "house9_3"
+  },
+  {
+   "at": 138,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    4,
+    0
+   ]
+  },
+  {
+   "at": 150,
+   "do": "screenshot",
+   "name": "house4_0"
+  },
+  {
+   "at": 150,
+   "do": "dump",
+   "name": "house4_0"
+  },
+  {
+   "at": 154,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    4,
+    3
+   ]
+  },
+  {
+   "at": 166,
+   "do": "screenshot",
+   "name": "house4_3"
+  },
+  {
+   "at": 166,
+   "do": "dump",
+   "name": "house4_3"
+  },
+  {
+   "at": 170,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    37,
+    0
+   ]
+  },
+  {
+   "at": 182,
+   "do": "screenshot",
+   "name": "house37_0"
+  },
+  {
+   "at": 182,
+   "do": "dump",
+   "name": "house37_0"
+  },
+  {
+   "at": 186,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "day",
+    37,
+    3
+   ]
+  },
+  {
+   "at": 198,
+   "do": "screenshot",
+   "name": "house37_3"
+  },
+  {
+   "at": 198,
+   "do": "dump",
+   "name": "house37_3"
+  },
+  {
+   "at": 202,
+   "do": "call",
+   "node": ".",
+   "method": "show_interior",
+   "args": [
+    "night",
+    38,
+    0
+   ]
+  },
+  {
+   "at": 214,
+   "do": "screenshot",
+   "name": "night_house38_0"
+  },
+  {
+   "at": 214,
+   "do": "dump",
+   "name": "night_house38_0"
+  },
+  {
+   "at": 218,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 218,
+   "do": "assert",
+   "key": "CityTour.view",
+   "equals": "night_house38_0"
+  },
+  {
+   "at": 220,
+   "do": "quit"
+  }
+ ]
+}
