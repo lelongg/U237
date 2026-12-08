@@ -1,6 +1,6 @@
 {
   "name": "apothecary_powers",
-  "description": "Le joueur est l'Apothicaire (tâches validées d'office). La nuit, le Rongeur (Agnès, porteur forcé) tue Bastien ; le joueur le relève avec la potion. Puis il empoisonne Clémence, qui laisse un indice de poison.",
+  "description": "Le joueur est l'Apothicaire (tâches validées d'office). La nuit, le Rongeur (Agnès, porteur forcé) tue Bastien ; le joueur le relève avec la potion. Puis il empoisonne Clémence, qui laisse un indice de poison. Les autres bots sont écartés et figés pour que le poison vise bien Clémence.",
   "steps": [
     {
       "at": 2,
@@ -113,6 +113,40 @@
         -20,
         1,
         -20
+      ]
+    },
+    {
+      "at": 456,
+      "do": "call",
+      "node": "Characters/Bot4/BotBrain",
+      "method": "hold"
+    },
+    {
+      "at": 456,
+      "do": "call",
+      "node": "Characters/Bot4",
+      "method": "teleport",
+      "args": [
+        22,
+        1,
+        12
+      ]
+    },
+    {
+      "at": 456,
+      "do": "call",
+      "node": "Characters/Bot5/BotBrain",
+      "method": "hold"
+    },
+    {
+      "at": 456,
+      "do": "call",
+      "node": "Characters/Bot5",
+      "method": "teleport",
+      "args": [
+        24,
+        1,
+        12.5
       ]
     },
     {
