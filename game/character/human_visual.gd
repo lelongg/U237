@@ -38,6 +38,7 @@ static var _climb_cache: Animation
 var model: Node3D
 var model_title := "-"
 var switches := 0
+var crouching := false
 
 var _animation: AnimationPlayer
 var _color_material := StandardMaterial3D.new()
@@ -124,6 +125,8 @@ func _process(delta: float) -> void:
 	_animation.speed_scale = 1.0
 	if _riding():
 		wanted = &"Idle"
+	elif crouching and _animation.has_animation(&"Crouch_Idle"):
+		wanted = &"Crouch_Idle"
 	elif _on_rungs() and _animation.has_animation(CLIMB):
 		wanted = CLIMB
 		_animation.speed_scale = rise / CLIMB_CYCLE_RISE

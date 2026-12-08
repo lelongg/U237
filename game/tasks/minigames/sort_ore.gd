@@ -17,11 +17,11 @@ var _mistakes := 0
 
 
 func _init() -> void:
-	instruction = "Les pierres qui luisent au coffre de plomb, les autres au tas."
+	instruction = "Les pierres veinées d'argent au wagonnet, les autres au tas."
 
 
 func begin(steps_left: int, steps_total: int) -> void:
-	_chest = SortZone.new(true, "Coffre de plomb")
+	_chest = SortZone.new(true, "Wagonnet du filon")
 	_chest.anchor_left = 0.02
 	_chest.anchor_right = 0.27
 	_chest.anchor_top = 0.15
@@ -64,7 +64,7 @@ func _draw() -> void:
 func dump_state() -> Dictionary:
 	var stones := []
 	for stone in _stones:
-		stones.append({"lueur": stone.lueur, "at": stone.get_global_rect().get_center()})
+		stones.append({"rich": stone.rich, "at": stone.get_global_rect().get_center()})
 	return {
 		"left": _stones.size(),
 		"mistakes": _mistakes,
@@ -77,7 +77,7 @@ func dump_state() -> Dictionary:
 func _on_dropped(stone: OreStone, zone: SortZone) -> void:
 	if stone not in _stones:
 		return
-	if stone.lueur != zone.wants_lueur:
+	if stone.rich != zone.wants_rich:
 		_mistakes += 1
 		zone.flash(false)
 		Sfx.play(&"task_miss")
@@ -95,18 +95,18 @@ class OreStone:
 	extends Control
 
 	const SIZE := 84.0
-	const GLOW := Color(0.62, 0.84, 1.0)
-	const LUEUR_ROCK := Color(0.27, 0.29, 0.31)
+	const GLOW := Color(0.95, 0.92, 0.8)
+	const RICH_ROCK := Color(0.27, 0.29, 0.31)
 	const PLAIN_ROCK := Color(0.42, 0.33, 0.24)
 	const POINTS := 10
 
-	var lueur := false
+	var rich := false
 	var _outline := PackedVector2Array()
 	var _veins: Array[PackedVector2Array] = []
 	var _time := 0.0
 
-	func _init(is_lueur: bool, shape_seed: int) -> void:
-		lueur = is_lueur
+	func _init(is_rich: bool, shape_seed: int) -> void:
+		rich = is_rich
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		custom_minimum_size = Vector2(SIZE, SIZE)
 		var rng := RandomNumberGenerator.new()
@@ -125,19 +125,19 @@ class OreStone:
 			_veins.append(vein)
 
 	func _process(delta: float) -> void:
-		if lueur:
+		if rich:
 			_time += delta
 			queue_redraw()
 
 	func _draw() -> void:
 		var center := Vector2(SIZE, SIZE) / 2
-		if lueur:
+		if rich:
 			var pulse := 0.5 + 0.5 * sin(_time * 3.0)
 			for ring in 3:
 				var glow := GLOW
 				glow.a = (0.1 + 0.06 * pulse) * (3 - ring) / 3.0
 				draw_circle(center, SIZE * (0.42 + 0.06 * ring), glow)
-		var rock := LUEUR_ROCK if lueur else PLAIN_ROCK
+		var rock := RICH_ROCK if rich else PLAIN_ROCK
 		var shadow := PackedVector2Array()
 		for p in _outline:
 			shadow.append(p + Vector2(4, 6))
@@ -150,13 +150,13 @@ class OreStone:
 		var closed := _outline.duplicate()
 		closed.append(_outline[0])
 		draw_polyline(closed, rock.darkened(0.6), 2.0, true)
-		if lueur:
+		if rich:
 			for vein in _veins:
 				draw_polyline(vein, GLOW, 3.0, true)
 
 	func _get_drag_data(_at: Vector2) -> Variant:
 		var holder := Control.new()
-		var ghost := OreStone.new(lueur, 0)
+		var ghost := OreStone.new(rich, 0)
 		ghost._outline = _outline
 		ghost._veins = _veins
 		ghost.position = -Vector2(SIZE, SIZE) / 2
@@ -177,11 +177,11 @@ class SortZone:
 
 	const LEAD := Color(0.3, 0.33, 0.37)
 	const HEAP := Color(0.36, 0.28, 0.2)
-	const GOOD := Color(0.62, 0.84, 1.0, 0.35)
+	const GOOD := Color(0.95, 0.85, 0.55, 0.35)
 	const BAD := Color(0.9, 0.2, 0.15, 0.4)
 	const FLASH_SECONDS := 0.35
 
-	var wants_lueur := false
+	var wants_rich := false
 	var stored := 0:
 		set(value):
 			stored = value
@@ -190,8 +190,8 @@ class SortZone:
 	var _flash := 0.0
 	var _flash_good := true
 
-	func _init(lueur: bool, caption: String) -> void:
-		wants_lueur = lueur
+	func _init(rich: bool, caption: String) -> void:
+		wants_rich = rich
 		_caption = caption
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
@@ -213,21 +213,21 @@ class SortZone:
 
 	func _draw() -> void:
 		var box := Rect2(Vector2(8, size.y * 0.25), Vector2(size.x - 16, size.y * 0.6))
-		if wants_lueur:
+		if wants_rich:
 			MinigameArt.tile(self, box, MinigameArt.IRON, Color(0.42, 0.44, 0.48))
 			draw_rect(box.grow(-10), Color(0.04, 0.05, 0.06))
 			for i in mini(stored, 8):
 				var spot := (
 					box.position + Vector2(28 + (i % 4) * 38, box.size.y - 28 - (i / 4) * 24)
 				)
-				draw_circle(spot, 14, MinigameArt.LUEUR * Color(1, 1, 1, 0.6))
+				draw_circle(spot, 14, OreStone.GLOW * Color(1, 1, 1, 0.6))
 			var lid := Rect2(box.position + Vector2(-4, -26), Vector2(box.size.x + 8, 20))
 			MinigameArt.tile(self, lid, MinigameArt.IRON, Color(0.5, 0.52, 0.56))
 			MinigameArt.glow(
 				self,
 				box.get_center(),
 				box.size.x * 0.6,
-				Color(MinigameArt.LUEUR, 0.12 + 0.04 * mini(stored, 6))
+				Color(OreStone.GLOW, 0.12 + 0.04 * mini(stored, 6))
 			)
 			for x in [box.position.x + 10, box.end.x - 10]:
 				for y in [box.position.y + 8, box.end.y - 8]:
