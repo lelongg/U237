@@ -193,14 +193,17 @@ func observers() -> Array[Character]:
 	return seen_by
 
 
-func nearest_prey() -> Character:
+func nearest_prey(skip_marked := false) -> Character:
 	if state != State.MONSTER or _cooldown > 0.0 or character.chained != Character.Chain.NONE:
 		return null
+	var marks := character.get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
 	var best: Character = null
 	var best_distance := attack_range
 	for other in character.get_tree().get_nodes_in_group(Character.GROUP):
 		var c := other as Character
 		if c == character or not c.alive or c.hiding or c.has_node(^"Carrier"):
+			continue
+		if skip_marked and marks and marks.has_mark(c.name):
 			continue
 		var d := c.global_position.distance_to(character.global_position)
 		if d <= best_distance:
@@ -230,7 +233,7 @@ func can_bite() -> bool:
 func bite() -> bool:
 	if not can_bite():
 		return false
-	var victim := nearest_prey()
+	var victim := nearest_prey(true)
 	if victim == null:
 		return false
 	if character.monster_visual is MonsterVisual:
