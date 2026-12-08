@@ -151,6 +151,8 @@ func _blend(weight: float, from: LightingPreset, to: LightingPreset) -> void:
 	_current.dust = lerpf(from.dust, to.dust, weight)
 	_current.exposure = lerpf(from.exposure, to.exposure, weight)
 	_current.wetness = lerpf(from.wetness, to.wetness, weight)
+	_current.sun_shadow_opacity = lerpf(from.sun_shadow_opacity, to.sun_shadow_opacity, weight)
+	_current.daylight = lerpf(from.daylight, to.daylight, weight)
 	_sky_material().set_shader_parameter("weight", weight)
 	_apply(_held if _held else _current)
 
@@ -197,12 +199,13 @@ func _apply(preset: LightingPreset) -> void:
 	sun.light_energy = preset.sun_energy
 	sun.visible = preset.sun_energy > 0.0
 	sun.shadow_enabled = preset.sun_shadows and shadows_allowed
+	sun.shadow_opacity = preset.sun_shadow_opacity
 	sun.rotation_degrees = Vector3(preset.sun_pitch_degrees, sun_yaw_degrees, 0)
 	var env := world_environment.environment
 	env.ambient_light_color = preset.ambient_color
 	env.tonemap_exposure = preset.exposure
 	RenderingServer.global_shader_parameter_set(&"wetness", preset.wetness)
-	RenderingServer.global_shader_parameter_set(&"daylight", preset.sun_energy)
+	RenderingServer.global_shader_parameter_set(&"daylight", preset.daylight)
 	RenderingServer.global_shader_parameter_set(&"horizon_color", preset.fog_color)
 	env.ambient_light_energy = preset.ambient_energy
 	env.fog_light_color = preset.fog_color
