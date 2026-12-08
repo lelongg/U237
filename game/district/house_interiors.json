@@ -1,0 +1,3457 @@
+[
+ {
+  "house": 0,
+  "theme": "apothecary",
+  "occupant": "Apothicaire",
+  "role": "apothecary",
+  "model": "res://assets/int_house_0.gltf",
+  "triangles": 4964,
+  "furniture": [
+   [
+    1.189,
+    0.091,
+    -0.824,
+    0.977,
+    0.182,
+    1.9
+   ],
+   [
+    -0.6,
+    0.38,
+    0.3,
+    1.078,
+    0.76,
+    0.671
+   ],
+   [
+    1.49,
+    0.55,
+    1.446,
+    0.36,
+    1.1,
+    0.5
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     1.189,
+     0.091,
+     -0.824
+    ]
+   }
+  ],
+  "light": [
+   -0.935,
+   1.06,
+   0.264
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "brass_pot",
+   "brass_pot_small",
+   "broom",
+   "candle",
+   "candle",
+   "firewood",
+   "lens",
+   "pallet",
+   "shelves",
+   "table"
+  ]
+ },
+ {
+  "house": 1,
+  "theme": "scholar",
+  "occupant": "Notaire",
+  "role": "",
+  "model": "res://assets/int_house_1.gltf",
+  "triangles": 5878,
+  "furniture": [
+   [
+    -0.918,
+    0.091,
+    -1.22,
+    0.965,
+    0.181,
+    1.9
+   ],
+   [
+    1.411,
+    0.925,
+    0.314,
+    0.517,
+    1.85,
+    1.228
+   ],
+   [
+    -0.9,
+    0.371,
+    0.6,
+    0.787,
+    0.741,
+    0.79
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -0.918,
+     0.091,
+     -1.22
+    ]
+   },
+   {
+    "kind": "bookshelf",
+    "at": [
+     1.411,
+     0.925,
+     0.314
+    ]
+   }
+  ],
+  "light": [
+   -0.723,
+   1.04,
+   0.719
+  ],
+  "hearth": [
+   -0.35,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "bookshelf",
+   "candle",
+   "candle",
+   "firewood",
+   "lens",
+   "mirror",
+   "pallet",
+   "plate",
+   "table_round",
+   "throne"
+  ]
+ },
+ {
+  "house": 2,
+  "theme": "cook",
+  "occupant": "Boulang\u00e8re",
+  "role": "",
+  "model": "res://assets/int_house_2.gltf",
+  "triangles": 5188,
+  "furniture": [
+   [
+    1.056,
+    0.091,
+    -1.22,
+    0.912,
+    0.182,
+    1.9
+   ],
+   [
+    -1.41,
+    0.925,
+    1.841,
+    0.52,
+    1.851,
+    0.718
+   ],
+   [
+    -0.1,
+    0.25,
+    -0.0,
+    0.415,
+    0.5,
+    0.861
+   ],
+   [
+    1.273,
+    0.456,
+    0.393,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    -1.351,
+    0.272,
+    0.756,
+    0.637,
+    0.545,
+    1.288
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     1.056,
+     0.091,
+     -1.22
+    ]
+   },
+   {
+    "kind": "dresser",
+    "at": [
+     -1.41,
+     0.925,
+     1.841
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     1.273,
+     0.456,
+     0.393
+    ]
+   },
+   {
+    "kind": "crate",
+    "at": [
+     -1.351,
+     0.272,
+     0.756
+    ]
+   }
+  ],
+  "light": [
+   0.35,
+   0.6,
+   1.1
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "barrel",
+   "board",
+   "bowl",
+   "bowl_wide",
+   "brass_pot",
+   "brass_pot_small",
+   "broom",
+   "bucket",
+   "crate",
+   "dresser",
+   "firewood",
+   "onion",
+   "onion",
+   "onion",
+   "onion",
+   "pallet",
+   "pan",
+   "stool",
+   "table_low"
+  ]
+ },
+ {
+  "house": 3,
+  "theme": "cook",
+  "occupant": "Boulang\u00e8re",
+  "role": "",
+  "model": "res://assets/int_house_3.gltf",
+  "triangles": 6349,
+  "furniture": [
+   [
+    0.856,
+    0.091,
+    -1.236,
+    1.9,
+    0.183,
+    0.935
+   ],
+   [
+    -1.546,
+    0.925,
+    1.345,
+    0.52,
+    1.851,
+    0.718
+   ],
+   [
+    -0.2,
+    0.38,
+    0.3,
+    1.078,
+    0.76,
+    0.671
+   ],
+   [
+    -1.409,
+    0.456,
+    0.511,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    1.487,
+    0.272,
+    0.04,
+    0.637,
+    0.545,
+    1.288
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.856,
+     0.091,
+     -1.236
+    ]
+   },
+   {
+    "kind": "dresser",
+    "at": [
+     -1.546,
+     0.925,
+     1.345
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.409,
+     0.456,
+     0.511
+    ]
+   },
+   {
+    "kind": "crate",
+    "at": [
+     1.487,
+     0.272,
+     0.04
+    ]
+   }
+  ],
+  "light": [
+   0.182,
+   1.06,
+   0.37
+  ],
+  "hearth": [
+   0.378,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "barrel",
+   "board",
+   "bowl",
+   "bowl_wide",
+   "brass_pot",
+   "brass_pot_small",
+   "broom",
+   "bucket",
+   "candle",
+   "crate",
+   "dresser",
+   "firewood",
+   "onion",
+   "onion",
+   "onion",
+   "onion",
+   "pallet",
+   "pan",
+   "stool",
+   "table"
+  ]
+ },
+ {
+  "house": 4,
+  "theme": "carpenter",
+  "occupant": "Menuisier",
+  "role": "",
+  "model": "res://assets/int_house_4.gltf",
+  "triangles": 3141,
+  "furniture": [
+   [
+    0.917,
+    0.092,
+    -0.824,
+    0.923,
+    0.184,
+    1.9
+   ],
+   [
+    -1.235,
+    0.55,
+    1.454,
+    0.36,
+    1.1,
+    0.5
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.917,
+     0.092,
+     -0.824
+    ]
+   }
+  ],
+  "light": [
+   0.298,
+   0.6,
+   0.83
+  ],
+  "hearth": [
+   0.298,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "axe",
+   "bowl",
+   "broom",
+   "bucket",
+   "firewood",
+   "hammer",
+   "hatchet",
+   "pallet",
+   "saw",
+   "shelves",
+   "stool"
+  ]
+ },
+ {
+  "house": 5,
+  "theme": "carpenter",
+  "occupant": "Menuisier",
+  "role": "",
+  "model": "res://assets/int_house_5.gltf",
+  "triangles": 4484,
+  "furniture": [
+   [
+    0.731,
+    0.09,
+    -0.824,
+    0.952,
+    0.18,
+    1.9
+   ],
+   [
+    -1.113,
+    0.425,
+    0.925,
+    0.605,
+    0.85,
+    1.359
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.731,
+     0.09,
+     -0.824
+    ]
+   }
+  ],
+  "light": [
+   -0.955,
+   1.15,
+   1.068
+  ],
+  "hearth": [
+   0.298,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "axe",
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "firewood",
+   "hammer",
+   "hatchet",
+   "pallet",
+   "plane",
+   "saw",
+   "workbench"
+  ]
+ },
+ {
+  "house": 6,
+  "theme": "weaver",
+  "occupant": "Tisserande",
+  "role": "",
+  "model": "res://assets/int_house_6.gltf",
+  "triangles": 4498,
+  "furniture": [
+   [
+    1.086,
+    0.09,
+    -0.824,
+    0.972,
+    0.18,
+    1.9
+   ],
+   [
+    -1.139,
+    0.501,
+    0.749,
+    1.062,
+    1.002,
+    0.51
+   ],
+   [
+    1.463,
+    0.25,
+    1.327,
+    0.415,
+    0.5,
+    0.861
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     1.086,
+     0.09,
+     -0.824
+    ]
+   }
+  ],
+  "light": [
+   1.436,
+   0.793,
+   1.454
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "bowl",
+   "broom",
+   "candle",
+   "firewood",
+   "mirror",
+   "onion",
+   "pallet",
+   "spinning_wheel",
+   "table_low"
+  ]
+ },
+ {
+  "house": 7,
+  "theme": "family",
+  "occupant": "Famille de journaliers",
+  "role": "",
+  "model": "res://assets/int_house_7.gltf",
+  "triangles": 6414,
+  "furniture": [
+   [
+    2.478,
+    0.092,
+    1.72,
+    0.908,
+    0.183,
+    1.9
+   ],
+   [
+    2.665,
+    0.426,
+    -2.142,
+    0.476,
+    0.852,
+    1.116
+   ],
+   [
+    -0.1,
+    0.381,
+    -0.0,
+    1.909,
+    0.762,
+    0.906
+   ],
+   [
+    -2.506,
+    0.456,
+    -2.293,
+    0.794,
+    0.913,
+    0.786
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     2.478,
+     0.092,
+     1.72
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -2.506,
+     0.456,
+     -2.293
+    ]
+   }
+  ],
+  "light": [
+   -0.152,
+   1.059,
+   -0.342
+  ],
+  "hearth": [
+   1.041,
+   0.45,
+   1.75
+  ],
+  "items": [
+   "barrel",
+   "bench",
+   "board",
+   "bowl",
+   "bowl",
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "firewood",
+   "onion",
+   "onion",
+   "pallet",
+   "pan",
+   "plate",
+   "spade",
+   "stool",
+   "stool_round",
+   "table_long",
+   "tub"
+  ]
+ },
+ {
+  "house": 8,
+  "theme": "guard",
+  "occupant": "Garde",
+  "role": "guard",
+  "model": "res://assets/int_house_8.gltf",
+  "triangles": 5257,
+  "furniture": [
+   [
+    -1.18,
+    0.09,
+    1.22,
+    0.96,
+    0.181,
+    1.9
+   ],
+   [
+    1.392,
+    0.25,
+    -1.433,
+    0.556,
+    0.499,
+    1.334
+   ],
+   [
+    0.1,
+    0.38,
+    0.3,
+    0.671,
+    0.76,
+    1.078
+   ],
+   [
+    1.432,
+    0.426,
+    0.258,
+    0.476,
+    0.852,
+    1.116
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.18,
+     0.09,
+     1.22
+    ]
+   },
+   {
+    "kind": "coffer",
+    "at": [
+     1.392,
+     0.25,
+     -1.433
+    ]
+   }
+  ],
+  "light": [
+   1.371,
+   0.975,
+   -1.488
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "axe",
+   "bench",
+   "bowl",
+   "bucket",
+   "candle",
+   "coffer",
+   "lantern",
+   "pallet",
+   "saber",
+   "shield",
+   "stool",
+   "table",
+   "war_hammer"
+  ]
+ },
+ {
+  "house": 9,
+  "theme": "notable",
+  "occupant": "\u00c9chevin",
+  "role": "",
+  "model": "res://assets/int_house_9.gltf",
+  "triangles": 8240,
+  "furniture": [
+   [
+    2.449,
+    0.725,
+    -1.788,
+    1.941,
+    1.45,
+    1.424
+   ],
+   [
+    -2.961,
+    0.976,
+    1.989,
+    0.919,
+    1.952,
+    1.421
+   ],
+   [
+    0.0,
+    0.378,
+    -0.0,
+    1.205,
+    0.756,
+    1.955
+   ],
+   [
+    -3.193,
+    0.475,
+    -2.168,
+    0.455,
+    0.95,
+    0.937
+   ],
+   [
+    3.107,
+    0.299,
+    2.424,
+    0.486,
+    0.597,
+    0.493
+   ],
+   [
+    3.072,
+    0.297,
+    1.403,
+    0.695,
+    0.594,
+    1.405
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "bed_gothic",
+    "at": [
+     2.449,
+     0.725,
+     -1.788
+    ]
+   },
+   {
+    "kind": "cabinet_gothic",
+    "at": [
+     -2.961,
+     0.976,
+     1.989
+    ]
+   },
+   {
+    "kind": "commode",
+    "at": [
+     -3.193,
+     0.475,
+     -2.168
+    ]
+   },
+   {
+    "kind": "nightstand",
+    "at": [
+     3.107,
+     0.299,
+     2.424
+    ]
+   },
+   {
+    "kind": "chest",
+    "at": [
+     3.072,
+     0.297,
+     1.403
+    ]
+   }
+  ],
+  "light": [
+   -0.043,
+   1.007,
+   -0.16
+  ],
+  "hearth": [
+   1.225,
+   0.45,
+   1.75
+  ],
+  "items": [
+   "bed_gothic",
+   "brass_pot_small",
+   "cabinet_gothic",
+   "candle",
+   "candle",
+   "chair",
+   "chair",
+   "chest",
+   "commode",
+   "firewood",
+   "lens",
+   "mirror",
+   "nightstand",
+   "plate",
+   "plate",
+   "shield",
+   "table_dining"
+  ]
+ },
+ {
+  "house": 10,
+  "theme": "miner",
+  "occupant": "Mineur",
+  "role": "miner",
+  "model": "res://assets/int_house_10.gltf",
+  "triangles": 5870,
+  "furniture": [
+   [
+    1.16,
+    0.091,
+    -1.22,
+    0.92,
+    0.182,
+    1.9
+   ],
+   [
+    -0.919,
+    0.3,
+    0.658,
+    1.502,
+    0.6,
+    0.684
+   ],
+   [
+    0.0,
+    0.25,
+    -0.9,
+    0.415,
+    0.5,
+    0.861
+   ],
+   [
+    1.273,
+    0.456,
+    0.593,
+    0.794,
+    0.913,
+    0.786
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     1.16,
+     0.091,
+     -1.22
+    ]
+   },
+   {
+    "kind": "crate_long",
+    "at": [
+     -0.919,
+     0.3,
+     0.658
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     1.273,
+     0.456,
+     0.593
+    ]
+   }
+  ],
+  "light": [
+   1.353,
+   1.349,
+   0.526
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "barrel",
+   "bowl",
+   "bucket",
+   "candle",
+   "crate_long",
+   "firewood",
+   "lantern",
+   "onion",
+   "onion",
+   "pallet",
+   "pickaxe",
+   "pickaxe",
+   "plate",
+   "spade",
+   "stool_round",
+   "table_low"
+  ]
+ },
+ {
+  "house": 11,
+  "theme": "notable",
+  "occupant": "\u00c9chevin",
+  "role": "",
+  "model": "res://assets/int_house_11.gltf",
+  "triangles": 8156,
+  "furniture": [
+   [
+    1.023,
+    0.725,
+    -1.688,
+    1.941,
+    1.45,
+    1.424
+   ],
+   [
+    -1.535,
+    0.976,
+    1.989,
+    0.919,
+    1.952,
+    1.421
+   ],
+   [
+    0.3,
+    0.378,
+    0.4,
+    1.955,
+    0.756,
+    1.205
+   ],
+   [
+    1.767,
+    0.475,
+    2.168,
+    0.455,
+    0.95,
+    0.937
+   ],
+   [
+    -1.748,
+    0.299,
+    -1.443,
+    0.493,
+    0.597,
+    0.486
+   ],
+   [
+    -1.646,
+    0.297,
+    0.397,
+    0.695,
+    0.594,
+    1.405
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "bed_gothic",
+    "at": [
+     1.023,
+     0.725,
+     -1.688
+    ]
+   },
+   {
+    "kind": "cabinet_gothic",
+    "at": [
+     -1.535,
+     0.976,
+     1.989
+    ]
+   },
+   {
+    "kind": "commode",
+    "at": [
+     1.767,
+     0.475,
+     2.168
+    ]
+   },
+   {
+    "kind": "nightstand",
+    "at": [
+     -1.748,
+     0.299,
+     -1.443
+    ]
+   },
+   {
+    "kind": "chest",
+    "at": [
+     -1.646,
+     0.297,
+     0.397
+    ]
+   }
+  ],
+  "light": [
+   -0.005,
+   1.005,
+   0.612
+  ],
+  "hearth": [
+   0.552,
+   0.45,
+   1.75
+  ],
+  "items": [
+   "bed_gothic",
+   "brass_pot_small",
+   "cabinet_gothic",
+   "candle",
+   "candle",
+   "chair",
+   "chair",
+   "chest",
+   "commode",
+   "firewood",
+   "lens",
+   "mirror",
+   "nightstand",
+   "plate",
+   "plate",
+   "shield",
+   "table_dining"
+  ]
+ },
+ {
+  "house": 12,
+  "theme": "carpenter",
+  "occupant": "Menuisier",
+  "role": "",
+  "model": "res://assets/int_house_12.gltf",
+  "triangles": 4694,
+  "furniture": [
+   [
+    -1.215,
+    0.092,
+    -1.0,
+    0.971,
+    0.184,
+    1.9
+   ],
+   [
+    0.919,
+    0.3,
+    0.462,
+    1.502,
+    0.6,
+    0.684
+   ],
+   [
+    -1.49,
+    0.55,
+    1.73,
+    0.36,
+    1.1,
+    0.5
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.215,
+     0.092,
+     -1.0
+    ]
+   },
+   {
+    "kind": "crate_long",
+    "at": [
+     0.919,
+     0.3,
+     0.462
+    ]
+   }
+  ],
+  "light": [
+   1.108,
+   0.899,
+   0.551
+  ],
+  "hearth": [
+   -0.35,
+   0.45,
+   1.1
+  ],
+  "items": [
+   "axe",
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "crate_long",
+   "firewood",
+   "hammer",
+   "hatchet",
+   "pallet",
+   "saw",
+   "shelves",
+   "stool"
+  ]
+ },
+ {
+  "house": 13,
+  "theme": "merchant",
+  "occupant": "Marchand",
+  "role": "",
+  "model": "res://assets/int_house_13.gltf",
+  "triangles": 4101,
+  "furniture": [
+   [
+    1.17,
+    0.089,
+    -0.824,
+    0.94,
+    0.178,
+    1.9
+   ],
+   [
+    -0.919,
+    0.3,
+    0.262,
+    1.502,
+    0.6,
+    0.684
+   ],
+   [
+    1.463,
+    0.25,
+    1.327,
+    0.415,
+    0.5,
+    0.861
+   ],
+   [
+    -1.49,
+    0.55,
+    1.554,
+    0.36,
+    1.1,
+    0.5
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     1.17,
+     0.089,
+     -0.824
+    ]
+   },
+   {
+    "kind": "crate_long",
+    "at": [
+     -0.919,
+     0.3,
+     0.262
+    ]
+   }
+  ],
+  "light": [
+   -0.744,
+   1.078,
+   0.338
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "brass_pot",
+   "broom",
+   "candle",
+   "crate_long",
+   "firewood",
+   "lantern",
+   "pallet",
+   "shelves",
+   "table_low"
+  ]
+ },
+ {
+  "house": 14,
+  "theme": "tavern",
+  "occupant": "Tavernier",
+  "role": "",
+  "model": "res://assets/int_house_14.gltf",
+  "triangles": 8728,
+  "furniture": [
+   [
+    1.97,
+    0.092,
+    -3.218,
+    1.9,
+    0.183,
+    0.964
+   ],
+   [
+    -2.523,
+    0.456,
+    -3.293,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    -0.1,
+    0.381,
+    -0.1,
+    1.909,
+    0.762,
+    0.906
+   ],
+   [
+    -2.523,
+    0.456,
+    3.207,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    2.693,
+    0.475,
+    2.868,
+    0.455,
+    0.95,
+    0.937
+   ],
+   [
+    -2.682,
+    0.426,
+    -2.058,
+    0.476,
+    0.852,
+    1.116
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     1.97,
+     0.092,
+     -3.218
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -2.523,
+     0.456,
+     -3.293
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -2.523,
+     0.456,
+     3.207
+    ]
+   },
+   {
+    "kind": "commode",
+    "at": [
+     2.693,
+     0.475,
+     2.868
+    ]
+   }
+  ],
+  "light": [
+   -0.37,
+   1.059,
+   -0.276
+  ],
+  "hearth": [
+   0.975,
+   0.45,
+   2.75
+  ],
+  "items": [
+   "barrel",
+   "barrel",
+   "bench",
+   "board",
+   "bowl",
+   "bowl",
+   "brass_pot",
+   "broom",
+   "bucket",
+   "candle",
+   "candle",
+   "commode",
+   "firewood",
+   "jar",
+   "pallet",
+   "plate",
+   "plate",
+   "stool",
+   "stool",
+   "stool_round",
+   "table_long",
+   "tub"
+  ]
+ },
+ {
+  "house": 15,
+  "theme": "merchant",
+  "occupant": "Marchand",
+  "role": "",
+  "model": "res://assets/int_house_15.gltf",
+  "triangles": 4407,
+  "furniture": [
+   [
+    0.918,
+    0.091,
+    -1.0,
+    0.925,
+    0.183,
+    1.9
+   ],
+   [
+    -0.6,
+    0.38,
+    0.3,
+    0.671,
+    0.76,
+    1.078
+   ],
+   [
+    1.018,
+    0.456,
+    0.413,
+    0.794,
+    0.913,
+    0.786
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.918,
+     0.091,
+     -1.0
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     1.018,
+     0.456,
+     0.413
+    ]
+   }
+  ],
+  "light": [
+   1.034,
+   1.349,
+   0.555
+  ],
+  "hearth": [
+   0.298,
+   0.45,
+   1.1
+  ],
+  "items": [
+   "barrel",
+   "brass_pot",
+   "broom",
+   "candle",
+   "firewood",
+   "jar",
+   "lantern",
+   "pallet",
+   "stool",
+   "table"
+  ]
+ },
+ {
+  "house": 16,
+  "theme": "family",
+  "occupant": "Famille de journaliers",
+  "role": "",
+  "model": "res://assets/int_house_16.gltf",
+  "triangles": 4802,
+  "furniture": [
+   [
+    -1.382,
+    0.09,
+    -1.22,
+    0.907,
+    0.179,
+    1.9
+   ],
+   [
+    1.568,
+    0.426,
+    0.558,
+    0.476,
+    0.852,
+    1.116
+   ],
+   [
+    0.0,
+    0.25,
+    -0.1,
+    0.415,
+    0.5,
+    0.861
+   ],
+   [
+    -1.409,
+    0.456,
+    0.407,
+    0.794,
+    0.913,
+    0.786
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.382,
+     0.09,
+     -1.22
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.409,
+     0.456,
+     0.407
+    ]
+   }
+  ],
+  "light": [
+   -0.378,
+   0.6,
+   1.1
+  ],
+  "hearth": [
+   -0.378,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "barrel",
+   "bench",
+   "bowl",
+   "bowl",
+   "broom",
+   "bucket",
+   "firewood",
+   "onion",
+   "pallet",
+   "pan",
+   "plate",
+   "spade",
+   "stool",
+   "stool_round",
+   "table_low",
+   "tub"
+  ]
+ },
+ {
+  "house": 17,
+  "theme": "cook",
+  "occupant": "Boulang\u00e8re",
+  "role": "",
+  "model": "res://assets/int_house_17.gltf",
+  "triangles": 5173,
+  "furniture": [
+   [
+    -1.186,
+    0.092,
+    1.22,
+    0.973,
+    0.184,
+    1.9
+   ],
+   [
+    1.41,
+    0.925,
+    -1.441,
+    0.52,
+    1.851,
+    0.718
+   ],
+   [
+    1.217,
+    0.381,
+    -0.045,
+    0.906,
+    0.762,
+    1.909
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.186,
+     0.092,
+     1.22
+    ]
+   },
+   {
+    "kind": "dresser",
+    "at": [
+     1.41,
+     0.925,
+     -1.441
+    ]
+   }
+  ],
+  "light": [
+   1.529,
+   1.059,
+   0.29
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "board",
+   "bowl",
+   "bowl_wide",
+   "brass_pot",
+   "broom",
+   "bucket",
+   "candle",
+   "dresser",
+   "onion",
+   "onion",
+   "onion",
+   "onion",
+   "pallet",
+   "pan",
+   "stool",
+   "table_long",
+   "tub"
+  ]
+ },
+ {
+  "house": 18,
+  "theme": "tavern",
+  "occupant": "Tavernier",
+  "role": "",
+  "model": "res://assets/int_house_18.gltf",
+  "triangles": 8707,
+  "furniture": [
+   [
+    -1.47,
+    0.09,
+    -2.685,
+    1.9,
+    0.18,
+    0.971
+   ],
+   [
+    -2.023,
+    0.456,
+    2.707,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    -0.1,
+    0.378,
+    0.1,
+    1.955,
+    0.756,
+    1.205
+   ],
+   [
+    2.023,
+    0.456,
+    2.793,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    1.998,
+    0.401,
+    1.378,
+    0.844,
+    0.803,
+    1.357
+   ],
+   [
+    2.182,
+    0.426,
+    -2.642,
+    0.476,
+    0.852,
+    1.116
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.47,
+     0.09,
+     -2.685
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -2.023,
+     0.456,
+     2.707
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     2.023,
+     0.456,
+     2.793
+    ]
+   },
+   {
+    "kind": "sideboard",
+    "at": [
+     1.998,
+     0.401,
+     1.378
+    ]
+   }
+  ],
+  "light": [
+   0.291,
+   1.006,
+   0.527
+  ],
+  "hearth": [
+   -0.725,
+   0.45,
+   2.25
+  ],
+  "items": [
+   "barrel",
+   "barrel",
+   "bench",
+   "bowl",
+   "bowl",
+   "brass_pot",
+   "broom",
+   "bucket",
+   "candle",
+   "candle",
+   "firewood",
+   "jar",
+   "pallet",
+   "plate",
+   "plate",
+   "sideboard",
+   "stool",
+   "stool",
+   "stool_round",
+   "table_dining",
+   "tub"
+  ]
+ },
+ {
+  "house": 19,
+  "theme": "carpenter",
+  "occupant": "Menuisier",
+  "role": "",
+  "model": "res://assets/int_house_19.gltf",
+  "triangles": 5077,
+  "furniture": [
+   [
+    1.063,
+    0.091,
+    -0.824,
+    0.927,
+    0.183,
+    1.9
+   ],
+   [
+    -1.368,
+    0.425,
+    1.125,
+    0.605,
+    0.85,
+    1.359
+   ],
+   [
+    1.49,
+    0.55,
+    1.546,
+    0.36,
+    1.1,
+    0.5
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     1.063,
+     0.091,
+     -0.824
+    ]
+   }
+  ],
+  "light": [
+   1.558,
+   1.021,
+   1.504
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "axe",
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "firewood",
+   "hammer",
+   "hatchet",
+   "pallet",
+   "plane",
+   "saw",
+   "shelves",
+   "stool",
+   "workbench"
+  ]
+ },
+ {
+  "house": 20,
+  "theme": "tavern",
+  "occupant": "Tavernier",
+  "role": "",
+  "model": "res://assets/int_house_20.gltf",
+  "triangles": 8664,
+  "furniture": [
+   [
+    0.97,
+    0.092,
+    -2.363,
+    1.9,
+    0.184,
+    0.975
+   ],
+   [
+    -1.523,
+    0.456,
+    2.557,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    -0.1,
+    0.381,
+    -0.0,
+    0.906,
+    0.762,
+    1.909
+   ],
+   [
+    -1.523,
+    0.456,
+    1.657,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    1.498,
+    0.401,
+    -0.972,
+    0.844,
+    0.803,
+    1.357
+   ],
+   [
+    1.682,
+    0.426,
+    1.708,
+    0.476,
+    0.852,
+    1.116
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.97,
+     0.092,
+     -2.363
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.523,
+     0.456,
+     2.557
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.523,
+     0.456,
+     1.657
+    ]
+   },
+   {
+    "kind": "sideboard",
+    "at": [
+     1.498,
+     0.401,
+     -0.972
+    ]
+   }
+  ],
+  "light": [
+   -0.081,
+   1.059,
+   -0.188
+  ],
+  "hearth": [
+   0.475,
+   0.45,
+   2.0
+  ],
+  "items": [
+   "barrel",
+   "barrel",
+   "bench",
+   "bowl",
+   "bowl",
+   "brass_pot",
+   "broom",
+   "bucket",
+   "candle",
+   "candle",
+   "firewood",
+   "jar",
+   "pallet",
+   "plate",
+   "plate",
+   "sideboard",
+   "stool",
+   "stool",
+   "stool_round",
+   "table_long",
+   "tub"
+  ]
+ },
+ {
+  "house": 21,
+  "theme": "widow",
+  "occupant": "Veuve",
+  "role": "",
+  "model": "res://assets/int_house_21.gltf",
+  "triangles": 6621,
+  "furniture": [
+   [
+    0.699,
+    0.725,
+    -0.368,
+    1.941,
+    1.45,
+    1.424
+   ],
+   [
+    1.248,
+    0.502,
+    -1.618,
+    0.844,
+    1.004,
+    0.724
+   ],
+   [
+    0.395,
+    0.371,
+    -1.556,
+    0.79,
+    0.741,
+    0.787
+   ],
+   [
+    -1.443,
+    0.475,
+    1.512,
+    0.455,
+    0.95,
+    0.937
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "bed_gothic",
+    "at": [
+     0.699,
+     0.725,
+     -0.368
+    ]
+   },
+   {
+    "kind": "commode",
+    "at": [
+     -1.443,
+     0.475,
+     1.512
+    ]
+   }
+  ],
+  "light": [
+   0.566,
+   1.04,
+   -1.311
+  ],
+  "hearth": [
+   0.35,
+   0.45,
+   1.1
+  ],
+  "items": [
+   "bed_gothic",
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "candle",
+   "commode",
+   "firewood",
+   "mirror",
+   "plate",
+   "rocking_chair",
+   "table_round"
+  ]
+ },
+ {
+  "house": 22,
+  "theme": "widow",
+  "occupant": "Veuve",
+  "role": "",
+  "model": "res://assets/int_house_22.gltf",
+  "triangles": 7042,
+  "furniture": [
+   [
+    -0.964,
+    0.092,
+    -1.22,
+    0.962,
+    0.183,
+    1.9
+   ],
+   [
+    0.993,
+    0.502,
+    0.762,
+    0.844,
+    1.004,
+    0.724
+   ],
+   [
+    -1.021,
+    0.371,
+    0.205,
+    0.787,
+    0.741,
+    0.79
+   ],
+   [
+    0.884,
+    0.501,
+    -0.245,
+    1.062,
+    1.002,
+    0.51
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -0.964,
+     0.092,
+     -1.22
+    ]
+   }
+  ],
+  "light": [
+   -0.785,
+   1.04,
+   0.202
+  ],
+  "hearth": [
+   -0.298,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "candle",
+   "chair",
+   "firewood",
+   "mirror",
+   "pallet",
+   "plate",
+   "rocking_chair",
+   "spinning_wheel",
+   "table_round"
+  ]
+ },
+ {
+  "house": 23,
+  "theme": "fisher",
+  "occupant": "Batelier",
+  "role": "",
+  "model": "res://assets/int_house_23.gltf",
+  "triangles": 5506,
+  "furniture": [
+   [
+    0.742,
+    0.091,
+    -1.22,
+    0.975,
+    0.181,
+    1.9
+   ],
+   [
+    -1.018,
+    0.456,
+    1.207,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    0.5,
+    0.25,
+    0.4,
+    0.861,
+    0.5,
+    0.415
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.742,
+     0.091,
+     -1.22
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.018,
+     0.456,
+     1.207
+    ]
+   }
+  ],
+  "light": [
+   -1.104,
+   1.349,
+   1.165
+  ],
+  "hearth": [
+   0.298,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "barrel",
+   "bowl_wide",
+   "broom",
+   "bucket",
+   "bucket",
+   "candle",
+   "firewood",
+   "hatchet",
+   "lantern",
+   "pallet",
+   "saw",
+   "stool_round",
+   "table_low",
+   "tub"
+  ]
+ },
+ {
+  "house": 24,
+  "theme": "abandoned",
+  "occupant": "Maison abandonn\u00e9e",
+  "role": "",
+  "model": "res://assets/int_house_24.gltf",
+  "triangles": 3214,
+  "furniture": [
+   [
+    -1.22,
+    0.092,
+    -2.05,
+    1.9,
+    0.184,
+    0.901
+   ],
+   [
+    1.773,
+    0.456,
+    2.293,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    1.99,
+    0.55,
+    -2.25,
+    0.36,
+    1.1,
+    0.5
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.22,
+     0.092,
+     -2.05
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     1.773,
+     0.456,
+     2.293
+    ]
+   }
+  ],
+  "light": [
+   -0.6,
+   0.6,
+   1.6
+  ],
+  "hearth": [
+   -0.6,
+   0.45,
+   1.75
+  ],
+  "items": [
+   "barrel",
+   "bowl",
+   "broom",
+   "firewood",
+   "jar",
+   "pallet",
+   "shelves",
+   "stool",
+   "tub"
+  ]
+ },
+ {
+  "house": 25,
+  "theme": "family",
+  "occupant": "Famille de journaliers",
+  "role": "",
+  "model": "res://assets/int_house_25.gltf",
+  "triangles": 6086,
+  "furniture": [
+   [
+    2.456,
+    0.088,
+    1.234,
+    0.953,
+    0.177,
+    1.9
+   ],
+   [
+    -2.665,
+    0.426,
+    1.656,
+    0.476,
+    0.852,
+    1.116
+   ],
+   [
+    0.0,
+    0.381,
+    0.1,
+    1.909,
+    0.762,
+    0.906
+   ],
+   [
+    -2.584,
+    0.272,
+    -1.43,
+    0.637,
+    0.545,
+    1.288
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     2.456,
+     0.088,
+     1.234
+    ]
+   },
+   {
+    "kind": "crate",
+    "at": [
+     -2.584,
+     0.272,
+     -1.43
+    ]
+   }
+  ],
+  "light": [
+   0.674,
+   1.059,
+   0.094
+  ],
+  "hearth": [
+   1.041,
+   0.45,
+   1.39
+  ],
+  "items": [
+   "bench",
+   "board",
+   "bowl",
+   "bowl",
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "crate",
+   "firewood",
+   "onion",
+   "onion",
+   "pallet",
+   "pan",
+   "plate",
+   "spade",
+   "stool",
+   "stool_round",
+   "table_long",
+   "tub"
+  ]
+ },
+ {
+  "house": 26,
+  "theme": "bellringer",
+  "occupant": "Sonneur",
+  "role": "bellringer",
+  "model": "res://assets/int_house_26.gltf",
+  "triangles": 7062,
+  "furniture": [
+   [
+    1.97,
+    0.09,
+    -3.246,
+    1.9,
+    0.181,
+    0.908
+   ],
+   [
+    -2.727,
+    1.003,
+    -3.382,
+    0.386,
+    2.005,
+    0.563
+   ],
+   [
+    -0.1,
+    0.371,
+    0.1,
+    0.79,
+    0.741,
+    0.787
+   ],
+   [
+    2.498,
+    0.502,
+    3.262,
+    0.844,
+    1.004,
+    0.724
+   ],
+   [
+    -2.693,
+    0.299,
+    3.424,
+    0.486,
+    0.597,
+    0.493
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     1.97,
+     0.09,
+     -3.246
+    ]
+   },
+   {
+    "kind": "nightstand",
+    "at": [
+     -2.693,
+     0.299,
+     3.424
+    ]
+   }
+  ],
+  "light": [
+   0.178,
+   1.04,
+   0.134
+  ],
+  "hearth": [
+   0.975,
+   0.45,
+   2.75
+  ],
+  "items": [
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "candle",
+   "chair",
+   "clock",
+   "firewood",
+   "lantern",
+   "mirror",
+   "nightstand",
+   "pallet",
+   "plate",
+   "rocking_chair",
+   "table_round"
+  ]
+ },
+ {
+  "house": 27,
+  "theme": "cook",
+  "occupant": "Boulang\u00e8re",
+  "role": "",
+  "model": "res://assets/int_house_27.gltf",
+  "triangles": 5346,
+  "furniture": [
+   [
+    -1.006,
+    0.092,
+    -1.22,
+    0.916,
+    0.184,
+    1.9
+   ],
+   [
+    -1.274,
+    0.925,
+    0.541,
+    0.52,
+    1.851,
+    0.718
+   ],
+   [
+    0.3,
+    0.38,
+    0.1,
+    0.671,
+    0.76,
+    1.078
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.006,
+     0.092,
+     -1.22
+    ]
+   },
+   {
+    "kind": "dresser",
+    "at": [
+     -1.274,
+     0.925,
+     0.541
+    ]
+   }
+  ],
+  "light": [
+   0.362,
+   1.06,
+   0.366
+  ],
+  "hearth": [
+   -0.322,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "bowl",
+   "bowl_wide",
+   "brass_pot",
+   "brass_pot_small",
+   "broom",
+   "bucket",
+   "candle",
+   "dresser",
+   "firewood",
+   "onion",
+   "onion",
+   "onion",
+   "onion",
+   "pallet",
+   "pan",
+   "stool",
+   "table",
+   "tub"
+  ]
+ },
+ {
+  "house": 28,
+  "theme": "little_girl",
+  "occupant": "Petite Fille",
+  "role": "little_girl",
+  "model": "res://assets/int_house_28.gltf",
+  "triangles": 4844,
+  "furniture": [
+   [
+    -1.089,
+    0.091,
+    1.22,
+    0.906,
+    0.183,
+    1.9
+   ],
+   [
+    0.88,
+    0.272,
+    -1.851,
+    1.288,
+    0.545,
+    0.637
+   ],
+   [
+    0.783,
+    0.3,
+    -1.158,
+    1.502,
+    0.6,
+    0.684
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.089,
+     0.091,
+     1.22
+    ]
+   },
+   {
+    "kind": "crate",
+    "at": [
+     0.88,
+     0.272,
+     -1.851
+    ]
+   },
+   {
+    "kind": "crate_long",
+    "at": [
+     0.783,
+     0.3,
+     -1.158
+    ]
+   }
+  ],
+  "light": [
+   1.297,
+   0.824,
+   -1.715
+  ],
+  "hearth": [
+   0.322,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "crate",
+   "crate_long",
+   "firewood",
+   "lantern",
+   "onion",
+   "onion",
+   "onion",
+   "pallet",
+   "stool_round",
+   "tub"
+  ]
+ },
+ {
+  "house": 29,
+  "theme": "weaver",
+  "occupant": "Tisserande",
+  "role": "",
+  "model": "res://assets/int_house_29.gltf",
+  "triangles": 5235,
+  "furniture": [
+   [
+    0.856,
+    0.091,
+    -1.254,
+    1.9,
+    0.182,
+    0.9
+   ],
+   [
+    -1.275,
+    0.501,
+    1.549,
+    1.062,
+    1.002,
+    0.51
+   ],
+   [
+    0.2,
+    0.38,
+    0.1,
+    1.078,
+    0.76,
+    0.671
+   ],
+   [
+    -1.579,
+    0.475,
+    0.636,
+    0.455,
+    0.95,
+    0.937
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.856,
+     0.091,
+     -1.254
+    ]
+   },
+   {
+    "kind": "commode",
+    "at": [
+     -1.579,
+     0.475,
+     0.636
+    ]
+   }
+  ],
+  "light": [
+   -0.095,
+   1.06,
+   -0.12
+  ],
+  "hearth": [
+   0.378,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "bowl",
+   "broom",
+   "candle",
+   "commode",
+   "firewood",
+   "mirror",
+   "onion",
+   "pallet",
+   "plate",
+   "spinning_wheel",
+   "stool",
+   "table"
+  ]
+ },
+ {
+  "house": 30,
+  "theme": "weaver",
+  "occupant": "Tisserande",
+  "role": "",
+  "model": "res://assets/int_house_30.gltf",
+  "triangles": 5779,
+  "furniture": [
+   [
+    -1.092,
+    0.091,
+    1.22,
+    0.912,
+    0.181,
+    1.9
+   ],
+   [
+    1.003,
+    0.501,
+    -1.945,
+    1.062,
+    1.002,
+    0.51
+   ],
+   [
+    0.2,
+    0.38,
+    0.2,
+    0.671,
+    0.76,
+    1.078
+   ],
+   [
+    1.274,
+    0.925,
+    -1.241,
+    0.52,
+    1.851,
+    0.718
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.092,
+     0.091,
+     1.22
+    ]
+   },
+   {
+    "kind": "dresser",
+    "at": [
+     1.274,
+     0.925,
+     -1.241
+    ]
+   }
+  ],
+  "light": [
+   0.338,
+   1.06,
+   -0.016
+  ],
+  "hearth": [
+   0.322,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "bowl",
+   "broom",
+   "candle",
+   "chair",
+   "dresser",
+   "firewood",
+   "mirror",
+   "onion",
+   "pallet",
+   "plate",
+   "spinning_wheel",
+   "stool",
+   "table",
+   "tub"
+  ]
+ },
+ {
+  "house": 31,
+  "theme": "weaver",
+  "occupant": "Tisserande",
+  "role": "",
+  "model": "res://assets/int_house_31.gltf",
+  "triangles": 4470,
+  "furniture": [
+   [
+    -1.033,
+    0.092,
+    -0.824,
+    0.933,
+    0.184,
+    1.9
+   ],
+   [
+    1.139,
+    0.501,
+    0.451,
+    1.062,
+    1.002,
+    0.51
+   ],
+   [
+    -1.463,
+    0.25,
+    1.273,
+    0.415,
+    0.5,
+    0.861
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.033,
+     0.092,
+     -0.824
+    ]
+   }
+  ],
+  "light": [
+   -1.479,
+   0.793,
+   1.389
+  ],
+  "hearth": [
+   -0.35,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "bowl",
+   "broom",
+   "candle",
+   "firewood",
+   "mirror",
+   "onion",
+   "pallet",
+   "spinning_wheel",
+   "table_low"
+  ]
+ },
+ {
+  "house": 32,
+  "theme": "fisher",
+  "occupant": "Batelier",
+  "role": "",
+  "model": "res://assets/int_house_32.gltf",
+  "triangles": 5506,
+  "furniture": [
+   [
+    0.92,
+    0.092,
+    -1.22,
+    0.93,
+    0.184,
+    1.9
+   ],
+   [
+    -1.018,
+    0.456,
+    1.007,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    0.6,
+    0.25,
+    0.4,
+    0.861,
+    0.5,
+    0.415
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.92,
+     0.092,
+     -1.22
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.018,
+     0.456,
+     1.007
+    ]
+   }
+  ],
+  "light": [
+   0.632,
+   0.972,
+   0.388
+  ],
+  "hearth": [
+   0.298,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "barrel",
+   "bowl_wide",
+   "broom",
+   "bucket",
+   "bucket",
+   "candle",
+   "firewood",
+   "hatchet",
+   "lantern",
+   "pallet",
+   "saw",
+   "stool_round",
+   "table_low",
+   "tub"
+  ]
+ },
+ {
+  "house": 33,
+  "theme": "merchant",
+  "occupant": "Marchand",
+  "role": "",
+  "model": "res://assets/int_house_33.gltf",
+  "triangles": 4210,
+  "furniture": [
+   [
+    -0.857,
+    0.091,
+    -1.22,
+    0.976,
+    0.182,
+    1.9
+   ],
+   [
+    -0.664,
+    0.3,
+    0.158,
+    1.502,
+    0.6,
+    0.684
+   ],
+   [
+    1.208,
+    0.25,
+    0.531,
+    0.415,
+    0.5,
+    0.861
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -0.857,
+     0.091,
+     -1.22
+    ]
+   },
+   {
+    "kind": "crate_long",
+    "at": [
+     -0.664,
+     0.3,
+     0.158
+    ]
+   }
+  ],
+  "light": [
+   -0.541,
+   1.078,
+   0.237
+  ],
+  "hearth": [
+   -0.298,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "brass_pot",
+   "broom",
+   "candle",
+   "crate_long",
+   "firewood",
+   "lantern",
+   "pallet",
+   "plate",
+   "stool",
+   "table_low"
+  ]
+ },
+ {
+  "house": 34,
+  "theme": "notable",
+  "occupant": "\u00c9chevin",
+  "role": "",
+  "model": "res://assets/int_house_34.gltf",
+  "triangles": 8124,
+  "furniture": [
+   [
+    2.449,
+    0.725,
+    -1.502,
+    1.941,
+    1.45,
+    1.424
+   ],
+   [
+    2.961,
+    0.976,
+    1.397,
+    0.919,
+    1.952,
+    1.421
+   ],
+   [
+    0.0,
+    0.378,
+    -0.0,
+    1.205,
+    0.756,
+    1.955
+   ],
+   [
+    -3.193,
+    0.475,
+    1.546,
+    0.455,
+    0.95,
+    0.937
+   ],
+   [
+    -3.007,
+    0.299,
+    -1.938,
+    0.486,
+    0.597,
+    0.493
+   ],
+   [
+    -3.072,
+    0.297,
+    -0.489,
+    0.695,
+    0.594,
+    1.405
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "bed_gothic",
+    "at": [
+     2.449,
+     0.725,
+     -1.502
+    ]
+   },
+   {
+    "kind": "cabinet_gothic",
+    "at": [
+     2.961,
+     0.976,
+     1.397
+    ]
+   },
+   {
+    "kind": "commode",
+    "at": [
+     -3.193,
+     0.475,
+     1.546
+    ]
+   },
+   {
+    "kind": "nightstand",
+    "at": [
+     -3.007,
+     0.299,
+     -1.938
+    ]
+   },
+   {
+    "kind": "chest",
+    "at": [
+     -3.072,
+     0.297,
+     -0.489
+    ]
+   }
+  ],
+  "light": [
+   0.141,
+   1.006,
+   0.353
+  ],
+  "hearth": [
+   1.225,
+   0.45,
+   1.39
+  ],
+  "items": [
+   "bed_gothic",
+   "books",
+   "cabinet_gothic",
+   "candle",
+   "candle",
+   "chair",
+   "chair",
+   "chest",
+   "commode",
+   "firewood",
+   "mirror",
+   "nightstand",
+   "plate",
+   "plate",
+   "shield",
+   "table_dining"
+  ]
+ },
+ {
+  "house": 35,
+  "theme": "tavern",
+  "occupant": "Tavernier",
+  "role": "",
+  "model": "res://assets/int_house_35.gltf",
+  "triangles": 7116,
+  "furniture": [
+   [
+    0.856,
+    0.092,
+    -1.724,
+    1.9,
+    0.183,
+    0.953
+   ],
+   [
+    -1.409,
+    0.456,
+    1.007,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    1.353,
+    0.381,
+    -0.245,
+    0.906,
+    0.762,
+    1.909
+   ],
+   [
+    -1.409,
+    0.456,
+    -0.093,
+    0.794,
+    0.913,
+    0.786
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.856,
+     0.092,
+     -1.724
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.409,
+     0.456,
+     1.007
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.409,
+     0.456,
+     -0.093
+    ]
+   }
+  ],
+  "light": [
+   1.239,
+   1.059,
+   -0.279
+  ],
+  "hearth": [
+   0.378,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "barrel",
+   "barrel",
+   "bowl",
+   "bowl",
+   "brass_pot",
+   "broom",
+   "bucket",
+   "candle",
+   "candle",
+   "firewood",
+   "pallet",
+   "plate",
+   "plate",
+   "stool",
+   "stool",
+   "table_long"
+  ]
+ },
+ {
+  "house": 36,
+  "theme": "scholar",
+  "occupant": "Notaire",
+  "role": "",
+  "model": "res://assets/int_house_36.gltf",
+  "triangles": 5294,
+  "furniture": [
+   [
+    0.806,
+    0.092,
+    -0.824,
+    0.903,
+    0.185,
+    1.9
+   ],
+   [
+    -1.156,
+    0.925,
+    1.19,
+    0.517,
+    1.85,
+    1.228
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     0.806,
+     0.092,
+     -0.824
+    ]
+   },
+   {
+    "kind": "bookshelf",
+    "at": [
+     -1.156,
+     0.925,
+     1.19
+    ]
+   }
+  ],
+  "light": [
+   -1.104,
+   1.79,
+   1.04
+  ],
+  "hearth": [
+   0.298,
+   0.45,
+   0.98
+  ],
+  "items": [
+   "bookshelf",
+   "candle",
+   "candle",
+   "firewood",
+   "lens",
+   "mirror",
+   "pallet",
+   "plate",
+   "throne"
+  ]
+ },
+ {
+  "house": 37,
+  "theme": "seer",
+  "occupant": "Voyante",
+  "role": "seer",
+  "model": "res://assets/int_house_37.gltf",
+  "triangles": 7553,
+  "furniture": [
+   [
+    -0.993,
+    0.091,
+    -1.22,
+    0.903,
+    0.183,
+    1.9
+   ],
+   [
+    1.067,
+    0.297,
+    0.303,
+    0.695,
+    0.594,
+    1.405
+   ],
+   [
+    -0.5,
+    0.25,
+    0.4,
+    0.861,
+    0.5,
+    0.415
+   ],
+   [
+    -1.235,
+    0.55,
+    0.65,
+    0.36,
+    1.1,
+    0.5
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -0.993,
+     0.091,
+     -1.22
+    ]
+   },
+   {
+    "kind": "chest",
+    "at": [
+     1.067,
+     0.297,
+     0.303
+    ]
+   }
+  ],
+  "light": [
+   -0.43,
+   0.793,
+   0.356
+  ],
+  "hearth": [
+   -0.298,
+   0.45,
+   1.25
+  ],
+  "items": [
+   "bowl",
+   "bowl_wide",
+   "broom",
+   "candle",
+   "candle",
+   "candle",
+   "chest",
+   "firewood",
+   "jar",
+   "lens",
+   "mirror",
+   "onion",
+   "pallet",
+   "shelves",
+   "stool_round",
+   "table_low"
+  ]
+ },
+ {
+  "house": 38,
+  "theme": "hunter",
+  "occupant": "Chasseur",
+  "role": "hunter",
+  "model": "res://assets/int_house_38.gltf",
+  "triangles": 5917,
+  "furniture": [
+   [
+    -1.139,
+    0.091,
+    -1.0,
+    0.923,
+    0.181,
+    1.9
+   ],
+   [
+    0.3,
+    0.38,
+    0.2,
+    1.078,
+    0.76,
+    0.671
+   ],
+   [
+    -1.273,
+    0.456,
+    0.387,
+    0.794,
+    0.913,
+    0.786
+   ],
+   [
+    -1.49,
+    0.55,
+    1.13,
+    0.36,
+    1.1,
+    0.5
+   ]
+  ],
+  "search_spots": [
+   {
+    "kind": "pallet",
+    "at": [
+     -1.139,
+     0.091,
+     -1.0
+    ]
+   },
+   {
+    "kind": "barrel",
+    "at": [
+     -1.273,
+     0.456,
+     0.387
+    ]
+   }
+  ],
+  "light": [
+   0.269,
+   1.06,
+   0.279
+  ],
+  "hearth": [
+   -0.35,
+   0.45,
+   1.1
+  ],
+  "items": [
+   "axe",
+   "barrel",
+   "board",
+   "bowl",
+   "broom",
+   "bucket",
+   "candle",
+   "firewood",
+   "hatchet",
+   "lantern",
+   "onion",
+   "onion",
+   "onion",
+   "pallet",
+   "saber",
+   "saw",
+   "shelves",
+   "stool_round",
+   "table"
+  ]
+ }
+]

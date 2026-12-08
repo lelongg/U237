@@ -62,6 +62,27 @@ func show_view(phase: String, shot: String) -> void:
 	_camera.look_at(framing[1])
 
 
+func show_interior(phase: String, index: int, corner: int) -> void:
+	_view = "%s_house%d_%d" % [phase, index, corner]
+	_lighting.show_phase(PHASES[phase])
+	var house: Dictionary = District.LAYOUT.data["houses"][index]
+	var models: Array = District.HOUSE_MODELS.data[house["type"]]
+	var model: Dictionary = models[int(house["variant"]) % models.size()]
+	var hw: float = model["room"][3] * house.get("sx", 1.0) / 2 - 0.45
+	var hl: float = model["room"][5] * house.get("sz", 1.0) / 2 - 0.45
+	var door_x: float = model["door"][0] * house.get("sx", 1.0)
+	var eye := Vector3(door_x, 1.75, -hl)
+	var target := Vector3(-door_x * 0.5, 0.5, hl * 0.6)
+	if corner > 0:
+		eye = Vector3(-signf(door_x) * hw, 1.75, hl)
+		target = Vector3(door_x * 0.5, 0.5, -hl * 0.4)
+	var basis := Basis(Vector3.UP, house["facing"])
+	var origin := Vector3(house["x"], 0, house["z"])
+	_camera.fov = 82.0
+	_camera.position = origin + basis * eye
+	_camera.look_at(origin + basis * target)
+
+
 func dump_state() -> Dictionary:
 	return {
 		"view": _view,
