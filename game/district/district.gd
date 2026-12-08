@@ -84,6 +84,8 @@ const SHAFT_LANTERN_ENERGY := 1.2
 const LANTERN_FLICKER := 0.08
 const INTERIOR_VISIBLE := 11.0
 const INTERIOR_FADE := 1.5
+const BAKED_SHADER := preload("res://district/baked_interior.gdshader")
+const INTERIOR_LIGHTMAP := "res://assets/textures/int_light_%d.png"
 const CONTACT_SHADOW := &"contact_shadow"
 const CONTACT_SHADOW_OPACITY := 0.9
 const CANDLE_COLOR := Color(1, 0.66, 0.36)
@@ -101,6 +103,7 @@ var lanterns: Array[Vector3] = []
 
 var _candles := InteriorCandles.new()
 var _contact_shadow: StandardMaterial3D
+var _baked_materials := {}
 
 
 func _ready() -> void:
@@ -205,7 +208,7 @@ func _house(house: Dictionary, interior: Dictionary) -> void:
 	add_child(door_node, true)
 
 
-func _use_contact_shadow(geometry: GeometryInstance3D) -> void:
+func _use_contact_shadow(geometry: GeometryInstance3D, lightmap: Texture2D) -> void:
 	var mesh_instance := geometry as MeshInstance3D
 	if mesh_instance == null:
 		return
@@ -213,6 +216,20 @@ func _use_contact_shadow(geometry: GeometryInstance3D) -> void:
 		var material := mesh_instance.mesh.surface_get_material(i)
 		if material != null and material.resource_name == CONTACT_SHADOW:
 			mesh_instance.set_surface_override_material(i, _contact_shadow_material())
+		elif lightmap and material is StandardMaterial3D and not material.emission_enabled:
+			mesh_instance.set_surface_override_material(i, _baked_material(material, lightmap))
+
+
+func _baked_material(source: StandardMaterial3D, lightmap: Texture2D) -> ShaderMaterial:
+	var key := "%s %s" % [source.resource_name, lightmap.resource_path]
+	if not _baked_materials.has(key):
+		var material := ShaderMaterial.new()
+		material.shader = BAKED_SHADER
+		material.set_shader_parameter("albedo_texture", source.albedo_texture)
+		material.set_shader_parameter("albedo_color", source.albedo_color)
+		material.set_shader_parameter("lightmap", lightmap)
+		_baked_materials[key] = material
+	return _baked_materials[key]
 
 
 func _contact_shadow_material() -> StandardMaterial3D:
@@ -240,13 +257,17 @@ func _interior(body: StaticBody3D, interior: Dictionary, room_half: Vector2) -> 
 	if interior["model"] != "":
 		var node: Node3D = load(interior["model"]).instantiate()
 		node.name = "Interior"
+		var lightmap_path := INTERIOR_LIGHTMAP % interior["house"]
+		var lightmap: Texture2D = (
+			load(lightmap_path) if ResourceLoader.exists(lightmap_path) else null
+		)
 		for geometry: GeometryInstance3D in node.find_children(
 			"*", "GeometryInstance3D", true, false
 		):
 			geometry.visibility_range_end = INTERIOR_VISIBLE
 			geometry.visibility_range_end_margin = INTERIOR_FADE
 			geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_use_contact_shadow(geometry)
+			_use_contact_shadow(geometry, lightmap)
 		body.add_child(node)
 	var candle := Vector3(interior["light"][0], interior["light"][1], interior["light"][2])
 	var hearth := Vector3(interior["hearth"][0], interior["hearth"][1], interior["hearth"][2])

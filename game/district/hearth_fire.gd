@@ -18,6 +18,7 @@ var _check := 0.0
 func _init() -> void:
 	amount = 18
 	lifetime = 0.7
+	preprocess = 0.7
 	randomness = 0.4
 	emission_shape = EMISSION_SHAPE_BOX
 	emission_box_extents = Vector3(0.2, 0.02, 0.08)

@@ -429,6 +429,10 @@ def _lumpy_slab(rnd, size, tile_stem, tiles, segments=(8, 14)):
         v.co.x *= size[0]
         v.co.y *= size[1]
         v.co.z *= size[2]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
     uv = top.data.uv_layers.get("UVMap") or top.data.uv_layers.new(name="UVMap")
     u0, v0, inner = _tile_uv(tiles.index(tile_stem))
     for poly_ in top.data.polygons:

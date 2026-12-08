@@ -166,3 +166,11 @@ wetness={
 "type": "float",
 "value": 0.0
 }
+daylight={
+"type": "float",
+"value": 1.0
+}
+interior_flicker={
+"type": "float",
+"value": 1.0
+}
