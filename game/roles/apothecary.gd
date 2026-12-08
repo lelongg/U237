@@ -95,7 +95,7 @@ func _downed() -> Character:
 			continue
 		if c.seconds_dead() > _revive_window():
 			continue
-		if c.global_position.distance_to(character.global_position) <= reach:
+		if c.body_position().distance_to(character.global_position) <= reach:
 			return c
 	return null
 

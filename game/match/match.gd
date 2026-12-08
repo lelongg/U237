@@ -368,6 +368,7 @@ func dump_state() -> Dictionary:
 			"has_role": player != null and not player.role_title.is_empty(),
 			"form": "monster" if player and player.form == Character.Form.MONSTER else "human",
 			"alive": player != null and player.alive,
+			"ghost": player != null and player.ghost != null,
 			"position": Character.vec_to_array(player.global_position) if placed else [],
 			"ladder": placed and Ladder.around(player) != null,
 			"animation": player.human_visual.current_animation() if player else "",
@@ -724,4 +725,4 @@ func _on_player_eliminated(id: StringName, cause: StringName) -> void:
 	var body := characters.get_node(NodePath(id)) as Character
 	body.die(cause)
 	if cause == &"pyre":
-		body.hide()
+		body.visual.hide()

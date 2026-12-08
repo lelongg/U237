@@ -15,19 +15,28 @@ const CORPSE_COLOR := Color(0.25, 0.22, 0.2)
 const SIGHT_MASK := 5
 const IRON_COLOR := Color(0.42, 0.4, 0.37)
 const IRON_GLOW := Color(0.3, 0.22, 0.12)
+const LABEL_HEIGHT := 1.25
+const GHOST_HOVER := 0.3
+const GHOST_LIFT := 4.0
+const GHOST_STEP := 1.0
+const GHOST_PROBE := 30.0
+const FLOOR_MASK := 1
+
+static var ghosts_seen := false
 
 @export var speed := 4.0
 @export var monster_speed := 6.5
 @export var turn_speed := 12.0
 @export_range(10.0, 360.0) var view_angle_degrees := 140.0
 @export var awareness_radius := 3.0
+@export var ghost_speed := 4.5
 
 var move_direction := Vector3.ZERO
 var facing := 0.0:
 	set(value):
 		facing = value
 		if is_node_ready():
-			visual.rotation.y = value
+			(ghost if ghost else visual).rotation.y = value
 var gaze := Vector3.ZERO
 var frozen := false
 var alive := true:
@@ -62,6 +71,8 @@ var role_title := "":
 		if is_node_ready():
 			_update_label()
 			human_visual.show_role(role_title)
+			if ghost:
+				ghost.show_role(role_title)
 var hiding := false:
 	set(value):
 		hiding = value
@@ -91,9 +102,16 @@ var thermal: Material = null:
 var death_cause := &""
 var died_frame := 0
 var upgrades: Array[StringName] = []
+var ghost: Ghost
+var corpse_position := Vector3.ZERO:
+	set(value):
+		corpse_position = value
+		if is_node_ready() and visual.top_level:
+			visual.global_position = value
 
 var _living_color := Color.WHITE
 var _living_layer := 0
+var _living_mask := 0
 var _chains: Node3D
 var _chain_token := 0
 var _pose_tick := -1
@@ -112,6 +130,8 @@ func _ready() -> void:
 	add_to_group("dumpable")
 	add_to_group(GROUP)
 	_living_layer = collision_layer
+	_living_mask = collision_mask
+	set_process(false)
 	_update_label()
 	human_visual.show_role(role_title)
 	_show_form()
@@ -122,6 +142,14 @@ func _ready() -> void:
 	if Network.is_online():
 		_setup_netcode()
 	set_physics_process(multiplayer.is_server() and not (Network.is_online() and input))
+
+
+func _process(_delta: float) -> void:
+	if ghost == null:
+		return
+	ghost.visible = ghosts_seen and not first_person
+	var anchor := global_position if ghosts_seen else corpse_position
+	name_label.global_position = anchor + Vector3.UP * LABEL_HEIGHT
 
 
 func _physics_process(delta: float) -> void:
@@ -138,6 +166,9 @@ func _rollback_tick(delta: float, tick: int, _is_fresh: bool) -> void:
 
 
 func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
+	if not alive:
+		_drift(wanted, delta, time_factor)
+		return
 	var dir := Vector3.ZERO
 	if alive and not frozen and chained == Chain.NONE:
 		dir = Vector3(wanted.x, 0, wanted.z).limit_length(1.0)
@@ -160,6 +191,29 @@ func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
 		facing += angle_difference(facing, target) * minf(1.0, turn_speed * delta)
 
 
+func _drift(wanted: Vector3, delta: float, time_factor: float) -> void:
+	var dir := Vector3(wanted.x, 0, wanted.z).limit_length(1.0)
+	velocity = dir * ghost_speed
+	velocity.y = (_hover_height() - global_position.y) * GHOST_LIFT
+	velocity *= time_factor
+	move_and_slide()
+	velocity /= time_factor
+	if dir.length_squared() > 0.01:
+		var target := atan2(-dir.x, -dir.z)
+		facing += angle_difference(facing, target) * minf(1.0, turn_speed * delta)
+
+
+func _hover_height() -> float:
+	var from := global_position + Vector3.UP * GHOST_STEP
+	var ray := PhysicsRayQueryParameters3D.create(
+		from, from + Vector3.DOWN * GHOST_PROBE, FLOOR_MASK
+	)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		return global_position.y
+	return hit["position"].y + FEET_OFFSET + GHOST_HOVER
+
+
 func set_color(value: Color) -> void:
 	color = value
 
@@ -179,6 +233,7 @@ func die(cause := &"attack") -> void:
 		return
 	death_cause = cause
 	died_frame = Engine.get_physics_frames()
+	move_direction = Vector3.ZERO
 	alive = false
 	died.emit()
 
@@ -219,6 +274,10 @@ func teleport(x: float, y: float, z: float) -> void:
 
 func feet_position() -> Vector3:
 	return global_position + Vector3.DOWN * FEET_OFFSET
+
+
+func body_position() -> Vector3:
+	return global_position if alive else corpse_position
 
 
 func eye_position() -> Vector3:
@@ -270,6 +329,9 @@ func dump_state() -> Dictionary:
 		"ladder": Ladder.around(self) != null,
 		"facing": snappedf(wrapf(facing, -PI, PI), 0.01),
 		"alive": alive,
+		"ghost": ghost != null,
+		"ghost_visible": ghost != null and ghost.is_visible_in_tree(),
+		"corpse": vec_to_array(corpse_position),
 		"form": "monster" if form == Form.MONSTER else "human",
 		"model": human_visual.model_title,
 		"animation": human_visual.current_animation(),
@@ -327,7 +389,7 @@ func set_first_person(value: bool) -> void:
 
 
 func _show_form() -> void:
-	visual.visible = not hiding and not first_person
+	visual.visible = not hiding and (not first_person or not alive)
 	human_visual.visible = form == Form.HUMAN
 	monster_visual.visible = form == Form.MONSTER
 	name_label.visible = (
@@ -345,12 +407,35 @@ func _show_corpse() -> void:
 	set_color(CORPSE_COLOR)
 	human_visual.play_death()
 	collision_layer = 0
+	collision_mask = 0
+	visual.top_level = true
+	if multiplayer.is_server():
+		corpse_position = global_position
+	visual.global_position = corpse_position
+	_show_form()
+	ghost = Ghost.new()
+	ghost.name = "Ghost"
+	ghost.set_color(_living_color)
+	ghost.title_at_start = role_title
+	ghost.rotation.y = facing
+	add_child(ghost)
+	set_process(true)
 
 
 func _show_revived() -> void:
 	set_color(_living_color)
 	human_visual.play_revive()
 	collision_layer = _living_layer
+	collision_mask = _living_mask
+	if ghost:
+		ghost.queue_free()
+		ghost = null
+	set_process(false)
+	visual.top_level = false
+	visual.transform = Transform3D(Basis(Vector3.UP, facing), Vector3.ZERO)
+	name_label.position = Vector3.UP * LABEL_HEIGHT
+	if multiplayer.is_server():
+		teleport(corpse_position.x, corpse_position.y, corpse_position.z)
 
 
 func _show_chains() -> void:

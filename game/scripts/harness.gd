@@ -3,6 +3,7 @@ extends Node
 const AUDIO_STOP_FRAMES := 2
 const STUCK_GRACE_FRAMES := 5
 const MONKEY_FINGERS := 3
+const HUMAN_NODE := "@human"
 
 var onboarding := true
 var shader_warmup := true
@@ -103,7 +104,7 @@ func _run_step(step: Dictionary) -> void:
 			_held.erase(StringName(step["action"]))
 		"call":
 			var base: Node = get_tree().get_first_node_in_group(&"level")
-			var node := (base if base else get_tree().current_scene).get_node(step["node"])
+			var node := _call_target(base if base else get_tree().current_scene, step["node"])
 			node.callv(step["method"], step.get("args", []))
 		"touch":
 			_touch(
@@ -137,6 +138,15 @@ func _run_step(step: Dictionary) -> void:
 			_finish()
 		_:
 			push_error("harness: unknown step %s" % kind)
+
+
+func _call_target(root: Node, path: String) -> Node:
+	if not path.ends_with(HUMAN_NODE):
+		return root.get_node(path)
+	for child in root.get_node(path.trim_suffix("/" + HUMAN_NODE)).get_children():
+		if child.has_node(^"PlayerInput"):
+			return child
+	return null
 
 
 func _pace() -> void:

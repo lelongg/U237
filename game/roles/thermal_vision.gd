@@ -42,7 +42,7 @@ func dump_state() -> Dictionary:
 func _heat_of(viewer: Character, c: Character) -> Material:
 	if c == viewer or c.hiding:
 		return null
-	if c.global_position.distance_to(viewer.global_position) > sight_range:
+	if c.body_position().distance_to(viewer.global_position) > sight_range:
 		return null
 	if not c.alive:
 		return _cold

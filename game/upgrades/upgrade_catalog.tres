@@ -81,7 +81,7 @@ script = ExtResource("1")
 id = &"seer_hear_dead"
 tree = &"seer"
 title = "Entendre les morts"
-text = "Entendre la voix des morts, où qu'ils soient."
+text = "Après chaque sondage, entendre la voix des morts pendant 15 s."
 implemented = true
 
 [sub_resource type="Resource" id="u11"]

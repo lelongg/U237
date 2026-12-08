@@ -99,6 +99,7 @@ func _process(delta: float) -> void:
 	elif not spectator_camera.current:
 		spectator_camera.make_current()
 	hud.show_voice(Voice.is_available(), Voice.mic_state, Voice.muted)
+	Character.ghosts_seen = game_match.player == null or not game_match.player.alive
 	thermal_vision.update(game_match.player, game_match.all_characters())
 	var state := _remote_hud
 	if multiplayer.is_server():
@@ -109,7 +110,7 @@ func _process(delta: float) -> void:
 		get_viewport().get_camera_3d(),
 		game_match.all_characters(),
 		cycle.phase == DayNightCycle.Phase.COUNCIL,
-		state.get("upgrades", {}).get("ids", []).has("seer_hear_dead")
+		state.get("hear_dead", false)
 	)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
 	hud.show_power(state.get("power", ""))
@@ -151,6 +152,8 @@ func hud_state(character: Character) -> Dictionary:
 	state["pending"] = task_board.pending(character)
 	state["role_card"] = game_match.role_card(character)
 	state["upgrades"] = upgrade_board.hud_state(character)
+	var seer := role as Seer
+	state["hear_dead"] = seer != null and seer.hears_dead()
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
 	return state
 
