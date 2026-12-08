@@ -31,7 +31,7 @@
 - `.github/workflows/scenarios.yml` : la batterie complète en CI, en parts parallèles (matrice, `SHARDS`), Godot et l'import `.godot/` en cache,
   résumé par part dans l'onglet du run, captures et rapports dans les artefacts `scenarios-<k>`. Tourne sur chaque PR sortie du brouillon,
   après chaque fusion sur `main` (échec → issue `regression`) et à la main (`workflow_dispatch`) : le dépôt est public depuis le 2026-12-07, les minutes Actions y sont gratuites.
-- `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io et sur GitHub Pages (https://lelongg.github.io/U237/, job `pages`, `actions/deploy-pages`) à chaque merge sur `main`. Export sans threads : pas besoin des en-têtes COOP/COEP, que Pages ne sait pas envoyer.
+- `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur GitHub Pages (https://lelongg.github.io/U237/, job `pages`, `actions/deploy-pages`) à chaque merge sur `main`. Export sans threads : pas besoin des en-têtes COOP/COEP, que Pages ne sait pas envoyer.
 
 ## Studio
 Gérald est producteur/éditeur : vision, fun, direction artistique, scope, go/no-go aux jalons.
@@ -156,7 +156,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   `--renderer gl_compatibility` aussi.
 - Export local : `godot --headless --path game --export-release Web ../build/web/index.html` (templates web dans
   `~/.local/share/godot/export_templates/4.7.1.stable/`). Build sans threads : pas besoin de SharedArrayBuffer.
-- Taille : itch.io refuse tout fichier de plus de 200 Mo. Le preset `Web` n'exporte que les textures mobiles (ETC2/ASTC, `vram_texture_compression/for_desktop=false`) ;
+- Taille : GitHub Pages accepte 1 Go par site (itch.io, abandonné le 2026-12-08, refusait tout fichier de plus de 200 Mo). Le preset `Web` n'exporte que les textures mobiles (ETC2/ASTC, `vram_texture_compression/for_desktop=false`) ;
   un navigateur de bureau sans ETC2 affiche alors les textures en noir (à régler, #137). `web.yml` échoue si `index.pck` dépasse 150 Mo (~121 Mo le 2026-12-08 : normales et rugosités des atlas et des tenues importées à demi-résolution par `process/size_limit`, #209).
 
 ## Limites connues
