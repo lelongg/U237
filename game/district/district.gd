@@ -110,6 +110,7 @@ var waypoints: Array[Vector3] = []
 var homes: Array[Dictionary] = []
 var lanterns: Array[Vector3] = []
 var search_spots: Array[Dictionary] = []
+var lantern_lights: Array[FireLight] = []
 
 var _candles := InteriorCandles.new()
 var _contact_shadow: StandardMaterial3D
@@ -611,6 +612,17 @@ func _lantern(wall: Vector3, facing: float) -> void:
 	light.add_to_group(PhaseLighting.TORCH_GROUP)
 	add_child(light, true)
 	lanterns.append(wall + LANTERN_GLASS.rotated(Vector3.UP, facing) * Vector3(1, 0, 1))
+	lantern_lights.append(light)
+
+
+func set_lantern_lit(index: int, lit: bool) -> void:
+	if index >= 0 and index < lantern_lights.size():
+		lantern_lights[index].lit = lit
+		lantern_lights[index].set_level(lantern_lights[index].level)
+
+
+func lanterns_out() -> int:
+	return lantern_lights.filter(func(light: FireLight) -> bool: return not light.lit).size()
 
 
 func _shaft_lantern(pos: Vector3) -> void:

@@ -1,0 +1,243 @@
+{
+ "name": "mission_erase",
+ "description": "Mission sombre « effacer une empreinte ». La première nuit, le Rongeur laisse des empreintes de boue. La nuit suivante, un bot reçoit la mission d'effacer des empreintes : son lieu est une empreinte existante, et la mission remplie efface les empreintes de ce lieu.",
+ "bots": 3,
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10,
+    1,
+    5
+   ]
+  },
+  {
+   "at": 205,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "start_mutation",
+   "args": []
+  },
+  {
+   "at": 400,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10,
+    1,
+    9
+   ]
+  },
+  {
+   "at": 420,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10,
+    1,
+    7
+   ]
+  },
+  {
+   "at": 600,
+   "do": "call",
+   "node": "Characters/Player/Carrier",
+   "method": "start_revert",
+   "args": []
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "ClueBoard.mud",
+   "gt": 0.5
+  },
+  {
+   "at": 700,
+   "do": "dump",
+   "name": "01_boue"
+  },
+  {
+   "at": 710,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 800,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 900,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "force_kind",
+   "args": [
+    "Bot2",
+    "erase"
+   ]
+  },
+  {
+   "at": 900,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 900,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 900,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 910,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 1100,
+   "do": "dump",
+   "name": "02_nuit2"
+  },
+  {
+   "at": 1100,
+   "do": "assert",
+   "key": "MissionBoard.night",
+   "equals": true
+  },
+  {
+   "at": 1100,
+   "do": "assert",
+   "key": "MissionBoard.Bot2.kind",
+   "equals": "erase"
+  },
+  {
+   "at": 1100,
+   "do": "assert",
+   "key": "MissionBoard.Bot2.dark",
+   "equals": true
+  },
+  {
+   "at": 1110,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -10,
+    1,
+    9
+   ]
+  },
+  {
+   "at": 1111,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    3.14159
+   ]
+  },
+  {
+   "at": 1160,
+   "do": "screenshot",
+   "name": "02_avant"
+  },
+  {
+   "at": 1170,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "complete",
+   "args": [
+    "Bot2"
+   ]
+  },
+  {
+   "at": 1180,
+   "do": "assert",
+   "key": "MissionBoard.Bot2.done",
+   "equals": true
+  },
+  {
+   "at": 1180,
+   "do": "assert",
+   "key": "ClueBoard.mud",
+   "equals": 0
+  },
+  {
+   "at": 1180,
+   "do": "assert",
+   "key": "ClueBoard.erased",
+   "gt": 0.5
+  },
+  {
+   "at": 1180,
+   "do": "dump",
+   "name": "03_apres"
+  },
+  {
+   "at": 1220,
+   "do": "screenshot",
+   "name": "03_apres"
+  },
+  {
+   "at": 1225,
+   "do": "quit"
+  }
+ ]
+}

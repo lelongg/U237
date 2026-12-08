@@ -163,10 +163,11 @@ cycle = NodePath("../DayNightCycle")
 script = ExtResource("upg1")
 cycle = NodePath("../DayNightCycle")
 
-[node name="MissionBoard" type="Node3D" parent="." node_paths=PackedStringArray("district", "clue_board")]
+[node name="MissionBoard" type="Node3D" parent="." node_paths=PackedStringArray("district", "clue_board", "cycle")]
 script = ExtResource("missions")
 district = NodePath("../NavigationRegion3D/District")
 clue_board = NodePath("../ClueBoard")
+cycle = NodePath("../DayNightCycle")
 
 [node name="ItemBoard" type="Node3D" parent="." node_paths=PackedStringArray("district", "cycle", "council")]
 script = ExtResource("items")

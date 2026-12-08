@@ -73,6 +73,8 @@ func _ready() -> void:
 	council_panel.vote_requested.connect(_on_vote_requested)
 	council_panel.accuse_requested.connect(council_chat.accuse)
 	council_panel.message_submitted.connect(council_chat.submit)
+	council_panel.mission_reveal_requested.connect(_on_mission_reveal)
+	mission_board.mission_revealed.connect(_on_mission_revealed)
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
@@ -417,6 +419,23 @@ func _on_mission_step() -> void:
 	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
 	if input:
 		(input as PlayerInput).mission_step()
+
+
+func _on_mission_reveal() -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).reveal_mission()
+
+
+func _on_mission_revealed(character: Character, done: bool, text: String) -> void:
+	var state: String = MissionBoard.REVEAL_STATE[done]
+	var who := roster.display_name_of(character.name)
+	var line := (
+		MissionBoard.REVEAL_YOU % [state, text]
+		if who == Match.LOCAL_LABEL
+		else MissionBoard.REVEAL % [who, state, text]
+	)
+	council_chat.announce(MissionBoard.CRIER, line)
 
 
 func _on_task_step(station_id: String) -> void:
