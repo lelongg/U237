@@ -154,10 +154,10 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
 ## Version web / téléphone
 - Le web n'a que le renderer Compatibility (OpenGL) : le rendu diffère de Forward+ (couleurs, ombres). Vérifier un changement visuel avec
   `--renderer gl_compatibility` aussi.
-- Export local : `godot --headless --path game --export-release Web ../build/web/index.html` (templates web dans
-  `~/.local/share/godot/export_templates/4.7.1.stable/`). Build sans threads : pas besoin de SharedArrayBuffer.
-- Taille : GitHub Pages accepte 1 Go par site (itch.io, abandonné le 2026-12-08, refusait tout fichier de plus de 200 Mo). Le preset `Web` n'exporte que les textures mobiles (ETC2/ASTC, `vram_texture_compression/for_desktop=false`) ;
-  un navigateur de bureau sans ETC2 affiche alors les textures en noir (à régler, #137). `web.yml` échoue si `index.pck` dépasse 150 Mo (~121 Mo le 2026-12-08 : normales et rugosités des atlas et des tenues importées à demi-résolution par `process/size_limit`, #209).
+- Export local : `tools/export_web.sh build/web` (templates web dans
+  `~/.local/share/godot/export_templates/4.7.1.stable/`, `tools/fetch_template.py 4.7.1-stable web_nothreads_release.zip ...` les récupère seuls). Build sans threads : pas besoin de SharedArrayBuffer.
+- Taille : GitHub Pages accepte 1 Go par site (itch.io, abandonné le 2026-12-08, refusait tout fichier de plus de 200 Mo).
+- Textures : deux paquets du même contenu, un par famille de GPU, pour ne pas doubler le téléchargement. Preset `Web` → `index.pck` en ETC2/ASTC (téléphones, Mac), preset `Web Desktop` (`--export-pack`) → `index_desktop.pck` en S3TC (PC : Chrome/Edge sous Windows n'ont pas ETC2, les textures y restaient grises). Le shell `game/web/shell.html` (copie de `godot.html` de 4.7.1, à recopier si on change de version de Godot) choisit au chargement : `index_desktop.pck` si WebGL2 n'a pas `WEBGL_compressed_texture_etc` mais a S3TC, `?textures=desktop|mobile` pour forcer. `tools/check_web_packs.py` (CI) vérifie formats, mêmes textures et taille (150 Mo par paquet ; ~121 Mo le 2026-12-08, normales et rugosités à demi-résolution par `process/size_limit`, #209). Test navigateur : `node tools/web_texture_check.js <page> <dossier>` (Chromium qui masque ETC2 ou S3TC, paquet demandé, erreurs `compressedTexImage2D` ; `REPRO=1` force le mauvais paquet pour montrer le bug).
 
 ## Limites connues
 - Pas de GPU : rendu Vulkan logiciel (lavapipe) ou OpenGL (llvmpipe). ~10-30 fps réels, `--write-movie` ~6 % du temps réel.
