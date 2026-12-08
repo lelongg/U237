@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
 		var input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
-		lighting.set_underground(input != null and input.underground)
+		lighting.set_underground(input != null and input.tunnels)
 		council_chat.local_id = game_match.player.name
 	elif not spectator_camera.current:
 		spectator_camera.make_current()

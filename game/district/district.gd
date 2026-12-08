@@ -1,6 +1,8 @@
 class_name District
 extends Node3D
 
+enum Place { HOUSE, CAVE, TUNNEL }
+
 const LAYOUT: JSON = preload("res://district/village_layout.json")
 const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
@@ -26,9 +28,9 @@ const GARDEN_WALL_SIZE := Vector2(2.3, 0.45)
 const BRIDGE_LENGTH := 7.0
 const BRIDGE_WIDTH := 4.4
 const MINE_ROOF := 3.7
-const LUEUR_LIGHT := Color(0.45, 0.68, 1)
-const UNDERGROUND_LIGHT_RANGE := 6.0
-const UNDERGROUND_LIGHT_ENERGY := 0.6
+const UNDERGROUND_LIGHT_COLOR := Color(1.0, 0.78, 0.52)
+const UNDERGROUND_LIGHT_RANGE := 10.0
+const UNDERGROUND_LIGHT_ENERGY := 1.6
 
 const GROUND_SCENE := preload("res://assets/env_ground.gltf")
 const BELFRY_SCENE := preload("res://assets/env_belfry.gltf")
@@ -108,12 +110,12 @@ func _ready() -> void:
 	var mine: Dictionary = layout["mine"]
 	for box: Array in tunnels["ground"]:
 		_layout_box("Ground", box)
-	_build_underground(tunnels)
+	_build_underground(tunnels, Place.TUNNEL)
 	for box: Array in tunnels["rails"]:
 		_layout_box("HatchRail", box, PROP_LAYER)
 	for p: Array in tunnels["lantern_lights"]:
 		_shaft_lantern(Vector3(p[0], p[1], p[2]))
-	_build_underground(mine)
+	_build_underground(mine, Place.CAVE)
 	_build_ladders(tunnels["ladders"])
 	for scene: PackedScene in [
 		GROUND_SCENE, CLIFF_SCENE, RIVER_SCENE, RUINS_SCENE, TUNNELS_SCENE, MINE_SCENE
@@ -238,7 +240,7 @@ func _box_size(box: Array) -> Vector3:
 
 
 func _indoor_area(
-	pos: Vector3, facing: float, offset: Vector3, size: Vector3, underground := false
+	pos: Vector3, facing: float, offset: Vector3, size: Vector3, place := Place.HOUSE
 ) -> void:
 	var indoor := Area3D.new()
 	indoor.name = "Indoor"
@@ -253,15 +255,17 @@ func _indoor_area(
 	collision.shape = shape
 	collision.position = offset
 	indoor.add_child(collision)
-	indoor.body_entered.connect(_set_indoor.bind(indoor, true, underground))
-	indoor.body_exited.connect(_set_indoor.bind(indoor, false, underground))
+	indoor.body_entered.connect(_set_indoor.bind(indoor, true, place))
+	indoor.body_exited.connect(_set_indoor.bind(indoor, false, place))
 	add_child(indoor, true)
 
 
-func _set_indoor(body: Node3D, area: Area3D, inside: bool, underground: bool) -> void:
+func _set_indoor(body: Node3D, area: Area3D, inside: bool, place: Place) -> void:
+	if body is Character:
+		body.headlamp.set_place(area, inside, place)
 	var input := body.get_node_or_null("PlayerInput") as PlayerInput
 	if input:
-		input.set_area(area, inside, underground)
+		input.set_area(area, inside, place)
 
 
 func _house_body(house: Dictionary, layer: int) -> StaticBody3D:
@@ -342,7 +346,7 @@ func _build_belfry() -> void:
 	_indoor_area(Vector3.ZERO, 0.0, Vector3(0, room[1], 0), Vector3(room[3], room[4], room[5]))
 
 
-func _build_underground(data: Dictionary) -> void:
+func _build_underground(data: Dictionary, place: Place) -> void:
 	for box: Array in data["solids"]:
 		_layout_box("Underground", box)
 	for box: Array in data["indoor"]:
@@ -351,12 +355,12 @@ func _build_underground(data: Dictionary) -> void:
 			box[6],
 			Vector3(0, box[1], 0),
 			Vector3(box[3], box[4], box[5]),
-			true
+			place
 		)
 	for p: Array in data["lights"]:
 		var light := OmniLight3D.new()
 		light.name = "UndergroundLight"
-		light.light_color = LUEUR_LIGHT
+		light.light_color = UNDERGROUND_LIGHT_COLOR
 		light.omni_range = UNDERGROUND_LIGHT_RANGE
 		light.light_energy = UNDERGROUND_LIGHT_ENERGY
 		light.position = Vector3(p[0], p[1], p[2])

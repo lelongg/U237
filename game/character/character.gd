@@ -104,6 +104,7 @@ var death_cause := &""
 var died_frame := 0
 var upgrades: Array[StringName] = []
 var ghost: Ghost
+var headlamp := Headlamp.new()
 var corpse_position := Vector3.ZERO:
 	set(value):
 		corpse_position = value
@@ -135,6 +136,8 @@ func _ready() -> void:
 	_living_mask = collision_mask
 	_update_label()
 	human_visual.show_role(role_title)
+	headlamp.name = "HeadLamp"
+	visual.add_child(headlamp)
 	_show_form()
 	if not alive:
 		_show_corpse()
@@ -242,17 +245,10 @@ func _process(_delta: float) -> void:
 		_cart = MINECART_SCENE.instantiate()
 		_cart.name = "Minecart"
 		_cart.position.y = -FEET_OFFSET
-		var settings := MineRails.SETTINGS
-		var light := OmniLight3D.new()
-		light.name = "CartLamp"
-		light.light_color = settings.light_color
-		light.light_energy = settings.light_energy
-		light.omni_range = settings.light_range
-		light.position = settings.light_offset
-		_cart.add_child(light)
 		visual.add_child(_cart)
 	if _cart:
 		_cart.visible = cart
+	headlamp.visible = headlamp.wanted(self)
 
 
 func set_color(value: Color) -> void:
@@ -369,6 +365,7 @@ func dump_state() -> Dictionary:
 		"on_floor": is_on_floor(),
 		"ladder": Ladder.around(self) != null,
 		"riding": riding(),
+		"headlamp": headlamp.visible,
 		"facing": snappedf(wrapf(facing, -PI, PI), 0.01),
 		"alive": alive,
 		"ghost": ghost != null,

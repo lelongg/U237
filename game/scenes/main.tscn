@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://cycle/phase_lighting.gd" id="8"]
 [ext_resource type="Resource" path="res://cycle/lighting_day.tres" id="9"]
 [ext_resource type="Resource" path="res://cycle/lighting_night.tres" id="10"]
+[ext_resource type="Resource" path="res://cycle/lighting_underground.tres" id="u1"]
 [ext_resource type="Resource" path="res://cycle/lighting_council.tres" id="11"]
 [ext_resource type="PackedScene" path="res://hud/hud.tscn" id="12"]
 [ext_resource type="Script" path="res://match/match.gd" id="13"]
@@ -111,7 +112,7 @@ glow_root = NodePath("../NavigationRegion3D/District")
 day = ExtResource("9")
 night = ExtResource("10")
 council = ExtResource("11")
-underground = ExtResource("10")
+underground = ExtResource("u1")
 
 [node name="Council" type="Node" parent="." node_paths=PackedStringArray("roster", "characters", "cycle")]
 script = ExtResource("16")
