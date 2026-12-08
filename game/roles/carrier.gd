@@ -239,7 +239,7 @@ func attack() -> bool:
 		return false
 	var items := character.get_tree().get_first_node_in_group(ItemBoard.GROUP) as ItemBoard
 	if items and items.protect(character, victim):
-		_cooldown = attack_cooldown
+		cooldown_left = attack_cooldown
 		return true
 	victim.die(&"rongeur")
 	ActionFeedback.send(character.get_tree(), &"attack", character, victim)
