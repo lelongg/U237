@@ -36,6 +36,11 @@ layout_mode = 2
 theme_override_constants/separation = 8
 metadata/_tab_index = 0
 
+[node name="VerdictRow" type="HBoxContainer" parent="Root/Side/Tabs/Vote"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
 [node name="ButtonRow" type="GridContainer" parent="Root/Side/Tabs/Vote"]
 unique_name_in_owner = true
 layout_mode = 2

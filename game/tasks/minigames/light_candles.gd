@@ -1,12 +1,12 @@
 extends TaskMinigame
 
+enum Phase { SHOW, INPUT, PAUSE }
+
 const CANDLES := [0.14, 0.32, 0.5, 0.68, 0.86]
 const SEQUENCE := [2, 0, 4, 1, 3, 0, 2, 4, 1, 3, 2, 0, 3, 1, 4]
 const WAX := Color(0.9, 0.85, 0.72)
 const FLAME := Color(1.0, 0.75, 0.35)
 const TAP_RADIUS := 60.0
-
-enum Phase { SHOW, INPUT, PAUSE }
 
 @export var start_delay := 0.5
 @export var flare_seconds := 0.45

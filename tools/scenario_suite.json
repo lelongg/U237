@@ -86,6 +86,7 @@
   {"name": "net_role_powers", "ci_seconds": 90, "run": ["run_net_scenario.sh", "net_role_powers_client.json", "--server-scenario", "net_role_powers_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_ladder", "ci_seconds": 90, "run": ["run_net_scenario.sh", "net_ladder_client.json", "--server-scenario", "net_ladder_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_sync", "ci_seconds": 85, "run": ["run_net_scenario.sh", "net_sync_client.json", "--server-scenario", "net_sync_server.json"]},
+  {"name": "net_mue", "ci_seconds": 120, "run": ["run_net_scenario.sh", "net_mue_client.json", "--server-scenario", "net_mue_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_vote", "ci_seconds": 78, "run": ["run_net_scenario.sh", "net_vote_client.json", "--server-scenario", "net_vote_server.json"]},
   {"name": "net_hunter_traces", "ci_seconds": 40, "run": ["run_net_scenario.sh", "net_hunter_traces_client.json", "--server-scenario", "net_hunter_traces_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_debug", "ci_seconds": 27, "run": ["run_net_scenario.sh", "net_debug_client.json", "--fps", "10", "--renderer", "gl_compatibility"]},
