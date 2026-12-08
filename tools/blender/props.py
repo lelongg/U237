@@ -16,18 +16,7 @@ DECOR_BUDGET = 5000
 
 
 def street(name, location, rz=0.0, scale=1.0):
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(out_dir / f"street_{name}.gltf"))
-    for o in set(bpy.data.objects) - before:
-        if o.type != "MESH":
-            bpy.data.objects.remove(o)
-            continue
-        for slot in o.material_slots:
-            slot.material = kit._mats[slot.material.name.split(".")[0]]
-        o.location = location
-        o.rotation_euler = (0, 0, rz)
-        o.scale = (scale, scale, scale)
-        o["uv_done"] = True
+    kit.street(out_dir, name, location, rz, scale)
 
 
 def finish(name, file_name, budget, ground_dark=0.45, height=0.5):

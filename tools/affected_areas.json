@@ -90,7 +90,8 @@
     ],
     "game/perf/": [
       "perf_village",
-      "shader_warmup"
+      "shader_warmup",
+      "lobby_warmup"
     ],
     "game/player/": [
       "camera_*",
@@ -137,7 +138,8 @@
       "hud_touch",
       "role_card",
       "how_to_play",
-      "lobby_solo"
+      "lobby_solo",
+      "lobby_warmup"
     ],
     "game/scenes/": [
       "party_size",

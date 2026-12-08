@@ -112,6 +112,24 @@ func show_door(phase: String, index: int, outside: bool) -> void:
 	best.set_closed(true)
 
 
+func show_station(phase: String, id: String) -> void:
+	_view = "%s_station_%s" % [phase, id]
+	_lighting.show_phase(PHASES[phase])
+	var prop := $District.get_node("TaskProp_" + id) as Node3D
+	var station: Vector3 = TaskBoard.STATIONS[id][1]
+	var away := ((station - prop.position) * Vector3(1, 0, 1)).normalized()
+	var target := prop.position + Vector3.UP * 0.7
+	var space := get_world_3d().direct_space_state
+	_camera.fov = 75.0
+	for back: float in [1.0, 0.6, 0.2]:
+		var eye := station + away * back + Vector3.UP * 1.8
+		var ray := PhysicsRayQueryParameters3D.create(target + Vector3.UP * 0.6, eye, 1)
+		_camera.position = eye
+		if space.intersect_ray(ray).is_empty():
+			break
+	_camera.look_at(target)
+
+
 func _model(house: Dictionary) -> Dictionary:
 	var models: Array = District.HOUSE_MODELS.data[house["type"]]
 	return models[int(house["variant"]) % models.size()]
@@ -130,6 +148,7 @@ func dump_state() -> Dictionary:
 	return {
 		"view": _view,
 		"children": $District.get_child_count(),
+		"task_props": $District.find_children("TaskProp_*", "StaticBody3D", false, false).size(),
 		"lanterns": $District.find_children("Lantern*", "OmniLight3D", false, false).size(),
 		"mud_quads": _mud_quads(),
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),

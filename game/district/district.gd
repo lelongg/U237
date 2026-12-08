@@ -8,6 +8,7 @@ const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
 const STREET_PROPS: JSON = preload("res://district/street_props.json")
 const HOUSE_INTERIORS: JSON = preload("res://district/house_interiors.json")
+const TASK_PROPS: JSON = preload("res://district/task_props.json")
 const PROP_LAYER := 4
 const FAR_CHUNK_DISTANCE := 26.0
 const DETAIL_GROUP := &"detail"
@@ -63,6 +64,8 @@ const HOME_STEP_IN := 1.3
 const HOME_STEP_OUT := 1.0
 const WELL_POSITION := Vector3(-19.5, 0, 12.5)
 const CRATE_SIZE := 0.9
+const CLUTTER_MIN_HEIGHT := 1.0
+const TASK_PROP_SHADOW := "_shadow"
 const SIGNPOST_RADIUS := 0.12
 const SIGNPOST_HEIGHT := 3.6
 const SIGN_VISIBLE := 40.0
@@ -110,6 +113,7 @@ var _candles := InteriorCandles.new()
 var _contact_shadow: StandardMaterial3D
 var _baked_materials := {}
 var _ember: ShaderMaterial
+var _kept := {}
 
 
 func _ready() -> void:
@@ -145,9 +149,9 @@ func _ready() -> void:
 	_build_ruins_edge(layout["ruins_x"], layout["wall_z"])
 	for chunk: Dictionary in VILLAGE_CHUNKS.data:
 		var origin := Vector3(chunk["origin"][0], 0, chunk["origin"][1])
-		_chunk_visual(load(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
+		_chunk_visual(_keep(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
 		if chunk["far"] != null:
-			_chunk_visual(load(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
+			_chunk_visual(_keep(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
 	for i in layout["houses"].size():
 		_house(layout["houses"][i], HOUSE_INTERIORS.data[i])
 	for piece: Array in layout["walls"]:
@@ -170,8 +174,14 @@ func _ready() -> void:
 	for p in BRAZIERS:
 		_brazier(p)
 	_cylinder_prop("Well", WELL_POSITION, WELL_SCENE, 1.0, 1.0)
+	for id: String in TASK_PROPS.data:
+		_task_prop(id, TASK_PROPS.data[id])
 	for p: Array in layout["waypoints"]:
 		waypoints.append(Vector3(p[0], 0, p[1]))
+
+
+func loaded_resources() -> Array:
+	return _kept.values()
 
 
 func _house(house: Dictionary, interior: Dictionary) -> void:
@@ -270,13 +280,19 @@ func _contact_shadow_material() -> StandardMaterial3D:
 	return _contact_shadow
 
 
+func _keep(path: String) -> Resource:
+	if not _kept.has(path):
+		_kept[path] = load(path)
+	return _kept[path]
+
+
 func _interior(body: StaticBody3D, interior: Dictionary, room_half: Vector2) -> void:
 	if interior["model"] != "":
-		var node: Node3D = load(interior["model"]).instantiate()
+		var node: Node3D = _keep(interior["model"]).instantiate()
 		node.name = "Interior"
 		var lightmap_path := INTERIOR_LIGHTMAP % interior["house"]
 		var lightmap: Texture2D = (
-			load(lightmap_path) if ResourceLoader.exists(lightmap_path) else null
+			_keep(lightmap_path) if ResourceLoader.exists(lightmap_path) else null
 		)
 		for geometry: GeometryInstance3D in node.find_children(
 			"*", "GeometryInstance3D", true, false
@@ -551,7 +567,25 @@ func _clutter(kind: String, pos: Vector3, yaw: float) -> void:
 	body.position = pos
 	body.rotation.y = yaw
 	add_child(body, true)
-	_add_box(body, Vector3(0, size[1] / 2.0, 0), Vector3(size[0], size[1], size[2]))
+	var height := maxf(size[1], CLUTTER_MIN_HEIGHT)
+	_add_box(body, Vector3(0, height / 2.0, 0), Vector3(size[0], height, size[2]))
+
+
+func _task_prop(id: String, prop: Dictionary) -> void:
+	var station: Vector3 = TaskBoard.STATIONS[id][1]
+	var offset: Array = prop["offset"]
+	var body := _prop_body(
+		"TaskProp_" + id, station + Vector3(offset[0], 0, offset[1]), load(prop["model"])
+	)
+	body.rotation.y = deg_to_rad(prop["yaw"])
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = (
+			GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			if mesh.name.ends_with(TASK_PROP_SHADOW)
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		)
+	var shape: Array = prop["box"]
+	_add_box(body, Vector3(shape[0], shape[1], shape[2]), Vector3(shape[3], shape[4], shape[5]))
 
 
 func _lantern(wall: Vector3, facing: float) -> void:

@@ -241,6 +241,24 @@ def sheet(name, width, depth, sag, mat, nx=6, ny=4, location=(0, 0, 0), tilt=0.0
     return obj
 
 
+def street(out_dir, name, location, rz=0.0, scale=1.0):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(out_dir / f"street_{name}.gltf"))
+    meshes = []
+    for o in set(bpy.data.objects) - before:
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+            continue
+        meshes.append(o)
+        for slot in o.material_slots:
+            slot.material = _mats[slot.material.name.split(".")[0]]
+        o.location = location
+        o.rotation_euler = (0, 0, rz)
+        o.scale = (scale, scale, scale)
+        o["uv_done"] = True
+    return meshes
+
+
 def join_all(name, meshes=None):
     if meshes is None:
         meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]

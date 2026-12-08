@@ -1,0 +1,176 @@
+{
+ "name": "task_props_bots",
+ "description": "Quatre bots Villageois rejoignent chacun deux postes de tâches solo, désormais de vrais objets avec une collision, et y finissent leur tâche : aucun objet ne coupe le chemin ni ne cache le point où l'on travaille, et passer près du puits ou d'un autre poste à deux n'arrête plus un bot. Le joueur porte la Mue et reste à l'écart.",
+ "bots": 4,
+ "steps": [
+  {
+   "at": 11,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Bot1",
+    "villager"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Bot2",
+    "villager"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Bot3",
+    "villager"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Bot4",
+    "villager"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Bot1",
+    [
+     "seer",
+     "little_girl"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Bot2",
+    [
+     "hunter",
+     "apothecary"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Bot3",
+    [
+     "guard",
+     "villager"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Bot4",
+    [
+     "miner",
+     "bellringer"
+    ]
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    []
+   ]
+  },
+  {
+   "at": 600,
+   "do": "dump",
+   "name": "t600"
+  },
+  {
+   "at": 1200,
+   "do": "dump",
+   "name": "t1200"
+  },
+  {
+   "at": 1800,
+   "do": "dump",
+   "name": "t1800"
+  },
+  {
+   "at": 2400,
+   "do": "dump",
+   "name": "t2400"
+  },
+  {
+   "at": 3000,
+   "do": "dump",
+   "name": "t3000"
+  },
+  {
+   "at": 3000,
+   "do": "assert",
+   "key": "TaskBoard.Bot1.done",
+   "equals": 2
+  },
+  {
+   "at": 3000,
+   "do": "assert",
+   "key": "TaskBoard.Bot2.done",
+   "equals": 2
+  },
+  {
+   "at": 3000,
+   "do": "assert",
+   "key": "TaskBoard.Bot3.done",
+   "equals": 2
+  },
+  {
+   "at": 3000,
+   "do": "assert",
+   "key": "TaskBoard.Bot4.done",
+   "equals": 2
+  },
+  {
+   "at": 3000,
+   "do": "screenshot",
+   "name": "end"
+  },
+  {
+   "at": 3002,
+   "do": "quit"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "name": "net_host_loading_client",
+ "description": "Client d'un hôte qui lance avant la fin de son préchauffage (net_host_loading_host.json) : l'écran de chargement « L'hôte prépare la partie » s'affiche avec la progression de l'hôte, puis disparaît quand la partie arrive.",
+ "lobby": true,
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Lobby.host_preparing",
+   "gt": -0.5,
+   "timeout_s": 300
+  },
+  {
+   "at": 2,
+   "do": "assert",
+   "key": "Lobby.loading_visible",
+   "equals": true
+  },
+  {
+   "at": 3,
+   "do": "screenshot",
+   "name": "01_hote_prepare"
+  },
+  {
+   "at": 4,
+   "do": "wait_until",
+   "key": "Lobby.state",
+   "equals": "playing",
+   "timeout_s": 900
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "Lobby.loading_visible",
+   "equals": false
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "Lobby.host_preparing",
+   "lt": 0
+  },
+  {
+   "at": 60,
+   "do": "screenshot",
+   "name": "02_partie"
+  },
+  {
+   "at": 61,
+   "do": "quit"
+  }
+ ],
+ "join_delay_s": 20
+}
