@@ -125,6 +125,9 @@ const PALETTE := [
 ]
 const SPAWN_RADIUS := 6.0
 const LOUD_TRAP_RANGE := 25.0
+const TRAP_SPRUNG := "Votre trappe a pris le Rongeur %s, %s ! Il y est retenu."
+const TRAP_RECAP_DELAY := 6.0
+const TRAP_RECAP := "Cette nuit, votre trappe a pris le Rongeur %s, %s."
 const PLAYER_SPAWN := Vector3(0, 1, 6)
 const PLAYER_SPACING := 1.1
 const HOST_PEER := 1
@@ -154,6 +157,7 @@ var _notices := 0
 var _spawn_points := {}
 var _wanted_roles := {}
 var _night := false
+var _trap_reports := {}
 
 
 func _ready() -> void:
@@ -254,6 +258,10 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 	if carriers.is_empty():
 		return
 	var night := phase == DayNightCycle.Phase.NIGHT
+	if _night and not night and not _trap_reports.is_empty():
+		_recap_traps.call_deferred(_trap_reports.duplicate())
+	if night:
+		_trap_reports.clear()
 	_night = night
 	if night:
 		_spread_bites()
@@ -372,6 +380,7 @@ func dump_state() -> Dictionary:
 		"carrier": String(carrier.character.name) if carrier else "",
 		"carriers": carriers.map(func(c: Carrier) -> String: return String(c.character.name)),
 		"carrier_count": carriers.size(),
+		"trap_reports": _trap_reports.size(),
 		"party":
 		{
 			"min_characters": party.min_characters,
@@ -705,6 +714,13 @@ func _on_arrested(target: Character, guard: Character) -> void:
 	tell(target, "Le Garde vous a enchaîné : %d s sans bouger." % seconds)
 
 
+func _recap_traps(reports: Dictionary) -> void:
+	await get_tree().create_timer(TRAP_RECAP_DELAY, false).timeout
+	for miner: Character in reports:
+		if is_instance_valid(miner) and miner.alive:
+			tell(miner, reports[miner])
+
+
 func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
 	ActionFeedback.send(get_tree(), &"trap_set", miner)
 	tell(miner, "Trappe posée. Vous seul la voyez.")
@@ -715,7 +731,10 @@ func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
 
 func _on_trap_sprung(trap: MinerTrap, prey: Character, miner: Character) -> void:
 	ActionFeedback.send(get_tree(), &"trap_sprung", null, prey)
-	tell(miner, "Votre trappe a pris le Rongeur ! Il est retenu là-bas.")
+	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
+	var spot := board.describe_spot(trap.global_position) if board else PackedStringArray(["", ""])
+	tell(miner, TRAP_SPRUNG % [spot[0], spot[1]])
+	_trap_reports[miner] = TRAP_RECAP % [spot[0], spot[1]]
 	tell(prey, "Une trappe ! Vous voilà pris pour %d s." % int(trap.hold_seconds))
 	var prey_carrier := prey.get_node_or_null("Carrier") as Carrier
 	if prey_carrier and miner.has_upgrade(&"miner_mark_trap"):

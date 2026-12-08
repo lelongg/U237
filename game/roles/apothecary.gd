@@ -95,6 +95,7 @@ func dump_extra() -> Dictionary:
 	return {
 		"apothecary":
 		{
+			"charged": charged,
 			"has_potion": has_potion,
 			"has_poison": has_poison,
 			"has_antidote": has_antidote,
