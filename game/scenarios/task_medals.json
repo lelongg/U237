@@ -1,6 +1,6 @@
 {
  "name": "task_medals",
- "description": "Médailles des jeux à score au poste du Garde (« Jongler avec la lanterne », --touch-ui) : un score annoncé trop tôt pour être possible est refusé ; 8 relances au doigt donnent le bronze, qui termine la tâche et charge le pouvoir ; le jeu reste proposé pour viser mieux ; l'or (35) donne un sceau et ferme le poste ; au conseil, le fil annonce les médailles du jour.",
+ "description": "Médailles des jeux à score au poste du Garde (« Jongler avec la lanterne », --touch-ui) : un score annoncé trop tôt pour être possible est refusé ; 8 relances au doigt donnent le bronze, qui termine la tâche et vaut 1 point de pouvoir (il en faut 2) ; l'argent (20) vaut 2 points et charge le pouvoir sans la tâche à deux ; le jeu reste proposé pour viser mieux ; l'or (35) donne un sceau et ferme le poste ; au conseil, le fil annonce les médailles du jour.",
  "steps": [
   {
    "at": 10,
@@ -20,7 +20,8 @@
    "args": [
     "Player",
     [
-     "guard"
+     "guard",
+     "cart"
     ]
    ]
   },
@@ -215,13 +216,52 @@
   {
    "at": 512,
    "do": "assert",
+   "key": "TaskBoard.Player.points",
+   "equals": 1
+  },
+  {
+   "at": 512,
+   "do": "assert",
    "key": "TaskBoard.Player.charged",
-   "equals": true
+   "equals": false
   },
   {
    "at": 514,
    "do": "screenshot",
    "name": "02_bronze"
+  },
+  {
+   "at": 520,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "task_score",
+   "args": [
+    "guard",
+    20
+   ]
+  },
+  {
+   "at": 525,
+   "do": "assert",
+   "key": "TaskBoard.Player.best.guard",
+   "equals": 20
+  },
+  {
+   "at": 525,
+   "do": "assert",
+   "key": "TaskBoard.Player.points",
+   "equals": 2
+  },
+  {
+   "at": 525,
+   "do": "assert",
+   "key": "TaskBoard.Player.charged",
+   "equals": true
+  },
+  {
+   "at": 527,
+   "do": "screenshot",
+   "name": "02b_silver_charged"
   },
   {
    "at": 542,
