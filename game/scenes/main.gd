@@ -15,6 +15,8 @@ const OBJECTIVE_HUNT := "Cachez-vous pour muer, puis chassez."
 const OBJECTIVE_COUNCIL := "Débattez et votez : qui porte la Mue ?"
 const OBJECTIVE_DEAD := "Vous êtes mort : observez en silence."
 
+var night_vision := NightVision.new()
+
 var _remote_hud := {}
 var _hud_push_left := 0.0
 
@@ -44,6 +46,7 @@ var _hud_push_left := 0.0
 
 func _ready() -> void:
 	add_to_group(LEVEL_GROUP)
+	add_child(night_vision)
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
@@ -123,6 +126,7 @@ func _process(delta: float) -> void:
 	var upgrades: Array = state.get("upgrades", {}).get("ids", [])
 	thermal_vision.far_sight = upgrades.has("girl_sharp_eyes")
 	thermal_vision.update(game_match.player, game_match.all_characters())
+	night_vision.update(game_match.player if is_instance_valid(game_match.player) else null)
 	voice_mixer.mix(
 		game_match.player if is_instance_valid(game_match.player) else null,
 		get_viewport().get_camera_3d(),
