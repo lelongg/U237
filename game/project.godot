@@ -170,6 +170,10 @@ daylight={
 "type": "float",
 "value": 1.0
 }
+hearth_lit={
+"type": "float",
+"value": 1.0
+}
 interior_flicker={
 "type": "float",
 "value": 1.0
