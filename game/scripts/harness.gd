@@ -271,6 +271,8 @@ func collect_state() -> Dictionary:
 	}
 	for node in get_tree().get_nodes_in_group("dumpable"):
 		state["nodes"][node.name] = node.dump_state()
+		if node.has_node(^"PlayerInput") and not state["nodes"].has(HUMAN_NODE):
+			state["nodes"][HUMAN_NODE] = state["nodes"][node.name]
 	state["nodes"]["Harness"] = {"signals": _signals}
 	return state
 

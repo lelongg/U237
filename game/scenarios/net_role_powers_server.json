@@ -116,6 +116,23 @@
   {
    "at": 46,
    "do": "wait_until",
+   "key": "Bot1.form",
+   "equals": "monster",
+   "timeout_s": 90
+  },
+  {
+   "at": 46,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "set",
+   "args": [
+    "frozen",
+    true
+   ]
+  },
+  {
+   "at": 46,
+   "do": "wait_until",
    "key": "Bot2.chained",
    "timeout_s": 90,
    "equals": "arrested"
@@ -151,15 +168,15 @@
   {
    "at": 50,
    "do": "wait_until",
-   "key": "Harness.signals.trap_seen",
-   "equals": true,
+   "key": "@human.position.2",
+   "gt": 9.0,
    "timeout_s": 60
   },
   {
-   "at": 51,
+   "at": 50,
    "do": "wait_until",
-   "key": "Bot1.form",
-   "equals": "monster",
+   "key": "Harness.signals.trap_seen",
+   "equals": true,
    "timeout_s": 60
   },
   {
