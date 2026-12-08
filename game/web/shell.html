@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -66,14 +66,58 @@ body {
 	image-rendering: pixelated;
 }
 
-#status-progress, #status-notice {
+#status-progress, #status-label, #status-notice {
 	display: none;
 }
 
 #status-progress {
-	bottom: 10%;
-	width: 50%;
+	bottom: 14%;
+	width: min(420px, 60%);
+	height: 6px;
 	margin: 0 auto;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 1px solid #6b4a26;
+	border-radius: 3px;
+	background-color: #140e0b;
+	box-shadow: 0 0 12px rgba(245, 160, 70, 0.15);
+	overflow: hidden;
+}
+
+#status-progress::-webkit-progress-bar {
+	background-color: #140e0b;
+}
+
+#status-progress::-webkit-progress-value {
+	background: linear-gradient(90deg, #8a4f1c, #f5b861);
+	box-shadow: 0 0 8px #f5a046;
+}
+
+#status-progress::-moz-progress-bar {
+	background: linear-gradient(90deg, #8a4f1c, #f5b861);
+}
+
+#status-progress:indeterminate::-webkit-progress-bar {
+	background: linear-gradient(90deg, #140e0b 0%, #8a4f1c 50%, #140e0b 100%);
+	background-size: 200% 100%;
+	animation: ember-sweep 1.6s linear infinite;
+}
+
+@keyframes ember-sweep {
+	from { background-position: 100% 0; }
+	to { background-position: -100% 0; }
+}
+
+#status-label {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: calc(14% - 2.2rem);
+	color: #b9a78f;
+	font-family: Georgia, 'Times New Roman', serif;
+	font-size: 0.95rem;
+	letter-spacing: 0.04em;
+	text-align: center;
 }
 
 #status-notice {
@@ -104,6 +148,7 @@ body {
 		<div id="status">
 			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
 			<progress id="status-progress"></progress>
+			<div id="status-label">Le village s’éveille…</div>
 			<div id="status-notice"></div>
 		</div>
 
@@ -116,6 +161,7 @@ const engine = new Engine(GODOT_CONFIG);
 (function () {
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
+	const statusLabel = document.getElementById('status-label');
 	const statusNotice = document.getElementById('status-notice');
 
 	let initializing = true;
@@ -132,6 +178,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		statusOverlay.style.visibility = 'visible';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusLabel.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -216,10 +263,13 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'mainPack': texturePack(),
 			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
+				if (current > 0 && total > 0 && current < total) {
 					statusProgress.value = current;
 					statusProgress.max = total;
+					const mb = (bytes) => Math.round(bytes / 1048576);
+					statusLabel.textContent = `Chargement du village… ${mb(current)} / ${mb(total)} Mo`;
 				} else {
+					statusLabel.textContent = 'Le village s’éveille…';
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
 				}
