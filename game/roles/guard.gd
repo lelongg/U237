@@ -38,7 +38,7 @@ func use_power() -> bool:
 	arrests_tonight += 1
 	arrested_tonight = arrests_tonight >= _arrests_per_night()
 	last_arrest = String(target.name)
-	target.chain(Character.Chain.ARRESTED, arrest_duration())
+	target.chain(Character.Chain.ARRESTED, arrest_duration(target))
 	Sfx.broadcast_at(&"chain", target.global_position)
 	arrested.emit(target)
 	return true
@@ -62,12 +62,16 @@ func dump_extra() -> Dictionary:
 	}
 
 
-func arrest_duration() -> float:
+func arrest_duration(target: Character = null) -> float:
+	var seconds := SETTINGS.arrest_seconds
 	if character.has_upgrade(&"guard_two_arrests"):
-		return SETTINGS.short_arrest_seconds
-	if character.has_upgrade(&"guard_long_arrest"):
-		return SETTINGS.long_arrest_seconds
-	return SETTINGS.arrest_seconds
+		seconds = SETTINGS.short_arrest_seconds
+	elif character.has_upgrade(&"guard_long_arrest"):
+		seconds = SETTINGS.long_arrest_seconds
+	var monster := target != null and target.form == Character.Form.MONSTER
+	if monster and character.has_upgrade(&"guard_red_handed"):
+		seconds *= SETTINGS.red_handed_factor
+	return seconds
 
 
 func _arrests_per_night() -> int:

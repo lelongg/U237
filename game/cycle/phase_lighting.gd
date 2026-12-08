@@ -178,6 +178,7 @@ func _apply(preset: LightingPreset) -> void:
 	env.ambient_light_color = preset.ambient_color
 	env.tonemap_exposure = preset.exposure
 	RenderingServer.global_shader_parameter_set(&"wetness", preset.wetness)
+	RenderingServer.global_shader_parameter_set(&"horizon_color", preset.fog_color)
 	env.ambient_light_energy = preset.ambient_energy
 	env.fog_light_color = preset.fog_color
 	_sky_material().set_shader_parameter("horizon_color", preset.fog_color)

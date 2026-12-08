@@ -94,7 +94,6 @@ déplacement du monstre laisse des **indices physiques** que n'importe qui peut 
 - le corps (heure de la mort, blessures) et ce qu'il tenait ;
 - des traces (boue, sang, griffures) qui mènent vers un lieu ;
 - les portes forcées, les objets déplacés, les lampes éteintes ;
-- la poussière de Lueur : le porteur de la Mue en garde sur lui après sa transformation.
 
 Un indice dit **où** et **quand**, rarement **qui** : le « qui » vient des alibis, des pouvoirs et du débat.
 Les indices dispersent les joueurs comme le font les tâches d'Among Us, et la dispersion donne au monstre

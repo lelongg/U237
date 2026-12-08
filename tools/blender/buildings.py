@@ -283,7 +283,7 @@ def shell(b, w, length, h, door_x, mat, solids):
         b.box((0, y, h - 0.13), (iw, 0.14, 0.18), "timber", jitter=0.006)
 
 
-def furnish(b, w, length, h, door_x, rnd, solids):
+def hearth(b, w, length, h, door_x, rnd, solids):
     t = WALL_T
     iw, il = w - 2 * t, length - 2 * t
     hx = -0.5 * (1 if door_x > 0 else -1) * max(0.0, iw / 2 - 1.0)
@@ -294,6 +294,14 @@ def furnish(b, w, length, h, door_x, rnd, solids):
     b.box((hx, hy + 0.3, 1.25), (1.6, 0.7, 0.12), "stone", jitter=0.01)
     b.box((hx, hy + 0.15, (1.3 + h) / 2), (0.8, 0.3, h - 1.3), "stone", jitter=0.01)
     solids.append((hx, hy + 0.35, 0.65, 1.6, 0.7, 1.3))
+    _replay_old_furniture_rnd(rnd, w, length, door_x)
+
+
+def _replay_old_furniture_rnd(rnd, w, length, door_x):
+    b = Builder(rnd, bevel=0.0)
+    t = WALL_T
+    iw, il = w - 2 * t, length - 2 * t
+    scrap = []
     tw, td = min(1.6, iw - 2.2), 0.8
     tx = -door_x * 0.3
     ty = rnd.uniform(-0.3, 0.2) * il / 4
@@ -304,14 +312,14 @@ def furnish(b, w, length, h, door_x, rnd, solids):
         b.box((tx, ty + sx * (td / 2 + 0.3), 0.42), (tw - 0.2, 0.28, 0.05), "wood")
         for ex in (-1, 1):
             b.box((tx + ex * (tw / 2 - 0.25), ty + sx * (td / 2 + 0.3), 0.2), (0.06, 0.24, 0.4), "wood_dark")
-    solids.append((tx, ty, 0.4, tw, td + 1.0, 0.8))
+    scrap.append((tx, ty, 0.4, tw, td + 1.0, 0.8))
     bx = (iw / 2 - 0.5) * (-1 if door_x > 0 else 1)
     if il > 4.5:
         by = il / 2 - 1.4
         b.box((bx, by - 0.5, 0.22), (0.95, 1.9, 0.24), "wood_dark", jitter=0.005)
         b.box((bx, by - 0.5, 0.38), (0.85, 1.8, 0.12), "straw", jitter=0.02)
         b.box((bx, by - 1.42, 0.5), (0.95, 0.08, 0.7), "wood_dark")
-        solids.append((bx, by - 0.5, 0.3, 0.95, 1.9, 0.6))
+        scrap.append((bx, by - 0.5, 0.3, 0.95, 1.9, 0.6))
     shx = -bx
     for z in (1.1, 1.6):
         b.box((shx * 0.99, il / 2 - 1.2, z), (0.3, 1.0, 0.04), "wood_dark")
@@ -350,7 +358,7 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
     door_x = -w / 2 + door_s
     solids.append(door_x)
     shell(b, w, length, h, door_x, "stone" if stone else "plaster", solids)
-    furnish(b, w, length, h, door_x, rnd, furniture)
+    hearth(b, w, length, h, door_x, rnd, furniture)
     gap = (door_s - DOOR_W / 2 - 0.05, door_s + DOOR_W / 2 + 0.05)
     plinth_y = 0.3 if stone else 0.5
     plinth_t = 0.12 if stone else 0.1
@@ -373,6 +381,7 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
             for s_ in (0.0, w):
                 frame_member(b, f, s_, 0.5, s_, h - 0.1, 0.2)
     openings = {"front": [], "back": []}
+    leaf = None
     for f, has_door in ((front, True), (back, door_front)):
         s = door_s if has_door else w - door_s
         side = "front" if f is front else "back"
@@ -386,7 +395,8 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
             b.box(f.at(s, 0.03, 0.0), _sized(f, DOOR_W, 0.06, WALL_T + 0.2), "stone", jitter=0.005)
             hinge = -1 if s < w / 2 else 1
             pivot = Vector((door_x + hinge * DOOR_W / 2, length / 2 - WALL_T - 0.03, 0))
-            b.box(pivot + Vector((-hinge * 0.04, -DOOR_W * 0.45, 1.1)), (0.06, DOOR_W * 0.9, 2.15), "wood_dark", jitter=0.004)
+            Builder(rnd).box(pivot + Vector((-hinge * 0.04, -DOOR_W * 0.45, 1.1)), (0.06, DOOR_W * 0.9, 2.15), "wood_dark", jitter=0.004)
+            leaf = {"hinge": [round(pivot.x, 3), 0.0, round(-pivot.y, 3)], "closed_dir": [-hinge, 0, 0], "open_yaw": round(hinge * math.pi / 2, 4), "width": round(DOOR_W * 0.9, 3), "height": 2.15}
         elif has_door:
             planks(b, f, s, 0.03, 0.95, 2.1, 0.06, 5)
             b.box(f.at(s + 0.32, 1.05, 0.07), _sized(f, 0.06, 0.06, 0.04), "iron")
@@ -419,6 +429,7 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
         for k in range(2):
             s = length * (0.3 + 0.4 * k) + rnd.uniform(-0.6, 0.6)
             pane(b, f, s, 1.425, 0.4, 0.55, "glass", trim="stone", size=0.12)
+    openings["leaf"] = leaf
     return openings
 
 
@@ -604,7 +615,9 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
     b = Builder(rnd, bevel=0.0)
     solids = []
     furniture = []
-    openings = ground_floor(b, w, length, GROUND_FLOOR, rnd, w * rnd.choice((0.3, 0.7)), rnd.random() < 0.5, shop, stone, solids, furniture)
+    door_s = w * rnd.choice((0.3, 0.7))
+    back_door = rnd.random() < 0.5
+    openings = ground_floor(b, w, length, GROUND_FLOOR, rnd, door_s, back_door, shop, stone, solids, furniture)
     lantern_x = lantern_slot(w, solids[0], openings["front"], sign)
     z = GROUND_FLOOR
     y0, y1 = -length / 2, length / 2
@@ -663,6 +676,9 @@ def house(name, w, length, seed, uppers=2, roof_type="gable", roof_mat="slate", 
     door = [round(solids.pop(0), 3), 0.0, -length / 2]
     room = (0, 0, GROUND_FLOOR / 2, w - 2 * WALL_T, length - 2 * WALL_T, GROUND_FLOOR)
     lantern = None if lantern_x is None else [round(lantern_x, 3), 0.0, -length / 2]
+    extents["back_door"] = back_door
+    extents["door_leaf"] = openings["leaf"]
+    extents["shop"] = shop
     return eave, door, lantern, flue, _godot_boxes([room])[0], _godot_boxes(solids), _godot_boxes(furniture), extents
 
 

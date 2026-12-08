@@ -1,0 +1,338 @@
+{
+ "name": "task_saw_log",
+ "description": "Mini-jeu à deux « Scier la bûche » (tas de bois, --touch-ui) : on fait aller et venir la scie du doigt en grands gestes ; quatre allers ou retours coupent une bûche. Trois bûches terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "woodpile"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "woodpile",
+    "saw_log"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "saw_log"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_to_task",
+   "args": [
+    "Player",
+    0,
+    true
+   ]
+  },
+  {
+   "at": 70,
+   "do": "assert",
+   "key": "TaskMinigame.alone",
+   "equals": false
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 80,
+   "do": "touch",
+   "x": 410,
+   "y": 330,
+   "pressed": true
+  },
+  {
+   "at": 82,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 84,
+   "do": "drag",
+   "x": 550,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 86,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 88,
+   "do": "drag",
+   "x": 410,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 90,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 92,
+   "do": "drag",
+   "x": 550,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 94,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 96,
+   "do": "drag",
+   "x": 410,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 98,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 100,
+   "do": "drag",
+   "x": 550,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 102,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 104,
+   "do": "drag",
+   "x": 410,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 106,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 108,
+   "do": "drag",
+   "x": 550,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "TaskMinigame.game.cut",
+   "gt": 0.5
+  },
+  {
+   "at": 110,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 110,
+   "do": "screenshot",
+   "name": "02_saw"
+  },
+  {
+   "at": 112,
+   "do": "drag",
+   "x": 410,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 114,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 116,
+   "do": "drag",
+   "x": 550,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 118,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 120,
+   "do": "drag",
+   "x": 410,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 122,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 124,
+   "do": "drag",
+   "x": 550,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 126,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 128,
+   "do": "drag",
+   "x": 410,
+   "y": 330,
+   "dx": -70,
+   "dy": 0
+  },
+  {
+   "at": 130,
+   "do": "drag",
+   "x": 480,
+   "y": 330,
+   "dx": 70,
+   "dy": 0
+  },
+  {
+   "at": 132,
+   "do": "touch",
+   "x": 480,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 160,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 160,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 165,
+   "do": "quit"
+  }
+ ]
+}

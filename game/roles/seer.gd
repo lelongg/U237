@@ -86,13 +86,22 @@ func dump_extra() -> Dictionary:
 
 
 func _sense(target: Character) -> bool:
-	return target.get_node_or_null("Carrier") != null
+	var marks := character.get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
+	return marks != null and marks.has_mark(target.name)
 
 
 func _verdict(target: Character, found: bool) -> String:
+	var who := target.display_name
+	if not character.has_upgrade(&"seer_detect_mue"):
+		if found:
+			return "%s porte une marque de morsure !" % who
+		return "%s n'a aucune marque de morsure." % who
+	var mue := target.get_node_or_null("Carrier") != null
+	if mue:
+		return "%s porte la marque et la Mue !" % who
 	if found:
-		return "%s porte la Mue !" % target.display_name
-	return "%s ne porte pas la Mue." % target.display_name
+		return "%s porte une marque de morsure, mais pas la Mue." % who
+	return "%s n'a ni marque ni Mue." % who
 
 
 func _reach() -> float:

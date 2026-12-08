@@ -21,6 +21,7 @@ const GHOST_LIFT := 4.0
 const GHOST_STEP := 1.0
 const GHOST_PROBE := 30.0
 const FLOOR_MASK := 1
+const MINECART_SCENE := preload("res://assets/prop_minecart.gltf")
 
 static var ghosts_seen := false
 
@@ -118,6 +119,7 @@ var _pose_tick := -1
 var _pose_applied_tick := -1
 var _pose_position := Vector3.ZERO
 var _pose_facing := 0.0
+var _cart: Node3D
 
 @onready var visual: Node3D = $Visual
 @onready var human_visual: HumanVisual = $Visual/Human
@@ -131,7 +133,6 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_living_layer = collision_layer
 	_living_mask = collision_mask
-	set_process(false)
 	_update_label()
 	human_visual.show_role(role_title)
 	_show_form()
@@ -144,7 +145,7 @@ func _ready() -> void:
 	set_physics_process(multiplayer.is_server() and not (Network.is_online() and input))
 
 
-func _process(_delta: float) -> void:
+func _show_ghost() -> void:
 	if ghost == null:
 		return
 	ghost.visible = ghosts_seen and not first_person
@@ -174,8 +175,18 @@ func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
 		dir = Vector3(wanted.x, 0, wanted.z).limit_length(1.0)
 	var current_speed := monster_speed if form == Form.MONSTER else speed
 	var ladder := Ladder.holding(self) if alive else null
+	var cart := not ladder and riding()
 	if ladder:
 		velocity = ladder.climb_velocity(feet_position(), is_on_floor(), dir, current_speed)
+	elif cart:
+		var ride := MineRails.ride_velocity(
+			feet_position(), Basis(Vector3.UP, facing) * dir, velocity, delta
+		)
+		velocity.x = ride.x
+		velocity.z = ride.z
+		if not is_on_floor():
+			velocity.y -= GRAVITY * delta
+		dir = Vector3(ride.x, 0, ride.z).normalized()
 	else:
 		velocity.x = dir.x * current_speed
 		velocity.z = dir.z * current_speed
@@ -212,6 +223,36 @@ func _hover_height() -> float:
 	if hit.is_empty():
 		return global_position.y
 	return hit["position"].y + FEET_OFFSET + GHOST_HOVER
+
+
+func riding() -> bool:
+	return (
+		alive
+		and form == Form.HUMAN
+		and role_title == Match.ROLES["miner"]["title"]
+		and MineRails.on_rails(feet_position())
+		and Ladder.around(self) == null
+	)
+
+
+func _process(_delta: float) -> void:
+	_show_ghost()
+	var cart := riding()
+	if cart and _cart == null:
+		_cart = MINECART_SCENE.instantiate()
+		_cart.name = "Minecart"
+		_cart.position.y = -FEET_OFFSET
+		var settings := MineRails.SETTINGS
+		var light := OmniLight3D.new()
+		light.name = "CartLamp"
+		light.light_color = settings.light_color
+		light.light_energy = settings.light_energy
+		light.omni_range = settings.light_range
+		light.position = settings.light_offset
+		_cart.add_child(light)
+		visual.add_child(_cart)
+	if _cart:
+		_cart.visible = cart
 
 
 func set_color(value: Color) -> void:
@@ -327,6 +368,7 @@ func dump_state() -> Dictionary:
 		"velocity": vec_to_array(velocity),
 		"on_floor": is_on_floor(),
 		"ladder": Ladder.around(self) != null,
+		"riding": riding(),
 		"facing": snappedf(wrapf(facing, -PI, PI), 0.01),
 		"alive": alive,
 		"ghost": ghost != null,
@@ -420,7 +462,6 @@ func _show_corpse() -> void:
 	ghost.title_at_start = role_title
 	ghost.rotation.y = facing
 	add_child(ghost)
-	set_process(true)
 
 
 func _show_revived() -> void:
@@ -431,7 +472,6 @@ func _show_revived() -> void:
 	if ghost:
 		ghost.queue_free()
 		ghost = null
-	set_process(false)
 	visual.top_level = false
 	visual.transform = Transform3D(Basis(Vector3.UP, facing), Vector3.ZERO)
 	name_label.position = Vector3.UP * LABEL_HEIGHT

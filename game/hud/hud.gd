@@ -17,7 +17,11 @@ const HINTS := {
 	"Touchez Travailler près du poste et faites la tâche : vos tâches chargent votre pouvoir.",
 	"night":
 	"La nuit tombe, le Rongeur rôde. Qui s'isole est une proie, qui disparaît est suspect.",
-	"council": "Le conseil : votez en secret pendant le débat. Le plus désigné monte au bûcher.",
+	"council":
+	(
+		"Le conseil : votez en secret pendant le débat, pour brûler ou pour examiner. "
+		+ "Le plus désigné monte au bûcher, ou montre s'il porte une marque de morsure."
+	),
 	"clue":
 	"Indice trouvé : il dit où et quand le Rongeur est passé, jamais qui. Recoupez les alibis.",
 }
@@ -47,6 +51,8 @@ var _minigame_game := ""
 @onready var notice_label: Label = %NoticeLabel
 @onready var mutate_button: Button = %MutateButton
 @onready var attack_button: Button = %AttackButton
+@onready var bite_button: Button = %BiteButton
+@onready var erase_button: Button = %EraseButton
 @onready var scream_button: Button = %ScreamButton
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
@@ -72,6 +78,8 @@ func _ready() -> void:
 	notice_label.modulate.a = 0.0
 	mutate_button.pressed.connect(_press_action.bind(&"mutate"))
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
+	bite_button.pressed.connect(_press_action.bind(&"bite"))
+	erase_button.pressed.connect(_press_action.bind(&"erase"))
 	scream_button.pressed.connect(_press_action.bind(&"scream"))
 	power_button.pressed.connect(_press_action.bind(&"power"))
 	alarm_button.pressed.connect(_press_action.bind(&"alarm"))
@@ -127,6 +135,12 @@ func show_actions(mutate_text: String, can_attack: bool) -> void:
 	mutate_button.visible = not mutate_text.is_empty()
 	mutate_button.text = mutate_text
 	attack_button.visible = can_attack
+
+
+func show_mue_extras(can_bite: bool, erase_text: String) -> void:
+	bite_button.visible = can_bite
+	erase_button.visible = not erase_text.is_empty()
+	erase_button.text = erase_text
 
 
 func show_scream(can_scream: bool) -> void:
@@ -191,6 +205,8 @@ func dump_state() -> Dictionary:
 		"notice": notice_label.text if notice_label.modulate.a > 0.0 else "",
 		"mutate_button": mutate_button.visible,
 		"attack_button": attack_button.visible,
+		"bite_button": bite_button.visible,
+		"erase_button": erase_button.text if erase_button.visible else "",
 		"scream_button": scream_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
@@ -211,6 +227,8 @@ func _smallest_visible_button_side() -> float:
 	for button: Button in [
 		mutate_button,
 		attack_button,
+		bite_button,
+		erase_button,
 		scream_button,
 		power_button,
 		work_button,

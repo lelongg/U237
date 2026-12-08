@@ -10,11 +10,13 @@ extends Node
 @export var max_delay := 6.0
 @export_range(0.0, 1.0) var abstain_chance := 0.1
 @export_range(0.0, 1.0) var follow_chance := 0.6
+@export_range(0.0, 1.0) var examine_chance := 0.35
 @export var rng_seed := 9
 
 var rng := RandomNumberGenerator.new()
 
 var _pending := {}
+var _examine := false
 
 
 func _ready() -> void:
@@ -29,11 +31,13 @@ func _process(delta: float) -> void:
 		_pending[id] -= delta
 		if _pending[id] <= 0.0:
 			_pending.erase(id)
-			council.cast_vote(id, choose_target(id))
+			var target := choose_target(id)
+			council.cast_vote(id, target, _examine)
 	set_process(not _pending.is_empty())
 
 
 func choose_target(voter: StringName) -> StringName:
+	_examine = false
 	if rng.randf() < abstain_chance:
 		return Council.NOBODY
 	var own_team := roster.team_of(voter)
@@ -48,6 +52,7 @@ func choose_target(voter: StringName) -> StringName:
 	var leader := _most_accused(suspects)
 	if leader != Council.NOBODY and rng.randf() < follow_chance:
 		return leader
+	_examine = rng.randf() < examine_chance
 	return suspects[rng.randi() % suspects.size()]
 
 

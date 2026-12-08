@@ -5,6 +5,7 @@ const LAYOUT: JSON = preload("res://district/village_layout.json")
 const HOUSE_MODELS: JSON = preload("res://district/house_models.json")
 const VILLAGE_CHUNKS: JSON = preload("res://district/village_chunks.json")
 const STREET_PROPS: JSON = preload("res://district/street_props.json")
+const HOUSE_INTERIORS: JSON = preload("res://district/house_interiors.json")
 const PROP_LAYER := 4
 const FAR_CHUNK_DISTANCE := 26.0
 const DETAIL_GROUP := &"detail"
@@ -76,11 +77,25 @@ const LANTERN_RANGE := 5.5
 const SHAFT_LANTERN_RANGE := 5.0
 const SHAFT_LANTERN_ENERGY := 1.2
 const LANTERN_FLICKER := 0.08
+const INTERIOR_VISIBLE := 11.0
+const INTERIOR_FADE := 1.5
+const CANDLE_COLOR := Color(1, 0.66, 0.36)
+const CANDLE_RANGE := 7.0
+const CANDLE_ENERGY := 2.6
+const CANDLE_ATTENUATION := 0.7
+const HEARTH_COLOR := Color(1, 0.45, 0.18)
+const HEARTH_RANGE := 4.5
+const HEARTH_ENERGY := 1.4
+const CANDLE_FLICKER := 0.12
 
 var waypoints: Array[Vector3] = []
 
+var _candles := InteriorCandles.new()
+
 
 func _ready() -> void:
+	_candles.name = "InteriorCandles"
+	add_child(_candles)
 	var layout: Dictionary = LAYOUT.data
 	var tunnels: Dictionary = layout["tunnels"]
 	var mine: Dictionary = layout["mine"]
@@ -114,8 +129,8 @@ func _ready() -> void:
 		_chunk_visual(load(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
 		if chunk["far"] != null:
 			_chunk_visual(load(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
-	for house: Dictionary in layout["houses"]:
-		_house(house)
+	for i in layout["houses"].size():
+		_house(layout["houses"][i], HOUSE_INTERIORS.data[i])
 	for piece: Array in layout["walls"]:
 		_garden_wall(Vector2(piece[0], piece[1]), Vector2(piece[2], piece[3]))
 	for prop: Array in layout["props"]:
@@ -138,7 +153,7 @@ func _ready() -> void:
 		waypoints.append(Vector3(p[0], 0, p[1]))
 
 
-func _house(house: Dictionary) -> void:
+func _house(house: Dictionary, interior: Dictionary) -> void:
 	var models: Array = HOUSE_MODELS.data[house["type"]]
 	var model: Dictionary = models[int(house["variant"]) % models.size()]
 	var scale_by := Vector3(house.get("sx", 1.0), 1.0, house.get("sz", 1.0))
@@ -148,10 +163,49 @@ func _house(house: Dictionary) -> void:
 	var furniture := _house_body(house, PROP_LAYER)
 	for box: Array in model["furniture"]:
 		_add_box(furniture, _box_offset(box) * scale_by, _box_size(box) * scale_by)
+	for box: Array in interior["furniture"]:
+		_add_box(furniture, _box_offset(box), _box_size(box))
 	var room: Array = model["room"]
+	_interior(furniture, interior, Vector2(room[3] * scale_by.x, room[5] * scale_by.z) / 2)
 	_indoor_area(
 		walls.position, walls.rotation.y, _box_offset(room) * scale_by, _box_size(room) * scale_by
 	)
+
+
+func _interior(body: StaticBody3D, interior: Dictionary, room_half: Vector2) -> void:
+	if interior["model"] != "":
+		var node: Node3D = load(interior["model"]).instantiate()
+		node.name = "Interior"
+		for geometry: GeometryInstance3D in node.find_children(
+			"*", "GeometryInstance3D", true, false
+		):
+			geometry.visibility_range_end = INTERIOR_VISIBLE
+			geometry.visibility_range_end_margin = INTERIOR_FADE
+			geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		body.add_child(node)
+	var candle := Vector3(interior["light"][0], interior["light"][1], interior["light"][2])
+	var hearth := Vector3(interior["hearth"][0], interior["hearth"][1], interior["hearth"][2])
+	_candles.add(
+		_room_light(body, "Candle", candle, CANDLE_COLOR, CANDLE_RANGE, CANDLE_ENERGY), room_half
+	)
+	_candles.add(
+		_room_light(body, "Hearth", hearth, HEARTH_COLOR, HEARTH_RANGE, HEARTH_ENERGY), room_half
+	)
+
+
+func _room_light(
+	body: Node3D, light_name: String, pos: Vector3, color: Color, reach: float, energy: float
+) -> FireLight:
+	var light := FireLight.new()
+	light.name = light_name
+	light.flicker = CANDLE_FLICKER
+	light.light_color = color
+	light.omni_range = reach
+	light.omni_attenuation = CANDLE_ATTENUATION
+	light.light_energy = energy
+	light.position = pos
+	body.add_child(light)
+	return light
 
 
 func _box_offset(box: Array) -> Vector3:

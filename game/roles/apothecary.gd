@@ -3,6 +3,7 @@ extends Role
 
 signal healed(target: Character)
 signal poisoned(target: Character)
+signal cured(target: Character)
 
 const GROUP := &"apothecary"
 const CAUSES := {
@@ -23,6 +24,7 @@ var has_potion: bool:
 	get:
 		return potions_used < (2 if character.has_upgrade(&"apothecary_second_cure") else 1)
 var has_poison := true
+var has_antidote := true
 var diagnosed: Array[StringName] = []
 
 
@@ -33,6 +35,8 @@ func _ready() -> void:
 func power_label() -> String:
 	if _downed() != null:
 		return "Soigner (R)"
+	if _bitten() != null:
+		return "Antidote (R)"
 	if _poison_target() != null:
 		return "Empoisonner (R)"
 	if _corpse() != null:
@@ -51,6 +55,15 @@ func use_power() -> bool:
 		downed.revive()
 		healed.emit(downed)
 		revealed.emit("Vous avez ramené %s à la vie." % downed.display_name)
+		return true
+	var bitten := _bitten()
+	if bitten:
+		has_antidote = false
+		_marks().cure(bitten.name)
+		cured.emit(bitten)
+		revealed.emit(
+			"Vous avez soigné la morsure de %s : la Mue ne prendra pas." % bitten.display_name
+		)
 		return true
 	var target := _poison_target()
 	if target == null:
@@ -76,6 +89,7 @@ func dump_extra() -> Dictionary:
 		{
 			"has_potion": has_potion,
 			"has_poison": has_poison,
+			"has_antidote": has_antidote,
 			"revive_window": _revive_window(),
 			"potions_used": potions_used,
 			"diagnosed": diagnosed.size(),
@@ -129,6 +143,25 @@ func _downed() -> Character:
 		if c.body_position().distance_to(character.global_position) <= reach:
 			return c
 	return null
+
+
+func _bitten() -> Character:
+	var marks := _marks()
+	if not (has_antidote and character.alive and character.has_upgrade(&"apothecary_antidote")):
+		return null
+	if marks == null:
+		return null
+	for node in character.get_tree().get_nodes_in_group(Character.GROUP):
+		var c := node as Character
+		if c == character or not c.alive or not marks.is_waiting(c.name):
+			continue
+		if c.global_position.distance_to(character.global_position) <= reach:
+			return c
+	return null
+
+
+func _marks() -> BiteMarks:
+	return character.get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
 
 
 func _poison_target() -> Character:

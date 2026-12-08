@@ -1,0 +1,139 @@
+{
+  "name": "net_minecart_client",
+  "description": "En ligne (personnage prédit, recalé par le serveur) : le client, Mineur placé en haut du puits du quai, descend l'échelle, monte dans le wagonnet et traverse le réseau de tunnels jusqu'à l'autre bout de la ville en tenant la marche avant. Lancer avec tools/run_net_scenario.sh game/scenarios/net_minecart_client.json --server-scenario game/scenarios/net_minecart_server.json --fps 10 --renderer gl_compatibility.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 60
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.local.position.2",
+      "lt": -2.5,
+      "timeout_s": 60
+    },
+    {
+      "at": 12,
+      "do": "screenshot",
+      "name": "00_haut"
+    },
+    {
+      "at": 13,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 14,
+      "do": "wait_until",
+      "key": "Match.local.ladder",
+      "equals": true,
+      "timeout_s": 20
+    },
+    {
+      "at": 15,
+      "do": "wait_until",
+      "key": "Match.local.riding",
+      "equals": true,
+      "timeout_s": 30
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "01_wagonnet"
+    },
+    {
+      "at": 20,
+      "do": "dump",
+      "name": "01_wagonnet"
+    },
+    {
+      "at": 21,
+      "do": "wait_until",
+      "key": "Match.local.position.0",
+      "lt": 10.0,
+      "timeout_s": 20
+    },
+    {
+      "at": 25,
+      "do": "screenshot",
+      "name": "02_galerie"
+    },
+    {
+      "at": 25,
+      "do": "dump",
+      "name": "02_galerie"
+    },
+    {
+      "at": 25,
+      "do": "assert",
+      "key": "Match.local.riding",
+      "equals": true
+    },
+    {
+      "at": 26,
+      "do": "wait_until",
+      "key": "Match.local.position.2",
+      "lt": -48.0,
+      "timeout_s": 30
+    },
+    {
+      "at": 27,
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "at": 27,
+      "do": "wait_until",
+      "key": "Match.local.position.2",
+      "lt": -48.0,
+      "timeout_s": 30
+    },
+    {
+      "at": 27,
+      "do": "wait_until",
+      "key": "Match.local.riding",
+      "equals": false,
+      "timeout_s": 30
+    },
+    {
+      "at": 27,
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "at": 27,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 35,
+      "do": "screenshot",
+      "name": "03_arrivee"
+    },
+    {
+      "at": 35,
+      "do": "dump",
+      "name": "03_arrivee"
+    },
+    {
+      "at": 35,
+      "do": "assert",
+      "key": "Match.local.position.2",
+      "lt": -48.0
+    },
+    {
+      "at": 35,
+      "do": "assert",
+      "key": "Match.local.riding",
+      "equals": false
+    },
+    {
+      "at": 40,
+      "do": "quit"
+    }
+  ]
+}
