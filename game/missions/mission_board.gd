@@ -269,7 +269,9 @@ func dawn(characters: Array[Character]) -> String:
 	return FAILED_MANY % (", ".join(failed.slice(0, -1)) + " et " + failed[-1])
 
 
-func reveal(character: Character) -> bool:
+func reveal(character: Character, only_done := false) -> bool:
+	if only_done and not (_last_night.has(character) and _last_night[character]["done"]):
+		return false
 	if not _last_night.has(character) or not character.alive:
 		character_notice.emit(character, NO_MISSION)
 		return false

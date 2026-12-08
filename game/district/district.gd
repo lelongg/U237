@@ -90,6 +90,10 @@ const LANTERN_RANGE := 5.5
 const SHAFT_LANTERN_RANGE := 5.0
 const SHAFT_LANTERN_ENERGY := 1.2
 const LANTERN_FLICKER := 0.08
+const WALL_LANTERN_SCENE := preload("res://assets/street_wall_lantern.gltf")
+const DARK_GLASS_SOURCE := "glass_warm"
+const DARK_GLASS_COLOR := Color(0.07, 0.06, 0.05)
+const DARK_GLASS_GROW := 0.006
 const INTERIOR_VISIBLE := 11.0
 const INTERIOR_FADE := 1.5
 const BAKED_SHADER := preload("res://district/baked_interior.gdshader")
@@ -111,6 +115,9 @@ var homes: Array[Dictionary] = []
 var lanterns: Array[Vector3] = []
 var search_spots: Array[Dictionary] = []
 var lantern_lights: Array[FireLight] = []
+
+var _lantern_mounts: Array[Transform3D] = []
+var _lantern_covers := {}
 
 var _candles := InteriorCandles.new()
 var _contact_shadow: StandardMaterial3D
@@ -613,16 +620,52 @@ func _lantern(wall: Vector3, facing: float) -> void:
 	add_child(light, true)
 	lanterns.append(wall + LANTERN_GLASS.rotated(Vector3.UP, facing) * Vector3(1, 0, 1))
 	lantern_lights.append(light)
+	_lantern_mounts.append(Transform3D(Basis(Vector3.UP, facing), wall))
 
 
 func set_lantern_lit(index: int, lit: bool) -> void:
 	if index >= 0 and index < lantern_lights.size():
 		lantern_lights[index].lit = lit
 		lantern_lights[index].set_level(lantern_lights[index].level)
+		_cover_lantern(index, not lit)
 
 
 func lanterns_out() -> int:
 	return lantern_lights.filter(func(light: FireLight) -> bool: return not light.lit).size()
+
+
+func _cover_lantern(index: int, dark: bool) -> void:
+	if not _lantern_covers.has(index):
+		if not dark:
+			return
+		var cover: Node3D = WALL_LANTERN_SCENE.instantiate()
+		cover.name = "DarkLantern"
+		cover.transform = _lantern_mounts[index]
+		add_child(cover, true)
+		for mesh: MeshInstance3D in cover.find_children("*", "MeshInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for i in mesh.mesh.get_surface_count():
+				var glass := mesh.mesh.surface_get_material(i).resource_name == DARK_GLASS_SOURCE
+				mesh.set_surface_override_material(i, _dark_glass() if glass else _hidden())
+		_lantern_covers[index] = cover
+	(_lantern_covers[index] as Node3D).visible = dark
+
+
+func _dark_glass() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = DARK_GLASS_COLOR
+	material.roughness = 0.35
+	material.grow = true
+	material.grow_amount = DARK_GLASS_GROW
+	return material
+
+
+func _hidden() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0, 0, 0, 0)
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
 
 
 func _shaft_lantern(pos: Vector3) -> void:
@@ -641,6 +684,8 @@ func dump_state() -> Dictionary:
 	return {
 		"signposts": get_tree().get_node_count_in_group(&"signpost"),
 		"sign_meshes": signs.get_child_count() if signs else 0,
+		"dark_lanterns":
+		_lantern_covers.values().filter(func(c: Node3D) -> bool: return c.visible).size(),
 	}
 
 

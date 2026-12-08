@@ -1,6 +1,6 @@
 {
  "name": "night_mission_effects",
- "description": "Effets des missions de nuit sur le monde : la lanterne à allumer est éteinte à la tombée de la nuit puis rallumée, la lanterne crevée s'éteint, la fiole volée coupe la charge de l'Apothicaire, le remède déposé reste devant la porte. Le joueur file un bot 20 s sans être vu. Au conseil, il montre sa mission à tous, une seule fois.",
+ "description": "Effets des missions de nuit sur le monde : la lanterne à allumer est éteinte à la tombée de la nuit puis rallumée, la lanterne crevée s'éteint, la fiole volée coupe la charge de l'Apothicaire, le remède déposé reste devant la porte. Le joueur file un bot 20 s sans être vu. Au conseil, il montre sa mission à tous, une seule fois ; accusé, un bot qui a rempli la sienne la montre aussi.",
  "bots": 5,
  "steps": [
   {
@@ -189,19 +189,10 @@
    "equals": 0
   },
   {
-   "at": 230,
-   "do": "call",
-   "node": "MissionBoard",
-   "method": "complete",
-   "args": [
-    "Bot2"
-   ]
-  },
-  {
    "at": 240,
    "do": "assert",
    "key": "MissionBoard.lanterns_out",
-   "equals": 1
+   "equals": 0
   },
   {
    "at": 250,
@@ -379,33 +370,100 @@
    "name": "05_filature_finie"
   },
   {
-   "at": 2110,
+   "at": 2300,
    "do": "call",
-   "node": "DayNightCycle",
-   "method": "skip_to_next_phase",
-   "args": []
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    3.32,
+    1.0,
+    -16.21
+   ]
   },
   {
    "at": 2300,
-   "do": "assert",
-   "key": "MissionBoard.last_night",
-   "equals": 6
-  },
-  {
-   "at": 2300,
-   "do": "assert",
-   "key": "CouncilPanel.reveal_enabled",
-   "equals": true
-  },
-  {
-   "at": 2305,
    "do": "call",
    "node": "Hud/UpgradePanel",
    "method": "close",
    "args": []
   },
   {
-   "at": 2306,
+   "at": 2301,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    -0.2
+   ]
+  },
+  {
+   "at": 2301,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set",
+   "args": [
+    "pitch",
+    -0.05
+   ]
+  },
+  {
+   "at": 2380,
+   "do": "screenshot",
+   "name": "01_lanterne_allumee"
+  },
+  {
+   "at": 2385,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "complete",
+   "args": [
+    "Bot2"
+   ]
+  },
+  {
+   "at": 2395,
+   "do": "assert",
+   "key": "MissionBoard.lanterns_out",
+   "equals": 1
+  },
+  {
+   "at": 2400,
+   "do": "screenshot",
+   "name": "01_lanterne_crevee"
+  },
+  {
+   "at": 2400,
+   "do": "dump",
+   "name": "01_lanterne_crevee"
+  },
+  {
+   "at": 2510,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 2700,
+   "do": "assert",
+   "key": "MissionBoard.last_night",
+   "equals": 6
+  },
+  {
+   "at": 2700,
+   "do": "assert",
+   "key": "CouncilPanel.reveal_enabled",
+   "equals": true
+  },
+  {
+   "at": 2705,
+   "do": "call",
+   "node": "Hud/UpgradePanel",
+   "method": "close",
+   "args": []
+  },
+  {
+   "at": 2706,
    "do": "call",
    "node": "CouncilPanel/Root/Side/Tabs",
    "method": "set",
@@ -415,36 +473,66 @@
    ]
   },
   {
-   "at": 2310,
+   "at": 2710,
    "do": "call",
    "node": "CouncilPanel",
    "method": "_on_reveal_pressed",
    "args": []
   },
   {
-   "at": 2330,
+   "at": 2730,
    "do": "assert",
    "key": "MissionBoard.revealed",
    "equals": 1
   },
   {
-   "at": 2330,
+   "at": 2730,
    "do": "assert",
    "key": "CouncilPanel.reveal_enabled",
    "equals": false
   },
   {
-   "at": 2330,
+   "at": 2730,
    "do": "dump",
    "name": "06_conseil"
   },
   {
-   "at": 2360,
-   "do": "screenshot",
-   "name": "06_mission_montree"
+   "at": 2735,
+   "do": "call",
+   "node": "BotChatter",
+   "method": "set",
+   "args": [
+    "reveal_chance",
+    1.0
+   ]
   },
   {
-   "at": 2370,
+   "at": 2740,
+   "do": "call",
+   "node": "CouncilChat",
+   "method": "accuse",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 3040,
+   "do": "assert",
+   "key": "MissionBoard.revealed",
+   "equals": 2
+  },
+  {
+   "at": 3040,
+   "do": "dump",
+   "name": "07_bot_accuse"
+  },
+  {
+   "at": 3045,
+   "do": "screenshot",
+   "name": "07_bot_montre_sa_mission"
+  },
+  {
+   "at": 3050,
    "do": "quit"
   }
  ]
