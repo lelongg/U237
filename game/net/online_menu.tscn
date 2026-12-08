@@ -23,6 +23,13 @@ custom_minimum_size = Vector2(0, 48)
 size_flags_horizontal = 8
 text = "Jouer en ligne"
 
+[node name="CancelButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 8
+text = "Annuler"
+
 [node name="StatusLabel" type="Label" parent="Box"]
 unique_name_in_owner = true
 theme_type_variation = &"SmallLabel"

@@ -3,8 +3,8 @@ extends Node
 
 signal witnessed(witness: Character)
 signal killed(victim: Character)
-signal repelled(target: Character)
 signal form_changed(form: Character.Form)
+signal trace_dropped(position: Vector3, angle: float)
 
 enum State { HUMAN, MUTATING, MONSTER, REVERTING }
 
@@ -23,6 +23,7 @@ const STATE_NAMES := {
 static var traces_visible := false
 
 @export var mutation_seconds := 4.0
+@export var fast_mutation_factor := 0.5
 @export var witness_range := 12.0
 @export var attack_range := 2.0
 @export var attack_cooldown := 20.0
@@ -52,18 +53,32 @@ func _physics_process(delta: float) -> void:
 		_drop_trace()
 	if state != State.MUTATING and state != State.REVERTING:
 		return
+	if character.chained != Character.Chain.NONE:
+		return
 	for witness in observers():
 		if not witnesses.has(witness):
 			witnesses.append(witness)
 			witnessed.emit(witness)
 	_progress += delta
 	character.visual.scale = Vector3.ONE * (1.0 + 0.12 * sin(_progress * 25.0))
-	if _progress >= mutation_seconds:
+	if _progress >= mutation_duration():
 		_finish_transition()
 
 
+func mutation_duration() -> float:
+	if character.has_upgrade(&"mue_fast"):
+		return mutation_seconds * fast_mutation_factor
+	return mutation_seconds
+
+
 func can_mutate() -> bool:
-	return night and character.alive and not character.hiding and state == State.HUMAN
+	return (
+		night
+		and character.alive
+		and not character.hiding
+		and character.chained == Character.Chain.NONE
+		and state == State.HUMAN
+	)
 
 
 func start_mutation() -> void:
@@ -73,7 +88,7 @@ func start_mutation() -> void:
 
 
 func start_revert() -> void:
-	if state == State.MONSTER and character.alive:
+	if state == State.MONSTER and character.alive and character.chained == Character.Chain.NONE:
 		_begin(State.REVERTING)
 
 
@@ -114,7 +129,7 @@ func observers() -> Array[Character]:
 
 
 func nearest_prey() -> Character:
-	if state != State.MONSTER or _cooldown > 0.0:
+	if state != State.MONSTER or _cooldown > 0.0 or character.chained != Character.Chain.NONE:
 		return null
 	var best: Character = null
 	var best_distance := attack_range
@@ -133,9 +148,6 @@ func attack() -> bool:
 	var victim := nearest_prey()
 	if victim == null:
 		return false
-	if Guard.shields(victim):
-		repelled.emit(victim)
-		return false
 	victim.die(&"rongeur")
 	if character.monster_visual is MonsterVisual:
 		character.monster_visual.play_attack()
@@ -150,6 +162,7 @@ func dump_extra() -> Dictionary:
 		"carrier":
 		{
 			"state": STATE_NAMES[state],
+			"mutation_seconds": mutation_duration(),
 			"unmasked": is_unmasked(),
 			"witnesses": witnesses.map(func(c: Character) -> String: return String(c.name)),
 			"kills": kills,
@@ -182,6 +195,13 @@ func _drop_trace() -> void:
 	if _last_trace.distance_to(pos) < trace_spacing:
 		return
 	_last_trace = pos
+	var at := Vector3(pos.x, pos.y - 0.88, pos.z)
+	var trace := make_trace(character.get_parent(), at, character.visual.rotation.y, trace_lifetime)
+	trace.visible = traces_visible
+	trace_dropped.emit(at, character.visual.rotation.y)
+
+
+static func make_trace(parent: Node, at: Vector3, angle: float, lifetime: float) -> MeshInstance3D:
 	var trace := MeshInstance3D.new()
 	trace.add_to_group(TRACE_GROUP)
 	var mesh := BoxMesh.new()
@@ -192,8 +212,8 @@ func _drop_trace() -> void:
 	mat.emission = TRACE_COLOR * 0.6
 	mesh.material = mat
 	trace.mesh = mesh
-	trace.visible = traces_visible
-	character.get_parent().add_child(trace)
-	trace.global_position = Vector3(pos.x, pos.y - 0.88, pos.z)
-	trace.rotation.y = character.visual.rotation.y
-	character.get_tree().create_timer(trace_lifetime).timeout.connect(trace.queue_free)
+	parent.add_child(trace)
+	trace.global_position = at
+	trace.rotation.y = angle
+	parent.get_tree().create_timer(lifetime).timeout.connect(trace.queue_free)
+	return trace

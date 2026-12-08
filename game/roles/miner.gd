@@ -1,23 +1,74 @@
 class_name Miner
-extends Seer
+extends Role
+
+signal trap_set(trap: MinerTrap)
+signal trap_sprung(trap: MinerTrap, prey: Character)
+
+@export var trap_seconds := 8.0
+@export var trap_radius := 0.9
+
+var trap: MinerTrap
+var trapped_tonight := false
 
 
 func power_label() -> String:
-	return "Mesurer la Lueur (R)"
+	return "Poser une trappe (R)"
+
+
+func set_night(value: bool) -> void:
+	super(value)
+	trapped_tonight = false
+	if not value:
+		_clear_trap()
+
+
+func can_use_power() -> bool:
+	return (
+		charged
+		and night
+		and character.alive
+		and character.chained == Character.Chain.NONE
+		and not trapped_tonight
+		and character.is_on_floor()
+	)
+
+
+func use_power() -> bool:
+	if not can_use_power():
+		return false
+	trapped_tonight = true
+	_clear_trap()
+	trap = MinerTrap.new()
+	trap.name = "MinerTrap"
+	trap.radius = trap_radius
+	trap.hold_seconds = trap_seconds
+	trap.visible = character.has_node("PlayerInput") and character.input.is_multiplayer_authority()
+	character.get_parent().add_child(trap, true)
+	trap.global_position = character.feet_position()
+	trap.sprung.connect(_on_sprung)
+	trap_set.emit(trap)
+	return true
+
+
+func think_as_bot() -> void:
+	if can_use_power():
+		use_power()
 
 
 func dump_extra() -> Dictionary:
-	return {"miner": {"knowledge": knowledge, "probed_tonight": probed_tonight}}
+	var state := {"trapped_tonight": trapped_tonight, "trap": false}
+	if is_instance_valid(trap):
+		state["trap"] = true
+		state["trap_at"] = Character.vec_to_array(trap.global_position)
+		state["trap_sprung"] = trap.is_sprung
+	return {"miner": state}
 
 
-func _sense(target: Character) -> bool:
-	if target.get_node_or_null("Carrier") != null:
-		return true
-	var board := character.get_tree().get_first_node_in_group(TaskBoard.GROUP) as TaskBoard
-	return board != null and board.has_lueur(target)
+func _on_sprung(prey: Character) -> void:
+	trap_sprung.emit(trap, prey)
 
 
-func _verdict(target: Character, found: bool) -> String:
-	if found:
-		return "%s porte des traces de Lueur." % target.display_name
-	return "%s ne porte aucune trace de Lueur." % target.display_name
+func _clear_trap() -> void:
+	if is_instance_valid(trap):
+		trap.queue_free()
+	trap = null

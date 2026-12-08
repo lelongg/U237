@@ -11,7 +11,6 @@ const SEQUENCE := [2, 0, 4, 1, 3]
 const ASH := Color(0.3, 0.28, 0.26)
 const EMBER := Color(0.95, 0.45, 0.15)
 const GLOW := Color(0.62, 0.84, 1.0)
-const BOWL := Color(0.12, 0.1, 0.09)
 const CHOICES := 3
 const CHOICE_SIZE := Vector2(130, 130)
 
@@ -59,10 +58,16 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), BOWL)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.CLOTH, Color(0.32, 0.24, 0.2))
 	var center := Vector2(size.x / 2, size.y * 0.3)
-	draw_circle(center, 120, ASH.darkened(0.4))
-	draw_circle(center, 104, ASH)
+	MinigameArt.glow(self, center, 220, Color(EMBER, 0.22))
+	draw_circle(center + Vector2(6, 10), 124, Color(0, 0, 0, 0.6))
+	draw_circle(center, 120, Color(0.3, 0.22, 0.14))
+	draw_arc(center, 116, PI * 1.05, PI * 1.6, 16, Color(0.75, 0.55, 0.3, 0.6), 4.0, true)
+	draw_circle(center, 104, ASH.darkened(0.25))
+	for i in 24:
+		var speck := center + Vector2.from_angle(i * 1.7) * ((i * 53) % 96)
+		draw_circle(speck, 3 + i % 4, ASH.lightened(0.1 * (i % 3)))
 	for i in 14:
 		var spot := center + Vector2.from_angle(i * 2.4) * (30 + (i * 37) % 70)
 		var pulse := 0.5 + 0.5 * sin(_time * 3.0 + i)
@@ -70,7 +75,9 @@ func _draw() -> void:
 	if _shown > 0.0 and _left > 0:
 		var glow := GLOW
 		glow.a = clampf(_shown / show_seconds * 1.5, 0.0, 1.0)
+		MinigameArt.glow(self, center, 130, Color(GLOW, glow.a * 0.4))
 		RuneChoice.draw_rune(self, RUNES[_target()], center, 70.0, glow, 7.0)
+	MinigameArt.shade(self, size, center, size.x * 0.4)
 
 
 func dump_state() -> Dictionary:
@@ -119,7 +126,7 @@ func _on_choice(choice: RuneChoice) -> void:
 		return
 	if choice.rune != _target():
 		_mistakes += 1
-		Sfx.play(&"ui_click")
+		Sfx.play(&"task_miss")
 		_round += 1
 		_show_sign()
 		return

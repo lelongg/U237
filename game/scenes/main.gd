@@ -1,5 +1,7 @@
 extends Node3D
 
+signal quit_requested
+
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
 const LEVEL_GROUP := &"level"
@@ -26,12 +28,14 @@ var _hud_push_left := 0.0
 @onready var game_over_panel: GameOverPanel = $GameOverPanel
 @onready var task_board: TaskBoard = $TaskBoard
 @onready var clue_board: ClueBoard = $ClueBoard
+@onready var upgrade_board: UpgradeBoard = $UpgradeBoard
 @onready var soundscape: Soundscape = $Soundscape
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
 @onready var spectator_camera: Camera3D = $SpectatorCamera
 @onready var shader_warmup: ShaderWarmup = $ShaderWarmup
 @onready var voice_mixer: VoiceMixer = $VoiceMixer
+@onready var thermal_vision: ThermalVision = $ThermalVision
 
 
 func _ready() -> void:
@@ -52,14 +56,19 @@ func _ready() -> void:
 	rules.game_over.connect(_on_game_over)
 	task_board.character_notice.connect(game_match.tell)
 	clue_board.character_notice.connect(game_match.tell)
+	upgrade_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
+	debug_panel.minigame_requested.connect(hud.minigame.try_game)
 	hud.task_step.connect(_on_task_step)
+	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.mic_toggled.connect(Voice.set_muted)
+	hud.quit_requested.connect(quit_requested.emit)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		await get_tree().process_frame
+	upgrade_board.rng.seed = hash([game_match.rng_seed, UpgradeBoard.GROUP])
 	game_match.begin()
 	_apply_party(game_match.party)
 	cycle.start()
@@ -93,26 +102,34 @@ func _process(delta: float) -> void:
 		council_chat.local_id = game_match.player.name
 	elif not spectator_camera.current:
 		spectator_camera.make_current()
-	voice_mixer.mix(
-		game_match.player,
-		get_viewport().get_camera_3d(),
-		game_match.all_characters(),
-		cycle.phase == DayNightCycle.Phase.COUNCIL
-	)
 	hud.show_voice(Voice.is_available(), Voice.mic_state, Voice.muted)
+	thermal_vision.update(game_match.player, game_match.all_characters())
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
+	voice_mixer.mix(
+		game_match.player if is_instance_valid(game_match.player) else null,
+		get_viewport().get_camera_3d(),
+		game_match.all_characters(),
+		cycle.phase == DayNightCycle.Phase.COUNCIL,
+		state.get("upgrades", {}).get("ids", []).has("seer_hear_dead")
+	)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
-	hud.show_work(state.get("work", false), state.get("station", ""), state.get("steps", []))
+	hud.show_work(
+		state.get("work", false),
+		state.get("station", ""),
+		state.get("steps", []),
+		state.get("game", "")
+	)
 	hud.minigame.set_alone(state.get("alone", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
 	hud.show_clues_found(state.get("clues", 0))
+	hud.show_upgrades(state.get("upgrades", {}))
 	var pending: Array[String] = []
 	pending.assign(state.get("pending", []))
 	task_board.highlighted = pending
@@ -142,6 +159,7 @@ func hud_state(character: Character) -> Dictionary:
 	state.merge(task_board.minigame_state(character))
 	state["pending"] = task_board.pending(character)
 	state["role_card"] = game_match.role_card(character)
+	state["upgrades"] = upgrade_board.hud_state(character)
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
 	return state
 
@@ -185,7 +203,6 @@ func _receive_hud(state: Dictionary) -> void:
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
 	soundscape.show_phase(phase)
-	get_tree().call_group(NightGate.GROUP, "set_night", phase == DayNightCycle.Phase.NIGHT)
 	game_match.set_phase(phase)
 	task_board.set_day(phase == DayNightCycle.Phase.DAY)
 	clue_board.set_phase(phase, day)
@@ -206,6 +223,12 @@ func _on_task_step(station_id: String) -> void:
 	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
 	if input:
 		(input as PlayerInput).task_step(station_id)
+
+
+func _on_upgrade_chosen(id: String) -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).choose_upgrade(id)
 
 
 func _on_vote_requested(target: StringName) -> void:

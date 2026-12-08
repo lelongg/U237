@@ -1,0 +1,84 @@
+{
+  "name": "net_invite_link",
+  "description": "Lien d'invitation : le jeu ouvert avec ?salon=bxkt (ici --room=bxkt) se connecte seul au serveur sans toucher « Jouer en ligne », arrive dans la salle d'attente qui affiche son code de salon et le bouton Inviter ; Inviter copie le message avec le code (hors navigateur, pas de lien de page) et le bouton le confirme.",
+  "net_client": "menu",
+  "lobby": true,
+  "room": "bxkt",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.connected",
+      "equals": true,
+      "timeout_s": 90
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 1,
+      "timeout_s": 30
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "00_lobby_from_link"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Network.room_from_link",
+      "equals": "BXKT"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Network.mode",
+      "equals": "client"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "OnlineMenu.button_visible",
+      "equals": false
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "waiting"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.invite_visible",
+      "equals": true
+    },
+    {
+      "at": 22,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "invite"
+    },
+    {
+      "at": 30,
+      "do": "screenshot",
+      "name": "01_invite_copied"
+    },
+    {
+      "at": 30,
+      "do": "dump",
+      "name": "01_invite_copied"
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "Lobby.invite_status",
+      "equals": "copied"
+    },
+    {
+      "at": 40,
+      "do": "quit"
+    }
+  ]
+}

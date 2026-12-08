@@ -1,8 +1,17 @@
 {
   "name": "lobby_role_choice",
   "lobby": true,
-  "description": "Solo, au doigt : la salle d'attente propose « Au hasard » par défaut ; on touche Voyante puis Chasseur (la Voyante se libère), un rôle inconnu est refusé, et la partie démarre avec le joueur en Chasseur, les rôles restants aux villageois simulés et un porteur de la Mue tiré au sort. Retour en salle : le choix est gardé, on passe en Villageois pour la seconde partie.",
+  "description": "Solo, au doigt : la salle d'attente propose « Au hasard » par défaut ; on touche Prêcheur puis Chasseur (le Prêcheur se libère), un rôle inconnu est refusé, et la partie démarre avec le joueur en Chasseur, les rôles restants aux villageois simulés et un porteur de la Mue tiré au sort. Retour en salle : le choix est gardé, on passe en Villageois pour la seconde partie.",
   "steps": [
+    {
+      "at": 10,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_player_name",
+      "args": [
+        "Hortense"
+      ]
+    },
     {
       "at": 20,
       "do": "assert",
@@ -44,7 +53,7 @@
       "at": 40,
       "do": "assert",
       "key": "Lobby.roles.seer",
-      "equals": "Joueur 1"
+      "equals": "Hortense"
     },
     {
       "at": 50,

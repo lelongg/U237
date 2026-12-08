@@ -62,7 +62,7 @@
   (pentes à 36,6°, sous la limite de 45° du `CharacterBody3D`), trémie dans le plancher du haut, garde-corps entre les piliers
   et collision de la cloche. `buildings.py` `belfry()` et `district.gd` `_build_belfry()` lisent les mêmes boîtes ;
   `BelfryTop.contains()` (`district/belfry_top.gd`) dit si un personnage est dans la chambre des cloches (guet et cloche du Sonneur).
-  Grille de nuit réservée au Sonneur à la porte. Scénarios : `belfry_room.json`, `belfry_climb.json`.
+  Porte ouverte à tous, jour et nuit ; vue de guet réservée au Sonneur. Scénarios : `belfry_room.json`, `belfry_climb.json`, `belfry_lookout_role.json`.
   Visite jour/nuit : `game/gallery/city_tour.tscn`, scénario `city_tour.json`.
 - Les personnages jouables (`tools/blender/survivors.py`, lancé par `make_assets.py`) partagent le squelette et les
   animations de la Universal Animation Library de Quaternius (CC0, `tools/blender/third_party/quaternius_ual/`) :
@@ -121,7 +121,7 @@
   semelle et talon séparés (`legs(..., sole_m=, buckle_m=)`).
   Revue : scénario `hero_chasseur.json` (face, 3/4, dos, visage, mains, tissu, jour et nuit, marche ; `AssetGallery.show_member`).
   Chaque rôle a son script `tools/blender/hero_<rôle>.py` qui importe `hero` sans le modifier.
-  Petite Fille (`hero_petite_fille.py`, kobolde d'1 m : squelette humain réduit par `scale=1/1.83`) : le corps UBC n'est pas affiché,
+  Roublard, ex-Petite Fille (`hero_petite_fille.py`, kobolde d'1 m : squelette humain réduit par `scale=1/1.83`) : le corps UBC n'est pas affiché,
   la tête est sculptée en métaballes (crâne, museau, mâchoire, arcades) puis remaillée en voxels et cuite avec les cornes et des yeux
   à pupille fendue (couleur par sommet) ; écailles procédurales (Voronoi) sur la tête, les mains, les pieds, le cou et la queue ;
   griffes épinglées aux dernières phalanges et aux orteils. La queue est pesée sur une chaîne d'os `Tail_<j>` animée en jeu par le

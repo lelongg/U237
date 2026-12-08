@@ -1,0 +1,156 @@
+{
+  "smoke": [
+    "explore_district",
+    "council_vote",
+    "day_tasks",
+    "lobby_solo",
+    "touch_joystick",
+    "net_sync"
+  ],
+  "areas": {
+    "game/atmosphere/": [
+      "atmosphere_look",
+      "day_night_cycle",
+      "shader_warmup",
+      "perf_village"
+    ],
+    "game/audio/": [
+      "sound_phases"
+    ],
+    "game/bot/": [
+      "bots_wander",
+      "bot_carrier_hunts"
+    ],
+    "game/character/": [
+      "survivor_anims",
+      "anim_steady",
+      "cast_gallery",
+      "carrier_seen_mutating",
+      "carrier_hidden_mutation"
+    ],
+    "game/clues/": [
+      "night_clues",
+      "clue_decals"
+    ],
+    "game/council/": [
+      "council_*",
+      "net_council",
+      "net_vote",
+      "net_chat"
+    ],
+    "game/cycle/": [
+      "day_night_cycle",
+      "sound_phases",
+      "underground"
+    ],
+    "game/debug/": [
+      "debug_panel",
+      "net_debug"
+    ],
+    "game/district/": [
+      "explore_district",
+      "tunnel_*",
+      "belfry_*",
+      "harbour_cliff",
+      "house_*",
+      "street_dressing",
+      "underground",
+      "night_gates",
+      "walk_back_to_wall",
+      "net_ladder"
+    ],
+    "game/gallery/": [
+      "*_gallery",
+      "city_tour",
+      "art_direction",
+      "hero_*"
+    ],
+    "game/hud/": [
+      "hud_touch",
+      "how_to_play",
+      "role_card",
+      "first_times",
+      "two_thumbs",
+      "touch_monkey"
+    ],
+    "game/lobby/": [
+      "lobby_*",
+      "net_lobby",
+      "net_online_menu"
+    ],
+    "game/match/": [
+      "party_size",
+      "public_roles",
+      "council_game_over",
+      "bot_carrier_hunts",
+      "net_mover_watcher"
+    ],
+    "game/net/": [
+      "net_*"
+    ],
+    "game/perf/": [
+      "perf_village",
+      "shader_warmup"
+    ],
+    "game/player/": [
+      "camera_*",
+      "touch_*",
+      "two_thumbs",
+      "keyboard_direction_change",
+      "walk_back_to_wall",
+      "net_camera_auto_follow",
+      "net_smooth_move"
+    ],
+    "game/roles/": [
+      "apothecary_powers",
+      "seer_probe",
+      "hunter_shot",
+      "guard_lantern",
+      "miner_probe",
+      "bellringer_watch",
+      "little_girl_hide",
+      "carrier_*",
+      "upgrade_*",
+      "net_upgrade"
+    ],
+    "game/tasks/": [
+      "task_*",
+      "day_tasks",
+      "net_task_*"
+    ],
+    "game/upgrades/": [
+      "upgrade_*",
+      "net_upgrade"
+    ],
+    "game/voice/": [
+      "voice_proximity",
+      "net_lobby"
+    ],
+    "game/assets/": [
+      "hero_*",
+      "cast_gallery",
+      "house_*",
+      "asset_gallery",
+      "perf_village"
+    ],
+    "game/ui/": [
+      "hud_touch",
+      "role_card",
+      "how_to_play",
+      "lobby_solo"
+    ],
+    "game/scenes/": [
+      "party_size",
+      "public_roles",
+      "net_vote",
+      "net_lobby",
+      "sound_phases"
+    ]
+  },
+  "everything": [
+    "game/scripts/",
+    "game/project.godot",
+    "tools/run_scenario.sh",
+    "tools/run_net_scenario.sh"
+  ]
+}

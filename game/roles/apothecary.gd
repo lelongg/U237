@@ -9,8 +9,13 @@ const GROUP := &"apothecary"
 @export var reach := 2.5
 @export var poison_angle_degrees := 90.0
 @export var revive_window_seconds := 10.0
+@export var strong_revive_window_seconds := 20.0
+@export var slow_poison_seconds := 30.0
 
-var has_potion := true
+var potions_used := 0
+var has_potion: bool:
+	get:
+		return potions_used < (2 if character.has_upgrade(&"apothecary_second_cure") else 1)
 var has_poison := true
 
 
@@ -33,7 +38,7 @@ func can_use_power() -> bool:
 func use_power() -> bool:
 	var downed := _downed()
 	if downed:
-		has_potion = false
+		potions_used += 1
 		downed.revive()
 		healed.emit(downed)
 		revealed.emit("Vous avez ramené %s à la vie." % downed.display_name)
@@ -42,8 +47,11 @@ func use_power() -> bool:
 	if target == null:
 		return false
 	has_poison = false
-	target.die(&"poison")
-	poisoned.emit(target)
+	if character.has_upgrade(&"apothecary_slow_poison"):
+		_poison_later(target)
+	else:
+		target.die(&"poison")
+		poisoned.emit(target)
 	revealed.emit("Vous avez empoisonné %s." % target.display_name)
 	return true
 
@@ -54,7 +62,28 @@ func think_as_bot() -> void:
 
 
 func dump_extra() -> Dictionary:
-	return {"apothecary": {"has_potion": has_potion, "has_poison": has_poison}}
+	return {
+		"apothecary":
+		{
+			"has_potion": has_potion,
+			"has_poison": has_poison,
+			"revive_window": _revive_window(),
+			"potions_used": potions_used,
+		}
+	}
+
+
+func _revive_window() -> float:
+	if character.has_upgrade(&"apothecary_strong"):
+		return strong_revive_window_seconds
+	return revive_window_seconds
+
+
+func _poison_later(target: Character) -> void:
+	await character.get_tree().create_timer(slow_poison_seconds, false).timeout
+	if is_instance_valid(target) and target.alive:
+		target.die(&"poison")
+		poisoned.emit(target)
 
 
 func _downed() -> Character:
@@ -64,7 +93,7 @@ func _downed() -> Character:
 		var c := node as Character
 		if c.alive or c.death_cause != &"rongeur":
 			continue
-		if c.seconds_dead() > revive_window_seconds:
+		if c.seconds_dead() > _revive_window():
 			continue
 		if c.global_position.distance_to(character.global_position) <= reach:
 			return c

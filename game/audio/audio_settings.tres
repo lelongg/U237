@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/amb_night.ogg" id="4"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_attack.ogg" id="5"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_bell.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_chain.ogg" id="chain"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_crow_1.ogg" id="7"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_crow_2.ogg" id="8"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_growl_1.ogg" id="9"]
@@ -89,6 +90,16 @@ pitch_jitter = 0.0
 unit_size = 15.0
 max_distance = 60.0
 
+[sub_resource type="Resource" id="chain"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("chain")])
+bus = &"Effets"
+volume_db = -2.0
+pitch = 1.0
+pitch_jitter = 0.06
+unit_size = 8.0
+max_distance = 35.0
+
 [sub_resource type="Resource" id="ignite"]
 script = ExtResource("cue")
 streams = Array[AudioStream]([ExtResource("ignite")])
@@ -169,6 +180,36 @@ pitch_jitter = 0.0
 unit_size = 10.0
 max_distance = 40.0
 
+[sub_resource type="Resource" id="task_hit"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22")])
+bus = &"Effets"
+volume_db = -4.0
+pitch = 0.75
+pitch_jitter = 0.1
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="task_miss"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("23")])
+bus = &"Effets"
+volume_db = -4.0
+pitch = 0.55
+pitch_jitter = 0.05
+unit_size = 10.0
+max_distance = 40.0
+
+[sub_resource type="Resource" id="task_ring"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("6")])
+bus = &"Effets"
+volume_db = -16.0
+pitch = 1.6
+pitch_jitter = 0.03
+unit_size = 10.0
+max_distance = 40.0
+
 [resource]
 script = ExtResource("1")
 bus_volumes_db = Dictionary[StringName, float]({
@@ -184,6 +225,7 @@ cues = Dictionary[StringName, ExtResource("cue")]({
 &"growl": SubResource("growl"),
 &"attack": SubResource("attack"),
 &"shot": SubResource("shot"),
+&"chain": SubResource("chain"),
 &"bell": SubResource("bell"),
 &"scream": SubResource("scream"),
 &"ignite": SubResource("ignite"),
@@ -191,7 +233,10 @@ cues = Dictionary[StringName, ExtResource("cue")]({
 &"rat": SubResource("rat"),
 &"ui_click": SubResource("ui_click"),
 &"ui_vote": SubResource("ui_vote"),
-&"ui_notice": SubResource("ui_notice")
+&"ui_notice": SubResource("ui_notice"),
+&"task_hit": SubResource("task_hit"),
+&"task_miss": SubResource("task_miss"),
+&"task_ring": SubResource("task_ring")
 })
 ambiences = Dictionary[StringName, AudioStream]({
 &"day": ExtResource("3"),

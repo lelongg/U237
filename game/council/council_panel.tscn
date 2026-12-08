@@ -15,83 +15,77 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Bottom" type="PanelContainer" parent="Root"]
+[node name="Side" type="PanelContainer" parent="Root"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 1
+anchor_left = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -190.0
-grow_horizontal = 2
-grow_vertical = 0
+offset_left = -336.0
+offset_top = 58.0
+offset_right = -6.0
+offset_bottom = 58.0
+grow_horizontal = 0
 
-[node name="VBox" type="VBoxContainer" parent="Root/Bottom"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="StatusLabel" type="Label" parent="Root/Bottom/VBox"]
+[node name="Tabs" type="TabContainer" parent="Root/Side"]
 unique_name_in_owner = true
 layout_mode = 2
+current_tab = 0
+
+[node name="Vote" type="VBoxContainer" parent="Root/Side/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/_tab_index = 0
+
+[node name="ButtonRow" type="GridContainer" parent="Root/Side/Tabs/Vote"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="StatusLabel" type="Label" parent="Root/Side/Tabs/Vote"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
 text = "Conseil"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ButtonRow" type="HFlowContainer" parent="Root/Bottom/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
-alignment = 1
-
-[node name="Chat" type="PanelContainer" parent="Root"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -340.0
-offset_top = 96.0
-offset_right = -8.0
-offset_bottom = -198.0
-grow_horizontal = 0
-grow_vertical = 2
-
-[node name="VBox" type="VBoxContainer" parent="Root/Chat"]
+[node name="Discussion" type="VBoxContainer" parent="Root/Side/Tabs"]
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
+metadata/_tab_index = 1
 
-[node name="Input" type="HBoxContainer" parent="Root/Chat/VBox"]
-layout_mode = 2
-
-[node name="MessageEdit" type="LineEdit" parent="Root/Chat/VBox/Input"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 16
-placeholder_text = "Écrire au conseil..."
-max_length = 120
-
-[node name="SendButton" type="Button" parent="Root/Chat/VBox/Input"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 40)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 16
-text = "Dire"
-
-[node name="EmoteRow" type="HFlowContainer" parent="Root/Chat/VBox"]
+[node name="EmoteRow" type="HFlowContainer" parent="Root/Side/Tabs/Discussion"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
 
-[node name="Log" type="RichTextLabel" parent="Root/Chat/VBox"]
+[node name="Log" type="RichTextLabel" parent="Root/Side/Tabs/Discussion"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 180)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 1
-theme_override_font_sizes/normal_font_size = 15
 bbcode_enabled = true
 scroll_following = true
+
+[node name="Input" type="HBoxContainer" parent="Root/Side/Tabs/Discussion"]
+layout_mode = 2
+
+[node name="MessageEdit" type="LineEdit" parent="Root/Side/Tabs/Discussion/Input"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Écrire au conseil..."
+max_length = 120
+
+[node name="SendButton" type="Button" parent="Root/Side/Tabs/Discussion/Input"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 48)
+layout_mode = 2
+focus_mode = 0
+text = "Dire"

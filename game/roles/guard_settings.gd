@@ -1,7 +1,6 @@
 class_name GuardSettings
 extends Resource
 
-@export var halo_radius := 4.0
-@export var light_color := Color(1.0, 0.72, 0.38)
-@export var light_energy := 3.0
-@export var light_height := 1.1
+@export var arrest_seconds := 30.0
+@export var arrest_range := 2.5
+@export var arrest_angle_degrees := 100.0

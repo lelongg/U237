@@ -66,10 +66,13 @@ PIDS=()
 for s in "${SCENARIOS[@]}"; do
   HOW="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("net_client", "join"))' "$s")"
   DELAY="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("join_delay_s", 0))' "$s")"
+  ROOM="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("room", ""))' "$s")"
+  ROOM_OPT=()
+  [ -n "$ROOM" ] && ROOM_OPT=(--room "$ROOM")
   USER_DATA="${TMPDIR:-/tmp}/u237-userdata/$(basename "$s" .json)"
   rm -rf "$USER_DATA"; mkdir -p "$USER_DATA"
   if [ "$HOW" = menu ]; then
-    (sleep "$DELAY"; XDG_DATA_HOME="$USER_DATA" "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --online-menu "ws://127.0.0.1:$CLIENT_PORT") &
+    (sleep "$DELAY"; XDG_DATA_HOME="$USER_DATA" "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" "${ROOM_OPT[@]}" --online-menu "ws://127.0.0.1:$CLIENT_PORT") &
   else
     (sleep "$DELAY"; XDG_DATA_HOME="$USER_DATA" "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" --join "ws://127.0.0.1:$CLIENT_PORT") &
   fi

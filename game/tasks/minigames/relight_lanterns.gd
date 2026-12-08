@@ -8,7 +8,6 @@ const LANTERNS := [
 	Vector2(0.88, 0.3)
 ]
 const ORDER := [2, 0, 4, 1, 3]
-const NIGHT := Color(0.06, 0.07, 0.1)
 const STREET := Color(0.16, 0.15, 0.14)
 const FLAME := Color(1.0, 0.75, 0.35)
 const RADIUS := 46.0
@@ -27,6 +26,7 @@ var _time := 0.0
 
 func _init() -> void:
 	instruction = "Une lanterne s'éteint : touchez-la vite pour la rallumer."
+	step_sound = &"ignite"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -70,19 +70,33 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), NIGHT)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.16, 0.17, 0.22))
 	var road := PackedVector2Array()
 	for p: Vector2 in LANTERNS:
 		road.append(p * size)
+	draw_polyline(road, Color(0, 0, 0, 0.35), 54.0, true)
 	draw_polyline(road, STREET, 40.0, true)
+	MinigameArt.vignette(self, size)
 	for i in LANTERNS.size():
 		var at: Vector2 = LANTERNS[i] * size
 		var lit := i != _dark
 		if lit:
 			var flicker := 0.85 + 0.15 * sin(_time * 11.0 + i * 3.0)
-			draw_circle(at, RADIUS * 1.6 * flicker, Color(FLAME, 0.12))
-			draw_circle(at, RADIUS * flicker, Color(FLAME, 0.25))
-		draw_rect(Rect2(at - Vector2(14, 20), Vector2(28, 40)), Color(0.2, 0.2, 0.22))
+			MinigameArt.glow(self, at, RADIUS * 2.6 * flicker, Color(FLAME, 0.45))
+		draw_line(at - Vector2(0, 20), at - Vector2(0, 36), Color(0.12, 0.1, 0.09), 4.0)
+		draw_rect(Rect2(at - Vector2(17, 23), Vector2(34, 46)), MinigameArt.SHADOW)
+		MinigameArt.tile(
+			self,
+			Rect2(at - Vector2(14, 20), Vector2(28, 40)),
+			MinigameArt.IRON,
+			Color(0.4, 0.36, 0.32)
+		)
+		draw_colored_polygon(
+			PackedVector2Array(
+				[at + Vector2(-18, -20), at + Vector2(0, -32), at + Vector2(18, -20)]
+			),
+			Color(0.15, 0.12, 0.1)
+		)
 		draw_rect(
 			Rect2(at - Vector2(9, 14), Vector2(18, 28)), FLAME if lit else Color(0.1, 0.1, 0.12)
 		)

@@ -4,6 +4,7 @@ extends CharacterBody3D
 signal died
 
 enum Form { HUMAN, MONSTER }
+enum Chain { NONE, ARRESTED, TRAPPED }
 
 const GROUP := &"characters"
 const BODY_SAMPLES := [-0.7, 0.0, 0.7]
@@ -12,6 +13,8 @@ const FEET_OFFSET := 0.9
 const EYE_HEIGHT := 0.6
 const CORPSE_COLOR := Color(0.25, 0.22, 0.2)
 const SIGHT_MASK := 5
+const IRON_COLOR := Color(0.42, 0.4, 0.37)
+const IRON_GLOW := Color(0.3, 0.22, 0.12)
 
 @export var speed := 4.0
 @export var monster_speed := 6.5
@@ -41,6 +44,8 @@ var form := Form.HUMAN:
 		form = value
 		if is_node_ready():
 			_show_form()
+			if chained != Chain.NONE:
+				_show_chains()
 var color := Color.WHITE:
 	set(value):
 		color = value
@@ -70,18 +75,27 @@ var hide_label := false:
 		hide_label = value
 		if is_node_ready():
 			_show_form()
-var lantern := false:
+var chained := Chain.NONE:
 	set(value):
-		lantern = value
+		chained = value
 		if is_node_ready():
-			_show_lantern()
+			_show_chains()
+var thermal: Material = null:
+	set(value):
+		if value == thermal:
+			return
+		thermal = value
+		if is_node_ready():
+			_show_thermal()
 
 var death_cause := &""
 var died_frame := 0
+var upgrades: Array[StringName] = []
 
 var _living_color := Color.WHITE
 var _living_layer := 0
-var _lantern_light: OmniLight3D
+var _chains: Node3D
+var _chain_token := 0
 var _pose_tick := -1
 var _pose_applied_tick := -1
 var _pose_position := Vector3.ZERO
@@ -104,7 +118,7 @@ func _ready() -> void:
 	if not alive:
 		_show_corpse()
 	_apply_color()
-	_show_lantern()
+	_show_chains()
 	if Network.is_online():
 		_setup_netcode()
 	set_physics_process(multiplayer.is_server() and not (Network.is_online() and input))
@@ -125,7 +139,7 @@ func _rollback_tick(delta: float, tick: int, _is_fresh: bool) -> void:
 
 func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
 	var dir := Vector3.ZERO
-	if alive and not frozen:
+	if alive and not frozen and chained == Chain.NONE:
 		dir = Vector3(wanted.x, 0, wanted.z).limit_length(1.0)
 	var current_speed := monster_speed if form == Form.MONSTER else speed
 	var ladder := Ladder.holding(self) if alive else null
@@ -167,6 +181,22 @@ func die(cause := &"attack") -> void:
 	died_frame = Engine.get_physics_frames()
 	alive = false
 	died.emit()
+
+
+func chain(kind: Chain, seconds: float) -> void:
+	chained = kind
+	_chain_token += 1
+	var token := _chain_token
+	get_tree().create_timer(seconds, false, true).timeout.connect(_unchain.bind(token))
+
+
+func _unchain(token: int) -> void:
+	if token == _chain_token:
+		chained = Chain.NONE
+
+
+func chain_name() -> String:
+	return ["", "arrested", "trapped"][chained]
 
 
 func revive() -> void:
@@ -228,6 +258,10 @@ func visibility_from(from: Vector3) -> float:
 	return seen / float(BODY_SAMPLES.size())
 
 
+func has_upgrade(id: StringName) -> bool:
+	return upgrades.has(id)
+
+
 func dump_state() -> Dictionary:
 	var state := {
 		"position": vec_to_array(global_position),
@@ -240,6 +274,9 @@ func dump_state() -> Dictionary:
 		"model": human_visual.model_title,
 		"animation": human_visual.current_animation(),
 		"anim_switches": human_visual.switches,
+		"chained": chain_name(),
+		"thermal": thermal != null,
+		"upgrades": upgrades,
 	}
 	for child in get_children():
 		if child.has_method("dump_extra"):
@@ -293,7 +330,13 @@ func _show_form() -> void:
 	visual.visible = not hiding and not first_person
 	human_visual.visible = form == Form.HUMAN
 	monster_visual.visible = form == Form.MONSTER
-	name_label.visible = form == Form.HUMAN and not hiding and not first_person and not hide_label
+	name_label.visible = (
+		form == Form.HUMAN
+		and not hiding
+		and not first_person
+		and not hide_label
+		and thermal == null
+	)
 
 
 func _show_corpse() -> void:
@@ -310,18 +353,72 @@ func _show_revived() -> void:
 	collision_layer = _living_layer
 
 
-func _show_lantern() -> void:
-	if lantern and _lantern_light == null:
-		var settings: GuardSettings = Guard.SETTINGS
-		_lantern_light = OmniLight3D.new()
-		_lantern_light.name = "Lantern"
-		_lantern_light.light_color = settings.light_color
-		_lantern_light.light_energy = settings.light_energy
-		_lantern_light.omni_range = settings.halo_radius
-		_lantern_light.position = Vector3(0, settings.light_height, 0)
-		add_child(_lantern_light)
-	if _lantern_light:
-		_lantern_light.visible = lantern
+func _show_chains() -> void:
+	if chained == Chain.NONE:
+		if _chains:
+			_chains.queue_free()
+			_chains = null
+		return
+	if _chains:
+		_chains.queue_free()
+	_chains = Node3D.new()
+	_chains.name = "Chains"
+	add_child(_chains)
+	var iron := iron_material()
+	var heights := [0.12 - FEET_OFFSET]
+	if chained == Chain.ARRESTED:
+		heights.append(0.15)
+	var radius := 0.62 if form == Form.MONSTER else 0.38
+	for h: float in heights:
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = radius - 0.08
+		torus.outer_radius = radius
+		torus.rings = 24
+		torus.ring_segments = 6
+		torus.material = iron
+		ring.mesh = torus
+		ring.position.y = h
+		_chains.add_child(ring)
+	if chained == Chain.ARRESTED:
+		var links := MeshInstance3D.new()
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = 0.035
+		cylinder.bottom_radius = 0.035
+		cylinder.height = heights[1] - heights[0]
+		cylinder.radial_segments = 6
+		cylinder.material = iron
+		links.mesh = cylinder
+		links.position = Vector3(radius - 0.03, (heights[0] + heights[1]) / 2, 0)
+		_chains.add_child(links)
+		var ball := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.16
+		sphere.height = 0.32
+		sphere.radial_segments = 12
+		sphere.rings = 6
+		sphere.material = iron
+		ball.mesh = sphere
+		ball.position = Vector3(radius + 0.35, 0.16 - FEET_OFFSET, 0.1)
+		_chains.add_child(ball)
+	else:
+		_chains.add_child(MinerTrap.make_jaws(true, radius + 0.08))
+
+
+static func iron_material() -> StandardMaterial3D:
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = IRON_COLOR
+	iron.metallic = 0.7
+	iron.roughness = 0.35
+	iron.emission_enabled = true
+	iron.emission = IRON_GLOW
+	return iron
+
+
+func _show_thermal() -> void:
+	for mesh in visual.find_children("*", "GeometryInstance3D", true, false):
+		(mesh as GeometryInstance3D).material_overlay = thermal
+	_show_form()
 
 
 func _apply_color() -> void:

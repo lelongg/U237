@@ -12,7 +12,7 @@ const ROLE_SCRIPT := preload("res://roles/role.gd")
 const ROLES := {
 	"seer":
 	{
-		"title": "Voyante",
+		"title": "Prêcheur",
 		"script": preload("res://roles/seer.gd"),
 		"intro": "Une fois par nuit, approchez-vous de quelqu'un et sondez-le (R).",
 	},
@@ -20,16 +20,22 @@ const ROLES := {
 	{
 		"title": "Chasseur",
 		"script": preload("res://roles/hunter.gd"),
-		"intro": "Vous voyez les traces rouges du Rongeur et pouvez l'abattre d'un tir (R).",
+		"intro":
+		(
+			"Vous voyez les traces rouges du Rongeur. Une seule fois par partie, "
+			+ "abattez-le d'un tir quand il est en monstre (R)."
+		),
 	},
 	"little_girl":
 	{
-		"title": "Petite Fille",
+		"title": "Roublard",
 		"script": preload("res://roles/little_girl.gd"),
 		"intro":
 		(
-			"La nuit, cachez-vous près d'un étal, d'un tonneau ou d'une caisse (R) et épiez. "
-			+ "Si le Rongeur passe tout près, il vous trouve."
+			"La nuit, cachez-vous près d'un étal, d'un tonneau ou d'une caisse (R) : "
+			+ "le Rongeur ne peut pas vous y toucher, et vous voyez à travers les murs "
+			+ "les silhouettes de chaleur, le Rongeur en rouge. Au bout de 30 s, vous devez "
+			+ "sortir et attendre 20 s avant de vous recacher."
 		),
 	},
 	"apothecary":
@@ -47,14 +53,21 @@ const ROLES := {
 		"title": "Sonneur",
 		"script": preload("res://roles/bellringer.gd"),
 		"intro":
-		"La nuit, montez guetter au beffroi (R) : vous voyez les torches dehors, pas les visages.",
+		(
+			"La nuit, en haut du beffroi, guettez (R) les torches dehors, pas les visages. "
+			+ "Une fois par nuit, sonnez la cloche : le Rongeur doit redevenir humain "
+			+ "et le conseil se réunit."
+		),
 	},
 	"guard":
 	{
 		"title": "Garde",
 		"script": preload("res://roles/guard.gd"),
 		"intro":
-		"La nuit, votre lanterne protège du Rongeur ceux qui restent dans son halo, mais pas vous.",
+		(
+			"Une fois par nuit, approchez-vous de quelqu'un et arrêtez-le (R) : "
+			+ "enchaîné 30 s, il ne peut ni bouger, ni muer, ni attaquer."
+		),
 	},
 	"miner":
 	{
@@ -62,18 +75,20 @@ const ROLES := {
 		"script": preload("res://roles/miner.gd"),
 		"intro":
 		(
-			"Une fois par nuit, mesurez la Lueur sur quelqu'un (R). "
-			+ "Le porteur en a, mais aussi qui a touché au minerai."
+			"Une fois par nuit, posez une trappe cachée (R) que vous seul voyez. "
+			+ "Seul le Rongeur la déclenche : elle le retient 8 s dans un fracas de chaînes."
 		),
 	},
 }
 const GUARANTEED_ROLES := ["seer", "hunter"]
 const VILLAGER_ROLE := "villager"
+const HUMAN_TARGET := "@human"
 const VILLAGER_TITLE := "Villageois"
 const CARRIER_INTRO := (
 	"Vous portez aussi la Mue, ce rôle est votre couverture. "
 	+ "La nuit, cachez-vous pour muer (F)."
 )
+const CHARGE_HINT := "Votre pouvoir se charge en finissant vos tâches du jour."
 const VILLAGER_POWER := "Aucun pouvoir : vos yeux et votre langue suffisent."
 const ALLIES_TEXT := "Vous la portez avec %s : épargnez-vous, gagnez ensemble."
 const CARRIER_POWER := "La nuit, hors de vue, muez (F) et attaquez (E). Redevenez humain à l'aube."
@@ -122,6 +137,7 @@ var player: Character
 var _notices := 0
 var _spawn_points := {}
 var _wanted_roles := {}
+var _night := false
 
 
 func _ready() -> void:
@@ -179,12 +195,21 @@ func teleport_first_human(x: float, y: float, z: float) -> void:
 		people[0].teleport(x, y, z)
 
 
+func set_local_yaw(value: float) -> void:
+	if player:
+		(player.get_node("PlayerInput") as PlayerInput).set_yaw(value)
+
+
 func carrier_of(character: Character) -> Carrier:
 	return character.get_node_or_null("Carrier") as Carrier if character else null
 
 
 func force_role(character_name: String, role_id: String) -> void:
-	var target := characters.get_node(character_name) as Character
+	var target: Character
+	if character_name == HUMAN_TARGET:
+		target = _humans()[0]
+	else:
+		target = characters.get_node(character_name) as Character
 	var previous := target.get_node_or_null("Role") as Role
 	var previous_id := previous.role_id if previous else VILLAGER_ROLE
 	for c in _characters():
@@ -193,6 +218,8 @@ func force_role(character_name: String, role_id: String) -> void:
 			_assign_role(c, previous_id)
 	_assign_role(target, role_id)
 	_announce_role(target)
+	if character_name == HUMAN_TARGET:
+		(target.get_node("Role") as Role).charged = true
 
 
 func player_role() -> Role:
@@ -203,6 +230,7 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 	if carriers.is_empty():
 		return
 	var night := phase == DayNightCycle.Phase.NIGHT
+	_night = night
 	for carrier in carriers:
 		if night:
 			carrier.night = true
@@ -221,6 +249,9 @@ func set_phase(phase: DayNightCycle.Phase) -> void:
 		var role := c.get_node_or_null("Role") as Role
 		if role:
 			role.set_night(night)
+		var peer := human_peer(c)
+		if role is Miner and not night and peer and peer != multiplayer.get_unique_id():
+			_clear_trap_marks.rpc_id(peer)
 	if night:
 		for carrier in carriers:
 			tell(carrier.character, "La nuit tombe. Cachez-vous pour muer (F).")
@@ -268,7 +299,7 @@ func role_card(character: Character) -> Dictionary:
 	if role == null:
 		return {}
 	var team := Roster.Team.VILLAGE
-	var power: String = ROLES.get(role.role_id, {}).get("intro", VILLAGER_POWER)
+	var power: String = power_text(role.role_id)
 	if carrier_of(character):
 		team = Roster.Team.MUE
 		power = CARRIER_POWER
@@ -279,6 +310,12 @@ func role_card(character: Character) -> Dictionary:
 		"power": power,
 		"goal": TEAM_GOALS[team],
 	}
+
+
+static func power_text(role_id: String) -> String:
+	if ROLES.has(role_id):
+		return ROLES[role_id]["intro"] + " " + CHARGE_HINT
+	return VILLAGER_POWER
 
 
 func dump_state() -> Dictionary:
@@ -299,6 +336,7 @@ func dump_state() -> Dictionary:
 			others_moved, Vector2(c.position.x - start.x, c.position.z - start.z).length()
 		)
 	var carrier: Carrier = carriers[0] if not carriers.is_empty() else null
+	var placed := player != null and player.is_inside_tree()
 	return {
 		"carrier": String(carrier.character.name) if carrier else "",
 		"carriers": carriers.map(func(c: Carrier) -> String: return String(c.character.name)),
@@ -330,11 +368,13 @@ func dump_state() -> Dictionary:
 			"has_role": player != null and not player.role_title.is_empty(),
 			"form": "monster" if player and player.form == Character.Form.MONSTER else "human",
 			"alive": player != null and player.alive,
-			"position": Character.vec_to_array(player.global_position) if player else [],
-			"ladder": player != null and Ladder.around(player) != null,
+			"position": Character.vec_to_array(player.global_position) if placed else [],
+			"ladder": placed and Ladder.around(player) != null,
 			"animation": player.human_visual.current_animation() if player else "",
+			"chained": player.chain_name() if player else "",
 		},
 		"traces": get_tree().get_nodes_in_group(Carrier.TRACE_GROUP).size(),
+		"traps": _trap_counts(),
 		"traces_visible": Carrier.traces_visible,
 		"local_motion": player.get_node("PlayerInput").motion_stats() if player else {},
 		"local_input": player.get_node("PlayerInput").input_state() if player else {},
@@ -446,7 +486,7 @@ func _add_carrier(character: Character) -> void:
 	roster.set_team(character.name, Roster.Team.MUE)
 	carrier.witnessed.connect(_on_carrier_witnessed.bind(carrier))
 	carrier.killed.connect(_on_carrier_killed.bind(carrier))
-	carrier.repelled.connect(_on_carrier_repelled.bind(carrier))
+	carrier.trace_dropped.connect(_on_trace_dropped.bind(carrier))
 
 
 func _remove_carrier(carrier: Carrier) -> void:
@@ -505,7 +545,7 @@ func _announce_role(character: Character) -> void:
 			var names := allies.map(func(c: Carrier) -> String: return c.character.display_name)
 			text += " " + ALLIES_TEXT % ", ".join(names)
 	elif intro:
-		text += " " + intro
+		text += " " + power_text(role.role_id)
 	else:
 		text += " Survivez et démasquez le porteur de la Mue."
 	tell(character, text)
@@ -519,14 +559,18 @@ func _assign_role(character: Character, role_id: String) -> void:
 	role.role_id = role_id
 	role.title = info["title"]
 	character.add_child(role)
+	role.set_night(_night)
 	character.role_title = role.title
 	if roster.has_player(character.name):
 		roster.set_role(character.name, role.title)
 	role.revealed.connect(_on_role_revealed.bind(character))
 	if role is Hunter:
 		(role as Hunter).shot.connect(_on_hunter_shot.bind(character))
-	if role is LittleGirl:
-		(role as LittleGirl).discovered.connect(_on_girl_discovered.bind(character))
+	if role is Guard:
+		(role as Guard).arrested.connect(_on_arrested.bind(character))
+	if role is Miner:
+		(role as Miner).trap_set.connect(_on_trap_set.bind(character))
+		(role as Miner).trap_sprung.connect(_on_trap_sprung.bind(character))
 	if role is Bellringer:
 		(role as Bellringer).watched.connect(_on_watched.bind(character))
 	if role is Apothecary:
@@ -543,6 +587,16 @@ func _remove_role(character: Character) -> void:
 		character.remove_child(role)
 		role.queue_free()
 	Carrier.traces_visible = player_role() is Hunter
+
+
+func _trap_counts() -> Dictionary:
+	var counts := {"all": 0, "shown": 0, "sprung": 0}
+	for node in get_tree().get_nodes_in_group(MinerTrap.GROUP):
+		var trap := node as MinerTrap
+		counts["all"] += 1
+		counts["shown"] += int(trap.is_visible_in_tree())
+		counts["sprung"] += int(trap.is_sprung)
+	return counts
 
 
 func _humans() -> Array[Character]:
@@ -568,8 +622,62 @@ func _on_carrier_killed(victim: Character, carrier: Carrier) -> void:
 	tell(victim, "Le Rongeur vous a tué.")
 
 
-func _on_carrier_repelled(target: Character, carrier: Carrier) -> void:
-	tell(carrier.character, "La lanterne du Garde protège %s." % target.display_name)
+func _on_arrested(target: Character, guard: Character) -> void:
+	var seconds := int(Guard.SETTINGS.arrest_seconds)
+	if target.form == Character.Form.MONSTER:
+		tell(guard, "Vous avez enchaîné le Rongeur pour %d s !" % seconds)
+	else:
+		tell(guard, "Vous avez arrêté %s pour %d s." % [target.display_name, seconds])
+	tell(target, "Le Garde vous a enchaîné : %d s sans bouger." % seconds)
+
+
+func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
+	tell(miner, "Trappe posée. Vous seul la voyez.")
+	var peer := human_peer(miner)
+	if peer and peer != multiplayer.get_unique_id():
+		_show_trap.rpc_id(peer, trap.global_position)
+
+
+func _on_trap_sprung(_trap: MinerTrap, prey: Character, miner: Character) -> void:
+	tell(miner, "Votre trappe a pris le Rongeur ! Il est retenu là-bas.")
+	tell(prey, "Une trappe ! Vous voilà pris pour 8 s.")
+	var peer := human_peer(miner)
+	if peer and peer != multiplayer.get_unique_id():
+		_spring_trap.rpc_id(peer)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_trap(at: Vector3) -> void:
+	_clear_trap_marks()
+	var mark := MinerTrap.new()
+	mark.name = "MinerTrapMark"
+	mark.server_side = false
+	characters.add_child(mark)
+	mark.global_position = at
+
+
+@rpc("authority", "call_remote", "reliable")
+func _spring_trap() -> void:
+	for node in get_tree().get_nodes_in_group(MinerTrap.GROUP):
+		(node as MinerTrap).show_sprung()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _clear_trap_marks() -> void:
+	for node in get_tree().get_nodes_in_group(MinerTrap.GROUP):
+		node.queue_free()
+
+
+func _on_trace_dropped(at: Vector3, angle: float, carrier: Carrier) -> void:
+	for c in _humans():
+		var peer := human_peer(c)
+		if c.get_node_or_null("Role") is Hunter and peer != multiplayer.get_unique_id():
+			_show_trace.rpc_id(peer, at, angle, carrier.trace_lifetime)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _show_trace(at: Vector3, angle: float, lifetime: float) -> void:
+	Carrier.make_trace(characters, at, angle, lifetime)
 
 
 func _on_role_revealed(text: String, holder: Character) -> void:
@@ -583,11 +691,6 @@ func _on_healed(target: Character) -> void:
 
 func _on_poisoned(target: Character) -> void:
 	tell(target, "Vous avez été empoisonné.")
-
-
-func _on_girl_discovered(monster: Character, girl: Character) -> void:
-	tell(girl, "Le Rongeur vous a trouvée !")
-	tell(monster, "Vous avez débusqué %s de sa cachette." % girl.display_name)
 
 
 func _on_watched(torches: Array[Vector2], holder: Character) -> void:

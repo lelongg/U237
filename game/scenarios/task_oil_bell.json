@@ -166,6 +166,12 @@
    "equals": 1
   },
   {
+   "at": 290,
+   "do": "assert",
+   "key": "Sfx.played.task_ring",
+   "gt": 0
+  },
+  {
    "at": 295,
    "do": "quit"
   }

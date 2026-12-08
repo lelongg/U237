@@ -3,25 +3,14 @@ extends Control
 
 signal step_done(station_id: String)
 
-const GAMES := {
-	"miner": preload("res://tasks/minigames/sort_ore.gd"),
-	"apothecary": preload("res://tasks/minigames/distill_lueur.gd"),
-	"villager": preload("res://tasks/minigames/sweep_square.gd"),
-	"seer": preload("res://tasks/minigames/read_ashes.gd"),
-	"little_girl": preload("res://tasks/minigames/listen_doors.gd"),
-	"hunter": preload("res://tasks/minigames/grease_crossbow.gd"),
-	"well": preload("res://tasks/minigames/crank_well.gd"),
-	"woodpile": preload("res://tasks/minigames/chop_wood.gd"),
-	"cart": preload("res://tasks/minigames/stack_crates.gd"),
-	"guard": preload("res://tasks/minigames/relight_lanterns.gd"),
-	"bellringer": preload("res://tasks/minigames/oil_bell.gd"),
-}
 const FRAME_SIZE := Vector2(820, 460)
 const BACKDROP := Color(0, 0, 0, 0.6)
 
 @export var finish_seconds := 0.6
 
 var station_id := ""
+var game_id := ""
+var practice := false
 
 var _game: TaskMinigame
 var _done := 0
@@ -95,19 +84,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-static func has_game(id: String) -> bool:
-	return GAMES.has(id)
-
-
-func open(id: String, steps: Array) -> void:
-	if visible or not has_game(id) or steps.size() < 2:
+func open(id: String, steps: Array, game := "") -> void:
+	if game.is_empty() and not MinigameCatalog.pool(id).is_empty():
+		game = MinigameCatalog.pool(id)[0]
+	if visible or not MinigameCatalog.has_game(game) or steps.size() < 2:
 		return
 	close()
 	station_id = id
-	_done = steps[0]
-	_total = maxi(1, steps[1])
-	_title.text = TaskBoard.STATIONS[id][0]
-	_game = (GAMES[id] as GDScript).new() as TaskMinigame
+	_start(game, steps[0], steps[1])
+
+
+func try_game(game: String) -> void:
+	if not MinigameCatalog.has_game(game):
+		return
+	close()
+	practice = true
+	_start(game, 0, MinigameCatalog.steps(game))
+
+
+func _start(game: String, done: int, total: int) -> void:
+	game_id = game
+	_done = done
+	_total = maxi(1, total)
+	_title.text = MinigameCatalog.title(game)
+	_game = MinigameCatalog.create(game)
 	_game.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_content.add_child(_game)
 	_game.stepped.connect(_on_stepped)
@@ -121,6 +121,8 @@ func open(id: String, steps: Array) -> void:
 func sync(id: String, steps: Array) -> void:
 	if not visible:
 		return
+	if practice:
+		return
 	if id != station_id:
 		close()
 		return
@@ -130,7 +132,7 @@ func sync(id: String, steps: Array) -> void:
 
 
 func set_alone(value: bool) -> void:
-	_alone.visible = value
+	_alone.visible = value and not practice
 	if value:
 		_content.move_child(_alone, -1)
 
@@ -140,6 +142,8 @@ func close() -> void:
 		_game.queue_free()
 		_game = null
 	station_id = ""
+	game_id = ""
+	practice = false
 	hide()
 
 
@@ -147,6 +151,8 @@ func dump_state() -> Dictionary:
 	return {
 		"open": visible,
 		"station": station_id,
+		"game_id": game_id,
+		"practice": practice,
 		"done": _done,
 		"total": _total,
 		"alone": _alone.visible,
@@ -157,7 +163,9 @@ func dump_state() -> Dictionary:
 func _on_stepped() -> void:
 	_done = mini(_done + 1, _total)
 	_refresh_bar()
-	step_done.emit(station_id)
+	Sfx.play(_game.step_sound if _game else &"task_hit")
+	if not practice:
+		step_done.emit(station_id)
 
 
 func _on_finished() -> void:
