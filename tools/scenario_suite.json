@@ -68,6 +68,8 @@
   {"name": "task_whack_rats", "ci_seconds": 60, "run": ["run_scenario.sh", "task_whack_rats.json", "--touch-ui"]},
   {"name": "task_stack_logs", "ci_seconds": 60, "run": ["run_scenario.sh", "task_stack_logs.json", "--touch-ui"]},
   {"name": "task_saw_log", "ci_seconds": 60, "run": ["run_scenario.sh", "task_saw_log.json", "--touch-ui"]},
+  {"name": "task_juggle_lantern", "ci_seconds": 60, "run": ["run_scenario.sh", "task_juggle_lantern.json", "--touch-ui"]},
+  {"name": "task_balance_torch", "ci_seconds": 60, "run": ["run_scenario.sh", "task_balance_torch.json", "--touch-ui"]},
   {"name": "task_sneak_shadows", "ci_seconds": 60, "run": ["run_scenario.sh", "task_sneak_shadows.json", "--touch-ui"]},
   {"name": "task_fletch_bolts", "ci_seconds": 60, "run": ["run_scenario.sh", "task_fletch_bolts.json", "--touch-ui"]},
   {"name": "task_grease_crossbow", "ci_seconds": 60, "run": ["run_scenario.sh", "task_grease_crossbow.json", "--touch-ui"]},

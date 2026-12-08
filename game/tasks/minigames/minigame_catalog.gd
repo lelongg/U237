@@ -31,6 +31,9 @@ const GAMES := {
 	"whack_rats": ["Chasser les rats", preload("res://tasks/minigames/whack_rats.gd"), 6],
 	"stack_logs": ["Empiler les bûches", preload("res://tasks/minigames/stack_logs.gd"), 5],
 	"saw_log": ["Scier la bûche", preload("res://tasks/minigames/saw_log.gd"), 3],
+	"juggle_lantern":
+	["Jongler avec la lanterne", preload("res://tasks/minigames/juggle_lantern.gd"), 4],
+	"balance_torch": ["Torche en équilibre", preload("res://tasks/minigames/balance_torch.gd"), 4],
 	"oil_bell": ["Huiler la cloche", preload("res://tasks/minigames/oil_bell.gd"), 4],
 	"crank_well": ["Remonter le puits", preload("res://tasks/minigames/crank_well.gd"), 4],
 	"chop_wood": ["Fendre le bois", preload("res://tasks/minigames/chop_wood.gd"), 4],
