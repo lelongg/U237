@@ -83,6 +83,7 @@ Ne jamais déclarer « ça marche » sans avoir regardé une capture de ce build
 Une clé racine `"scene": "res://...tscn"` lance le scénario sur cette scène au lieu de la scène principale.
 Par défaut `run_scenario.sh` passe `--autostart=1` : la partie solo démarre sans salle d'attente (5 bots) et reste sur l'écran de fin, comme une partie unique. `"lobby": true` garde la salle d'attente
 (`lobby_solo.json`). `"bots": N` fixe le nombre de bots (`camera_low_fps.json` : 0, pour qu'aucun bot ne bouscule le joueur pendant une mesure de caméra). Les chemins `node` d'un `call` partent de la partie en cours (`Main`), ou d'un chemin absolu (`/root/Game/Lobby`).
+Graine de partie : en vraie partie (solo, hôte, serveur) chaque partie tire sa graine au hasard (`Lobby._match_seed`) ; en scénario (et avec `--seed=N`, que `run_net_scenario.sh` passe au serveur dédié) elle reste `base_seed` + n° de partie, pour des tirages reproductibles. La clé racine `"random_seed": true` fait tirer au hasard comme en vraie partie (`random_seed.json`).
 `at` est un numéro de frame (60 fps fixes, simulation déterministe via `--fixed-fps`).
 Un nœud apparaît dans les dumps s'il est dans le groupe `dumpable` et expose `dump_state() -> Dictionary`.
 Les assertions acceptent `equals`, `lt`, `gt` sur un chemin `Noeud.clé.sous_clé` (index numérique pour un tableau : `Player.position.2`).

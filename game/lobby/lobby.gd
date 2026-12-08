@@ -36,6 +36,7 @@ const TAB_KEY_JS := (
 var state := State.WAITING
 var countdown := 0.0
 var matches := 0
+var seeds: Array[int] = []
 var host := 0
 var last_result := ""
 var players := {}
@@ -305,6 +306,8 @@ func dump_state() -> Dictionary:
 		"players": players.size(),
 		"ready": ready_count.size(),
 		"matches": matches,
+		"seeds_distinct": _distinct_seeds(),
+		"seeds_from_base": _seeds_from_base(),
 		"host": is_local_host(),
 		"spectating": is_spectating(),
 		"panel_visible": panel.is_shown(),
@@ -575,7 +578,8 @@ func _launch(fill_with_bots := true) -> void:
 	game_match.participants = participants
 	if fill_with_bots:
 		game_match.bot_count = bots_needed()
-	game_match.rng_seed = SETTINGS.base_seed + matches
+	game_match.rng_seed = _match_seed()
+	seeds.append(game_match.rng_seed)
 	game_match.rules = MatchRules.from_dict(rules.to_dict())
 	matches += 1
 	state = State.PLAYING
@@ -707,6 +711,29 @@ func _ensure_key() -> void:
 		return
 	player_key = fresh
 	_save_profile()
+
+
+func _distinct_seeds() -> int:
+	var unique := {}
+	for value in seeds:
+		unique[value] = true
+	return unique.size()
+
+
+func _seeds_from_base() -> int:
+	var count := 0
+	for i in seeds.size():
+		if seeds[i] == SETTINGS.base_seed + i:
+			count += 1
+	return count
+
+
+func _match_seed() -> int:
+	var fixed: String = _user_args().get("seed", "")
+	if Harness.fixed_seed() or not fixed.is_empty():
+		var base := SETTINGS.base_seed if fixed.is_empty() else int(fixed)
+		return base + matches
+	return randi()
 
 
 func _user_args() -> Dictionary:

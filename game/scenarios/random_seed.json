@@ -1,0 +1,22 @@
+{
+  "name": "random_seed",
+  "lobby": true,
+  "random_seed": true,
+  "description": "Hors scénario, chaque partie tire sa propre graine : deux parties solo de suite ont des graines différentes et aucune n'est la graine fixe des scénarios (base_seed + n° de partie). Rôles, porteur, maisons, tâches, missions et objets en découlent.",
+  "steps": [
+    {"at": 20, "do": "call", "node": "/root/Game/Lobby", "method": "start"},
+    {"at": 90, "do": "assert", "key": "Lobby.state", "equals": "playing"},
+    {"at": 100, "do": "dump", "name": "00_first_match"},
+    {"at": 100, "do": "screenshot", "name": "00_first_match"},
+    {"at": 110, "do": "call", "node": "/root/Game/Lobby", "method": "back_to_lobby"},
+    {"at": 140, "do": "assert", "key": "Lobby.state", "equals": "waiting"},
+    {"at": 150, "do": "call", "node": "/root/Game/Lobby", "method": "start"},
+    {"at": 230, "do": "assert", "key": "Lobby.state", "equals": "playing"},
+    {"at": 240, "do": "dump", "name": "01_second_match"},
+    {"at": 240, "do": "screenshot", "name": "01_second_match"},
+    {"at": 240, "do": "assert", "key": "Lobby.matches", "equals": 2},
+    {"at": 240, "do": "assert", "key": "Lobby.seeds_distinct", "equals": 2},
+    {"at": 240, "do": "assert", "key": "Lobby.seeds_from_base", "equals": 0},
+    {"at": 250, "do": "quit"}
+  ]
+}
