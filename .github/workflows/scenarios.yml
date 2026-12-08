@@ -8,6 +8,11 @@ on:
     branches: [main]
     paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
+    inputs:
+      scenarios:
+        description: "Noms d'entrées séparés par des espaces (vide : toute la batterie)"
+        required: false
+        default: ""
 
 concurrency:
   group: scenarios-${{ github.ref }}
@@ -38,7 +43,11 @@ jobs:
       - name: Plan
         id: plan
         run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
+          if [ -n "${{ inputs.scenarios }}" ]; then
+            echo "shards=3" >> "$GITHUB_OUTPUT"
+            echo "matrix=[1,2,3]" >> "$GITHUB_OUTPUT"
+            echo "selection=${{ inputs.scenarios }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = pull_request ]; then
             echo "shards=3" >> "$GITHUB_OUTPUT"
             echo "matrix=[1,2,3]" >> "$GITHUB_OUTPUT"
             echo "selection=--affected origin/${{ github.base_ref }}" >> "$GITHUB_OUTPUT"

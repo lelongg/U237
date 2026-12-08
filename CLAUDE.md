@@ -103,6 +103,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   scénario `net_smooth_move_low_fps.json` (`--fps 20`). Les bots n'ont pas de rollback :
   le serveur les simule dans `_physics_process` et un `StateSynchronizer` envoie `position` et `facing`. Le déplacement tourne alors dans
   `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique que `alive`, `frozen`, `form` et `role_title`.
+  L'autoload `NetworkTimeSynchronizer` pointe sur `net/time_synchronizer.gd`, sous-classe du synchroniseur de netfox qui écarte les échantillons d'horloge au temps aller-retour nul ou négatif (horloge recalée pendant leur vol, fréquent sur un appareil lent) : netfox en tirerait `log(1 + rtt)` négatif ou NaN, et l'horloge, puis toutes les positions interpolées, deviendraient NaN (scénario `net_clock_samples.json`).
   Une propriété d'état modifiée hors tick est écrasée par le rollback : passer par une méthode qui l'applique dans `_rollback_tick`
   (voir `Character.teleport()`). En solo (pair hors ligne), netfox n'est pas démarré et le code d'origine tourne tel quel.
 - Modes (arguments après `--`) : `--net=server` (dédié, sans joueur local), `--net=host` (hôte qui joue), `--join=ws://hôte:8910`.
