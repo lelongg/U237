@@ -144,6 +144,10 @@ func _process(delta: float) -> void:
 		_push_remote_huds(delta)
 	var upgrades: Array = state.get("upgrades", {}).get("ids", [])
 	thermal_vision.far_sight = upgrades.has("girl_sharp_eyes")
+	if game_match.player:
+		var player_input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
+		if player_input:
+			player_input.spyglass = upgrades.has("bell_spyglass")
 	thermal_vision.update(game_match.player, game_match.all_characters())
 	night_vision.update(
 		game_match.player if is_instance_valid(game_match.player) else null,

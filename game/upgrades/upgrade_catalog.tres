@@ -319,7 +319,8 @@ script = ExtResource("1")
 id = &"bell_spyglass"
 tree = &"bellringer"
 title = "Longue-vue"
-text = "Le guet porte jusqu'au bout de la ville."
+text = "Du guet, zoomer (pincer ou molette) pour scruter la ville."
+implemented = true
 
 [sub_resource type="Resource" id="u41"]
 script = ExtResource("1")
