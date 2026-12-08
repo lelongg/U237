@@ -16,7 +16,7 @@ const CORPSE_COLOR := Color(0.25, 0.22, 0.2)
 const SIGHT_MASK := 5
 const IRON_COLOR := Color(0.42, 0.4, 0.37)
 const IRON_GLOW := Color(0.3, 0.22, 0.12)
-const LABEL_HEIGHT := 1.25
+const LABEL_HEIGHT := 1.1
 const GHOST_HOVER := 0.3
 const GHOST_LIFT := 4.0
 const GHOST_STEP := 1.0
@@ -379,6 +379,7 @@ func dump_state() -> Dictionary:
 		"headlamp": headlamp.visible,
 		"facing": snappedf(wrapf(facing, -PI, PI), 0.01),
 		"alive": alive,
+		"name_label": name_label.visible,
 		"ghost": ghost != null,
 		"ghost_visible": ghost != null and ghost.is_visible_in_tree(),
 		"ghost_animation": ghost.current_animation() if ghost else "",

@@ -13,6 +13,8 @@
     {"at": 1860, "do": "dump", "name": "03_after_monkey"},
     {"at": 1861, "do": "call", "node": "Hud/HowToPlay", "method": "hide"},
     {"at": 1861, "do": "call", "node": "Hud/RoleCard", "method": "hide"},
+    {"at": 1861, "do": "call", "node": "/root/Settings", "method": "close_panel"},
+    {"at": 1861, "do": "call", "node": "Hud/QuitPanel", "method": "hide"},
     {"at": 1865, "do": "touch", "x": 150, "y": 400, "pressed": true},
     {"at": 1867, "do": "drag", "x": 150, "y": 340, "dy": -60},
     {"at": 1930, "do": "screenshot", "name": "04_walking"},

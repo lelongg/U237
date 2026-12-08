@@ -54,11 +54,16 @@ script = ExtResource("monster_script")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
 
 [node name="NameLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+visibility_range_end = 18.0
+visibility_range_end_margin = 4.0
+visibility_range_fade_mode = 1
+modulate = Color(1, 1, 1, 0.85)
 billboard = 1
 pixel_size = 0.004
-outline_size = 8
-font_size = 48
+outline_modulate = Color(0, 0, 0, 0.6)
+font_size = 36
+outline_size = 6
 
 [node name="ServerSync" type="MultiplayerSynchronizer" parent="."]
 delta_interval = 0.05
