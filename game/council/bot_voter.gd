@@ -28,6 +28,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	for id: StringName in _pending.keys():
+		if not _pending.has(id):
+			continue
 		_pending[id] -= delta
 		if _pending[id] <= 0.0:
 			_pending.erase(id)
