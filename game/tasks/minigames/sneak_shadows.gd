@@ -78,28 +78,42 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.08, 0.14))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.2, 0.22, 0.36))
 	draw_circle(Vector2(size.x * 0.8, 60), 30, Color(0.85, 0.85, 0.75))
 	MinigameArt.glow(self, Vector2(size.x * 0.8, 60), 90, Color(0.7, 0.75, 0.9, 0.3))
 	var far := fposmod(-_scroll * 0.3, 160.0)
 	for i in 8:
 		var x := far + i * 160.0 - 160.0
-		draw_rect(Rect2(x, size.y * 0.45, 120, size.y), Color(0.12, 0.1, 0.14))
+		draw_rect(Rect2(x, size.y * 0.45, 120, size.y), Color(0.12, 0.12, 0.2))
 	var roof := size.y * FOOT
 	MinigameArt.tile(
 		self,
 		Rect2(0, roof, size.x, size.y - roof),
 		MinigameArt.DARK_PLANKS,
-		Color(0.35, 0.25, 0.22)
+		Color(0.62, 0.46, 0.38)
 	)
 	for c in _chimneys:
 		var rect := Rect2(c.x - c.w / 2, roof - c.h, c.w, c.h)
 		MinigameArt.glow(self, Vector2(c.x, roof - c.h - 20), 70, Color(MinigameArt.CANDLE, 0.45))
-		MinigameArt.tile(self, rect, MinigameArt.WALL, Color(0.5, 0.4, 0.35))
+		MinigameArt.tile(self, rect, MinigameArt.WALL, Color(0.8, 0.66, 0.56))
+		draw_rect(rect, Color(0.1, 0.07, 0.06), false, 3.0)
 		draw_rect(Rect2(c.x - 6, roof - c.h - 22, 12, 16), Color(1.0, 0.8, 0.4))
 	var feet := Vector2(RUNNER_X, roof + _y)
 	var stride := sin(_time * 18.0) * 8.0 if _y >= 0.0 else 4.0
 	var cloak := Color(0.05, 0.04, 0.06)
+	var rim := Color(0.78, 0.82, 0.95)
+	var body := PackedVector2Array(
+		[
+			feet + Vector2(-16, -10),
+			feet + Vector2(0, -58),
+			feet + Vector2(18, -12),
+			feet + Vector2(-16, -10)
+		]
+	)
+	draw_polyline(body, rim, 5.0, true)
+	draw_circle(feet + Vector2(4, -60), 15, rim)
+	draw_line(feet + Vector2(-4, -12), feet + Vector2(-8 - stride, 0), rim, 9.0)
+	draw_line(feet + Vector2(6, -12), feet + Vector2(8 + stride, 0), rim, 9.0)
 	draw_colored_polygon(
 		PackedVector2Array(
 			[feet + Vector2(-16, -10), feet + Vector2(0, -58), feet + Vector2(18, -12)]

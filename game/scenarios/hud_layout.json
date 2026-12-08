@@ -1,6 +1,6 @@
 {
   "name": "hud_layout",
-  "description": "HUD lisible au doigt (lancer avec --touch-ui) : avis dans un bandeau sous l'objectif, boutons sans touche clavier ; l'aide de la nuit attend la fin du rideau ; au conseil la liste des tâches disparaît et le haut de l'écran se range à gauche du panneau de vote, sans le couvrir.",
+  "description": "HUD lisible au doigt (lancer avec --touch-ui) : avis dans un bandeau sous l'objectif, boutons sans touche clavier ; l'aide de la nuit attend la fin du rideau ; la nuit la liste ne montre que la mission secrète ; au conseil la liste disparaît et le haut de l'écran se range à gauche du panneau de vote, sans le couvrir.",
   "onboarding": true,
   "steps": [
     {"at": 3, "do": "call", "node": "Match", "method": "force_carrier", "args": ["Bot1"]},
@@ -20,7 +20,7 @@
     {"at": 280, "do": "screenshot", "name": "02_night"},
     {"at": 280, "do": "dump", "name": "02_night"},
     {"at": 280, "do": "assert", "key": "HintPanel.visible", "equals": true},
-    {"at": 280, "do": "assert", "key": "Hud.tasks_shown", "equals": false},
+    {"at": 280, "do": "assert", "key": "Hud.tasks", "equals": "○ Mission secrète"},
     {"at": 282, "do": "call", "node": "Hud/HintPanel", "method": "_close"},
     {"at": 284, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
     {"at": 460, "do": "screenshot", "name": "03_council"},

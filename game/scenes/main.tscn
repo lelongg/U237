@@ -191,13 +191,14 @@ bus = &"Ambiance"
 [node name="StingerTimer" type="Timer" parent="Soundscape"]
 one_shot = true
 
-[node name="DebugCommands" type="Node" parent="." node_paths=PackedStringArray("cycle", "game_match", "upgrade_board", "task_board", "mission_board")]
+[node name="DebugCommands" type="Node" parent="." node_paths=PackedStringArray("cycle", "game_match", "upgrade_board", "task_board", "mission_board", "rules")]
 script = ExtResource("23")
 cycle = NodePath("../DayNightCycle")
 game_match = NodePath("../Match")
 upgrade_board = NodePath("../UpgradeBoard")
 task_board = NodePath("../TaskBoard")
 mission_board = NodePath("../MissionBoard")
+rules = NodePath("../GameRules")
 
 [node name="DebugPanel" parent="." instance=ExtResource("24")]
 

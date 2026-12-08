@@ -54,10 +54,10 @@ var exposed_at_dawn := false
 var muddy_left := 0.0
 var burrows := 0
 var burrowed := false
+var cooldown_left := 0.0
 
 var _progress := 0.0
 var _monster_time := 0.0
-var _cooldown := 0.0
 var _last_trace := Vector3.INF
 var _trace_side := 1.0
 
@@ -69,7 +69,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_cooldown = maxf(0.0, _cooldown - delta)
+	cooldown_left = maxf(0.0, cooldown_left - delta)
 	muddy_left = maxf(0.0, muddy_left - delta)
 	if state == State.MONSTER:
 		_monster_time += delta
@@ -205,7 +205,7 @@ func observers() -> Array[Character]:
 
 
 func nearest_prey(skip_marked := false) -> Character:
-	if state != State.MONSTER or _cooldown > 0.0 or character.chained != Character.Chain.NONE:
+	if state != State.MONSTER or cooldown_left > 0.0 or character.chained != Character.Chain.NONE:
 		return null
 	var marks := character.get_tree().get_first_node_in_group(BiteMarks.GROUP) as BiteMarks
 	var best: Character = null
@@ -244,7 +244,7 @@ func attack() -> bool:
 	victim.die(&"rongeur")
 	ActionFeedback.send(character.get_tree(), &"attack", character, victim)
 	kills += 1
-	_cooldown = attack_cooldown
+	cooldown_left = attack_cooldown
 	killed.emit(victim)
 	return true
 
@@ -261,7 +261,7 @@ func bite() -> bool:
 	if victim == null:
 		return false
 	ActionFeedback.send(character.get_tree(), &"bite", character, victim)
-	_cooldown = attack_cooldown
+	cooldown_left = attack_cooldown
 	bit.emit(victim)
 	return true
 
@@ -276,7 +276,7 @@ func dump_extra() -> Dictionary:
 			"witnesses": witnesses.map(func(c: Character) -> String: return String(c.name)),
 			"kills": kills,
 			"exposed_at_dawn": exposed_at_dawn,
-			"cooldown": snappedf(_cooldown, 0.1),
+			"cooldown": snappedf(cooldown_left, 0.1),
 			"leaves_mud": leaves_mud(),
 			"stunned": stunned,
 			"muddy_left": snappedf(muddy_left, 0.1),

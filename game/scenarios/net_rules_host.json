@@ -1,0 +1,89 @@
+{
+  "name": "net_rules_host",
+  "lobby": true,
+  "description": "Hôte en ligne des règles de partie (avec net_rules_guest et net_rules_server) : premier arrivé, il règle le jour à 2 min, 2 morsures et le hasard imposé ; l'invité les voit sans pouvoir les changer ; la partie lancée les applique sur le serveur.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 2,
+      "do": "assert",
+      "key": "Lobby.host",
+      "equals": true
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "submit",
+      "args": [
+        {
+          "day_seconds": 120,
+          "bites": 2,
+          "role_choice": false
+        }
+      ]
+    },
+    {
+      "at": 4,
+      "do": "wait_until",
+      "key": "Lobby.rules.bites",
+      "equals": 2,
+      "timeout_s": 30
+    },
+    {
+      "at": 5,
+      "do": "assert",
+      "key": "Lobby.rules_editable",
+      "equals": true
+    },
+    {
+      "at": 6,
+      "do": "screenshot",
+      "name": "00_hote_regles"
+    },
+    {
+      "at": 7,
+      "do": "wait_until",
+      "key": "Harness.signals.vu",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
+      "at": 8,
+      "do": "assert",
+      "key": "Lobby.rules.bites",
+      "equals": 2
+    },
+    {
+      "at": 9,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "start",
+      "args": []
+    },
+    {
+      "at": 10,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 60
+    },
+    {
+      "at": 11,
+      "do": "wait_until",
+      "key": "Harness.signals.fin",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
+      "at": 12,
+      "do": "quit"
+    }
+  ]
+}

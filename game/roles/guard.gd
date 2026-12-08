@@ -20,6 +20,12 @@ func set_night(value: bool) -> void:
 	arrests_tonight = 0
 
 
+func refill() -> void:
+	super()
+	arrested_tonight = false
+	arrests_tonight = 0
+
+
 func can_use_power() -> bool:
 	return (
 		charged

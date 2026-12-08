@@ -91,7 +91,7 @@ var _covered := false
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
 @onready var alarm_button: Button = %AlarmButton
-@onready var tasks_label: Label = %TasksLabel
+@onready var task_list: TaskList = %TaskList
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var role_button: Button = %RoleButton
 @onready var role_card: RoleCard = %RoleCard
@@ -149,7 +149,6 @@ func _ready() -> void:
 
 func show_phase(phase: DayNightCycle.Phase, day: int) -> void:
 	phase_label.text = "%s %d" % [PHASE_LABELS[phase], day]
-	tasks_label.visible = phase == DayNightCycle.Phase.DAY
 	if phase == DayNightCycle.Phase.NIGHT:
 		hint_panel.offer("night", HINTS["night"])
 	elif phase == DayNightCycle.Phase.COUNCIL:
@@ -201,8 +200,8 @@ func show_watch(torches: Array[Vector2]) -> void:
 	watch_map.show_torches(torches)
 
 
-func show_tasks(text: String) -> void:
-	tasks_label.text = text
+func show_tasks(text: String, targets: Array = []) -> void:
+	task_list.show_rows(text, targets)
 
 
 func show_work(can_work: bool, station_id := "", steps: Array = [], game := "", best := 0) -> void:
@@ -289,7 +288,7 @@ func dump_state() -> Dictionary:
 		"notice": notice_label.text if notice_box.modulate.a > 0.0 else "",
 		"key_hints": not KeyHints.touch,
 		"shown": visible,
-		"tasks_shown": tasks_label.visible,
+		"tasks_shown": task_list.visible,
 		"top_right": roundf(top.get_global_rect().end.x),
 		"mutate_button": mutate_button.visible and not mutate_button.disabled,
 		"mutate_text": mutate_button.text if mutate_button.visible else "",
@@ -305,9 +304,10 @@ func dump_state() -> Dictionary:
 		"minigame": minigame.visible,
 		"alarm_button": alarm_button.text if alarm_button.visible else "",
 		"watch_torches": watch_map.torches.size() if watch_map.visible else -1,
-		"tasks": tasks_label.text,
+		"tasks": task_list.text,
+		"compass": task_list.directions(),
 		"objective": objective_label.text,
-		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
+		"tasks_lines": task_list.text.count("\n") + 1 if task_list.text else 0,
 		"min_button_px": _smallest_visible_button_side(),
 		"mic_button": mic_button.text if mic_button.visible else "",
 		"quit_panel": quit_panel.visible,

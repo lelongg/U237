@@ -32,6 +32,13 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
+func refill() -> void:
+	super()
+	potions_used = 0
+	has_poison = true
+	has_antidote = true
+
+
 func power_label() -> String:
 	if _downed() != null:
 		return "Soigner (R)"

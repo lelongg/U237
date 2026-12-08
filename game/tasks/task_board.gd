@@ -256,7 +256,7 @@ func summary(character: Character) -> String:
 	var lines: PackedStringArray = ["Tâches du jour"]
 	for id: String in tasks:
 		var done: bool = tasks[id] >= _duration(id)
-		var line := "%s %s" % ["✓" if done else "○", _task_title(id)]
+		var line := ("✓ " if done else TaskList.PENDING_MARK) + _task_title(id)
 		if _medal(character, id) > 0:
 			line += " : %s" % MinigameCatalog.medal_name(_medal(character, id))
 		if _stations[id].workers_needed > 1:

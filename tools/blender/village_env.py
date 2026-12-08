@@ -728,14 +728,14 @@ def _skirt_lookup(lookup, co):
 def ground():
     kit.reset(seed=800)
     lines = unary_union([LineString(st["points"]).buffer(st["width"] / 2) for st in LAYOUT["streets"].values()])
-    x0, x1 = -46.0, LAYOUT["river_x"] + 0.0
+    x0, x1 = -46.0, LAYOUT["river_x"]
     z0, z1 = -40.0, 44.0
     step = 1.5
-    nx, nz = int((x1 - x0) / step), int((z1 - z0) / step)
+    nx, nz = math.ceil((x1 - x0) / step - 1e-6), math.ceil((z1 - z0) / step - 1e-6)
     verts, faces = [], []
     for j in range(nz + 1):
         for i in range(nx + 1):
-            verts.append(g2b(x0 + i * step, z0 + j * step, 0.0))
+            verts.append(g2b(min(x0 + i * step, x1), min(z0 + j * step, z1), 0.0))
     for j in range(nz):
         for i in range(nx):
             a = j * (nx + 1) + i

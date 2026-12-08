@@ -78,7 +78,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.5, 0.42, 0.34))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.5, 0.42, 0.34)
+	)
 	var center := Vector2(_target_x(), size.y * 0.55)
 	MinigameArt.glow(self, center, 200, Color(MinigameArt.CANDLE, 0.4))
 	var straw := Color(0.78, 0.64, 0.36)

@@ -68,7 +68,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.36, 0.33, 0.3))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.36, 0.33, 0.3)
+	)
 	var body := Vector2(size.x * 0.42, size.y * 0.15)
 	var turn := 0.0
 	if _state == 1:
@@ -76,9 +78,9 @@ func _draw() -> void:
 	elif _state == 2 or _over > 0.0:
 		turn = 1.0
 	var coat := Rect2(body, Vector2(180, size.y))
-	MinigameArt.tile(self, coat, MinigameArt.CLOTH, Color(0.35, 0.3, 0.45))
+	MinigameArt.tile(self, coat, MinigameArt.CLOTH, Color(0.55, 0.46, 0.7))
 	var head := body + Vector2(90, -8)
-	draw_circle(head, 46, Color(0.3, 0.22, 0.15))
+	draw_circle(head, 46, Color(0.45, 0.33, 0.22))
 	if turn > 0.0:
 		var face := head + Vector2(-40 * turn, 6)
 		draw_circle(face, 26 * turn + 6, Color(0.85, 0.68, 0.55))
