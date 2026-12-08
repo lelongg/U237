@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://hud/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://hud/role_card.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://hud/how_to_play.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://hud/hint_panel.tscn" id="4"]
 [ext_resource type="Script" path="res://hud/watch_map.gd" id="5"]
+[ext_resource type="Script" path="res://hud/rotate_prompt.gd" id="6"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -14,12 +15,13 @@ script = ExtResource("1")
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -230.0
+offset_left = -210.0
 offset_top = 8.0
-offset_right = 230.0
+offset_right = 210.0
 offset_bottom = 100.0
 grow_horizontal = 2
 mouse_filter = 2
+theme_override_constants/separation = 6
 
 [node name="PhaseLabel" type="Label" parent="Top"]
 unique_name_in_owner = true
@@ -41,20 +43,15 @@ theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="NoticeLabel" type="Label" parent="."]
+[node name="NoticeBox" type="PanelContainer" parent="Top"]
 unique_name_in_owner = true
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -320.0
-offset_top = -150.0
-offset_right = 320.0
-offset_bottom = -100.0
-grow_horizontal = 2
-grow_vertical = 0
+layout_mode = 2
 mouse_filter = 2
+theme_type_variation = &"NoticePanel"
+
+[node name="NoticeLabel" type="Label" parent="Top/NoticeBox"]
+unique_name_in_owner = true
+layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -134,8 +131,8 @@ text = "Travailler (T)"
 [node name="TasksLabel" type="Label" parent="."]
 unique_name_in_owner = true
 offset_left = 16.0
-offset_top = 72.0
-offset_right = 330.0
+offset_top = 84.0
+offset_right = 262.0
 offset_bottom = 400.0
 autowrap_mode = 3
 mouse_filter = 2
@@ -145,28 +142,28 @@ theme_type_variation = &"SmallLabel"
 offset_left = 12.0
 offset_top = 12.0
 offset_right = 372.0
-offset_bottom = 60.0
+offset_bottom = 72.0
 mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="RoleButton" type="Button" parent="TopLeft"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 48)
+custom_minimum_size = Vector2(104, 60)
 layout_mode = 2
 focus_mode = 0
 text = "Rôle"
 
 [node name="HelpButton" type="Button" parent="TopLeft"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 focus_mode = 0
-text = "?"
+text = "Aide"
 
 [node name="MicButton" type="Button" parent="TopLeft"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(120, 48)
+custom_minimum_size = Vector2(110, 60)
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
@@ -174,10 +171,11 @@ text = "Micro"
 
 [node name="MenuButton" type="Button" parent="TopLeft"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 focus_mode = 0
 text = "☰"
+
 
 [node name="HintPanel" parent="." instance=ExtResource("4")]
 unique_name_in_owner = true
@@ -261,3 +259,7 @@ custom_minimum_size = Vector2(150, 52)
 layout_mode = 2
 focus_mode = 0
 text = "Quitter"
+
+[node name="RotatePrompt" type="ColorRect" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6")

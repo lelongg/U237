@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=21 format=3]
+[gd_resource type="Theme" load_steps=22 format=3]
 
 [ext_resource type="FontVariation" path="res://ui/fonts/ui_font_serif.tres" id="ui_font"]
 [ext_resource type="FontVariation" path="res://ui/fonts/ui_font_title.tres" id="title_font"]
@@ -121,6 +121,19 @@ corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
+[sub_resource type="StyleBoxFlat" id="notice"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.07, 0.05, 0.04, 0.82)
+border_width_bottom = 2
+border_color = Color(0.62, 0.45, 0.26, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font = ExtResource("ui_font")
 default_font_size = 21
@@ -147,6 +160,8 @@ Label/colors/font_outline_color = Color(0, 0, 0, 1)
 Label/constants/outline_size = 5
 Label/font_sizes/font_size = 21
 PanelContainer/styles/panel = SubResource("panel")
+NoticePanel/base_type = &"PanelContainer"
+NoticePanel/styles/panel = SubResource("notice")
 SmallLabel/base_type = &"Label"
 SmallLabel/font_sizes/font_size = 17
 TitleLabel/base_type = &"Label"

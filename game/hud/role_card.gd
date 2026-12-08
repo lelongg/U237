@@ -31,15 +31,22 @@ func set_card(card: Dictionary) -> void:
 	if card.is_empty():
 		hide()
 		return
+	refresh()
+	if first and Harness.onboarding:
+		show()
+
+
+func refresh() -> void:
+	if _card.is_empty():
+		return
+	var card := _card
 	title_label.text = card["title"]
 	team_label.text = "Camp : %s" % card["team"]
 	team_label.add_theme_color_override(
 		"font_color", MUE_COLOR if card.get("mue", false) else VILLAGE_COLOR
 	)
-	power_label.text = card["power"]
+	power_label.text = KeyHints.text(card["power"])
 	goal_label.text = "Pour gagner : %s" % card["goal"]
-	if first and Harness.onboarding:
-		show()
 
 
 func has_card() -> bool:
