@@ -155,12 +155,21 @@ func _process(delta: float) -> void:
 		state.get("hear_dead", false)
 	)
 	hud.show_actions(
-		state.get("mutate", ""), state.get("attack", false), state.get("mutate_ready", true)
+		state.get("mutate", ""),
+		state.get("attack", false),
+		state.get("mutate_ready", true),
+		state.get("mutate_timer", []),
+		state.get("attack_timer", [])
 	)
 	hud.show_mue_extras(
-		state.get("bite", false), state.get("erase", ""), state.get("scream", false)
+		state.get("bite", false),
+		state.get("erase", ""),
+		state.get("scream", false),
+		state.get("erase_timer", [])
 	)
-	hud.show_power(state.get("power", ""))
+	hud.show_power(
+		state.get("power", ""), state.get("power_ready", true), state.get("power_timer", [])
+	)
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
 	hud.show_work(
@@ -194,6 +203,9 @@ func hud_state(character: Character) -> Dictionary:
 		state["attack"] = monster
 		state["bite"] = monster and carrier.can_bite()
 		state["erase"] = clue_board.erase_label(character)
+		state["erase_timer"] = clue_board.erase_timer(character)
+		state["attack_timer"] = carrier.attack_timer
+		state["mutate_timer"] = carrier.transition_timer
 		state["scream"] = carrier.can_scream()
 		state["mutate_ready"] = true
 		if carrier.can_mutate():
@@ -207,8 +219,15 @@ func hud_state(character: Character) -> Dictionary:
 			state["mutate"] = DAY_MUTATE_LABEL
 			state["mutate_ready"] = false
 	var role := character.get_node_or_null("Role") as Role
-	if role and role.can_use_power():
-		state["power"] = role.power_label()
+	if role:
+		var timer := role.power_timer()
+		if role.can_use_power():
+			state["power"] = role.power_label()
+		elif timer.has("label"):
+			state["power"] = timer["label"]
+			state["power_ready"] = false
+		if not timer.is_empty():
+			state["power_timer"] = [timer["left"], timer["total"], timer.get("active", false)]
 	state["alarm"] = council.alarm_label(character)
 	var tasks := task_board.summary(character)
 	var clues := clue_board.summary(character)

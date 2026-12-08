@@ -59,6 +59,17 @@ func use_power() -> bool:
 	return true
 
 
+func power_timer() -> Dictionary:
+	if hear_dead_left <= 0.0 or not character.alive:
+		return {}
+	return {
+		"label": "Écoute des morts",
+		"left": hear_dead_left,
+		"total": hear_dead_seconds,
+		"active": true
+	}
+
+
 func listen_to_dead() -> void:
 	hear_dead_left = hear_dead_seconds
 

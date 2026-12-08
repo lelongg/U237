@@ -8,6 +8,8 @@ const SETTINGS := preload("res://roles/guard_settings.tres")
 var arrested_tonight := false
 var arrests_tonight := 0
 var last_arrest := ""
+var _prisoner: Character
+var _prisoner_seconds := 0.0
 
 
 func power_label() -> String:
@@ -38,10 +40,23 @@ func use_power() -> bool:
 	arrests_tonight += 1
 	arrested_tonight = arrests_tonight >= _arrests_per_night()
 	last_arrest = String(target.name)
-	target.chain(Character.Chain.ARRESTED, arrest_duration(target))
+	_prisoner = target
+	_prisoner_seconds = arrest_duration(target)
+	target.chain(Character.Chain.ARRESTED, _prisoner_seconds)
 	Sfx.broadcast_at(&"chain", target.global_position)
 	arrested.emit(target)
 	return true
+
+
+func power_timer() -> Dictionary:
+	if not is_instance_valid(_prisoner) or _prisoner.chained != Character.Chain.ARRESTED:
+		return {}
+	return {
+		"label": "Arrestation",
+		"left": _prisoner.chain_left,
+		"total": _prisoner_seconds,
+		"active": true,
+	}
 
 
 func think_as_bot() -> void:

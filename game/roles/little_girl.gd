@@ -34,6 +34,14 @@ func use_power() -> bool:
 	return true
 
 
+func power_timer() -> Dictionary:
+	if character.hiding:
+		return {"left": hidden_left, "total": _hide_total(), "active": true}
+	if rest_left > 0.0 and night and character.alive:
+		return {"label": "Se cacher (R)", "left": rest_left, "total": _rest_total()}
+	return {}
+
+
 func set_night(value: bool) -> void:
 	super(value)
 	if not value and character.hiding:
@@ -70,15 +78,21 @@ func dump_extra() -> Dictionary:
 
 func _set_hiding(value: bool) -> void:
 	if value:
-		hidden_left = (
-			long_hide_seconds if character.has_upgrade(&"girl_long_hide") else hide_seconds
-		)
+		hidden_left = _hide_total()
 	elif character.hiding:
-		rest_left = agile_rehide_delay if character.has_upgrade(&"girl_agile") else rehide_delay
+		rest_left = _rest_total()
 	if value != character.hiding:
 		ActionFeedback.send(character.get_tree(), &"hide" if value else &"unhide", character)
 	character.hiding = value
 	character.frozen = value
+
+
+func _hide_total() -> float:
+	return long_hide_seconds if character.has_upgrade(&"girl_long_hide") else hide_seconds
+
+
+func _rest_total() -> float:
+	return agile_rehide_delay if character.has_upgrade(&"girl_agile") else rehide_delay
 
 
 func _near_prop() -> bool:

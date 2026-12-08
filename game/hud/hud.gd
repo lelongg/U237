@@ -72,6 +72,7 @@ var _minigame_game := ""
 var _minigame_best := 0
 var _right_inset := 0.0
 var _covered := false
+var _timers := {}
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var time_label: Label = %TimeLabel
@@ -134,6 +135,8 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 	for button: BaseButton in _juiced_buttons():
 		ButtonJuice.attach(button)
+	for button: Button in [mutate_button, attack_button, bite_button, erase_button, power_button]:
+		_timers[button] = PowerTimer.attach(button)
 	show_work(false)
 	show_night_action("", [], "")
 	show_power("")
@@ -168,23 +171,37 @@ func notify(text: String) -> void:
 	_notice_tween.tween_property(notice_box, "modulate:a", 0.0, 0.5)
 
 
-func show_actions(mutate_text: String, can_attack: bool, mutate_ready := true) -> void:
+func show_actions(
+	mutate_text: String,
+	can_attack: bool,
+	mutate_ready := true,
+	mutate_timer: Array = [],
+	attack_timer: Array = []
+) -> void:
 	mutate_button.visible = not mutate_text.is_empty()
 	mutate_button.disabled = not mutate_ready
-	mutate_button.text = KeyHints.text(mutate_text)
+	_set_timed(mutate_button, mutate_text, mutate_timer)
 	attack_button.visible = can_attack
+	_set_timed(attack_button, "Attaquer (E)", attack_timer)
+	attack_button.disabled = not attack_timer.is_empty()
+	_set_timed(bite_button, "Mordre (V)", attack_timer)
+	bite_button.disabled = not attack_timer.is_empty()
 
 
-func show_mue_extras(can_bite: bool, erase_text: String, can_scream := false) -> void:
+func show_mue_extras(
+	can_bite: bool, erase_text: String, can_scream := false, erase_timer: Array = []
+) -> void:
 	scream_button.visible = can_scream
 	bite_button.visible = can_bite
 	erase_button.visible = not erase_text.is_empty()
-	erase_button.text = KeyHints.text(erase_text)
+	erase_button.disabled = not erase_timer.is_empty()
+	_set_timed(erase_button, erase_text, erase_timer)
 
 
-func show_power(text: String) -> void:
+func show_power(text: String, ready := true, timer: Array = []) -> void:
 	power_button.visible = not text.is_empty()
-	power_button.text = KeyHints.text(text)
+	power_button.disabled = not ready
+	_set_timed(power_button, text, timer)
 
 
 func show_alarm(text: String) -> void:
@@ -259,12 +276,13 @@ func dump_state() -> Dictionary:
 		"tasks_shown": tasks_label.visible,
 		"top_right": roundf(top.get_global_rect().end.x),
 		"mutate_button": mutate_button.visible and not mutate_button.disabled,
-		"mutate_text": mutate_button.text if mutate_button.visible else "",
+		"mutate_text": _label_of(mutate_button) if mutate_button.visible else "",
 		"attack_button": attack_button.visible,
 		"bite_button": bite_button.visible,
-		"erase_button": erase_button.text if erase_button.visible else "",
+		"erase_button": _usable_label(erase_button),
 		"scream_button": scream_button.visible,
-		"power_button": power_button.text if power_button.visible else "",
+		"power_button": _usable_label(power_button),
+		"power_shown": _label_of(power_button) if power_button.visible else "",
 		"work_button": work_button.visible,
 		"work_text": work_button.text if work_button.visible else "",
 		"mission_verb": _mission_verb,
@@ -280,7 +298,36 @@ func dump_state() -> Dictionary:
 		"button_pops": ButtonJuice.pops,
 		"button_punches": ButtonJuice.punches,
 		"power_scale": snappedf(power_button.scale.x, 0.01),
+		"timers": _timer_dump(),
 	}
+
+
+func _set_timed(button: Button, text: String, timer: Array) -> void:
+	var overlay: PowerTimer = _timers[button]
+	overlay.show_timer(timer)
+	var left := overlay.left if overlay.total > 0.0 else 0.0
+	button.text = PowerTimer.seconds_text(KeyHints.text(text), left)
+
+
+func _label_of(button: Button) -> String:
+	return button.text.get_slice("\n", 0)
+
+
+func _usable_label(button: Button) -> String:
+	return _label_of(button) if button.visible and not button.disabled else ""
+
+
+func _timer_dump() -> Dictionary:
+	var out := {}
+	for button: Button in _timers:
+		var overlay: PowerTimer = _timers[button]
+		if button.visible and overlay.total > 0.0 and overlay.left > 0.0:
+			out[String(button.name)] = {
+				"left": snappedf(overlay.left, 0.1),
+				"fraction": snappedf(overlay.fraction(), 0.01),
+				"active": overlay.active,
+			}
+	return out
 
 
 func _smallest_visible_button_side() -> float:

@@ -207,7 +207,13 @@ func _moment() -> String:
 
 
 func erase_label(character: Character) -> String:
-	return ERASE_LABEL if _can_erase(character) else ""
+	return ERASE_LABEL if _can_erase(character) or _erasing.has(character) else ""
+
+
+func erase_timer(character: Character) -> Array:
+	if not _erasing.has(character):
+		return []
+	return [maxf(0.0, _erasing[character]), erase_seconds, true]
 
 
 func start_erase(character: Character) -> void:
