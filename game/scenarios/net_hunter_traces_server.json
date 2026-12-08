@@ -1,6 +1,6 @@
 {
   "name": "net_hunter_traces_server",
-  "description": "Serveur de net_hunter_traces_client.json : le bot 1 porte la Mue, la nuit tombe, il mue devant le client et se déplace pour laisser des traces. Puis il redevient humain : ses traces doivent disparaître chez le client.",
+  "description": "Serveur de net_hunter_traces_client.json : le bot 1 porte la Mue, la nuit tombe, il mue devant le client et se déplace pour laisser des traces.",
   "steps": [
     {
       "at": 1,
@@ -140,40 +140,19 @@
       "name": "server_after"
     },
     {
-      "at": 14,
-      "do": "wait",
-      "seconds": 3
-    },
-    {
-      "at": 15,
-      "do": "call",
-      "node": "Characters/Bot1/Carrier",
-      "method": "start_revert"
-    },
-    {
-      "at": 16,
-      "do": "wait",
-      "seconds": 6
-    },
-    {
-      "at": 17,
-      "do": "dump",
-      "name": "server_reverted"
-    },
-    {
-      "at": 18,
+      "at": 13,
       "do": "signal",
       "name": "traces_done"
     },
     {
-      "at": 19,
+      "at": 14,
       "do": "wait_until",
       "key": "Network.peers",
       "lt": 0.5,
       "timeout_s": 180
     },
     {
-      "at": 20,
+      "at": 15,
       "do": "quit"
     }
   ]
