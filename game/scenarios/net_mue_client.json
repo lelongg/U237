@@ -4,6 +4,7 @@
   "steps": [
     {"at": 1, "do": "wait_until", "key": "Network.connected", "equals": true, "timeout_s": 60},
     {"at": 2, "do": "wait_until", "key": "Hud.mutate_button", "equals": true, "timeout_s": 120},
+    {"at": 2, "do": "wait_until", "key": "Harness.signals.placed", "equals": true, "timeout_s": 120},
     {"at": 3, "do": "press", "action": "mutate"},
     {"at": 5, "do": "release", "action": "mutate"},
     {"at": 6, "do": "wait_until", "key": "Match.local.form", "equals": "monster", "timeout_s": 30},

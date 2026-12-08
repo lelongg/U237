@@ -1,6 +1,6 @@
 {
   "name": "net_mover",
-  "description": "Client A rejoint un serveur dédié (lancé par tools/run_net_scenario.sh), voit l'autre joueur, puis avance : le serveur fait autorité sur sa position. Il quitte la partie à la frame 800.",
+  "description": "Client A rejoint un serveur dédié (lancé par tools/run_net_scenario.sh), voit l'autre joueur, puis recule (dos au beffroi) : le serveur fait autorité sur sa position. Il quitte la partie à la frame 800.",
   "steps": [
     {
       "at": 90,
@@ -15,9 +15,23 @@
       "equals": "client"
     },
     {
+      "at": 100,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 100,
+      "do": "wait_until",
+      "key": "Harness.signals.watcher_ready",
+      "equals": true,
+      "timeout_s": 120
+    },
+    {
       "at": 120,
       "do": "press",
-      "action": "move_forward"
+      "action": "move_back"
     },
     {
       "at": 120,
@@ -27,7 +41,7 @@
     {
       "at": 240,
       "do": "release",
-      "action": "move_forward"
+      "action": "move_back"
     },
     {
       "at": 300,
@@ -50,6 +64,18 @@
       "do": "assert",
       "key": "Match.characters",
       "equals": 7
+    },
+    {
+      "at": 300,
+      "do": "signal",
+      "name": "mover_done"
+    },
+    {
+      "at": 310,
+      "do": "wait_until",
+      "key": "Harness.signals.watcher_checked",
+      "equals": true,
+      "timeout_s": 180
     },
     {
       "at": 800,

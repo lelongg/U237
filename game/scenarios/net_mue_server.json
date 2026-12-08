@@ -10,6 +10,7 @@
     {"at": 62, "do": "call", "node": "DayNightCycle", "method": "set_process", "args": [false]},
     {"at": 62, "do": "wait", "seconds": 1},
     {"at": 62, "do": "call", "node": "Match", "method": "teleport_first_human", "args": [-10, 1, 5]},
+    {"at": 62, "do": "signal", "name": "placed"},
     {"at": 63, "do": "wait_until", "key": "Match.carrier_state", "equals": "monster", "timeout_s": 90},
     {"at": 64, "do": "call", "node": "Characters/Bot1", "method": "teleport", "args": [-10, 1, 6.2]},
     {"at": 65, "do": "call", "node": "Characters/Bot1", "method": "set", "args": ["frozen", true]},

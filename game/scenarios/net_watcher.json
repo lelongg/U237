@@ -9,9 +9,28 @@
       "equals": true
     },
     {
+      "at": 100,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 100,
+      "do": "signal",
+      "name": "watcher_ready"
+    },
+    {
       "at": 120,
       "do": "screenshot",
       "name": "00_watcher_start"
+    },
+    {
+      "at": 590,
+      "do": "wait_until",
+      "key": "Harness.signals.mover_done",
+      "equals": true,
+      "timeout_s": 180
     },
     {
       "at": 600,
@@ -47,6 +66,11 @@
       "do": "assert",
       "key": "Match.others_moved",
       "gt": 1.0
+    },
+    {
+      "at": 600,
+      "do": "signal",
+      "name": "watcher_checked"
     },
     {
       "at": 1200,
