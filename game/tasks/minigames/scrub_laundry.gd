@@ -98,7 +98,9 @@ func _next() -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.45, 0.4, 0.36))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.45, 0.4, 0.36)
+	)
 	var center := size * Vector2(0.5, 0.6)
 	draw_circle(center, 120, Color(0.35, 0.28, 0.2))
 	draw_circle(center, 104, Color(0.3, 0.45, 0.55))

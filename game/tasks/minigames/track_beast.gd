@@ -80,7 +80,7 @@ func marker() -> Vector2:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.42, 0.36, 0.3))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.42, 0.36, 0.3))
 	for p in _prints:
 		var side := Vector2(6, 0) if p.left else Vector2(-6, 0)
 		var color := Color(0.1, 0.06, 0.03, p.life * 0.8)

@@ -53,7 +53,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(
+	MinigameArt.backdrop(
 		self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.7, 0.66, 0.6), 1.4
 	)
 	for pile in _piles:

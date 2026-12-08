@@ -85,6 +85,7 @@
   {"name": "task_balance_torch", "ci_seconds": 81, "run": ["run_scenario.sh", "task_balance_torch.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_sneak_shadows", "ci_seconds": 64, "run": ["run_scenario.sh", "task_sneak_shadows.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "debug_minigame", "ci_seconds": 81, "run": ["run_scenario.sh", "debug_minigame.json", "--touch-ui", "--renderer", "gl_compatibility"]},
+  {"name": "minigame_contrast", "ci_seconds": 110, "run": ["run_scenario.sh", "minigame_contrast.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_stack_crates", "ci_seconds": 61, "run": ["run_scenario.sh", "task_stack_crates.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_sweep_square", "ci_seconds": 73, "run": ["run_scenario.sh", "task_sweep_square.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_minigame_monkey", "ci_seconds": 68, "run": ["run_scenario.sh", "task_minigame_monkey.json", "--touch-ui", "--renderer", "gl_compatibility"]},
