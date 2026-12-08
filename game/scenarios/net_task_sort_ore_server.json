@@ -1,75 +1,85 @@
 {
-  "name": "net_task_sort_ore_server",
-  "description": "Serveur dédié du mini-jeu « Trier le minerai » en ligne : attend le client, le fait porteur (pour que le conseil ne finisse pas la partie), passe au jour 2, lui donne la tâche du Mineur, le place au poste, puis attend qu'il parte. Le serveur valide chaque pierre triée.",
-  "steps": [
-    {
-      "at": 1,
-      "do": "wait_until",
-      "key": "Network.peers",
-      "gt": 0.5,
-      "timeout_s": 90
-    },
-    {
-      "at": 1,
-      "do": "wait_until",
-      "key": "Match.humans",
-      "gt": 0.5,
-      "timeout_s": 90
-    },
-    {
-      "at": 39,
-      "do": "call",
-      "node": "Match",
-      "method": "force_carrier_on_human"
-    },
-    {
-      "at": 40,
-      "do": "call",
-      "node": "DayNightCycle",
-      "method": "skip_to_next_phase"
-    },
-    {
-      "at": 41,
-      "do": "call",
-      "node": "DayNightCycle",
-      "method": "skip_to_next_phase"
-    },
-    {
-      "at": 42,
-      "do": "call",
-      "node": "DayNightCycle",
-      "method": "skip_to_next_phase"
-    },
-    {
-      "at": 60,
-      "do": "call",
-      "node": "TaskBoard",
-      "method": "assign_human_tasks",
-      "args": [
-        [
-          "miner"
-        ]
-      ]
-    },
-    {
-      "at": 61,
-      "do": "call",
-      "node": "TaskBoard",
-      "method": "move_human_to_task",
-      "args": [
-        0
-      ]
-    },
-    {
-      "at": 62,
-      "do": "wait_until",
-      "key": "Network.peers",
-      "lt": 0.5,
-      "timeout_s": 240
-    },
-    {
-      "at": 63,
-      "do": "quit"
-    }
-  ]
+ "name": "net_task_sort_ore_server",
+ "description": "Serveur dédié du mini-jeu « Trier le minerai » en ligne : attend le client, le fait porteur (pour que le conseil ne finisse pas la partie), passe au jour 2, lui donne la tâche du Mineur, le place au poste, puis attend qu'il parte. Le serveur valide chaque pierre triée.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "gt": 0.5,
+   "timeout_s": 90
+  },
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.humans",
+   "gt": 0.5,
+   "timeout_s": 90
+  },
+  {
+   "at": 39,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier_on_human"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 41,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_human_tasks",
+   "args": [
+    [
+     "miner"
+    ]
+   ]
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "miner",
+    "sort_ore"
+   ]
+  },
+  {
+   "at": 61,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 62,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "lt": 0.5,
+   "timeout_s": 240
+  },
+  {
+   "at": 63,
+   "do": "quit"
+  }
+ ]
 }

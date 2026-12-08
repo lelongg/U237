@@ -1,0 +1,272 @@
+{
+ "name": "task_recipe_rush",
+ "description": "Mini-jeu « Recette express » (Apothicaire, --touch-ui) : la recette s'affiche deux secondes, puis on touche les bocaux dans le même ordre ; une erreur fume en vert et la recette se remontre. Trois fioles terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "apothecary"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "apothecary",
+    "recipe_rush"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "recipe_rush"
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 100,
+   "do": "screenshot",
+   "name": "02_recipe"
+  },
+  {
+   "at": 170,
+   "do": "touch",
+   "x": 559,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 172,
+   "do": "touch",
+   "x": 559,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 300,
+   "do": "touch",
+   "x": 244,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 302,
+   "do": "touch",
+   "x": 244,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 315,
+   "do": "touch",
+   "x": 559,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 317,
+   "do": "touch",
+   "x": 559,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 320,
+   "do": "screenshot",
+   "name": "03_pouring"
+  },
+  {
+   "at": 330,
+   "do": "touch",
+   "x": 401,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 332,
+   "do": "touch",
+   "x": 401,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 340,
+   "do": "assert",
+   "key": "TaskMinigame.game.brewed",
+   "equals": 1
+  },
+  {
+   "at": 340,
+   "do": "assert",
+   "key": "TaskMinigame.game.mistakes",
+   "equals": 1
+  },
+  {
+   "at": 460,
+   "do": "touch",
+   "x": 716,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 462,
+   "do": "touch",
+   "x": 716,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 475,
+   "do": "touch",
+   "x": 401,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 477,
+   "do": "touch",
+   "x": 401,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 490,
+   "do": "touch",
+   "x": 559,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 492,
+   "do": "touch",
+   "x": 559,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 620,
+   "do": "touch",
+   "x": 559,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 622,
+   "do": "touch",
+   "x": 559,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 635,
+   "do": "touch",
+   "x": 244,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 637,
+   "do": "touch",
+   "x": 244,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 650,
+   "do": "touch",
+   "x": 716,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 652,
+   "do": "touch",
+   "x": 716,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 665,
+   "do": "touch",
+   "x": 401,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 667,
+   "do": "touch",
+   "x": 401,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 720,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 720,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 720,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 720,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 725,
+   "do": "quit"
+  }
+ ]
+}

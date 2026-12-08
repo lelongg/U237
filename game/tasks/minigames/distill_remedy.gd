@@ -1,8 +1,8 @@
 extends TaskMinigame
 
 const BAND := Vector2(0.55, 0.78)
-const GLOW := Color(0.62, 0.84, 1.0)
-const GLASS := Color(0.55, 0.65, 0.72, 0.5)
+const GLOW := Color(0.55, 0.82, 0.38)
+const GLASS := Color(0.6, 0.68, 0.6, 0.5)
 const HOT := Color(0.95, 0.45, 0.15)
 const GAUGE_BACK := Color(0.12, 0.1, 0.08)
 
@@ -21,7 +21,7 @@ var _time := 0.0
 
 
 func _init() -> void:
-	instruction = "Maintenez pour chauffer, relâchez pour refroidir : l'aiguille dans le bleu."
+	instruction = "Maintenez pour chauffer, relâchez pour refroidir : l'aiguille dans le vert."
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -83,7 +83,7 @@ func _draw() -> void:
 	MinigameArt.glow(self, flask, 150, Color(GLOW, 0.1 + heat * 0.25))
 	draw_circle(flask, 66, GLASS)
 	draw_circle(flask + Vector2(0, 8), 56, liquid)
-	draw_arc(flask, 66, 0, TAU, 40, Color(0.8, 0.9, 1.0, 0.5), 2.0, true)
+	draw_arc(flask, 66, 0, TAU, 40, Color(0.85, 0.95, 0.85, 0.5), 2.0, true)
 	draw_arc(flask, 52, PI * 1.1, PI * 1.45, 10, Color(1, 1, 1, 0.45), 5.0, true)
 	if _boil_flash > 0.0:
 		draw_circle(flask, 80, Color(1, 0.4, 0.2, _boil_flash))
