@@ -37,7 +37,7 @@ def mud_look(rng, mask):
     n[..., 2] = 1.0
     n[..., :2] = nor[..., :2] * 0.6 * mask[..., None]
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
-    albedo = diff * (0.5 - 0.15 * wet[..., None]) * np.array([1.05, 0.9, 0.72], np.float32)
+    albedo = diff * (0.75 - 0.2 * wet[..., None]) * np.array([1.05, 0.92, 0.78], np.float32)
     rough = np.clip(rough_tex * 0.5 + 0.35 - 0.5 * wet, 0.08, 1.0)
     return albedo, n, rough
 
@@ -48,7 +48,7 @@ def mud(seed):
     field += cd.splash_ring(rng, 0.5, 0.5, 5, 0.32, 0.44, 0.015, 0.03, 2.2)
     mask = cd.keep_inside(cd.edge_mask(field, rng, wobble=0.5, level=0.45, soft=0.22, base=4), 0.12)
     albedo, n, rough = mud_look(rng, mask)
-    return albedo, mask * 0.9, n, rough
+    return albedo, mask * 0.55, n, rough
 
 
 def puddle(seed):
@@ -63,7 +63,7 @@ def puddle(seed):
     n = n * (1 - w) + flat * w
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
     rough = rough * (1 - water) + 0.03 * water
-    return albedo, mask * 0.9 * (1 - water) + water * 0.82, n, rough
+    return albedo, mask * 0.3 * (1 - water) + water * 0.35, n, rough
 
 
 def wet(seed):
@@ -97,9 +97,11 @@ def main():
         col, row = i % COLS, i // COLS
         win = (slice(row * cd.CELL, (row + 1) * cd.CELL), slice(col * cd.CELL, (col + 1) * cd.CELL))
         a, alpha, n, r = BUILDERS[name]()
-        albedo[win] = np.dstack([np.clip(a, 0, 1), np.clip(alpha, 0, 1)])
+        alpha = np.clip(alpha, 0, 1)
+        albedo[win] = np.dstack([np.clip(a, 0, 1) * alpha[..., None], alpha])
         normal[win] = n * 0.5 + 0.5
-        rough[win] = np.clip(r, 0, 1)
+        cover = np.clip(alpha * 10, 0, 1)
+        rough[win] = np.clip(r * cover + (1 - cover), 0, 1)
         print(name)
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray((albedo * 255 + 0.5).astype(np.uint8), "RGBA").save(OUT / "ground_decals_albedo.png")
@@ -109,7 +111,7 @@ def main():
         preview = Path(sys.argv[1])
         preview.mkdir(parents=True, exist_ok=True)
         cobble = np.asarray(Image.open(cd.ROOT / "tools/blender/textures/polyhaven/cobblestone_floor_001_diff.jpg").convert("RGB").resize((w, h)), np.float32) / 255
-        rgb = albedo[..., :3] * albedo[..., 3:] + cobble * 0.6 * (1 - albedo[..., 3:])
+        rgb = albedo[..., :3] + cobble * 0.6 * (1 - albedo[..., 3:])
         Image.fromarray((rgb * 255).astype(np.uint8)).save(preview / "ground_preview.png")
 
 
