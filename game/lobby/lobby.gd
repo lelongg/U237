@@ -17,6 +17,13 @@ const HOST_PEER := 1
 const RANDOM_ROLE := ""
 const HOST_PREPARING := "L'hôte prépare la partie"
 const PREPARING_BROADCAST_SECONDS := 0.5
+const REFUSE_DELAY := 0.5
+const ROOM_NOT_FOUND := "Aucun salon %s sur le serveur. Vérifiez le code, ou créez une partie."
+const ROOM_BUSY := (
+	"Une partie est déjà ouverte sur le serveur (salon unique pour l'instant) : "
+	+ "demandez son code à ses joueurs pour la rejoindre."
+)
+const ROOM_FULL := "Le salon %s est complet."
 
 @export var level_root: Node
 
@@ -29,8 +36,10 @@ var players := {}
 var local_name := ""
 var room_code := ""
 var invite_status := ""
+var last_room := ""
 
 var min_characters := SETTINGS.min_characters
+var countdown_seconds := SETTINGS.countdown_seconds
 
 var _next_order := 0
 var _autostart := 0
@@ -43,6 +52,7 @@ var _loading: LoadingScreen
 var _level_resources: Array = []
 var _host_preparing := -1.0
 var _preparing_broadcast_left := 0.0
+var _room_left := -1.0
 
 @onready var panel: LobbyPanel = $LobbyPanel
 
@@ -56,7 +66,11 @@ func _ready() -> void:
 	panel.role_chosen.connect(set_role)
 	panel.invite_pressed.connect(invite)
 	panel.leave_pressed.connect(Network.leave)
-	panel.online_pressed.connect(Network.join_online)
+	panel.online_pressed.connect(Network.go_home)
+	panel.create_pressed.connect(create_room)
+	panel.join_pressed.connect(join_room)
+	panel.solo_pressed.connect(play_solo)
+	panel.cancel_launch_pressed.connect(cancel_launch)
 	changed.connect(panel.refresh.bind(self))
 	level_root.child_entered_tree.connect(_on_level_added)
 	_loading = LOADING_SCENE.instantiate() as LoadingScreen
@@ -68,15 +82,17 @@ func _ready() -> void:
 			multiplayer.multiplayer_peer.get_connection_status()
 			== MultiplayerPeer.CONNECTION_CONNECTED
 		):
-			_send_profile()
+			_send_enter()
 		else:
-			multiplayer.connected_to_server.connect(_send_profile)
+			multiplayer.connected_to_server.connect(_send_enter)
 		changed.emit()
 		return
 	_autostart = int(_user_args().get("autostart", "0"))
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	if Network.has_local_player():
+		if not is_solo():
+			_open_room()
 		_add_player(HOST_PEER, local_name)
 	_check_autostart()
 	changed.emit()
@@ -98,6 +114,11 @@ func _process(delta: float) -> void:
 		_return_left -= delta
 		if _return_left < 0.0:
 			back_to_lobby()
+	if _room_left >= 0.0 and multiplayer.is_server():
+		_room_left -= delta
+		if _room_left < 0.0 and players.is_empty():
+			print("lobby: room %s closed" % room_code)
+			room_code = ""
 
 
 func set_player_name(value: String) -> void:
@@ -107,6 +128,29 @@ func set_player_name(value: String) -> void:
 		_rename(multiplayer.get_unique_id(), local_name)
 	else:
 		_request_name.rpc_id(1, local_name)
+
+
+func create_room() -> void:
+	set_player_name(panel.home_name())
+	Network.create_room()
+
+
+func join_room(code: String) -> void:
+	set_player_name(panel.home_name())
+	Network.join_room(code)
+
+
+func play_solo() -> void:
+	set_player_name(panel.home_name())
+	Network.play_solo()
+	changed.emit()
+
+
+func cancel_launch() -> void:
+	if multiplayer.is_server():
+		_cancel_countdown(multiplayer.get_unique_id())
+	else:
+		_request_cancel_launch.rpc_id(1)
 
 
 func set_ready(value: bool) -> void:
@@ -153,6 +197,10 @@ func set_min_characters(value: int) -> void:
 		_broadcast()
 
 
+func set_countdown_seconds(value: float) -> void:
+	countdown_seconds = maxf(value, 0.0)
+
+
 func back_to_lobby() -> void:
 	if not multiplayer.is_server():
 		return
@@ -169,6 +217,8 @@ func leave_match() -> void:
 		Network.leave()
 	else:
 		back_to_lobby()
+		if is_solo() and Network.online_offered:
+			Network.go_home()
 
 
 func is_solo() -> bool:
@@ -209,6 +259,14 @@ func dump_state() -> Dictionary:
 		"room_code": room_code,
 		"invite_visible": panel.invite_button.is_visible_in_tree(),
 		"online_visible": panel.online_button.is_visible_in_tree(),
+		"home_visible": panel.home.is_visible_in_tree(),
+		"home_status": panel.home_status.text,
+		"home_code": panel.code_edit.text,
+		"home_in_view": panel.home_in_view(),
+		"taps": panel.tap_points(),
+		"last_room": last_room,
+		"ready_enabled": panel.ready_button.visible and not panel.ready_button.disabled,
+		"countdown": countdown,
 		"leave_text": panel.leave_button.text,
 		"online_in_frame": panel.online_in_frame(),
 		"invite_status": invite_status,
@@ -228,17 +286,52 @@ func _taken_roles() -> Dictionary:
 
 
 func _on_peer_connected(peer: int) -> void:
-	if players.size() >= mini(Network.SETTINGS.max_players, Match.ROLES.size()):
-		push_warning("lobby: full, refusing peer %d" % peer)
-		multiplayer.multiplayer_peer.disconnect_peer(peer)
+	print("lobby: peer %d connected, waiting for its request" % peer)
+
+
+func _enter(peer: int, how: int, code: String, wanted: String) -> void:
+	if players.has(peer):
 		return
-	_add_player(peer, "")
+	if how == Network.Intent.CREATE:
+		if not players.is_empty():
+			_refuse(peer, ROOM_BUSY)
+			return
+		_open_room()
+	elif how == Network.Intent.JOIN:
+		if room_code.is_empty() or Invite.clean_code(code) != room_code:
+			_refuse(peer, ROOM_NOT_FOUND % Invite.clean_code(code))
+			return
+	elif room_code.is_empty():
+		_open_room()
+	if players.size() >= mini(Network.SETTINGS.max_players, Match.ROLES.size()):
+		_refuse(peer, ROOM_FULL % room_code)
+		return
+	_room_left = -1.0
+	_add_player(peer, _clean_name(wanted))
 	_check_autostart()
+
+
+func _open_room() -> void:
+	var forced := Invite.clean_code(str(_user_args().get("room-code", "")))
+	_code_rng.randomize()
+	room_code = forced if forced else Invite.new_code(_code_rng)
+	_room_left = -1.0
+	print("lobby: room %s opened" % room_code)
+
+
+func _refuse(peer: int, text: String) -> void:
+	push_warning("lobby: refusing peer %d: %s" % [peer, text])
+	_refused.rpc_id(peer, text)
+	await get_tree().create_timer(REFUSE_DELAY).timeout
+	if multiplayer.multiplayer_peer and peer in multiplayer.get_peers():
+		multiplayer.multiplayer_peer.disconnect_peer(peer)
 
 
 func _on_peer_disconnected(peer: int) -> void:
 	if not players.erase(peer):
 		return
+	if players.is_empty():
+		_room_left = SETTINGS.room_keep_seconds
 	_elect_host()
 	if players.is_empty() and state != State.WAITING:
 		back_to_lobby.call_deferred()
@@ -249,9 +342,6 @@ func _on_peer_disconnected(peer: int) -> void:
 
 
 func _add_player(peer: int, wanted: String) -> void:
-	if players.is_empty():
-		_code_rng.randomize()
-		room_code = Invite.new_code(_code_rng)
 	var slot := _free_slot()
 	players[peer] = {
 		"name": wanted if wanted else DEFAULT_NAME % (slot + 1),
@@ -293,11 +383,24 @@ func _rename(peer: int, value: String) -> void:
 
 
 func _set_ready(peer: int, value: bool) -> void:
-	if state != State.WAITING or not players.has(peer):
+	if state == State.PLAYING or _launch_pending or not players.has(peer):
 		return
 	players[peer]["ready"] = value
+	if not value and state == State.COUNTDOWN:
+		_stop_countdown()
 	_start_if_all_ready()
 	_broadcast()
+
+
+func _cancel_countdown(peer: int) -> void:
+	if state == State.COUNTDOWN and peer == host and not _launch_pending:
+		_stop_countdown()
+		_broadcast()
+
+
+func _stop_countdown() -> void:
+	state = State.WAITING
+	countdown = 0.0
 
 
 func _set_role(peer: int, role_id: String) -> void:
@@ -318,7 +421,7 @@ func _try_start(peer: int) -> void:
 
 
 func _start_if_all_ready() -> void:
-	if players.is_empty() or state != State.WAITING:
+	if players.size() < 2 or state != State.WAITING:
 		return
 	for p: Dictionary in players.values():
 		if not p["ready"]:
@@ -327,11 +430,11 @@ func _start_if_all_ready() -> void:
 
 
 func _begin_countdown() -> void:
-	if is_solo() or SETTINGS.countdown_seconds <= 0.0:
+	if is_solo() or countdown_seconds <= 0.0:
 		_launch()
 		return
 	state = State.COUNTDOWN
-	countdown = SETTINGS.countdown_seconds
+	countdown = countdown_seconds
 	_broadcast()
 
 
@@ -409,8 +512,8 @@ func _broadcast() -> void:
 	changed.emit()
 
 
-func _send_profile() -> void:
-	_request_name.rpc_id(1, local_name)
+func _send_enter() -> void:
+	_request_enter.rpc_id(1, Network.intent, Network.wanted_room, local_name)
 
 
 func _clean_name(value: String) -> String:
@@ -421,12 +524,25 @@ func _load_profile() -> void:
 	var config := ConfigFile.new()
 	if config.load(PROFILE_PATH) == OK:
 		local_name = _clean_name(str(config.get_value("player", "name", "")))
+		var saved_at := float(config.get_value("room", "saved_at", 0.0))
+		if Time.get_unix_time_from_system() - saved_at < SETTINGS.room_keep_seconds:
+			last_room = Invite.clean_code(str(config.get_value("room", "code", "")))
 
 
 func _save_profile() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "name", local_name)
+	if last_room:
+		config.set_value("room", "code", last_room)
+		config.set_value("room", "saved_at", Time.get_unix_time_from_system())
 	config.save(PROFILE_PATH)
+
+
+func _remember_room(code: String) -> void:
+	if code.is_empty() or code == last_room or not Network.is_online() or multiplayer.is_server():
+		return
+	last_room = code
+	_save_profile()
 
 
 func _user_args() -> Dictionary:
@@ -436,6 +552,23 @@ func _user_args() -> Dictionary:
 			var kv := arg.substr(2).split("=", true, 1)
 			result[kv[0]] = kv[1]
 	return result
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_enter(how: int, code: String, wanted: String) -> void:
+	if multiplayer.is_server():
+		_enter(multiplayer.get_remote_sender_id(), how, code, wanted)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _refused(text: String) -> void:
+	Network.refuse(text)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_cancel_launch() -> void:
+	if multiplayer.is_server():
+		_cancel_countdown(multiplayer.get_remote_sender_id())
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -472,6 +605,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	min_characters = snapshot["min_characters"]
 	room_code = snapshot.get("room_code", "")
 	players = snapshot["players"]
+	_remember_room(room_code)
 	_show_host_preparing(snapshot.get("preparing", -1.0))
 	changed.emit()
 

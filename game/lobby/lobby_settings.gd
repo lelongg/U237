@@ -6,3 +6,4 @@ extends Resource
 @export var return_delay := 12.0
 @export var base_seed := 237
 @export var max_name_length := 16
+@export var room_keep_seconds := 300.0

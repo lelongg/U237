@@ -1,0 +1,20 @@
+{
+  "name": "net_room_server",
+  "description": "Serveur de net_room_creator, net_invite_link et net_join_wrong_code : compte à rebours long (30 s) pour que l'invité ait le temps de retirer « Prêt ».",
+  "steps": [
+    {
+      "at": 1,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_countdown_seconds",
+      "args": [
+        30.0
+      ]
+    },
+    {
+      "at": 2,
+      "do": "wait",
+      "seconds": 400
+    }
+  ]
+}

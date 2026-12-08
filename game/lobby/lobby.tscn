@@ -190,6 +190,108 @@ layout_mode = 2
 theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 
+[node name="Home" type="PanelContainer" parent="LobbyPanel/Backdrop"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -250.0
+offset_right = 300.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="LobbyPanel/Backdrop/Home"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="LobbyPanel/Backdrop/Home/Box"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "U237"
+horizontal_alignment = 1
+
+[node name="NameRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Home/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="LobbyPanel/Backdrop/Home/Box/NameRow"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Votre nom"
+
+[node name="HomeNameEdit" type="LineEdit" parent="LobbyPanel/Backdrop/Home/Box/NameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Votre nom"
+max_length = 16
+
+[node name="CreateButton" type="Button" parent="LobbyPanel/Backdrop/Home/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "Créer une partie"
+
+[node name="JoinLabel" type="Label" parent="LobbyPanel/Backdrop/Home/Box"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "ou rejoindre un salon avec son code :"
+horizontal_alignment = 1
+
+[node name="JoinRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Home/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CodeEdit" type="LineEdit" parent="LobbyPanel/Backdrop/Home/Box/JoinRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Code"
+alignment = 1
+max_length = 8
+
+[node name="JoinButton" type="Button" parent="LobbyPanel/Backdrop/Home/Box/JoinRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+text = "Rejoindre"
+
+[node name="HomeStatus" type="Label" parent="LobbyPanel/Backdrop/Home/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BottomRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Home/Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="SoloButton" type="Button" parent="LobbyPanel/Backdrop/Home/Box/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "Jouer seul, avec des villageois simulés"
+
+[node name="HomeSettingsButton" type="Button" parent="LobbyPanel/Backdrop/Home/Box/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "Réglages"
+
 [node name="SpectatorBanner" type="PanelContainer" parent="LobbyPanel"]
 unique_name_in_owner = true
 visible = false
