@@ -2,6 +2,7 @@ class_name HearthFire
 extends CPUParticles3D
 
 const FLAME_SIZE := 0.22
+const CHECK_PERIOD := 0.5
 const COLORS: Array[Color] = [
 	Color(1.0, 0.85, 0.45, 0.0),
 	Color(1.0, 0.6, 0.15, 0.9),
@@ -10,6 +11,8 @@ const COLORS: Array[Color] = [
 ]
 
 static var _material: StandardMaterial3D
+
+var _check := 0.0
 
 
 func _init() -> void:
@@ -39,6 +42,26 @@ func _init() -> void:
 	quad.material = _flame_material()
 	mesh = quad
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	emitting = false
+
+
+func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		queue_free()
+
+
+func _process(delta: float) -> void:
+	_check -= delta
+	if _check > 0.0:
+		return
+	_check = CHECK_PERIOD
+	var camera := get_viewport().get_camera_3d()
+	var near := (
+		camera != null
+		and camera.global_position.distance_to(global_position) < visibility_range_end
+	)
+	if near != emitting:
+		emitting = near
 
 
 static func _flame_material() -> StandardMaterial3D:
