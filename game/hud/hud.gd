@@ -4,6 +4,7 @@ extends CanvasLayer
 signal task_step(station_id: String)
 signal mic_toggled(muted: bool)
 signal upgrade_chosen(id: String)
+signal quit_requested
 
 const PHASE_LABELS := {
 	DayNightCycle.Phase.DAY: "Jour",
@@ -32,6 +33,8 @@ const MIC_LABELS := {
 	"unsupported": "Sans micro",
 }
 const MUTED_LABEL := "Muet"
+const QUIT_SOLO_TEXT := "Vous retournez à la salle d'attente."
+const QUIT_ONLINE_TEXT := "Vous quittez le serveur et rejouez en solo."
 
 @export var notice_seconds := 4.0
 
@@ -41,6 +44,7 @@ var upgrade_panel: UpgradePanel
 var _notice_tween: Tween
 var _minigame_station := ""
 var _minigame_steps: Array = []
+var _minigame_game := ""
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var time_label: Label = %TimeLabel
@@ -61,6 +65,11 @@ var _minigame_steps: Array = []
 @onready var hint_panel: HintPanel = %HintPanel
 @onready var watch_map: WatchMap = %WatchMap
 @onready var mic_button: Button = %MicButton
+@onready var menu_button: Button = %MenuButton
+@onready var quit_panel: Control = %QuitPanel
+@onready var quit_text: Label = %QuitText
+@onready var resume_button: Button = %ResumeButton
+@onready var quit_button: Button = %QuitButton
 
 
 func _ready() -> void:
@@ -86,6 +95,9 @@ func _ready() -> void:
 	help_button.pressed.connect(how_to_play.open)
 	mic_button.toggled.connect(mic_toggled.emit)
 	role_card.how_to_play_requested.connect(how_to_play.open)
+	menu_button.pressed.connect(toggle_quit_panel)
+	resume_button.pressed.connect(quit_panel.hide)
+	quit_button.pressed.connect(_on_quit_pressed)
 	show_work(false)
 	show_power("")
 	show_alarm("")
@@ -146,10 +158,11 @@ func show_tasks(text: String) -> void:
 	tasks_label.text = text
 
 
-func show_work(can_work: bool, station_id := "", steps: Array = []) -> void:
+func show_work(can_work: bool, station_id := "", steps: Array = [], game := "") -> void:
 	work_button.visible = can_work
-	_minigame_station = station_id if TaskMinigamePanel.has_game(station_id) else ""
+	_minigame_station = station_id if not MinigameCatalog.pool(station_id).is_empty() else ""
 	_minigame_steps = steps
+	_minigame_game = game
 	minigame.sync(_minigame_station, steps)
 	if can_work:
 		hint_panel.offer("work", HINTS["work"])
@@ -197,6 +210,7 @@ func dump_state() -> Dictionary:
 		"tasks_lines": tasks_label.text.count("\n") + 1 if tasks_label.text else 0,
 		"min_button_px": _smallest_visible_button_side(),
 		"mic_button": mic_button.text if mic_button.visible else "",
+		"quit_panel": quit_panel.visible,
 	}
 
 
@@ -221,12 +235,25 @@ func _smallest_visible_button_side() -> float:
 
 func open_minigame() -> void:
 	if not _minigame_station.is_empty():
-		minigame.open(_minigame_station, _minigame_steps)
+		minigame.open(_minigame_station, _minigame_steps, _minigame_game)
+
+
+func toggle_quit_panel() -> void:
+	quit_text.text = QUIT_ONLINE_TEXT if Network.mode == Network.Mode.CLIENT else QUIT_SOLO_TEXT
+	quit_panel.visible = not quit_panel.visible
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("work") and not _minigame_station.is_empty():
 		open_minigame()
+	elif event.is_action_pressed("ui_cancel"):
+		toggle_quit_panel()
+		get_viewport().set_input_as_handled()
+
+
+func _on_quit_pressed() -> void:
+	quit_panel.hide()
+	quit_requested.emit()
 
 
 func _press_action(action: StringName) -> void:

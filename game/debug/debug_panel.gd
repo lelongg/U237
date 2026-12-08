@@ -2,6 +2,7 @@ class_name DebugPanel
 extends CanvasLayer
 
 signal command_requested(command: StringName, arg: String)
+signal minigame_requested(game_id: String)
 
 const PHASES := [["Jour", "day"], ["Nuit", "night"], ["Conseil", "council"], ["Suivante", "next"]]
 const FPS_LABELS := ["FPS : non", "FPS : court", "FPS : détail"]
@@ -22,6 +23,8 @@ var _press_time := 0.0
 @onready var seal_button: Button = %SealButton
 @onready var follow_button: Button = %FollowButton
 @onready var close_button: Button = %CloseButton
+@onready var minigame_picker: OptionButton = %MinigamePicker
+@onready var minigame_button: Button = %MinigameButton
 
 
 func _ready() -> void:
@@ -41,6 +44,10 @@ func _ready() -> void:
 	fps_button.pressed.connect(_cycle_fps)
 	follow_button.pressed.connect(_cycle_follow)
 	close_button.pressed.connect(toggle)
+	for game_id: String in MinigameCatalog.GAMES:
+		minigame_picker.add_item(MinigameCatalog.title(game_id))
+		minigame_picker.set_item_metadata(minigame_picker.item_count - 1, game_id)
+	minigame_button.pressed.connect(_on_minigame_pressed)
 	_update_fps_label()
 
 
@@ -85,6 +92,11 @@ func toggle() -> void:
 	_update_follow_label()
 
 
+func request_minigame(game_id: String) -> void:
+	panel.visible = false
+	minigame_requested.emit(game_id)
+
+
 func dump_state() -> Dictionary:
 	return {
 		"enabled": DebugCommands.enabled(),
@@ -106,6 +118,11 @@ func _add_button(parent: Container, text: String, command: StringName, arg: Stri
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(command_requested.emit.bind(command, arg))
 	parent.add_child(button)
+
+
+func _on_minigame_pressed() -> void:
+	if minigame_picker.selected >= 0:
+		request_minigame(minigame_picker.get_item_metadata(minigame_picker.selected))
 
 
 func _cycle_fps() -> void:
