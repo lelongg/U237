@@ -162,10 +162,6 @@ func _copy(geometry: GeometryInstance3D) -> GeometryInstance3D:
 	copy.transform = Transform3D.IDENTITY
 	if copy is MeshInstance3D:
 		(copy as MeshInstance3D).skeleton = NodePath()
-	if copy is CPUParticles3D:
-		(copy as CPUParticles3D).emitting = true
-	if copy is GPUParticles3D:
-		(copy as GPUParticles3D).emitting = true
 	return copy
 
 
@@ -173,6 +169,10 @@ func _place(grid: Node3D, node: GeometryInstance3D) -> void:
 	var size := node.get_aabb().get_longest_axis_size()
 	var cell := Vector3(copies % COLUMNS, -(copies / COLUMNS), 0) * CELL
 	grid.add_child(node)
+	if node is CPUParticles3D:
+		(node as CPUParticles3D).emitting = true
+	if node is GPUParticles3D:
+		(node as GPUParticles3D).emitting = true
 	if size > 0.0:
 		node.scale = Vector3.ONE * (CELL * 0.8 / size)
 	node.position = cell - node.get_aabb().get_center() * node.scale
