@@ -94,7 +94,7 @@ func _play(kind: StringName, actor_name: StringName, target_name: StringName) ->
 	played[kind] = played.get(kind, 0) + 1
 	last = kind
 	if actor:
-		_animate(actor, cue.actor_clip, cue.actor_clip_speed, false)
+		_animate(actor, cue.actor_clip, cue.actor_clip_speed, false, cue.monster_clip, target)
 		_burst(cue.actor_burst, actor, target)
 	if cue.sound:
 		Sfx.play_at(cue.sound, (actor if actor else target).global_position)
@@ -104,7 +104,7 @@ func _play(kind: StringName, actor_name: StringName, target_name: StringName) ->
 			await get_tree().create_timer(cue.target_delay, false).timeout
 			if not is_instance_valid(target):
 				return
-		_animate(target, cue.target_clip, 1.0, true)
+		_animate(target, cue.target_clip, cue.target_clip_speed, true, &"", actor)
 		_burst(cue.target_burst, target, actor)
 		_feel(target, cue.shake_target, cue.flash_target, cue.vibrate_target_ms)
 	if cue.shake_near > 0.0:
@@ -119,18 +119,26 @@ func _play(kind: StringName, actor_name: StringName, target_name: StringName) ->
 			_shake(cue.shake_near)
 
 
-func _animate(c: Character, clip: StringName, speed: float, hit: bool) -> void:
+func _animate(
+	c: Character,
+	clip: StringName,
+	speed: float,
+	hit: bool,
+	monster_clip := &"",
+	toward: Character = null
+) -> void:
 	if c.form == Character.Form.MONSTER:
 		var monster := c.monster_visual as MonsterVisual
 		if monster == null:
 			return
 		if hit:
 			monster.play_hit()
-		elif clip:
-			monster.play_attack()
+		elif clip or monster_clip:
+			monster.play_attack(monster_clip, toward.body_position() if toward else null)
 		return
 	if clip and c.alive:
-		c.human_visual.play_action(clip, speed)
+		var point: Variant = toward.body_position() if toward and toward != c else null
+		c.human_visual.play_action(clip, speed, point)
 
 
 func _burst(kind: StringName, at: Character, toward: Character) -> void:

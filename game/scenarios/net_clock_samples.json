@@ -1,0 +1,19 @@
+{
+  "name": "net_clock_samples",
+  "bots": 0,
+  "description": "Horloge en ligne : un échantillon de synchro au RTT négatif ou nul (horloge recalée pendant le vol, téléphone lent) est écarté au lieu de rendre l’horloge NaN.",
+  "steps": [
+    {"at": 10, "do": "call", "node": "/root/NetworkTimeSynchronizer", "method": "simulate_pong", "args": [0.05, 0.01]},
+    {"at": 11, "do": "assert", "key": "NetworkTimeSynchronizer.dropped_samples", "equals": 0},
+    {"at": 12, "do": "call", "node": "/root/NetworkTimeSynchronizer", "method": "simulate_pong", "args": [-1.5, 0.0]},
+    {"at": 13, "do": "assert", "key": "NetworkTimeSynchronizer.dropped_samples", "equals": 1},
+    {"at": 14, "do": "call", "node": "/root/NetworkTimeSynchronizer", "method": "simulate_pong", "args": [-0.04, 0.3]},
+    {"at": 15, "do": "call", "node": "/root/NetworkTimeSynchronizer", "method": "simulate_pong", "args": [0.06, 0.01]},
+    {"at": 20, "do": "dump", "name": "01_samples"},
+    {"at": 20, "do": "assert", "key": "NetworkTimeSynchronizer.dropped_samples", "equals": 2},
+    {"at": 20, "do": "assert", "key": "NetworkTimeSynchronizer.time_finite", "equals": true},
+    {"at": 20, "do": "assert", "key": "NetworkTimeSynchronizer.offset", "lt": 0.05},
+    {"at": 20, "do": "screenshot", "name": "01_samples"},
+    {"at": 24, "do": "quit"}
+  ]
+}

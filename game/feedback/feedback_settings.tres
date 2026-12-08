@@ -6,8 +6,9 @@
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("cue")
 actor_clip = &"Sword_Attack"
+monster_clip = &"pounce"
 target_clip = &"Hit_Chest"
-target_delay = 0.25
+target_delay = 0.22
 target_burst = &"blood"
 shake_actor = 0.5
 shake_target = 1.0
@@ -20,8 +21,10 @@ vibrate_target_ms = 300
 [sub_resource type="Resource" id="bite"]
 script = ExtResource("cue")
 actor_clip = &"Sword_Attack"
+monster_clip = &"bite"
 target_clip = &"Hit_Chest"
-target_delay = 0.25
+target_clip_speed = 0.5
+target_delay = 0.37
 target_burst = &"blood"
 shake_actor = 0.3
 shake_target = 0.7
@@ -31,6 +34,8 @@ vibrate_target_ms = 200
 
 [sub_resource type="Resource" id="mutate_start"]
 script = ExtResource("cue")
+actor_clip = &"Hit_Chest"
+actor_clip_speed = 0.35
 actor_burst = &"smoke"
 shake_actor = 0.3
 vibrate_actor_ms = 80
@@ -46,6 +51,8 @@ vibrate_actor_ms = 150
 
 [sub_resource type="Resource" id="revert_done"]
 script = ExtResource("cue")
+actor_clip = &"Hit_Head"
+actor_clip_speed = 0.5
 actor_burst = &"smoke"
 shake_actor = 0.2
 vibrate_actor_ms = 60
@@ -129,6 +136,8 @@ private = true
 
 [sub_resource type="Resource" id="poisoned"]
 script = ExtResource("cue")
+target_clip = &"Hit_Chest"
+target_clip_speed = 0.35
 target_burst = &"smoke"
 shake_target = 0.6
 flash_target = Color(0.35, 0.0, 0.0, 1)
@@ -178,6 +187,7 @@ sound = &"door_close"
 script = ExtResource("cue")
 sound = &"splinter"
 actor_clip = &"Sword_Attack"
+monster_clip = &"swipe"
 actor_burst = &"splinters"
 shake_actor = 0.5
 shake_near = 0.5

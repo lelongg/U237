@@ -115,6 +115,7 @@
   {"name": "house_doors", "ci_seconds": 78, "run": ["run_scenario.sh", "house_doors.json", "--renderer", "gl_compatibility"]},
   {"name": "action_feedback_night", "ci_seconds": 35, "run": ["run_scenario.sh", "action_feedback_night.json", "--renderer", "gl_compatibility"]},
   {"name": "house_door_tap", "ci_seconds": 25, "run": ["run_scenario.sh", "house_door_tap.json", "--renderer", "gl_compatibility"]},
+  {"name": "night_house_lights", "ci_seconds": 25, "run": ["run_scenario.sh", "night_house_lights.json", "--renderer", "gl_compatibility"]},
   {"name": "net_night_missions", "ci_seconds": 44, "run": ["run_net_scenario.sh", "net_night_missions_client.json", "--server-scenario", "net_night_missions_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_debug", "ci_seconds": 94, "run": ["run_net_scenario.sh", "net_debug_client.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_debug_tasks", "ci_seconds": 44, "run": ["run_net_scenario.sh", "net_debug_tasks_client.json", "--server-scenario", "net_debug_tasks_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},

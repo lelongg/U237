@@ -1,0 +1,65 @@
+{
+ "name": "rongeur_actions_gallery",
+ "scene": "res://gallery/rongeur_actions_gallery.tscn",
+ "description": "Galerie des gestes du Rongeur vus de profil, de gauche à droite : coup de griffe (porte), morsure, bond meurtrier. Captures aux temps forts de chaque clip.",
+ "steps": [
+  {
+   "at": 30,
+   "do": "call",
+   "node": "/root/RongeurActionsGallery",
+   "method": "play"
+  },
+  {
+   "at": 36,
+   "do": "screenshot",
+   "name": "00_elan"
+  },
+  {
+   "at": 44,
+   "do": "screenshot",
+   "name": "01_bond_morsure"
+  },
+  {
+   "at": 50,
+   "do": "screenshot",
+   "name": "02_griffes_machoire"
+  },
+  {
+   "at": 60,
+   "do": "screenshot",
+   "name": "03_plaque_secousse"
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "04_curee"
+  },
+  {
+   "at": 92,
+   "do": "screenshot",
+   "name": "05_cri"
+  },
+  {
+   "at": 44,
+   "do": "assert",
+   "key": "RongeurActionsGallery.actions.0",
+   "equals": "pounce"
+  },
+  {
+   "at": 44,
+   "do": "assert",
+   "key": "RongeurActionsGallery.actions.1",
+   "equals": "bite"
+  },
+  {
+   "at": 44,
+   "do": "assert",
+   "key": "RongeurActionsGallery.actions.2",
+   "equals": "swipe"
+  },
+  {
+   "at": 120,
+   "do": "quit"
+  }
+ ]
+}

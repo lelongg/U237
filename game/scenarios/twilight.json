@@ -1,0 +1,176 @@
+{
+  "name": "twilight",
+  "description": "Crépuscule et aube : 20 s avant la nuit, une cloche d'alerte tinte et la lumière du jour baisse vers un coucher orangé, torches et fenêtres s'allument ; 20 s avant la fin de la nuit, nouvelle alerte et le ciel s'éclaircit vers l'aube du conseil.",
+  "steps": [
+    {
+      "at": 8,
+      "do": "screenshot",
+      "name": "00_jour"
+    },
+    {
+      "at": 8,
+      "do": "assert",
+      "key": "PhaseLighting.twilight",
+      "equals": 0.0
+    },
+    {
+      "at": 8,
+      "do": "assert",
+      "key": "Soundscape.warnings",
+      "equals": 0.0
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "set",
+      "args": [
+        "time_left",
+        12.0
+      ]
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "PhaseLighting.twilight",
+      "gt": 0.3
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Soundscape.warnings",
+      "equals": 1.0
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "00b_cloche_du_soir"
+    },
+    {
+      "at": 560,
+      "do": "screenshot",
+      "name": "01_crepuscule"
+    },
+    {
+      "at": 560,
+      "do": "dump",
+      "name": "01_crepuscule"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "day"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "PhaseLighting.twilight",
+      "gt": 0.8
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "PhaseLighting.sun_energy",
+      "lt": 0.85
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "PhaseLighting.torch_energy",
+      "gt": 1.0
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "Soundscape.warnings",
+      "equals": 1.0
+    },
+    {
+      "at": 900,
+      "do": "call",
+      "node": "MissionBoard",
+      "method": "move_to_door",
+      "args": [
+        "Player",
+        "Player"
+      ]
+    },
+    {
+      "at": 950,
+      "do": "screenshot",
+      "name": "02_nuit"
+    },
+    {
+      "at": 950,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "night"
+    },
+    {
+      "at": 950,
+      "do": "assert",
+      "key": "PhaseLighting.twilight",
+      "equals": 0.0
+    },
+    {
+      "at": 950,
+      "do": "assert",
+      "key": "PhaseLighting.sun_energy",
+      "lt": 0.2
+    },
+    {
+      "at": 952,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "set",
+      "args": [
+        "time_left",
+        12.0
+      ]
+    },
+    {
+      "at": 962,
+      "do": "assert",
+      "key": "Soundscape.warnings",
+      "equals": 2.0
+    },
+    {
+      "at": 1500,
+      "do": "screenshot",
+      "name": "03_aube"
+    },
+    {
+      "at": 1500,
+      "do": "dump",
+      "name": "03_aube"
+    },
+    {
+      "at": 1500,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "night"
+    },
+    {
+      "at": 1500,
+      "do": "assert",
+      "key": "PhaseLighting.sun_energy",
+      "gt": 0.4
+    },
+    {
+      "at": 1900,
+      "do": "screenshot",
+      "name": "04_conseil"
+    },
+    {
+      "at": 1900,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "council"
+    },
+    {
+      "at": 1905,
+      "do": "quit"
+    }
+  ]
+}

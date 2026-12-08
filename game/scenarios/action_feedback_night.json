@@ -138,7 +138,7 @@
    "at": 316,
    "do": "assert",
    "key": "Bot1.monster_action",
-   "equals": "attack"
+   "equals": "swipe"
   },
   {
    "at": 316,

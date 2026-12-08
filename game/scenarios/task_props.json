@@ -1,0 +1,232 @@
+{
+ "name": "task_props",
+ "description": "Chaque poste de tâche est un vrai objet lié à sa tâche (chaire, établi, alambic, cloche, râtelier, tri du minerai, brouette, charrette, lavoir, tas de bois), vu du point où l'on travaille, de jour et de nuit.",
+ "scene": "res://gallery/city_tour.tscn",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "seer"
+   ]
+  },
+  {
+   "at": 20,
+   "do": "screenshot",
+   "name": "day_seer"
+  },
+  {
+   "at": 24,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "hunter"
+   ]
+  },
+  {
+   "at": 34,
+   "do": "screenshot",
+   "name": "day_hunter"
+  },
+  {
+   "at": 38,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "little_girl"
+   ]
+  },
+  {
+   "at": 48,
+   "do": "screenshot",
+   "name": "day_little_girl"
+  },
+  {
+   "at": 52,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 62,
+   "do": "screenshot",
+   "name": "day_apothecary"
+  },
+  {
+   "at": 66,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 76,
+   "do": "screenshot",
+   "name": "day_bellringer"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "guard"
+   ]
+  },
+  {
+   "at": 90,
+   "do": "screenshot",
+   "name": "day_guard"
+  },
+  {
+   "at": 94,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "miner"
+   ]
+  },
+  {
+   "at": 104,
+   "do": "screenshot",
+   "name": "day_miner"
+  },
+  {
+   "at": 108,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "villager"
+   ]
+  },
+  {
+   "at": 118,
+   "do": "screenshot",
+   "name": "day_villager"
+  },
+  {
+   "at": 122,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "cart"
+   ]
+  },
+  {
+   "at": 132,
+   "do": "screenshot",
+   "name": "day_cart"
+  },
+  {
+   "at": 136,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "well"
+   ]
+  },
+  {
+   "at": 146,
+   "do": "screenshot",
+   "name": "day_well"
+  },
+  {
+   "at": 150,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "day",
+    "woodpile"
+   ]
+  },
+  {
+   "at": 160,
+   "do": "screenshot",
+   "name": "day_woodpile"
+  },
+  {
+   "at": 164,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "night",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 174,
+   "do": "screenshot",
+   "name": "night_apothecary"
+  },
+  {
+   "at": 178,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "night",
+    "woodpile"
+   ]
+  },
+  {
+   "at": 188,
+   "do": "screenshot",
+   "name": "night_woodpile"
+  },
+  {
+   "at": 192,
+   "do": "call",
+   "node": ".",
+   "method": "show_station",
+   "args": [
+    "night",
+    "seer"
+   ]
+  },
+  {
+   "at": 202,
+   "do": "screenshot",
+   "name": "night_seer"
+  },
+  {
+   "at": 206,
+   "do": "dump",
+   "name": "props"
+  },
+  {
+   "at": 206,
+   "do": "assert",
+   "key": "CityTour.task_props",
+   "equals": 11
+  },
+  {
+   "at": 208,
+   "do": "quit"
+  }
+ ]
+}

@@ -4,6 +4,8 @@ extends Resource
 @export var sun_color := Color.WHITE
 @export var sun_energy := 1.0
 @export var sun_shadows := true
+@export_range(0.0, 1.0) var sun_shadow_opacity := 1.0
+@export var daylight := 1.0
 @export_range(-90.0, 0.0) var sun_pitch_degrees := -45.0
 @export var ambient_color := Color(0.6, 0.6, 0.6)
 @export var ambient_energy := 0.5

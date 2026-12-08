@@ -13,6 +13,8 @@ const RECOIL_SECONDS := 0.5
 const HITSTOP_SECONDS := 0.08
 const HIT_FLASH := Color(1.0, 0.25, 0.15, 0.8)
 const FLASH_SECONDS := 0.3
+const ACTIONS_SCENE := preload("res://assets/anim_rongeur_actions.glb")
+const ACTIONS := &"act"
 
 var last_action := &""
 var hits := 0
@@ -31,6 +33,7 @@ func _ready() -> void:
 	for name in [&"idle", &"run"]:
 		_animation.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 	_animation.animation_finished.connect(func(_name: StringName) -> void: _attacking = false)
+	_add_actions()
 	_last_position = global_position
 	visibility_changed.connect(_sync_playback)
 	_sync_playback()
@@ -59,11 +62,37 @@ func _process(delta: float) -> void:
 		_animation.play(wanted, BLEND)
 
 
-func play_attack() -> void:
-	last_action = &"attack"
+func play_attack(clip := &"", toward: Variant = null) -> void:
+	var full := StringName("%s/%s" % [ACTIONS, clip]) if clip else &"attack"
+	if not _animation.has_animation(full):
+		full = &"attack"
+	last_action = &"attack" if full == &"attack" else clip
 	_attacking = true
 	_animation.speed_scale = 1.0
-	_animation.play(&"attack", BLEND)
+	_animation.play(full, BLEND * 0.5)
+	FaceTarget.turn(self, toward, _animation.get_animation(full).length)
+
+
+func _add_actions() -> void:
+	var skeleton := find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var root := _animation.get_node(_animation.root_node)
+	var skeleton_path := str(root.get_path_to(skeleton))
+	var scene := ACTIONS_SCENE.instantiate()
+	var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
+	var library := AnimationLibrary.new()
+	for clip_name in player.get_animation_list():
+		var source := player.get_animation(clip_name)
+		var clip := source.duplicate() as Animation
+		clip.loop_mode = Animation.LOOP_NONE
+		for i in range(clip.get_track_count() - 1, -1, -1):
+			var bone := String(clip.track_get_path(i).get_concatenated_subnames())
+			if skeleton.find_bone(bone) < 0:
+				clip.remove_track(i)
+			else:
+				clip.track_set_path(i, NodePath(skeleton_path + ":" + bone))
+		library.add_animation(clip_name, clip)
+	_animation.add_animation_library(ACTIONS, library)
+	scene.free()
 
 
 func play_hit() -> void:

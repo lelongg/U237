@@ -14,6 +14,8 @@ const DOOR_NOISE_RADIUS := 30.0
 const OBJECTIVE_HUNT := "Cachez-vous pour muer, puis chassez."
 const OBJECTIVE_COUNCIL := "Débattez et votez : qui porte la Mue ?"
 const OBJECTIVE_DEAD := "Vous êtes mort : observez en silence."
+const DUSK_WARNING := "La cloche tinte : le soir tombe, la nuit arrive dans %d s."
+const DAWN_WARNING := "La cloche tinte : l'aube point, le village s'éveille dans %d s."
 
 var night_vision := NightVision.new()
 var phase_transition := PhaseTransition.new()
@@ -116,6 +118,7 @@ func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
 	var running := cycle.is_processing() and not rules.over
 	phase_transition.update(delta, cycle.phase, cycle.time_left, running)
+	_show_twilight(running)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
 		var input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
@@ -282,6 +285,17 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	var medals := task_board.medals.report() if in_council else ""
 	if not medals.is_empty():
 		council_chat.announce(TaskBoard.MEDALS_SENDER, medals)
+
+
+func _show_twilight(running: bool) -> void:
+	var span := cycle.settings.twilight_seconds
+	var twilight := 0.0
+	if running and cycle.phase != DayNightCycle.Phase.COUNCIL and span > 0.0:
+		twilight = clampf(1.0 - cycle.time_left / span, 0.0, 1.0)
+	lighting.set_twilight(twilight)
+	if soundscape.warn(twilight > 0.0):
+		var text := DUSK_WARNING if cycle.phase == DayNightCycle.Phase.DAY else DAWN_WARNING
+		hud.notify(text % ceili(cycle.time_left))
 
 
 func _curfew(day: int) -> void:
