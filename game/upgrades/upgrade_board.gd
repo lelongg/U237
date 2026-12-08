@@ -190,6 +190,8 @@ func _is_mue(u: Upgrade) -> bool:
 
 func _character(character_name: String) -> Character:
 	for node in get_tree().get_nodes_in_group(Character.GROUP):
+		if character_name == Match.HUMAN_TARGET and node.has_node(^"PlayerInput"):
+			return node as Character
 		if String(node.name) == character_name:
 			return node as Character
 	return null

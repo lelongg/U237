@@ -1,0 +1,219 @@
+{
+ "name": "net_items_client",
+ "description": "Client en ligne (avec net_items_server.json) : en Apothicaire Herboriste, voit le repère vert d'un objet caché, fouille le tonneau (accroupi), trouve l'amulette, brûle des herbes (fumée répliquée) ; en Garde avec Fouille, arrête Bastien et apprend qu'il porte une amulette et une craie.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.connected",
+   "equals": true,
+   "timeout_s": 60
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Match.local.has_role",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 3,
+   "do": "signal",
+   "name": "ready"
+  },
+  {
+   "at": 4,
+   "do": "wait_until",
+   "key": "Match.local.role",
+   "equals": "Apothicaire",
+   "timeout_s": 120
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide",
+   "args": []
+  },
+  {
+   "at": 6,
+   "do": "wait_until",
+   "key": "Harness.signals.at_barrel",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 7,
+   "do": "wait_until",
+   "key": "Hud.work_text",
+   "equals": "Fouiller (T)",
+   "timeout_s": 30
+  },
+  {
+   "at": 8,
+   "do": "wait_until",
+   "key": "ItemBoard.markers",
+   "gt": 0.5,
+   "timeout_s": 30
+  },
+  {
+   "at": 9,
+   "do": "screenshot",
+   "name": "00_herboriste"
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Hud",
+   "method": "_on_work_pressed",
+   "args": []
+  },
+  {
+   "at": 11,
+   "do": "wait_until",
+   "key": "@human.animation",
+   "equals": "Crouch_Idle",
+   "timeout_s": 15
+  },
+  {
+   "at": 12,
+   "do": "wait_until",
+   "key": "ItemBoard.sheen",
+   "equals": true,
+   "timeout_s": 10
+  },
+  {
+   "at": 12,
+   "do": "screenshot",
+   "name": "01_fouille"
+  },
+  {
+   "at": 13,
+   "do": "wait_until",
+   "key": "ItemBoard.local_items.0",
+   "equals": "Amulette de sel",
+   "timeout_s": 30
+  },
+  {
+   "at": 14,
+   "do": "screenshot",
+   "name": "02_amulette"
+  },
+  {
+   "at": 15,
+   "do": "dump",
+   "name": "02_amulette"
+  },
+  {
+   "at": 16,
+   "do": "signal",
+   "name": "found"
+  },
+  {
+   "at": 17,
+   "do": "wait_until",
+   "key": "Hud.item_buttons.0",
+   "equals": "Herbes fumantes (U)",
+   "timeout_s": 30
+  },
+  {
+   "at": 18,
+   "do": "call",
+   "node": "Hud",
+   "method": "_use_item",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 19,
+   "do": "wait_until",
+   "key": "@human.smoked",
+   "equals": true,
+   "timeout_s": 30
+  },
+  {
+   "at": 20,
+   "do": "signal",
+   "name": "smoked"
+  },
+  {
+   "at": 21,
+   "do": "wait_until",
+   "key": "Match.local.role",
+   "equals": "Garde",
+   "timeout_s": 60
+  },
+  {
+   "at": 22,
+   "do": "wait_until",
+   "key": "Harness.signals.guard_ready",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 23,
+   "do": "call",
+   "node": "Match",
+   "method": "set_local_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 24,
+   "do": "wait_until",
+   "key": "Hud.power_button",
+   "equals": "Arrêter (R)",
+   "timeout_s": 30
+  },
+  {
+   "at": 25,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 26,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 27,
+   "do": "wait_until",
+   "key": "Bot2.chained",
+   "equals": "arrested",
+   "timeout_s": 15
+  },
+  {
+   "at": 28,
+   "do": "wait_until",
+   "key": "Hud.notice",
+   "equals": "Fouille de Bastien : Amulette de sel, Craie.",
+   "timeout_s": 15
+  },
+  {
+   "at": 29,
+   "do": "screenshot",
+   "name": "03_fouille_garde"
+  },
+  {
+   "at": 30,
+   "do": "dump",
+   "name": "03_fouille_garde"
+  },
+  {
+   "at": 31,
+   "do": "signal",
+   "name": "done"
+  },
+  {
+   "at": 32,
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "at": 33,
+   "do": "quit"
+  }
+ ]
+}
