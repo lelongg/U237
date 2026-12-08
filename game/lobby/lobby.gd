@@ -15,6 +15,8 @@ const PROFILE_PATH := "user://profile.cfg"
 const DEFAULT_NAME := "Joueur %d"
 const HOST_PEER := 1
 const RANDOM_ROLE := ""
+const HOST_PREPARING := "L'hôte prépare la partie"
+const PREPARING_BROADCAST_SECONDS := 0.5
 
 @export var level_root: Node
 
@@ -39,6 +41,8 @@ var _launch_pending := false
 var _pending_fill := true
 var _loading: LoadingScreen
 var _level_resources: Array = []
+var _host_preparing := -1.0
+var _preparing_broadcast_left := 0.0
 
 @onready var panel: LobbyPanel = $LobbyPanel
 
@@ -81,6 +85,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _launch_pending and _rehearsal:
 		_loading.show_progress(_rehearsal.progress(), _rehearsal.stage())
+		_preparing_broadcast_left -= delta
+		if _preparing_broadcast_left <= 0.0:
+			_preparing_broadcast_left = PREPARING_BROADCAST_SECONDS
+			_broadcast()
 	if state == State.COUNTDOWN:
 		countdown = maxf(countdown - delta, 0.0)
 		panel.refresh(self)
@@ -205,6 +213,7 @@ func dump_state() -> Dictionary:
 		"online_in_frame": panel.online_in_frame(),
 		"invite_status": invite_status,
 		"rehearsing": _rehearsal != null,
+		"host_preparing": _host_preparing,
 		"loading_visible": _loading.visible,
 	}
 
@@ -337,6 +346,7 @@ func _launch(fill_with_bots := true) -> void:
 	if _rehearsal:
 		_launch_pending = true
 		_pending_fill = fill_with_bots
+		_broadcast()
 		_loading.show_progress(_rehearsal.progress(), _rehearsal.stage())
 		return
 	var participants: Array[Dictionary] = []
@@ -389,6 +399,7 @@ func _snapshot() -> Dictionary:
 		"min_characters": min_characters,
 		"room_code": room_code,
 		"players": players,
+		"preparing": _rehearsal.progress() if _launch_pending and _rehearsal else -1.0,
 	}
 
 
@@ -461,7 +472,16 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	min_characters = snapshot["min_characters"]
 	room_code = snapshot.get("room_code", "")
 	players = snapshot["players"]
+	_show_host_preparing(snapshot.get("preparing", -1.0))
 	changed.emit()
+
+
+func _show_host_preparing(value: float) -> void:
+	_host_preparing = value
+	if value >= 0.0 and level_root.get_child_count() == 0:
+		_loading.show_progress(value, HOST_PREPARING)
+	elif not _launch_pending:
+		_loading.hide()
 
 
 func _start_rehearsal() -> void:
@@ -490,6 +510,7 @@ func _on_rehearsal_done() -> void:
 
 
 func _on_level_added(level: Node) -> void:
+	_show_host_preparing(-1.0)
 	if _rehearsal:
 		_rehearsal.free()
 		_rehearsal = null

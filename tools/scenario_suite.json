@@ -46,6 +46,7 @@
   {"name": "seer_probe", "ci_seconds": 23, "run": ["run_scenario.sh", "seer_probe.json"]},
   {"name": "shader_warmup", "ci_seconds": 142, "run": ["run_scenario.sh", "shader_warmup.json", "--renderer", "gl_compatibility", "--quality", "low"]},
   {"name": "first_times", "ci_seconds": 206, "run": ["run_scenario.sh", "first_times.json", "--renderer", "gl_compatibility", "--quality", "low"]},
+  {"name": "net_host_loading", "ci_seconds": 200, "run": ["run_net_scenario.sh", "net_host_loading_client.json", "--host-scenario", "net_host_loading_host.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "lobby_warmup", "ci_seconds": 400, "run": ["run_scenario.sh", "lobby_warmup.json", "--renderer", "gl_compatibility", "--quality", "low"]},
   {"name": "sound_phases", "ci_seconds": 44, "run": ["run_scenario.sh", "sound_phases.json"]},
   {"name": "survivor_anims", "ci_seconds": 36, "run": ["run_scenario.sh", "survivor_anims.json"]},
