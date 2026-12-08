@@ -85,10 +85,9 @@ const GUARANTEED_ROLES := ["seer", "hunter"]
 const VILLAGER_ROLE := "villager"
 const HUMAN_TARGET := "@human"
 const VILLAGER_TITLE := "Villageois"
-const CARRIER_INTRO := (
-	"Vous portez aussi la Mue, ce rôle est votre couverture. "
-	+ "La nuit, cachez-vous pour muer (F)."
-)
+const COVER_TEXT := "« %s » n'est que votre couverture : jouez-le pour ne pas être démasqué. "
+const ROLE_NOTICE := "Votre rôle : %s. Touchez Rôle pour le relire."
+const CARRIER_NOTICE := "Votre rôle : %s, et vous portez la Mue. Touchez Rôle pour le relire."
 const CHARGE_HINT := "Votre pouvoir se charge en finissant vos tâches du jour."
 const VILLAGER_POWER := "Aucun pouvoir : vos yeux et votre langue suffisent."
 const BITTEN_TEXT := (
@@ -322,7 +321,10 @@ func role_card(character: Character) -> Dictionary:
 	var power: String = power_text(role.role_id)
 	if carrier_of(character):
 		team = Roster.Team.MUE
-		power = CARRIER_POWER
+		power = COVER_TEXT % role.title + CARRIER_POWER
+		var allies := _allies_of(character)
+		if not allies.is_empty():
+			power += " " + ALLIES_TEXT % allies
 	return {
 		"title": role.title,
 		"team": TEAM_TITLES[team],
@@ -561,19 +563,19 @@ func _announce_role(character: Character) -> void:
 		return
 	var role := character.get_node_or_null("Role") as Role
 	var title := role.title if role else VILLAGER_TITLE
-	var intro: String = ROLES.get(role.role_id if role else "", {}).get("intro", "")
-	var text := "Votre rôle : %s." % title
+	var text := ROLE_NOTICE % title
 	if carrier_of(character):
-		text += " " + CARRIER_INTRO
-		var allies := carriers.filter(func(c: Carrier) -> bool: return c.character != character)
+		text = CARRIER_NOTICE % title
+		var allies := _allies_of(character)
 		if not allies.is_empty():
-			var names := allies.map(func(c: Carrier) -> String: return c.character.display_name)
-			text += " " + ALLIES_TEXT % ", ".join(names)
-	elif intro:
-		text += " " + power_text(role.role_id)
-	else:
-		text += " Survivez et démasquez le porteur de la Mue."
+			text += " " + ALLIES_TEXT % allies
 	tell(character, text)
+
+
+func _allies_of(character: Character) -> String:
+	var allies := carriers.filter(func(c: Carrier) -> bool: return c.character != character)
+	var names := allies.map(func(c: Carrier) -> String: return c.character.display_name)
+	return ", ".join(names)
 
 
 func _assign_role(character: Character, role_id: String) -> void:

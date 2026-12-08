@@ -100,6 +100,10 @@ func sync(state: Dictionary) -> void:
 		open()
 
 
+func is_open() -> bool:
+	return _overlay.visible
+
+
 func open() -> void:
 	if cards.is_empty():
 		return

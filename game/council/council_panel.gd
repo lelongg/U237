@@ -20,6 +20,10 @@ const COUNT_TEXT := "Votes : %d / %d. Le débat s'achève quand tous ont voté."
 const ACCUSE_LABEL := "J'accuse !"
 const DEAD_TEXT := "Vous êtes mort : vous assistez au conseil."
 const NOBODY_LABEL := "Personne"
+const BURN_YOU_TEXT := {
+	true: "Vous montez au bûcher... et vous portiez la Mue.",
+	false: "Vous montez au bûcher... et vous ne portiez pas la Mue.",
+}
 const VOTED_MARK := "✓ "
 const DEAD_COLOR := "#9a9a9a"
 const NAME_COLOR := "#e8c87a"
@@ -152,19 +156,19 @@ func _on_verdict_reached(condemned: StringName, tally: Dictionary) -> void:
 		var button: Button = _buttons[target]
 		button.text = "%s (%d)" % [_label_for(target), tally.get(target, 0)]
 	if council.examined != Council.NOBODY:
-		status_label.text = (
-			EXAM_TEXT
-			% [roster.display_name_of(council.examined), MARK_TEXT[council.examined_marked]]
+		var who := (
+			"vous" if council.examined == local_id else roster.display_name_of(council.examined)
 		)
+		status_label.text = EXAM_TEXT % [who, MARK_TEXT[council.examined_marked]]
 		return
 	if condemned == Council.NOBODY:
 		status_label.text = "Pas de majorité : personne ne monte au bûcher."
 		return
-	var role := (
-		"portait la Mue"
-		if roster.team_of(condemned) == Roster.Team.MUE
-		else "ne portait pas la Mue"
-	)
+	var mue := roster.team_of(condemned) == Roster.Team.MUE
+	if condemned == local_id:
+		status_label.text = BURN_YOU_TEXT[mue]
+		return
+	var role := "portait la Mue" if mue else "ne portait pas la Mue"
 	status_label.text = "%s monte au bûcher... et %s." % [roster.display_name_of(condemned), role]
 
 
@@ -198,6 +202,10 @@ func _on_name_pressed(target: StringName) -> void:
 	has_choice = true
 	vote_requested.emit(target, examine)
 	_refresh()
+
+
+func side_width() -> float:
+	return ($Root/Side as Control).size.x + 12.0
 
 
 func dump_state() -> Dictionary:

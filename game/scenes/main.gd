@@ -116,6 +116,10 @@ func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
 	var running := cycle.is_processing() and not rules.over
 	phase_transition.update(delta, cycle.phase, cycle.time_left, running)
+	hud.set_layout(
+		phase_transition.black > 0.05,
+		council_panel.side_width() if council_panel.root.visible else 0.0
+	)
 	_show_twilight(running)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
@@ -146,8 +150,9 @@ func _process(delta: float) -> void:
 		state.get("hear_dead", false)
 	)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
-	hud.show_mue_extras(state.get("bite", false), state.get("erase", ""))
-	hud.show_scream(state.get("scream", false))
+	hud.show_mue_extras(
+		state.get("bite", false), state.get("erase", ""), state.get("scream", false)
+	)
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
