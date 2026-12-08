@@ -1,5 +1,7 @@
 extends Node3D
 
+signal quit_requested
+
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
 const LEVEL_GROUP := &"level"
@@ -56,9 +58,11 @@ func _ready() -> void:
 	clue_board.character_notice.connect(game_match.tell)
 	upgrade_board.character_notice.connect(game_match.tell)
 	debug_panel.command_requested.connect(debug_commands.request)
+	debug_panel.minigame_requested.connect(hud.minigame.try_game)
 	hud.task_step.connect(_on_task_step)
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.mic_toggled.connect(Voice.set_muted)
+	hud.quit_requested.connect(quit_requested.emit)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return
@@ -100,11 +104,13 @@ func _process(delta: float) -> void:
 		spectator_camera.make_current()
 	hud.show_voice(Voice.is_available(), Voice.mic_state, Voice.muted)
 	Character.ghosts_seen = game_match.player == null or not game_match.player.alive
-	thermal_vision.update(game_match.player, game_match.all_characters())
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
+	var upgrades: Array = state.get("upgrades", {}).get("ids", [])
+	thermal_vision.far_sight = upgrades.has("girl_sharp_eyes")
+	thermal_vision.update(game_match.player, game_match.all_characters())
 	voice_mixer.mix(
 		game_match.player if is_instance_valid(game_match.player) else null,
 		get_viewport().get_camera_3d(),
@@ -113,10 +119,16 @@ func _process(delta: float) -> void:
 		state.get("hear_dead", false)
 	)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
+	hud.show_scream(state.get("scream", false))
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
-	hud.show_work(state.get("work", false), state.get("station", ""), state.get("steps", []))
+	hud.show_work(
+		state.get("work", false),
+		state.get("station", ""),
+		state.get("steps", []),
+		state.get("game", "")
+	)
 	hud.minigame.set_alone(state.get("alone", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
@@ -135,6 +147,7 @@ func hud_state(character: Character) -> Dictionary:
 	if carrier:
 		var monster := carrier.state == Carrier.State.MONSTER
 		state["attack"] = monster
+		state["scream"] = carrier.can_scream()
 		if carrier.can_mutate():
 			state["mutate"] = "Muer (F)"
 		elif monster:

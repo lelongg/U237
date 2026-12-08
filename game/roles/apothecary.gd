@@ -5,6 +5,12 @@ signal healed(target: Character)
 signal poisoned(target: Character)
 
 const GROUP := &"apothecary"
+const CAUSES := {
+	&"rongeur": "dévoré par le Rongeur",
+	&"poison": "empoisonné",
+	&"shot": "abattu d'un carreau",
+}
+const UNKNOWN_CAUSE := "mort d'une cause inconnue"
 
 @export var reach := 2.5
 @export var poison_angle_degrees := 90.0
@@ -17,6 +23,7 @@ var has_potion: bool:
 	get:
 		return potions_used < (2 if character.has_upgrade(&"apothecary_second_cure") else 1)
 var has_poison := true
+var diagnosed: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -28,6 +35,8 @@ func power_label() -> String:
 		return "Soigner (R)"
 	if _poison_target() != null:
 		return "Empoisonner (R)"
+	if _corpse() != null:
+		return "Examiner (R)"
 	return ""
 
 
@@ -45,7 +54,7 @@ func use_power() -> bool:
 		return true
 	var target := _poison_target()
 	if target == null:
-		return false
+		return _diagnose()
 	has_poison = false
 	if character.has_upgrade(&"apothecary_slow_poison"):
 		_poison_later(target)
@@ -69,8 +78,30 @@ func dump_extra() -> Dictionary:
 			"has_poison": has_poison,
 			"revive_window": _revive_window(),
 			"potions_used": potions_used,
+			"diagnosed": diagnosed.size(),
 		}
 	}
+
+
+func _diagnose() -> bool:
+	var body := _corpse()
+	if body == null:
+		return false
+	diagnosed.append(body.name)
+	revealed.emit("%s : %s." % [body.display_name, CAUSES.get(body.death_cause, UNKNOWN_CAUSE)])
+	return true
+
+
+func _corpse() -> Character:
+	if not (character.alive and character.has_upgrade(&"apothecary_diagnosis")):
+		return null
+	for node in character.get_tree().get_nodes_in_group(Character.GROUP):
+		var c := node as Character
+		if c.alive or not c.visible or diagnosed.has(c.name):
+			continue
+		if c.global_position.distance_to(character.global_position) <= reach:
+			return c
+	return null
 
 
 func _revive_window() -> float:

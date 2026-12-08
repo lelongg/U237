@@ -1,6 +1,6 @@
 {
  "name": "upgrade_effects",
- "description": "Effets des améliorations du lot 1 : Voyante (Regard lointain, Double vue, Entendre les morts), Chasseur (Tir lointain, Second carreau), Apothicaire (Remède puissant), Mue rapide.",
+ "description": "Effets des améliorations du lot 1 : Prêcheur (Regard lointain, Double vue, Entendre les morts), Chasseur (Tir lointain, Second carreau), Apothicaire (Remède puissant), Mue rapide.",
  "steps": [
   {
    "at": 20,

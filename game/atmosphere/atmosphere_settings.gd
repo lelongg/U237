@@ -1,8 +1,8 @@
 class_name AtmosphereSettings
 extends Resource
 
-@export var seed := 237
-@export var mist_spacing := 3.5
-@export var mist_width := Vector2(5.0, 8.0)
-@export var mist_height := Vector2(1.6, 2.6)
-@export var mist_base := -0.3
+@export var mist_layers := PackedFloat32Array([0.55, 1.3])
+@export var mist_layer_opacity := PackedFloat32Array([1.0, 0.45])
+@export var mist_margin := 6.0
+@export var mist_pixels_per_metre := 2.0
+@export var mist_blur := 4

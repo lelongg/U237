@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=8 format=3]
+[gd_resource type="Theme" load_steps=9 format=3]
 
 [ext_resource type="FontVariation" path="res://ui/fonts/ui_font.tres" id="ui_font"]
 
@@ -77,6 +77,9 @@ border_color = Color(0.55, 0.36, 0.16, 1)
 
 [sub_resource type="StyleBoxEmpty" id="focus"]
 
+[sub_resource type="StyleBoxEmpty" id="tab_panel"]
+content_margin_top = 8.0
+
 [resource]
 default_font = ExtResource("ui_font")
 default_font_size = 20
@@ -108,3 +111,12 @@ TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.96, 0.72, 0.38, 1)
 TitleLabel/constants/outline_size = 8
 TitleLabel/font_sizes/font_size = 40
+RichTextLabel/font_sizes/normal_font_size = 17
+TabContainer/colors/font_hovered_color = Color(1, 0.86, 0.62, 1)
+TabContainer/colors/font_selected_color = Color(1, 0.86, 0.62, 1)
+TabContainer/colors/font_unselected_color = Color(0.75, 0.7, 0.62, 1)
+TabContainer/font_sizes/font_size = 19
+TabContainer/styles/panel = SubResource("tab_panel")
+TabContainer/styles/tab_hovered = SubResource("button_hover")
+TabContainer/styles/tab_selected = SubResource("button_pressed")
+TabContainer/styles/tab_unselected = SubResource("button_normal")
