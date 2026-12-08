@@ -22,8 +22,8 @@ func _ready() -> void:
 	add_child(_filter)
 
 
-func update(viewer: Character) -> void:
-	active = viewer != null and viewer.alive and viewer.form == Character.Form.MONSTER
+func update(viewer: Character, unlocked: bool) -> void:
+	active = unlocked and viewer != null and viewer.alive and viewer.form == Character.Form.MONSTER
 	_filter.visible = active
 
 

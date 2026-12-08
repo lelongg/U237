@@ -1,0 +1,13 @@
+{
+  "name": "lobby_online_phone",
+  "lobby": true,
+  "description": "Salle d'attente avec « Jouer en ligne » sur un écran de téléphone (lancé en 1560x720 paysage et 720x1560 portrait par tools/scenario_suite.json) : le bouton reste dans le cadre de la salle, quel que soit le format.",
+  "steps": [
+    {"at": 20, "do": "assert", "key": "Lobby.panel_visible", "equals": true},
+    {"at": 20, "do": "assert", "key": "Lobby.online_visible", "equals": true},
+    {"at": 20, "do": "assert", "key": "Lobby.online_in_frame", "equals": true},
+    {"at": 20, "do": "assert", "key": "OnlineMenu.button_visible", "equals": false},
+    {"at": 20, "do": "screenshot", "name": "00_lobby"},
+    {"at": 22, "do": "quit"}
+  ]
+}
