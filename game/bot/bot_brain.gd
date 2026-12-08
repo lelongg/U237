@@ -120,7 +120,7 @@ func _think_about_tasks(delta: float) -> bool:
 	var todo := board.pending(character)
 	if todo.is_empty():
 		return false
-	if board.work(character):
+	if not board.station_in_reach(character).is_empty() and board.work(character):
 		character.move_direction = Vector3.ZERO
 		_task_wait += delta
 		if _task_wait > task_patience:

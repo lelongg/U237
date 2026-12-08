@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -6,11 +7,13 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import place_task_props  # noqa: E402
 import village  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 LAYOUT = ROOT / "game" / "district" / "village_layout.json"
 MODELS = ROOT / "game" / "district" / "house_models.json"
+TASK_PROPS = ROOT / "game" / "district" / "task_props.json"
 
 EPS_AREA = 0.02
 GARDEN_WALL_T = 0.45
@@ -76,6 +79,11 @@ def check(layout, models):
     for x, _, z in [(-5, 0, -5), (5, 0, -5), (-5.5, 0, 4.5)]:
         props.append(("stall", box(x - STALL_HALF[0], z - STALL_HALF[1], x + STALL_HALF[0], z + STALL_HALF[1])))
     props.append(("well", Point(-19.5, 12.5).buffer(WELL_RADIUS)))
+    stations = {name.split(":")[1]: (x, z) for name, x, z in village.spots() if name.startswith("task:")}
+    for station, prop in json.loads(TASK_PROPS.read_text()).items():
+        x, z = stations[station]
+        yaw = math.radians(prop["yaw"])
+        props.append(("task_prop", place_task_props.footprint(x + prop["offset"][0], z + prop["offset"][1], yaw, prop["box"])))
     sizes = json.loads(village.CLUTTER_SIZES.read_text()) if layout.get("clutter") else {}
     clutter = [(kind, village.clutter_shape(kind, x, z, yaw, sizes)) for kind, x, z, yaw in layout.get("clutter", [])]
     for a in range(len(clutter)):
