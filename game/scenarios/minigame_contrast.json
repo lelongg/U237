@@ -225,19 +225,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "catch_thieves"
+    "lantern_round"
    ]
   },
   {
    "at": 690,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "catch_thieves"
+   "equals": "lantern_round"
   },
   {
    "at": 690,
    "do": "screenshot",
-   "name": "11_catch_thieves"
+   "name": "11_lantern_round"
   },
   {
    "at": 700,
@@ -465,19 +465,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "stir_cauldron"
+    "vial_pairs"
    ]
   },
   {
    "at": 1410,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "stir_cauldron"
+   "equals": "vial_pairs"
   },
   {
    "at": 1410,
    "do": "screenshot",
-   "name": "23_stir_cauldron"
+   "name": "23_vial_pairs"
   },
   {
    "at": 1420,
@@ -505,19 +505,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "aim_crossbow"
+    "quick_shot"
    ]
   },
   {
    "at": 1530,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "aim_crossbow"
+   "equals": "quick_shot"
   },
   {
    "at": 1530,
    "do": "screenshot",
-   "name": "25_aim_crossbow"
+   "name": "25_quick_shot"
   },
   {
    "at": 1540,
@@ -565,19 +565,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "catch_ashes"
+    "stained_glass"
    ]
   },
   {
    "at": 1710,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "catch_ashes"
+   "equals": "stained_glass"
   },
   {
    "at": 1710,
    "do": "screenshot",
-   "name": "28_catch_ashes"
+   "name": "28_stained_glass"
   },
   {
    "at": 1720,
