@@ -1,6 +1,10 @@
 class_name Invite
 extends RefCounted
 
+const QR := preload("res://addons/qr_code/qr_code.gd")
+const QR_LIGHT := Color(0.95, 0.91, 0.82)
+const QR_DARK := Color(0.07, 0.05, 0.04)
+const QR_QUIET_ZONE := 3
 const PARAM := "salon"
 const ALPHABET := "BCDFGHJKLMNPQRSTVWXZ"
 const LENGTH := 4
@@ -113,6 +117,21 @@ static func link(code: String) -> String:
 	)
 	var value: Variant = JavaScriptBridge.eval(expression, true)
 	return str(value) if value != null else ""
+
+
+static func qr_link(code: String) -> String:
+	var url := link(code)
+	var page := Network.SETTINGS.invite_page_url
+	if url.is_empty() and code and page:
+		url = "%s?%s=%s" % [page, PARAM, code]
+	return url
+
+
+static func qr_texture(url: String) -> ImageTexture:
+	var qr := QR.new(QR.ErrorCorrection.MEDIUM)
+	qr.put_byte(url.to_utf8_buffer())
+	var image := qr.generate_image(1, QR_LIGHT, QR_DARK, QR_QUIET_ZONE)
+	return ImageTexture.create_from_image(image)
 
 
 static func message(code: String, url: String) -> String:

@@ -122,7 +122,7 @@ func _process(delta: float) -> void:
 	var mask := _camera_mask if character.alive else 0
 	if pcam.collision_mask != mask:
 		pcam.collision_mask = mask
-	character.hide_label = shaft or stairwell or underground
+	character.hide_label = true
 	if lookout:
 		_place_lookout()
 	_measure_smoothness()

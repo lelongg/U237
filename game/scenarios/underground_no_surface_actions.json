@@ -48,7 +48,7 @@
   {
    "at": 40,
    "do": "call",
-   "node": "Hud/NoticeLabel",
+   "node": "Hud/Top/NoticeBox",
    "method": "hide"
   },
   {

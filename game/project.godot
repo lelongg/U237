@@ -40,6 +40,7 @@ Network="*res://net/network.gd"
 UiScale="*res://ui/ui_scale.gd"
 Sfx="*res://audio/sfx.gd"
 Voice="*res://voice/voice.gd"
+Settings="*res://settings/settings.gd"
 DebugMenu="*res://addons/debug_menu/debug_menu.tscn"
 
 [display]

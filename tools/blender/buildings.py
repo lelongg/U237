@@ -30,6 +30,7 @@ WALL_T = 0.3
 BEVEL_MIN = 0.07
 DOOR_W = 1.3
 DOOR_H = 2.3
+LEAF_CLEARANCE = 0.02
 SHUTTER_INSET = 1.3
 LANTERN_GAP = 0.4
 LANTERN_CORBEL_GAP = 0.22
@@ -310,8 +311,11 @@ def fireplace(b, hx, hy, h):
     top = base + mouth_h
     b.box((hx, hy + depth / 2 + 0.02, top + 0.12), (width + 0.06, depth + 0.06, 0.24), "stone", jitter=0.01)
     b.box((hx, hy + depth / 2 + 0.07, top + 0.28), (width + 0.26, depth + 0.16, 0.08), "wood_dark", jitter=0.004)
-    b.box((hx, hy + 0.04, base + mouth_h / 2), (mouth, 0.08, mouth_h), "coal")
-    b.box((hx, hy + depth / 2, top - 0.02), (mouth, depth - 0.04, 0.04), "coal")
+    b.box((hx, hy + 0.04, base + mouth_h / 2), (mouth, 0.08, mouth_h), "soot")
+    b.box((hx, hy + depth / 2, top - 0.02), (mouth, depth - 0.04, 0.04), "soot")
+    for side in (-1, 1):
+        b.box((hx + side * (mouth / 2 - 0.01), hy + depth / 2 + 0.01, base + mouth_h / 2), (0.02, depth - 0.1, mouth_h - 0.04), "soot")
+    b.box((hx, hy + depth / 2, base + 0.005), (mouth - 0.04, depth - 0.1, 0.01), "soot")
     b.box((hx, hy + 0.3, base + 0.015), (0.62, 0.32, 0.03), "ember")
     for side in (-1, 1):
         b.beam((hx - side * 0.28, hy + 0.2, base + 0.07), (hx + side * 0.24, hy + 0.42, base + 0.12), Z, 0.1, 0.1, "timber")
@@ -433,7 +437,7 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
             hinge = -1 if s < w / 2 else 1
             pivot = Vector((door_x + hinge * DOOR_W / 2, length / 2 - WALL_T - 0.03, 0))
             Builder(rnd).box(pivot + Vector((-hinge * 0.04, -DOOR_W * 0.45, 1.1)), (0.06, DOOR_W * 0.9, 2.15), "wood_dark", jitter=0.004)
-            leaf = {"hinge": [round(pivot.x, 3), 0.0, round(-(length / 2 - WALL_T / 2), 3)], "closed_dir": [-hinge, 0, 0], "open_yaw": round(hinge * math.pi / 2, 4), "width": round(DOOR_W * 0.9, 3), "height": 2.15}
+            leaf = {"hinge": [round(pivot.x, 3), 0.0, round(-(length / 2 - WALL_T / 2), 3)], "closed_dir": [-hinge, 0, 0], "open_yaw": round(hinge * math.pi / 2, 4), "width": round(DOOR_W - LEAF_CLEARANCE, 3), "height": DOOR_H - LEAF_CLEARANCE / 2}
         elif has_door:
             planks(b, f, s, 0.03, 0.95, 2.1, 0.06, 5)
             b.box(f.at(s + 0.32, 1.05, 0.07), _sized(f, 0.06, 0.06, 0.04), "iron")

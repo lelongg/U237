@@ -1,9 +1,10 @@
 {
   "name": "net_invite_link",
-  "description": "Lien d'invitation : le jeu ouvert avec ?salon=bxkt (ici --room=bxkt) se connecte seul au serveur sans toucher « Jouer en ligne », arrive dans la salle d'attente qui affiche son code de salon et le bouton Inviter ; Inviter copie le message avec le code (hors navigateur, pas de lien de page) et le bouton le confirme.",
   "net_client": "menu",
   "lobby": true,
   "room": "bxkt",
+  "join_delay_s": 20,
+  "description": "Lien d'invitation (avec net_room_creator) : le jeu ouvert avec ?salon=bxkt (ici --room=bxkt) rejoint seul le salon déjà créé, sans passer par l'accueil, et affiche son code et Inviter ; Inviter copie le message avec le code. Prêt puis retrait de Prêt pendant le compte à rebours : la partie ne part pas et le salon reste le même ; le créateur part puis revient dans le même salon.",
   "steps": [
     {
       "at": 1,
@@ -16,7 +17,7 @@
       "at": 2,
       "do": "wait_until",
       "key": "Lobby.players",
-      "equals": 1,
+      "equals": 2,
       "timeout_s": 30
     },
     {
@@ -39,8 +40,8 @@
     {
       "at": 20,
       "do": "assert",
-      "key": "OnlineMenu.button_visible",
-      "equals": false
+      "key": "Network.intent",
+      "equals": "join"
     },
     {
       "at": 20,
@@ -53,6 +54,18 @@
       "do": "assert",
       "key": "Lobby.invite_visible",
       "equals": true
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 20,
+      "do": "assert",
+      "key": "Lobby.home_visible",
+      "equals": false
     },
     {
       "at": 22,
@@ -77,7 +90,79 @@
       "equals": "copied"
     },
     {
+      "at": 32,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_ready",
+      "args": [
+        true
+      ]
+    },
+    {
+      "at": 33,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "countdown",
+      "timeout_s": 60
+    },
+    {
+      "at": 34,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set_ready",
+      "args": [
+        false
+      ]
+    },
+    {
+      "at": 35,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "waiting",
+      "timeout_s": 20
+    },
+    {
       "at": 40,
+      "do": "screenshot",
+      "name": "02_unready_same_room"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Network.mode",
+      "equals": "client"
+    },
+    {
+      "at": 41,
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "at": 42,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 90
+    },
+    {
+      "at": 50,
+      "do": "screenshot",
+      "name": "03_creator_back"
+    },
+    {
+      "at": 50,
+      "do": "assert",
+      "key": "Lobby.room_code",
+      "equals": "BXKT"
+    },
+    {
+      "at": 60,
       "do": "quit"
     }
   ]

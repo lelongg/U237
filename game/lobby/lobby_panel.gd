@@ -8,6 +8,10 @@ signal role_chosen(role_id: String)
 signal invite_pressed
 signal leave_pressed
 signal online_pressed
+signal create_pressed
+signal join_pressed(code: String)
+signal solo_pressed
+signal cancel_launch_pressed
 
 const CONNECTING_TEXT := "Connexion au serveur… (jusqu'à 1 min s'il dormait)"
 const UNREACHABLE_TEXT := "Serveur injoignable : partie solo.\n"
@@ -28,9 +32,19 @@ const ROLE_TAG := "  · %s"
 const ROLE_BUTTON_SIZE := Vector2(0, 40)
 const ROOM_TEXT := "Salon %s"
 const INVITE_TEXT := "Inviter"
+const READY_TEXT := "Prêt"
+const UNREADY_TEXT := "Annuler « Prêt »"
+const CANCEL_LAUNCH_TEXT := "Annuler le lancement"
+const HOME_HINT_TEXT := "Créez une partie et invitez vos amis, ou tapez le code qu'on vous a donné."
+const LAST_ROOM_TEXT := "Votre dernier salon était %s : touchez Rejoindre pour y revenir."
+const NAME_PROMPT := "Votre nom"
+const CODE_PROMPT := "Code du salon"
 const INVITE_DONE_TEXT := {"shared": "Invitation envoyée ✔", "copied": "Lien copié ✔"}
 
 var _role_buttons := {}
+var _counting := false
+var _qr_code := ""
+var _qr_url := ""
 
 @onready var backdrop: Control = %Backdrop
 @onready var frame: Control = $Backdrop/Frame
@@ -42,6 +56,8 @@ var _role_buttons := {}
 @onready var start_button: Button = %StartButton
 @onready var leave_button: Button = %LeaveButton
 @onready var online_button: Button = %OnlineButton
+@onready var settings_button: Button = %SettingsButton
+@onready var home_settings_button: Button = %HomeSettingsButton
 @onready var spectator_banner: Control = %SpectatorBanner
 @onready var role_grid: GridContainer = %RoleGrid
 @onready var role_intro: Label = %RoleIntro
@@ -49,6 +65,18 @@ var _role_buttons := {}
 @onready var room_code_label: Label = %RoomCodeLabel
 @onready var invite_button: Button = %InviteButton
 @onready var invite_link: LineEdit = %InviteLink
+@onready var home: Control = %Home
+@onready var qr_box: Control = %QrBox
+@onready var qr_button: TextureButton = %QrButton
+@onready var qr_overlay: Control = %QrOverlay
+@onready var qr_large: TextureRect = %QrLarge
+@onready var qr_title: Label = %QrTitle
+@onready var home_name_edit: LineEdit = %HomeNameEdit
+@onready var code_edit: LineEdit = %CodeEdit
+@onready var home_status: Label = %HomeStatus
+@onready var create_button: Button = %CreateButton
+@onready var join_button: Button = %JoinButton
+@onready var solo_button: Button = %SoloButton
 
 
 func _ready() -> void:
@@ -56,10 +84,24 @@ func _ready() -> void:
 	name_edit.text_submitted.connect(_submit_name)
 	name_edit.focus_exited.connect(func() -> void: _submit_name(name_edit.text))
 	ready_button.toggled.connect(func(on: bool) -> void: ready_toggled.emit(on))
-	start_button.pressed.connect(func() -> void: start_pressed.emit())
+	start_button.pressed.connect(_on_start_pressed)
 	invite_button.pressed.connect(func() -> void: invite_pressed.emit())
 	leave_button.pressed.connect(func() -> void: leave_pressed.emit())
 	online_button.pressed.connect(func() -> void: online_pressed.emit())
+	create_button.pressed.connect(func() -> void: create_pressed.emit())
+	join_button.pressed.connect(_submit_code)
+	code_edit.text_submitted.connect(func(_text: String) -> void: _submit_code())
+	code_edit.text_changed.connect(_clean_code_text)
+	solo_button.pressed.connect(func() -> void: solo_pressed.emit())
+	home_name_edit.text_submitted.connect(_submit_name)
+	home_name_edit.focus_exited.connect(func() -> void: _submit_name(home_name_edit.text))
+	TextPrompt.attach(name_edit, NAME_PROMPT)
+	TextPrompt.attach(home_name_edit, NAME_PROMPT)
+	TextPrompt.attach(code_edit, CODE_PROMPT, true, false)
+	settings_button.pressed.connect(Settings.open_panel)
+	home_settings_button.pressed.connect(Settings.open_panel)
+	qr_button.pressed.connect(show_qr)
+	qr_overlay.gui_input.connect(_on_qr_overlay_input)
 	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()
@@ -78,11 +120,21 @@ func is_shown() -> bool:
 	return backdrop.visible
 
 
+func home_name() -> String:
+	return home_name_edit.text
+
+
 func refresh(lobby: Lobby) -> void:
 	var playing := lobby.state == Lobby.State.PLAYING
 	backdrop.visible = not playing
 	spectator_banner.visible = lobby.is_spectating()
 	if playing:
+		qr_overlay.hide()
+		return
+	home.visible = Network.home_offered()
+	frame.visible = not home.visible
+	if home.visible:
+		_refresh_home(lobby)
 		return
 	var me := lobby.local_player()
 	if not name_edit.has_focus():
@@ -91,16 +143,22 @@ func refresh(lobby: Lobby) -> void:
 	var solo := lobby.is_solo()
 	var waiting := lobby.state == Lobby.State.WAITING
 	ready_button.visible = not solo and not me.is_empty()
-	ready_button.disabled = not waiting
+	var counting := lobby.state == Lobby.State.COUNTDOWN
+	_counting = counting
+	ready_button.disabled = not (waiting or counting)
 	ready_button.set_pressed_no_signal(me.get("ready", false))
-	start_button.visible = lobby.is_local_host() and waiting and not me.is_empty()
+	ready_button.text = UNREADY_TEXT if ready_button.button_pressed else READY_TEXT
+	start_button.visible = lobby.is_local_host() and (waiting or counting) and not me.is_empty()
 	leave_button.visible = Network.mode == Network.Mode.CLIENT
 	leave_button.text = CANCEL_TEXT if me.is_empty() else LEAVE_TEXT
 	online_button.visible = Network.online_offered and Network.mode == Network.Mode.SOLO and waiting
 	start_button.text = "Commencer" if solo else "Lancer la partie"
+	if counting:
+		start_button.text = CANCEL_LAUNCH_TEXT
 	status_label.text = _status(lobby, me)
 	invite_row.visible = not solo and not lobby.room_code.is_empty()
 	room_code_label.text = ROOM_TEXT % lobby.room_code
+	_refresh_qr(lobby.room_code if invite_row.visible else "")
 	result_label.text = LAST_RESULT_TEXT % lobby.last_result if lobby.last_result else ""
 	_refresh_roles(lobby, me, waiting)
 
@@ -116,6 +174,71 @@ func show_invite(text: String, status: String) -> void:
 
 func online_in_frame() -> bool:
 	return frame.get_global_rect().encloses(online_button.get_global_rect())
+
+
+func show_qr() -> void:
+	if _qr_code.is_empty():
+		return
+	qr_title.text = ROOM_TEXT % _qr_code
+	qr_overlay.show()
+
+
+func hide_qr() -> void:
+	qr_overlay.hide()
+
+
+func qr_url() -> String:
+	return _qr_url if qr_box.visible else ""
+
+
+func _refresh_qr(code: String) -> void:
+	qr_box.visible = not code.is_empty()
+	if code.is_empty():
+		qr_overlay.hide()
+	if code == _qr_code:
+		return
+	_qr_code = code
+	_qr_url = Invite.qr_link(code) if code else ""
+	var texture: Texture2D = Invite.qr_texture(_qr_url) if _qr_url else null
+	qr_button.texture_normal = texture
+	qr_large.texture = texture
+	qr_box.visible = texture != null
+
+
+func _on_qr_overlay_input(event: InputEvent) -> void:
+	var tap := event is InputEventScreenTouch or event is InputEventMouseButton
+	if tap and event.is_pressed():
+		qr_overlay.accept_event()
+		hide_qr()
+
+
+func enter_code(text: String) -> void:
+	code_edit.text = text
+	_clean_code_text(text)
+
+
+func home_in_view() -> bool:
+	return home.get_viewport_rect().encloses(home.get_global_rect())
+
+
+func tap_points() -> Dictionary:
+	var points := {}
+	for button: Control in [
+		create_button,
+		join_button,
+		solo_button,
+		code_edit,
+		home_name_edit,
+		ready_button,
+		start_button,
+		leave_button,
+		online_button,
+		invite_button,
+	]:
+		if button.is_visible_in_tree():
+			var center := button.get_global_rect().get_center()
+			points[button.name] = [roundi(center.x), roundi(center.y)]
+	return points
 
 
 func role_button(role_id: String) -> Button:
@@ -188,6 +311,43 @@ func _fill_list(lobby: Lobby) -> void:
 		row.add_theme_color_override(
 			"font_color", Match.PALETTE[int(p["slot"]) % Match.PALETTE.size()]
 		)
+
+
+func _refresh_home(lobby: Lobby) -> void:
+	if not home_name_edit.has_focus():
+		home_name_edit.text = lobby.local_name
+	var remembered := Network.wanted_room if Network.wanted_room else lobby.last_room
+	if code_edit.text.is_empty() and not code_edit.has_focus() and remembered:
+		code_edit.text = remembered
+	join_button.disabled = Invite.clean_code(code_edit.text).is_empty()
+	if Network.notice:
+		home_status.text = Network.notice
+	elif lobby.last_room:
+		home_status.text = LAST_ROOM_TEXT % lobby.last_room
+	else:
+		home_status.text = HOME_HINT_TEXT
+
+
+func _on_start_pressed() -> void:
+	if _counting:
+		cancel_launch_pressed.emit()
+	else:
+		start_pressed.emit()
+
+
+func _submit_code() -> void:
+	var code := Invite.clean_code(code_edit.text)
+	if code:
+		join_pressed.emit(code)
+
+
+func _clean_code_text(text: String) -> void:
+	var clean := Invite.clean_code(text)
+	if clean != text:
+		var caret := code_edit.caret_column
+		code_edit.text = clean
+		code_edit.caret_column = mini(caret, clean.length())
+	join_button.disabled = clean.is_empty()
 
 
 func _submit_name(value: String) -> void:

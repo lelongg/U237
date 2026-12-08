@@ -1,0 +1,11 @@
+{
+  "name": "rotate_prompt",
+  "description": "Téléphone tenu en portrait (lancer avec --touch-ui --resolution 720x1560) : en partie, un écran « Tournez votre téléphone » couvre le jeu ; les touches clavier ne s'affichent pas au doigt.",
+  "steps": [
+    {"at": 30, "do": "screenshot", "name": "00_portrait"},
+    {"at": 30, "do": "dump", "name": "00_portrait"},
+    {"at": 30, "do": "assert", "key": "RotatePrompt.visible", "equals": true},
+    {"at": 30, "do": "assert", "key": "Hud.key_hints", "equals": false},
+    {"at": 35, "do": "quit"}
+  ]
+}
