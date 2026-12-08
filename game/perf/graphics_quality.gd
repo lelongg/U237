@@ -19,6 +19,7 @@ var level := Level.HIGH
 
 func _ready() -> void:
 	add_to_group("dumpable")
+	Settings.quality_changed.connect(_on_quality_changed)
 	set_level(_detect_level())
 
 
@@ -75,13 +76,27 @@ func dump_state() -> Dictionary:
 	return {"level": level_name()}
 
 
+static func device_level() -> Level:
+	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		return Level.LOW
+	return Level.HIGH
+
+
 func _detect_level() -> Level:
 	var wanted := _requested_level()
 	if LEVEL_NAMES.values().has(wanted):
 		return LEVEL_NAMES.find_key(wanted)
-	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
-		return Level.LOW
-	return Level.HIGH
+	return _chosen_level()
+
+
+func _chosen_level() -> Level:
+	if LEVEL_NAMES.values().has(Settings.quality):
+		return LEVEL_NAMES.find_key(Settings.quality)
+	return device_level()
+
+
+func _on_quality_changed(_quality: String) -> void:
+	set_level(_chosen_level())
 
 
 func _requested_level() -> String:

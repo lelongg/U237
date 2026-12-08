@@ -101,6 +101,7 @@
   {"name": "lobby_online_portrait", "ci_seconds": 10, "run": ["run_scenario.sh", "lobby_online_phone.json", "--online-menu", "ws://127.0.0.1:8999", "--resolution", "720x1560"]},
   {"name": "net_cancel_join", "ci_seconds": 9, "run": ["run_scenario.sh", "net_cancel_join.json", "--online-menu", "ws://127.0.0.1:8999"]},
   {"name": "net_mover_watcher", "ci_seconds": 132, "run": ["run_net_scenario.sh", "net_mover.json", "net_watcher.json", "--fps", "10", "--renderer", "gl_compatibility"]},
+  {"name": "net_settings", "ci_seconds": 60, "run": ["run_net_scenario.sh", "net_settings_client.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_online_menu", "ci_seconds": 41, "run": ["run_net_scenario.sh", "net_online_menu.json"]},
   {"name": "net_invite_link", "ci_seconds": 11, "run": ["run_net_scenario.sh", "net_invite_link.json"]},
   {"name": "net_smooth_move", "ci_seconds": 11, "run": ["run_net_scenario.sh", "net_smooth_move.json", "--latency", "60:20"]},
