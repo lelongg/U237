@@ -2,14 +2,16 @@ class_name ThermalVision
 extends CanvasLayer
 
 const SHADER := preload("res://roles/thermal_silhouette.gdshader")
-const GIRL_TITLE := "Petite Fille"
+const GIRL_TITLE := "Roublard"
 const WARM := Color(1.0, 0.55, 0.12, 0.85)
 const HOT := Color(1.0, 0.05, 0.03, 0.95)
 const COLD := Color(0.25, 0.45, 0.85, 0.7)
 
 @export var sight_range := 25.0
+@export var far_sight_range := 40.0
 
 var active := false
+var far_sight := false
 var shown := {}
 
 var _warm := _material(WARM)
@@ -42,11 +44,15 @@ func dump_state() -> Dictionary:
 func _heat_of(viewer: Character, c: Character) -> Material:
 	if c == viewer or c.hiding:
 		return null
-	if c.global_position.distance_to(viewer.global_position) > sight_range:
+	if c.global_position.distance_to(viewer.global_position) > _range():
 		return null
 	if not c.alive:
 		return _cold
 	return _hot if c.form == Character.Form.MONSTER else _warm
+
+
+func _range() -> float:
+	return far_sight_range if far_sight else sight_range
 
 
 func _label(heat: Material) -> String:

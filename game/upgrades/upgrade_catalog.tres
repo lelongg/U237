@@ -9,6 +9,7 @@ id = &"mue_shout"
 tree = &"mue"
 title = "Cri maîtrisé"
 text = "Le cri ne part plus seul : lancez-le ou taisez-le."
+implemented = true
 
 [sub_resource type="Resource" id="u1"]
 script = ExtResource("1")
@@ -24,6 +25,7 @@ id = &"mue_soft_steps"
 tree = &"mue"
 title = "Pas feutrés"
 text = "Quelques secondes sans laisser d'empreintes."
+implemented = true
 
 [sub_resource type="Resource" id="u3"]
 script = ExtResource("1")
@@ -90,6 +92,7 @@ id = &"seer_omen"
 tree = &"seer"
 title = "Pressentiment"
 text = "Frissonner quand quelqu'un mue à moins de 20 m."
+implemented = true
 
 [sub_resource type="Resource" id="u12"]
 script = ExtResource("1")
@@ -97,6 +100,7 @@ id = &"hunter_lasting"
 tree = &"hunter"
 title = "Traces durables"
 text = "Les traces rouges restent deux fois plus longtemps."
+implemented = true
 
 [sub_resource type="Resource" id="u13"]
 script = ExtResource("1")
@@ -127,6 +131,7 @@ id = &"hunter_fresh"
 tree = &"hunter"
 title = "Traces fraîches"
 text = "Les traces de moins de 30 s brillent plus fort."
+implemented = true
 
 [sub_resource type="Resource" id="u17"]
 script = ExtResource("1")
@@ -134,6 +139,7 @@ id = &"hunter_sixth_sense"
 tree = &"hunter"
 title = "Sixième sens"
 text = "Entendre le souffle du monstre à moins de 12 m."
+implemented = true
 
 [sub_resource type="Resource" id="u18"]
 script = ExtResource("1")
@@ -141,6 +147,7 @@ id = &"girl_long_hide"
 tree = &"little_girl"
 title = "Longue cachette"
 text = "Cachée 45 s au lieu de 30."
+implemented = true
 
 [sub_resource type="Resource" id="u19"]
 script = ExtResource("1")
@@ -148,6 +155,7 @@ id = &"girl_sharp_eyes"
 tree = &"little_girl"
 title = "Vue perçante"
 text = "Vision thermique à 40 m au lieu de 25."
+implemented = true
 
 [sub_resource type="Resource" id="u20"]
 script = ExtResource("1")
@@ -155,6 +163,7 @@ id = &"girl_agile"
 tree = &"little_girl"
 title = "Agile"
 text = "10 s avant de se recacher au lieu de 20."
+implemented = true
 
 [sub_resource type="Resource" id="u21"]
 script = ExtResource("1")
@@ -169,6 +178,7 @@ id = &"girl_small"
 tree = &"little_girl"
 title = "Petite taille"
 text = "Se cacher contre n'importe quel mur."
+implemented = true
 
 [sub_resource type="Resource" id="u23"]
 script = ExtResource("1")
@@ -183,6 +193,7 @@ id = &"guard_long_arrest"
 tree = &"guard"
 title = "Arrestation longue"
 text = "Arrêter 45 s au lieu de 30."
+implemented = true
 
 [sub_resource type="Resource" id="u25"]
 script = ExtResource("1")
@@ -190,6 +201,7 @@ id = &"guard_two_arrests"
 tree = &"guard"
 title = "Deux arrestations"
 text = "Deux arrestations de 20 s par nuit."
+implemented = true
 
 [sub_resource type="Resource" id="u26"]
 script = ExtResource("1")
@@ -197,6 +209,7 @@ id = &"guard_reach"
 tree = &"guard"
 title = "Longue portée"
 text = "Arrêter de deux fois plus loin."
+implemented = true
 
 [sub_resource type="Resource" id="u27"]
 script = ExtResource("1")
@@ -256,6 +269,7 @@ id = &"apothecary_diagnosis"
 tree = &"apothecary"
 title = "Diagnostic"
 text = "Toucher un corps donne la cause de la mort."
+implemented = true
 
 [sub_resource type="Resource" id="u35"]
 script = ExtResource("1")
@@ -270,6 +284,7 @@ id = &"bell_silhouettes"
 tree = &"bellringer"
 title = "Silhouettes"
 text = "Du guet, voir les silhouettes en plus des torches."
+implemented = true
 
 [sub_resource type="Resource" id="u37"]
 script = ExtResource("1")
@@ -291,6 +306,7 @@ id = &"bell_mutation_flash"
 tree = &"bellringer"
 title = "Éclair de mue"
 text = "Du guet, voir où quelqu'un mue, pas qui."
+implemented = true
 
 [sub_resource type="Resource" id="u40"]
 script = ExtResource("1")
@@ -298,6 +314,7 @@ id = &"bell_knell"
 tree = &"bellringer"
 title = "Glas"
 text = "L'alarme fige aussi le Rongeur 5 s."
+implemented = true
 
 [sub_resource type="Resource" id="u41"]
 script = ExtResource("1")
@@ -312,6 +329,7 @@ id = &"miner_two_traps"
 tree = &"miner"
 title = "Deux trappes"
 text = "Poser deux trappes par nuit."
+implemented = true
 
 [sub_resource type="Resource" id="u43"]
 script = ExtResource("1")
@@ -326,6 +344,7 @@ id = &"miner_strong_trap"
 tree = &"miner"
 title = "Trappe solide"
 text = "La trappe tient 12 s au lieu de 8."
+implemented = true
 
 [sub_resource type="Resource" id="u45"]
 script = ExtResource("1")
@@ -340,6 +359,7 @@ id = &"miner_loud_trap"
 tree = &"miner"
 title = "Trappe bruyante"
 text = "Une clochette sonne dans le quartier quand la trappe prend."
+implemented = true
 
 [sub_resource type="Resource" id="u47"]
 script = ExtResource("1")

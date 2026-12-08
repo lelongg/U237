@@ -47,6 +47,12 @@ func broadcast_at(id: StringName, at: Vector3) -> void:
 		_play_remote.rpc(id, at)
 
 
+func broadcast(id: StringName) -> void:
+	play(id)
+	if multiplayer.is_server() and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		_play_remote_flat.rpc(id)
+
+
 func play_on(player: Node, id: StringName) -> void:
 	var cue := _cue(id)
 	if cue == null or _silent:
@@ -94,3 +100,8 @@ func _setup(player: Node, cue: SoundCue) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _play_remote(id: StringName, at: Vector3) -> void:
 	play_at(id, at)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _play_remote_flat(id: StringName) -> void:
+	play(id)

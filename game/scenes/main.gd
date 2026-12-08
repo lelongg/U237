@@ -103,19 +103,22 @@ func _process(delta: float) -> void:
 	elif not spectator_camera.current:
 		spectator_camera.make_current()
 	hud.show_voice(Voice.is_available(), Voice.mic_state, Voice.muted)
-	thermal_vision.update(game_match.player, game_match.all_characters())
 	var state := _remote_hud
 	if multiplayer.is_server():
 		state = hud_state(game_match.player)
 		_push_remote_huds(delta)
+	var upgrades: Array = state.get("upgrades", {}).get("ids", [])
+	thermal_vision.far_sight = upgrades.has("girl_sharp_eyes")
+	thermal_vision.update(game_match.player, game_match.all_characters())
 	voice_mixer.mix(
 		game_match.player if is_instance_valid(game_match.player) else null,
 		get_viewport().get_camera_3d(),
 		game_match.all_characters(),
 		cycle.phase == DayNightCycle.Phase.COUNCIL,
-		state.get("upgrades", {}).get("ids", []).has("seer_hear_dead")
+		upgrades.has("seer_hear_dead")
 	)
 	hud.show_actions(state.get("mutate", ""), state.get("attack", false))
+	hud.show_scream(state.get("scream", false))
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
 	hud.show_tasks(state.get("panel", ""))
@@ -143,6 +146,7 @@ func hud_state(character: Character) -> Dictionary:
 	if carrier:
 		var monster := carrier.state == Carrier.State.MONSTER
 		state["attack"] = monster
+		state["scream"] = carrier.can_scream()
 		if carrier.can_mutate():
 			state["mutate"] = "Muer (F)"
 		elif monster:
