@@ -175,6 +175,7 @@ func end_night() -> void:
 		character.visual.scale = Vector3.ONE
 		state = State.HUMAN
 		character.set_form(Character.Form.HUMAN)
+		clear_traces(character.get_tree(), character.name)
 		form_changed.emit(character.form)
 
 
@@ -293,6 +294,7 @@ func _finish_transition() -> void:
 	else:
 		state = State.HUMAN
 		character.set_form(Character.Form.HUMAN)
+		clear_traces(character.get_tree(), character.name)
 		ActionFeedback.send(character.get_tree(), &"revert_done", character)
 	form_changed.emit(character.form)
 
@@ -336,17 +338,31 @@ func _drop_trace() -> void:
 		character.visual.rotation.y,
 		trace_seconds(),
 		trace_glow(),
-		fresh_trace_seconds
+		fresh_trace_seconds,
+		character.name
 	)
 	trace.visible = traces_visible
 	trace_dropped.emit(at, character.visual.rotation.y)
 
 
+static func clear_traces(tree: SceneTree, maker: StringName) -> void:
+	for trace in tree.get_nodes_in_group(TRACE_GROUP):
+		if trace.get_meta(&"maker", &"") == maker:
+			trace.queue_free()
+
+
 static func make_trace(
-	parent: Node, at: Vector3, angle: float, lifetime: float, glow := 1.0, glow_seconds := 0.0
+	parent: Node,
+	at: Vector3,
+	angle: float,
+	lifetime: float,
+	glow := 1.0,
+	glow_seconds := 0.0,
+	maker := &""
 ) -> MeshInstance3D:
 	var trace := MeshInstance3D.new()
 	trace.add_to_group(TRACE_GROUP)
+	trace.set_meta(&"maker", maker)
 	var mesh := BoxMesh.new()
 	mesh.size = TRACE_SIZE
 	var mat := StandardMaterial3D.new()

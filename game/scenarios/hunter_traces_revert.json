@@ -1,0 +1,220 @@
+{
+  "name": "hunter_traces_revert",
+  "description": "Le joueur est le Chasseur. Le Rongeur (bot porteur) laisse des traces rouges tant qu'il est muté ; dès qu'il redevient humain, toutes ses traces disparaissent, pour que la piste ne mène pas à lui.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot2"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "hunter"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "TaskBoard",
+      "method": "complete_all",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 214,
+      "do": "call",
+      "node": "Characters/Bot2/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 215,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "at": 216,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 290,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "at": 290,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 365,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "at": 365,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 440,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "at": 442,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 540,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -4.5
+      ]
+    },
+    {
+      "at": 541,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0
+      ]
+    },
+    {
+      "at": 545,
+      "do": "assert",
+      "key": "Match.traces",
+      "gt": 3.0
+    },
+    {
+      "at": 545,
+      "do": "assert",
+      "key": "Match.traces_visible",
+      "equals": true
+    },
+    {
+      "at": 545,
+      "do": "screenshot",
+      "name": "00_traces"
+    },
+    {
+      "at": 546,
+      "do": "dump",
+      "name": "00_traces"
+    },
+    {
+      "at": 548,
+      "do": "assert",
+      "key": "Bot2.form",
+      "equals": "monster"
+    },
+    {
+      "at": 550,
+      "do": "call",
+      "node": "Characters/Bot2/Carrier",
+      "method": "start_revert"
+    },
+    {
+      "at": 560,
+      "do": "assert",
+      "key": "Match.traces",
+      "gt": 3.0
+    },
+    {
+      "at": 860,
+      "do": "assert",
+      "key": "Bot2.form",
+      "equals": "human"
+    },
+    {
+      "at": 860,
+      "do": "assert",
+      "key": "Match.traces",
+      "equals": 0.0
+    },
+    {
+      "at": 862,
+      "do": "screenshot",
+      "name": "01_reverted_no_traces"
+    },
+    {
+      "at": 862,
+      "do": "dump",
+      "name": "01_reverted"
+    },
+    {
+      "at": 865,
+      "do": "quit"
+    }
+  ]
+}
