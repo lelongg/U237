@@ -211,6 +211,7 @@ func step(character: Character) -> bool:
 	_last_step[character] = now
 	var mission: Dictionary = _missions[character]
 	mission["steps"] += 1
+	ActionFeedback.send(get_tree(), &"mission_step", character)
 	if mission["steps"] >= steps_needed:
 		_complete(character, mission)
 	return true
@@ -304,6 +305,7 @@ func _complete(character: Character, mission: Dictionary) -> void:
 	if mission["kind"] == "frame" and clue_board:
 		clue_board.plant_mud(mission["at"], _rng.randf() * TAU)
 	character_notice.emit(character, "Mission accomplie.")
+	ActionFeedback.send(get_tree(), &"mission_done", character)
 	mission_completed.emit(character)
 
 

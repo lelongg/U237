@@ -42,6 +42,7 @@
 [ext_resource type="Resource" path="res://voice/voice_settings.tres" id="voice2"]
 [ext_resource type="PackedScene" path="res://roles/thermal_vision.tscn" id="thermal1"]
 [ext_resource type="Script" path="res://upgrades/upgrade_board.gd" id="upg1"]
+[ext_resource type="Script" path="res://feedback/action_feedback.gd" id="fb1"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -211,3 +212,7 @@ script = ExtResource("voice1")
 settings = ExtResource("voice2")
 
 [node name="ThermalVision" parent="." instance=ExtResource("thermal1")]
+
+[node name="ActionFeedback" type="Node3D" parent="." node_paths=PackedStringArray("characters")]
+script = ExtResource("fb1")
+characters = NodePath("../Characters")

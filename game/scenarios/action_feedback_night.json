@@ -1,0 +1,243 @@
+{
+ "name": "action_feedback_night",
+ "bots": 4,
+ "description": "Retour des gestes de nuit. Au couvre-feu, le joueur ouvre sa porte (geste Interact), le Rongeur (Bot1) fracasse la porte (attaque, éclats de bois, tremblement de caméra du voisin), puis le joueur fait les quatre gestes de sa mission (Interact) et la réussit (étincelles dorées, flash doré).",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 40,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Ouvrir la porte (T)"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "door_toggle"
+  },
+  {
+   "at": 54,
+   "do": "assert",
+   "key": "ActionFeedback.played.door",
+   "gt": 0
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "door_toggle"
+  },
+  {
+   "at": 74,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Ouvrir la porte (T)"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "door_toggle"
+  },
+  {
+   "at": 212,
+   "do": "screenshot",
+   "name": "00_porte_geste"
+  },
+  {
+   "at": 212,
+   "do": "assert",
+   "key": "Player.action",
+   "equals": "Interact"
+  },
+  {
+   "at": 212,
+   "do": "assert",
+   "key": "Player.animation",
+   "equals": "act/Interact"
+  },
+  {
+   "at": 250,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "door_toggle"
+  },
+  {
+   "at": 262,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Ouvrir la porte (T)"
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Bot1.form",
+   "equals": "monster"
+  },
+  {
+   "at": 302,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "move_to_door",
+   "args": [
+    "Bot1",
+    "Player"
+   ]
+  },
+  {
+   "at": 303,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 316,
+   "do": "screenshot",
+   "name": "01_porte_fracassee"
+  },
+  {
+   "at": 316,
+   "do": "assert",
+   "key": "ActionFeedback.played.door_smash",
+   "equals": 1
+  },
+  {
+   "at": 316,
+   "do": "assert",
+   "key": "Bot1.monster_action",
+   "equals": "attack"
+  },
+  {
+   "at": 316,
+   "do": "assert",
+   "key": "ActionFeedback.shakes",
+   "gt": 0
+  },
+  {
+   "at": 320,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    40,
+    1,
+    40
+   ]
+  },
+  {
+   "at": 330,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "move_to_mission",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 370,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "mission_step"
+  },
+  {
+   "at": 380,
+   "do": "screenshot",
+   "name": "02_geste_de_mission"
+  },
+  {
+   "at": 380,
+   "do": "assert",
+   "key": "Player.action",
+   "equals": "Interact"
+  },
+  {
+   "at": 410,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "mission_step"
+  },
+  {
+   "at": 450,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "mission_step"
+  },
+  {
+   "at": 490,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "mission_step"
+  },
+  {
+   "at": 496,
+   "do": "screenshot",
+   "name": "03_mission_remplie"
+  },
+  {
+   "at": 496,
+   "do": "assert",
+   "key": "ActionFeedback.flash_alpha",
+   "gt": 0.05
+  },
+  {
+   "at": 530,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "mission_step"
+  },
+  {
+   "at": 545,
+   "do": "dump",
+   "name": "03_mission_remplie"
+  },
+  {
+   "at": 545,
+   "do": "assert",
+   "key": "MissionBoard.Player.done",
+   "equals": true
+  },
+  {
+   "at": 545,
+   "do": "assert",
+   "key": "ActionFeedback.played.mission_step",
+   "gt": 3
+  },
+  {
+   "at": 545,
+   "do": "assert",
+   "key": "ActionFeedback.played.mission_done",
+   "equals": 1
+  },
+  {
+   "at": 545,
+   "do": "assert",
+   "key": "Player.alive",
+   "equals": true
+  },
+  {
+   "at": 560,
+   "do": "quit"
+  }
+ ]
+}
