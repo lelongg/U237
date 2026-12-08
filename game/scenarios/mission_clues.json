@@ -1,0 +1,258 @@
+{
+  "name": "mission_clues",
+  "description": "Indices de mission réussie (design de la nuit v4). Agnès mue près du port ; le Mineur (nain trapu) passe sur la place avant le joueur. Le jeu donne au joueur un indice de lieu (« du côté du port »), de silhouette (« petite et trapue »), de paire et « n'a pas tué » ; l'indice de morsure est refusé faute de morsure cette nuit. Une mission réussie donne ensuite un sceau ou un indice. Le jour venu, les indices de mission s'affichent sous les tâches.",
+  "bots": 3,
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Bot2",
+        "miner"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot1/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot2/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot3/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase",
+      "args": []
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "Characters/Bot1",
+      "method": "teleport",
+      "args": [
+        29,
+        1,
+        -10
+      ]
+    },
+    {
+      "at": 201,
+      "do": "call",
+      "node": "Characters/Bot1/Carrier",
+      "method": "start_mutation",
+      "args": []
+    },
+    {
+      "at": 202,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -3,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 240,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        -3,
+        1,
+        -6
+      ]
+    },
+    {
+      "at": 250,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -3,
+        1,
+        6
+      ]
+    },
+    {
+      "at": 450,
+      "do": "assert",
+      "key": "Bot1.form",
+      "equals": "monster"
+    },
+    {
+      "at": 460,
+      "do": "assert",
+      "key": "MissionClues.mutation_place",
+      "equals": "le port"
+    },
+    {
+      "at": 462,
+      "do": "call",
+      "node": "MissionClues",
+      "method": "give_to",
+      "args": [
+        "Player",
+        "place"
+      ]
+    },
+    {
+      "at": 466,
+      "do": "assert",
+      "key": "Hud.notice",
+      "equals": "Mission réussie : un indice ! Le Rongeur a mué cette nuit du côté du port."
+    },
+    {
+      "at": 468,
+      "do": "screenshot",
+      "name": "01_indice_lieu"
+    },
+    {
+      "at": 468,
+      "do": "dump",
+      "name": "01_indice_lieu"
+    },
+    {
+      "at": 520,
+      "do": "call",
+      "node": "MissionClues",
+      "method": "give_to",
+      "args": [
+        "Player",
+        "silhouette"
+      ]
+    },
+    {
+      "at": 524,
+      "do": "assert",
+      "key": "Hud.notice",
+      "equals": "Mission réussie : un indice ! La dernière personne passée ici avant vous était petite et trapue."
+    },
+    {
+      "at": 560,
+      "do": "call",
+      "node": "MissionClues",
+      "method": "give_to",
+      "args": [
+        "Player",
+        "pair"
+      ]
+    },
+    {
+      "at": 600,
+      "do": "call",
+      "node": "MissionClues",
+      "method": "give_to",
+      "args": [
+        "Player",
+        "not_killer"
+      ]
+    },
+    {
+      "at": 640,
+      "do": "call",
+      "node": "MissionClues",
+      "method": "give_to",
+      "args": [
+        "Player",
+        "bite"
+      ]
+    },
+    {
+      "at": 644,
+      "do": "assert",
+      "key": "MissionClues.counts.Player",
+      "equals": 4
+    },
+    {
+      "at": 650,
+      "do": "call",
+      "node": "MissionBoard",
+      "method": "complete",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 660,
+      "do": "assert",
+      "key": "MissionClues.counts.Player",
+      "gt": 3
+    },
+    {
+      "at": 662,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "choose_for",
+      "args": [
+        "Player",
+        0
+      ]
+    },
+    {
+      "at": 670,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 700,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 900,
+      "do": "assert",
+      "key": "Hud.tasks_shown",
+      "equals": true
+    },
+    {
+      "at": 900,
+      "do": "assert",
+      "key": "Hud.tasks_lines",
+      "gt": 5
+    },
+    {
+      "at": 900,
+      "do": "screenshot",
+      "name": "02_indices_le_jour"
+    },
+    {
+      "at": 900,
+      "do": "dump",
+      "name": "02_indices_le_jour"
+    },
+    {
+      "at": 906,
+      "do": "quit"
+    }
+  ]
+}

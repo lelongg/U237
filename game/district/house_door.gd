@@ -100,7 +100,7 @@ func _physics_process(_delta: float) -> void:
 	for node in get_tree().get_nodes_in_group(Character.GROUP):
 		var c := node as Character
 		if c.alive and c.form == Character.Form.MONSTER and _touches(c, SMASH_REACH):
-			smash(c)
+			smash(c, c.has_upgrade(&"mue_silent_door"))
 			return
 
 

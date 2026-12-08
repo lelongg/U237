@@ -1,0 +1,89 @@
+{
+  "name": "door_smash_silent",
+  "description": "Porte silencieuse : comme door_smash, le Rongeur casse la porte du joueur, vue de l'intérieur, mais avec l'amélioration : la porte vole en éclats sans le fracas (aucun son, aucune annonce au joueur tout proche).",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "force_upgrade",
+      "args": [
+        "Bot1",
+        "mue_silent_door"
+      ]
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 80,
+      "do": "call",
+      "node": "Characters/Bot1/Carrier",
+      "method": "start_mutation"
+    },
+    {
+      "at": 296,
+      "do": "screenshot",
+      "name": "00_porte_fermee"
+    },
+    {
+      "at": 296,
+      "do": "dump",
+      "name": "00_porte_fermee"
+    },
+    {
+      "at": 300,
+      "do": "assert",
+      "key": "Bot1.form",
+      "equals": "monster"
+    },
+    {
+      "at": 302,
+      "do": "call",
+      "node": "MissionBoard",
+      "method": "move_to_door",
+      "args": [
+        "Bot1",
+        "Player"
+      ]
+    },
+    {
+      "at": 306,
+      "do": "screenshot",
+      "name": "01_porte_vole_en_eclats"
+    },
+    {
+      "at": 306,
+      "do": "dump",
+      "name": "01_porte_vole_en_eclats"
+    },
+    {
+      "at": 306,
+      "do": "assert",
+      "key": "MissionBoard.door_debris",
+      "gt": 6
+    },
+    {
+      "at": 306,
+      "do": "assert",
+      "key": "Sfx.played.attack",
+      "equals": null
+    },
+    {
+      "at": 312,
+      "do": "quit"
+    }
+  ]
+}

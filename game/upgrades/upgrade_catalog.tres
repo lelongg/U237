@@ -41,13 +41,15 @@ id = &"mue_scent"
 tree = &"mue"
 title = "Flair"
 text = "En monstre, voir les vivants à moins de 15 m à travers les murs."
+implemented = true
 
 [sub_resource type="Resource" id="u5"]
 script = ExtResource("1")
 id = &"mue_silent_door"
 tree = &"mue"
 title = "Porte silencieuse"
-text = "Enfoncer une porte ou une grille sans fracas."
+text = "Enfoncer une porte sans fracas."
+implemented = true
 
 [sub_resource type="Resource" id="u6"]
 script = ExtResource("1")
@@ -95,6 +97,7 @@ id = &"seer_quick"
 tree = &"seer"
 title = "Sondage éclair"
 text = "Le sondage se fait en un instant."
+implemented = true
 
 [sub_resource type="Resource" id="u12"]
 script = ExtResource("1")
@@ -134,6 +137,7 @@ id = &"hunter_tracker"
 tree = &"hunter"
 title = "Œil de pisteur"
 text = "Voir les traces de deux fois plus loin."
+implemented = true
 
 [sub_resource type="Resource" id="u17"]
 script = ExtResource("1")
@@ -189,6 +193,7 @@ id = &"girl_trails"
 tree = &"little_girl"
 title = "Traînées"
 text = "Les silhouettes laissent une traînée de chaleur de 5 s."
+implemented = true
 
 [sub_resource type="Resource" id="u24"]
 script = ExtResource("1")
@@ -203,7 +208,8 @@ script = ExtResource("1")
 id = &"girl_memory"
 tree = &"little_girl"
 title = "Souvenir"
-text = "La dernière silhouette rouge vue reste 10 s sur la carte."
+text = "En sortant de cachette, la dernière silhouette rouge vue reste marquée 10 s."
+implemented = true
 
 [sub_resource type="Resource" id="u26"]
 script = ExtResource("1")
@@ -242,7 +248,8 @@ script = ExtResource("1")
 id = &"guard_patrol"
 tree = &"guard"
 title = "Ronde"
-text = "Au couvre-feu, voir 5 s qui sort dans votre quartier."
+text = "La nuit, voir 5 s à travers les murs qui sort d'une maison près de vous."
+implemented = true
 
 [sub_resource type="Resource" id="u31"]
 script = ExtResource("1")
@@ -345,7 +352,8 @@ script = ExtResource("1")
 id = &"bell_memory"
 tree = &"bellringer"
 title = "Mémoire du guet"
-text = "La carte garde les 10 dernières secondes."
+text = "La carte du guet garde les traces des 10 dernières secondes."
+implemented = true
 
 [sub_resource type="Resource" id="u44"]
 script = ExtResource("1")
@@ -376,7 +384,8 @@ script = ExtResource("1")
 id = &"miner_tunnels"
 tree = &"miner"
 title = "Galeries connues"
-text = "Courir deux fois plus vite dans les tunnels."
+text = "Sous terre, courir deux fois plus vite ; le wagonnet file une fois et demie plus vite."
+implemented = true
 
 [sub_resource type="Resource" id="u48"]
 script = ExtResource("1")
