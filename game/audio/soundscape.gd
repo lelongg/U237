@@ -13,10 +13,12 @@ const SILENT_DB := -60.0
 
 var ambience: StringName = &""
 var stingers_played := 0
+var warnings_rung := 0
 
 var _rng := RandomNumberGenerator.new()
 var _tween: Tween
 var _silent := DisplayServer.get_name() == "headless"
+var _warned := false
 
 @onready var layers: Array[AudioStreamPlayer] = [$AmbienceA, $AmbienceB]
 @onready var stinger_timer: Timer = $StingerTimer
@@ -37,6 +39,18 @@ func show_phase(phase: DayNightCycle.Phase) -> void:
 	_restart_stingers()
 
 
+func warn(active: bool) -> bool:
+	if not active:
+		_warned = false
+		return false
+	if _warned:
+		return false
+	_warned = true
+	warnings_rung += 1
+	Sfx.play(&"bell_warn")
+	return true
+
+
 func stop() -> void:
 	ambience = &""
 	_crossfade(null)
@@ -55,6 +69,7 @@ func dump_state() -> Dictionary:
 		"volume_db": snappedf(current.volume_db, 0.1),
 		"position_s": snappedf(current.get_playback_position(), 0.1),
 		"stingers": stingers_played,
+		"warnings": warnings_rung,
 	}
 
 

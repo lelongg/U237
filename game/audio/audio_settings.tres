@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/amb_night.ogg" id="4"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_attack.ogg" id="5"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_bell.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_bell_warn.ogg" id="bell_warn"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_chain.ogg" id="chain"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_crow_1.ogg" id="7"]
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx_crow_2.ogg" id="8"]
@@ -142,6 +143,16 @@ script = ExtResource("cue")
 streams = Array[AudioStream]([ExtResource("6")])
 bus = &"Effets"
 volume_db = -8.0
+pitch = 1.0
+pitch_jitter = 0.0
+unit_size = 15.0
+max_distance = 0.0
+
+[sub_resource type="Resource" id="bell_warn"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("bell_warn")])
+bus = &"Effets"
+volume_db = -6.0
 pitch = 1.0
 pitch_jitter = 0.0
 unit_size = 15.0
@@ -344,6 +355,7 @@ cues = Dictionary[StringName, ExtResource("cue")]({
 &"shot": SubResource("shot"),
 &"chain": SubResource("chain"),
 &"bell": SubResource("bell"),
+&"bell_warn": SubResource("bell_warn"),
 &"scream": SubResource("scream"),
 &"ignite": SubResource("ignite"),
 &"crow": SubResource("crow"),

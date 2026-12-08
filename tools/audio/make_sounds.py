@@ -251,6 +251,7 @@ def build(out: pathlib.Path) -> None:
         write(to_peak(fade(step, 0.0, 0.03), -3.0), out, f"sfx_step_{i + 1}")
 
     write(to_peak(bell(3, 2.2, 7.0)), out, "sfx_bell")
+    write(to_peak(bell(3, 1.4, 4.0, 330.0), -4.0), out, "sfx_bell_warn")
 
     rip = loudest(load(fetch("rip"), "highpass=f=80"), 2.4)
     growl = load(member("growls", "monster.11.ogg"))
