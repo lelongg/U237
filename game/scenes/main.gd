@@ -5,6 +5,8 @@ signal lobby_requested
 
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
+const START_SEAL_DELAY := 6.0
+const START_SEAL_NOTICE := "Sceau de départ : choisissez une amélioration."
 const LEVEL_GROUP := &"level"
 const OBJECTIVE_TASKS := "Faites vos tâches et cherchez des indices."
 const OBJECTIVE_CLUES := "Cherchez des indices et surveillez les autres."
@@ -98,6 +100,8 @@ func _ready() -> void:
 	game_match.begin()
 	mission_board.assign_homes(game_match.all_characters(), game_match.rng_seed)
 	_apply_party(game_match.party)
+	if game_match.rules.start_upgrade:
+		_grant_start_seals()
 	cycle.start()
 	_warm_up_shaders()
 
@@ -105,6 +109,15 @@ func _ready() -> void:
 func _warm_up_shaders() -> void:
 	if Harness.shader_warmup and not ShaderWarmup.warmed:
 		shader_warmup.run()
+
+
+func _grant_start_seals() -> void:
+	await get_tree().create_timer(START_SEAL_DELAY, false).timeout
+	if rules.over:
+		return
+	for character in game_match.all_characters():
+		upgrade_board.grant_seal(character, START_SEAL_NOTICE)
+	upgrade_board.settle_bots()
 
 
 func _apply_party(party: PartySize) -> void:
