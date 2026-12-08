@@ -1,6 +1,6 @@
 {
   "name": "tunnel_ladders",
-  "description": "Le joueur descend l'échelle de chacun des trois puits des tunnels miniers depuis la rue (en avançant), arrive au fond à -3 m, avance dans le tunnel sous l'éclairage de nuit, puis remonte (en reculant vers l'échelle) et ressort dans la rue sans être bloqué, en jouant l'animation d'échelle.",
+  "description": "Le joueur descend l'échelle de chacun des trois puits des tunnels miniers depuis la rue (en avançant), arrive au fond à -3 m, avance dans le tunnel sous l'éclairage de nuit, puis remonte (en reculant vers l'échelle) et ressort dans la rue sans être bloqué, en jouant l'animation d'échelle. Au fond, la caméra reste à distance derrière lui sans frôler le plafond du tunnel.",
   "steps": [
     {
       "at": 2,
@@ -96,6 +96,18 @@
       "do": "assert",
       "key": "PhaseLighting.underground",
       "equals": true
+    },
+    {
+      "at": 275,
+      "do": "assert",
+      "key": "Player.camera.position.1",
+      "lt": -0.9
+    },
+    {
+      "at": 275,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.5
     },
     {
       "at": 276,
@@ -232,6 +244,18 @@
       "equals": true
     },
     {
+      "at": 805,
+      "do": "assert",
+      "key": "Player.camera.position.1",
+      "lt": -0.9
+    },
+    {
+      "at": 805,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.5
+    },
+    {
       "at": 806,
       "do": "press",
       "action": "move_back"
@@ -364,6 +388,18 @@
       "do": "assert",
       "key": "PhaseLighting.underground",
       "equals": true
+    },
+    {
+      "at": 1335,
+      "do": "assert",
+      "key": "Player.camera.position.1",
+      "lt": -0.9
+    },
+    {
+      "at": 1335,
+      "do": "assert",
+      "key": "Player.camera.distance_to_head",
+      "gt": 1.5
     },
     {
       "at": 1336,
