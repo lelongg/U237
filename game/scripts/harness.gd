@@ -51,7 +51,9 @@ func _ready() -> void:
 	bots = data.get("bots", -1)
 	_check_stuck = data.get("check_stuck_input", true)
 	_steps = data.get("steps", [])
-	_steps.sort_custom(func(a, b): return int(a["at"]) < int(b["at"]))
+	for i in _steps.size():
+		_steps[i]["_order"] = i
+	_steps.sort_custom(_step_before)
 	if args.has("sparse-render") and not data.get("render_every_frame", false):
 		_render_lead = int(args["sparse-render"])
 		for step: Dictionary in _steps:
@@ -141,6 +143,12 @@ func _run_step(step: Dictionary) -> void:
 			_finish()
 		_:
 			push_error("harness: unknown step %s" % kind)
+
+
+func _step_before(a: Dictionary, b: Dictionary) -> bool:
+	if int(a["at"]) != int(b["at"]):
+		return int(a["at"]) < int(b["at"])
+	return int(a["_order"]) < int(b["_order"])
 
 
 func _call_target(root: Node, path: String) -> Node:
