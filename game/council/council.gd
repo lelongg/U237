@@ -40,6 +40,7 @@ var verdicts := {}
 var examined := NOBODY
 var examined_marked := false
 var tally := {}
+var weights := {}
 var condemned := NOBODY
 var all_voted := false
 var caller := NOBODY
@@ -221,7 +222,7 @@ func _resolve() -> void:
 	tally.clear()
 	for voter: StringName in ballots:
 		if roster.is_alive(voter):
-			tally[ballots[voter]] = tally.get(ballots[voter], 0) + 1
+			tally[ballots[voter]] = tally.get(ballots[voter], 0) + weights.get(voter, 1)
 	var best := 0
 	var leaders: Array[StringName] = []
 	for target: StringName in tally:
@@ -259,9 +260,9 @@ func _wants_exam(target: StringName) -> bool:
 	for voter: StringName in ballots:
 		if ballots[voter] == target and roster.is_alive(voter):
 			if verdicts.get(voter, false):
-				exams += 1
+				exams += weights.get(voter, 1)
 			else:
-				burns += 1
+				burns += weights.get(voter, 1)
 	return exams >= burns
 
 

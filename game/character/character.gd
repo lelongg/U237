@@ -80,6 +80,7 @@ var hiding := false:
 		hiding = value
 		if is_node_ready():
 			_show_form()
+var smoked := false
 var first_person := false
 var hide_label := false:
 	set(value):
@@ -395,6 +396,7 @@ func dump_state() -> Dictionary:
 		"monster_action": String(monster_visual.get("last_action")),
 		"chained": chain_name(),
 		"thermal": thermal != null,
+		"smoked": smoked,
 		"upgrades": upgrades,
 	}
 	for child in get_children():

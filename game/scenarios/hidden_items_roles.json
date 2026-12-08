@@ -1,0 +1,239 @@
+{
+ "name": "hidden_items_roles",
+ "bots": 3,
+ "description": "Objets et rôles : le Garde avec Fouille arrête un villageois et voit ses objets (amulette, craie) ; au conseil, le sceau du bourgmestre fait compter double la voix du joueur puis disparaît.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "guard_search"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "give",
+   "args": [
+    "Bot2",
+    "amulet"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "give",
+   "args": [
+    "Bot2",
+    "chalk"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "give",
+   "args": [
+    "Player",
+    "mayor_seal"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 400,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4.3
+   ]
+  },
+  {
+   "at": 400,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 401,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 410,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Arrêter (R)"
+  },
+  {
+   "at": 412,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 414,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "Bot2.chained",
+   "equals": "arrested"
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "ItemBoard.last_frisk",
+   "equals": "Amulette de sel, Craie"
+  },
+  {
+   "at": 452,
+   "do": "screenshot",
+   "name": "01_fouille"
+  },
+  {
+   "at": 500,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 510,
+   "do": "assert",
+   "key": "Council.stage",
+   "equals": "gathering"
+  },
+  {
+   "at": 512,
+   "do": "call",
+   "node": "Council",
+   "method": "skip_stage",
+   "args": []
+  },
+  {
+   "at": 520,
+   "do": "call",
+   "node": "Council",
+   "method": "cast_vote",
+   "args": [
+    "Player",
+    "Bot3",
+    false
+   ]
+  },
+  {
+   "at": 530,
+   "do": "call",
+   "node": "Council",
+   "method": "skip_stage",
+   "args": []
+  },
+  {
+   "at": 532,
+   "do": "call",
+   "node": "Council",
+   "method": "skip_stage",
+   "args": []
+  },
+  {
+   "at": 540,
+   "do": "assert",
+   "key": "Council.stage",
+   "equals": "verdict"
+  },
+  {
+   "at": 540,
+   "do": "assert",
+   "key": "Council.tally.Bot3",
+   "gt": 1.5
+  },
+  {
+   "at": 540,
+   "do": "assert",
+   "key": "ItemBoard.pockets.Player",
+   "equals": []
+  },
+  {
+   "at": 542,
+   "do": "screenshot",
+   "name": "02_sceau"
+  },
+  {
+   "at": 545,
+   "do": "quit"
+  }
+ ]
+}

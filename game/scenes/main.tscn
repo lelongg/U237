@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://tasks/task_board.gd" id="21"]
 [ext_resource type="Script" path="res://clues/clue_board.gd" id="22"]
 [ext_resource type="Script" path="res://missions/mission_board.gd" id="missions"]
+[ext_resource type="Script" path="res://items/item_board.gd" id="items"]
 [ext_resource type="Script" path="res://audio/soundscape.gd" id="sound_script"]
 [ext_resource type="Resource" path="res://audio/audio_settings.tres" id="sound_settings"]
 
@@ -166,6 +167,12 @@ cycle = NodePath("../DayNightCycle")
 script = ExtResource("missions")
 district = NodePath("../NavigationRegion3D/District")
 clue_board = NodePath("../ClueBoard")
+
+[node name="ItemBoard" type="Node3D" parent="." node_paths=PackedStringArray("district", "cycle", "council")]
+script = ExtResource("items")
+district = NodePath("../NavigationRegion3D/District")
+cycle = NodePath("../DayNightCycle")
+council = NodePath("../Council")
 
 [node name="SpectatorCamera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 28, 28)

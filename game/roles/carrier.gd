@@ -96,6 +96,8 @@ func mutation_duration() -> float:
 
 
 func leaves_mud() -> bool:
+	if character.smoked:
+		return false
 	if muddy_left > 0.0:
 		return true
 	return not (character.has_upgrade(&"mue_soft_steps") and _monster_time < soft_steps_seconds)
@@ -235,6 +237,10 @@ func attack() -> bool:
 	var victim := nearest_prey()
 	if victim == null:
 		return false
+	var items := character.get_tree().get_first_node_in_group(ItemBoard.GROUP) as ItemBoard
+	if items and items.protect(character, victim):
+		_cooldown = attack_cooldown
+		return true
 	victim.die(&"rongeur")
 	ActionFeedback.send(character.get_tree(), &"attack", character, victim)
 	kills += 1
@@ -331,6 +337,8 @@ func _hunters_have(id: StringName) -> bool:
 
 
 func _drop_trace() -> void:
+	if character.smoked:
+		return
 	var pos := character.global_position
 	if _last_trace.distance_to(pos) < trace_spacing:
 		return
