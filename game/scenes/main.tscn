@@ -162,10 +162,11 @@ cycle = NodePath("../DayNightCycle")
 script = ExtResource("upg1")
 cycle = NodePath("../DayNightCycle")
 
-[node name="MissionBoard" type="Node3D" parent="." node_paths=PackedStringArray("district", "clue_board")]
+[node name="MissionBoard" type="Node3D" parent="." node_paths=PackedStringArray("district", "clue_board", "cycle")]
 script = ExtResource("missions")
 district = NodePath("../NavigationRegion3D/District")
 clue_board = NodePath("../ClueBoard")
+cycle = NodePath("../DayNightCycle")
 
 [node name="SpectatorCamera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 28, 28)

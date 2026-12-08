@@ -667,6 +667,26 @@ func _step_mission() -> void:
 		board.step(character)
 
 
+func reveal_mission() -> void:
+	if multiplayer.is_server():
+		_reveal_mission()
+	else:
+		_request_reveal_mission.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_reveal_mission() -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_reveal_mission()
+
+
+func _reveal_mission() -> void:
+	var council := get_tree().get_first_node_in_group(Council.GROUP) as Council
+	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
+	if council and board and council.is_running():
+		board.reveal(character)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _request_task_step(station_id: String) -> void:
 	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():

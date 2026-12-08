@@ -122,6 +122,7 @@
   {"name": "net_vote", "ci_seconds": 60, "run": ["run_net_scenario.sh", "net_vote_client.json", "--server-scenario", "net_vote_server.json"]},
   {"name": "net_hunter_traces", "ci_seconds": 124, "run": ["run_net_scenario.sh", "net_hunter_traces_client.json", "--server-scenario", "net_hunter_traces_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "night_missions", "ci_seconds": 40, "run": ["run_scenario.sh", "night_missions.json", "--renderer", "gl_compatibility"]},
+  {"name": "night_mission_effects", "ci_seconds": 45, "run": ["run_scenario.sh", "night_mission_effects.json", "--renderer", "gl_compatibility"]},
   {"name": "house_doors", "ci_seconds": 78, "run": ["run_scenario.sh", "house_doors.json", "--renderer", "gl_compatibility"]},
   {"name": "action_feedback_night", "ci_seconds": 35, "run": ["run_scenario.sh", "action_feedback_night.json", "--renderer", "gl_compatibility"]},
   {"name": "house_door_tap", "ci_seconds": 25, "run": ["run_scenario.sh", "house_door_tap.json", "--renderer", "gl_compatibility"]},

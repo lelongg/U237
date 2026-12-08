@@ -5,6 +5,7 @@ extends OmniLight3D
 @export var speed := 9.0
 
 var level := 1.0
+var lit := true
 
 var _noise := FastNoiseLite.new()
 var _time := 0.0
@@ -28,4 +29,4 @@ func _process(delta: float) -> void:
 
 func _update() -> void:
 	var wobble := _noise.get_noise_1d(_time) + 0.35 * _noise.get_noise_1d(_time * 3.1 + 50.0)
-	light_energy = level * (1.0 + flicker * wobble)
+	light_energy = level * (1.0 + flicker * wobble) if lit else 0.0

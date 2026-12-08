@@ -4,6 +4,7 @@ extends CanvasLayer
 signal vote_requested(target: StringName, examine: bool)
 signal accuse_requested(target: StringName)
 signal message_submitted(text: String)
+signal mission_reveal_requested
 
 const STAGE_TEXT := {
 	Council.Stage.GATHERING: "La cloche du beffroi sonne : le conseil se réunit.",
@@ -19,6 +20,7 @@ const EXAM_TEXT := "Examen de %s devant tous : %s Personne ne monte au bûcher a
 const MARK_TEXT := {true: "une marque de morsure !", false: "aucune marque de morsure."}
 const COUNT_TEXT := "Votes : %d / %d. Le débat s'achève quand tous ont voté."
 const ACCUSE_LABEL := "J'accuse !"
+const REVEAL_LABEL := "Ma mission"
 const DEAD_TEXT := "Vous êtes mort : vous assistez au conseil."
 const NOBODY_LABEL := "Personne"
 const BURN_YOU_TEXT := {
@@ -46,6 +48,7 @@ var _buttons := {}
 var _accuse_button: Button
 var _burn_button: Button
 var _exam_button: Button
+var _reveal_button: Button
 
 @onready var root: Control = %Root
 @onready var tabs: TabContainer = %Tabs
@@ -72,6 +75,13 @@ func _ready() -> void:
 		button.text = label
 		button.pressed.connect(message_submitted.emit.bind(CouncilChat.EMOTES[label]))
 		emote_row.add_child(button)
+	_reveal_button = Button.new()
+	_reveal_button.custom_minimum_size = emote_min_size
+	_reveal_button.focus_mode = Control.FOCUS_NONE
+	_reveal_button.theme_type_variation = &"SmallButton"
+	_reveal_button.text = REVEAL_LABEL
+	_reveal_button.pressed.connect(_on_reveal_pressed)
+	emote_row.add_child(_reveal_button)
 	_accuse_button = Button.new()
 	_accuse_button.custom_minimum_size = emote_min_size
 	_accuse_button.focus_mode = Control.FOCUS_NONE
@@ -132,6 +142,7 @@ func _on_stage_changed(stage: Council.Stage) -> void:
 		_build_buttons()
 		chat_log.clear()
 		tabs.current_tab = 0
+		_reveal_button.disabled = false
 	root.show()
 	if stage != Council.Stage.VERDICT:
 		_refresh()
@@ -201,6 +212,11 @@ func _build_buttons() -> void:
 	button_row.move_child(_accuse_button, -1)
 
 
+func _on_reveal_pressed() -> void:
+	_reveal_button.disabled = true
+	mission_reveal_requested.emit()
+
+
 func _on_name_pressed(target: StringName) -> void:
 	if not council.can_vote(local_id):
 		_refresh()
@@ -229,6 +245,7 @@ func dump_state() -> Dictionary:
 			. size()
 		),
 		"accuse_enabled": not _accuse_button.disabled,
+		"reveal_enabled": not _reveal_button.disabled,
 		"tab": String(tabs.get_current_tab_control().name),
 	}
 
@@ -253,6 +270,7 @@ func _refresh() -> void:
 		lines.append(COUNT_TEXT % [council.voted_count(), roster.alive_ids().size()])
 	if not roster.is_alive(local_id):
 		lines.append(DEAD_TEXT)
+		_reveal_button.disabled = true
 	info_label.text = info
 	status_label.text = "\n".join(lines)
 	_set_buttons_enabled(council.can_vote(local_id))

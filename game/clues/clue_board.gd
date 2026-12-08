@@ -95,6 +95,23 @@ func plant_mud(floor_spot: Vector3, heading: float) -> void:
 	)
 
 
+func mud_positions() -> Array[Vector3]:
+	var spots: Array[Vector3] = []
+	for clue in _clues:
+		if clue["kind"] == MUD and is_instance_valid(clue["node"]):
+			spots.append(clue["node"].global_position)
+	return spots
+
+
+func erase_near(pos: Vector3) -> int:
+	if not multiplayer.is_server():
+		return 0
+	var count := _erase_at(pos)
+	if count > 0 and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		_erase_remote.rpc(pos)
+	return count
+
+
 func dump_state() -> Dictionary:
 	var state := {
 		"total": _clues.size(),
