@@ -1,0 +1,335 @@
+{
+  "name": "minecart_ride",
+  "description": "Au joystick tactile (lancer avec --touch-ui) : le Mineur descend le puits du fond de la mine, monte dans le wagonnet qui file sur les rails à travers tout le réseau de tunnels jusqu'au quai, descend du wagonnet au pied du puits du quai et remonte dans la rue.",
+  "bots": 0,
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "miner"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -10.5,
+        1.0,
+        -49.5
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        -1.5708
+      ]
+    },
+    {
+      "at": 31,
+      "do": "touch",
+      "x": 150,
+      "y": 400,
+      "pressed": true
+    },
+    {
+      "at": 32,
+      "do": "drag",
+      "x": 150,
+      "y": 333,
+      "dx": 0,
+      "dy": -67
+    },
+    {
+      "at": 33,
+      "do": "drag",
+      "x": 150,
+      "y": 300,
+      "dx": 0,
+      "dy": -33
+    },
+    {
+      "at": 200,
+      "do": "dump",
+      "name": "t200"
+    },
+    {
+      "at": 220,
+      "do": "dump",
+      "name": "t220"
+    },
+    {
+      "at": 240,
+      "do": "dump",
+      "name": "t240"
+    },
+    {
+      "at": 255,
+      "do": "screenshot",
+      "name": "00_depart"
+    },
+    {
+      "at": 255,
+      "do": "dump",
+      "name": "00_depart"
+    },
+    {
+      "at": 255,
+      "do": "assert",
+      "key": "Player.riding",
+      "equals": true
+    },
+    {
+      "at": 260,
+      "do": "dump",
+      "name": "t260"
+    },
+    {
+      "at": 280,
+      "do": "dump",
+      "name": "t280"
+    },
+    {
+      "at": 300,
+      "do": "dump",
+      "name": "t300"
+    },
+    {
+      "at": 320,
+      "do": "dump",
+      "name": "t320"
+    },
+    {
+      "at": 330,
+      "do": "screenshot",
+      "name": "01_wagonnet"
+    },
+    {
+      "at": 330,
+      "do": "dump",
+      "name": "01_wagonnet"
+    },
+    {
+      "at": 330,
+      "do": "assert",
+      "key": "Player.riding",
+      "equals": true
+    },
+    {
+      "at": 340,
+      "do": "dump",
+      "name": "t340"
+    },
+    {
+      "at": 360,
+      "do": "dump",
+      "name": "t360"
+    },
+    {
+      "at": 380,
+      "do": "dump",
+      "name": "t380"
+    },
+    {
+      "at": 400,
+      "do": "dump",
+      "name": "t400"
+    },
+    {
+      "at": 420,
+      "do": "dump",
+      "name": "t420"
+    },
+    {
+      "at": 440,
+      "do": "dump",
+      "name": "t440"
+    },
+    {
+      "at": 450,
+      "do": "screenshot",
+      "name": "02_galerie"
+    },
+    {
+      "at": 450,
+      "do": "dump",
+      "name": "02_galerie"
+    },
+    {
+      "at": 450,
+      "do": "assert",
+      "key": "Player.riding",
+      "equals": true
+    },
+    {
+      "at": 460,
+      "do": "dump",
+      "name": "t460"
+    },
+    {
+      "at": 480,
+      "do": "dump",
+      "name": "t480"
+    },
+    {
+      "at": 500,
+      "do": "dump",
+      "name": "t500"
+    },
+    {
+      "at": 520,
+      "do": "dump",
+      "name": "t520"
+    },
+    {
+      "at": 540,
+      "do": "dump",
+      "name": "t540"
+    },
+    {
+      "at": 560,
+      "do": "dump",
+      "name": "t560"
+    },
+    {
+      "at": 580,
+      "do": "dump",
+      "name": "t580"
+    },
+    {
+      "at": 600,
+      "do": "dump",
+      "name": "t600"
+    },
+    {
+      "at": 620,
+      "do": "dump",
+      "name": "t620"
+    },
+    {
+      "at": 640,
+      "do": "dump",
+      "name": "03_quai"
+    },
+    {
+      "at": 640,
+      "do": "screenshot",
+      "name": "03_quai"
+    },
+    {
+      "at": 640,
+      "do": "assert",
+      "key": "Player.position.0",
+      "gt": 27.0
+    },
+    {
+      "at": 640,
+      "do": "assert",
+      "key": "Player.riding",
+      "equals": false
+    },
+    {
+      "at": 640,
+      "do": "assert",
+      "key": "Player.ladder",
+      "equals": true
+    },
+    {
+      "at": 640,
+      "do": "dump",
+      "name": "t640"
+    },
+    {
+      "at": 660,
+      "do": "dump",
+      "name": "t660"
+    },
+    {
+      "at": 680,
+      "do": "dump",
+      "name": "t680"
+    },
+    {
+      "at": 700,
+      "do": "dump",
+      "name": "t700"
+    },
+    {
+      "at": 720,
+      "do": "dump",
+      "name": "t720"
+    },
+    {
+      "at": 740,
+      "do": "dump",
+      "name": "t740"
+    },
+    {
+      "at": 760,
+      "do": "dump",
+      "name": "t760"
+    },
+    {
+      "at": 780,
+      "do": "screenshot",
+      "name": "04_sortie_quai"
+    },
+    {
+      "at": 780,
+      "do": "assert",
+      "key": "Player.position.1",
+      "gt": 0.5
+    },
+    {
+      "at": 780,
+      "do": "dump",
+      "name": "t780"
+    },
+    {
+      "at": 800,
+      "do": "dump",
+      "name": "t800"
+    },
+    {
+      "at": 900,
+      "do": "touch",
+      "x": 150,
+      "y": 300,
+      "pressed": false
+    },
+    {
+      "at": 915,
+      "do": "screenshot",
+      "name": "05_quai_surface"
+    },
+    {
+      "at": 915,
+      "do": "dump",
+      "name": "05_quai_surface"
+    },
+    {
+      "at": 915,
+      "do": "assert",
+      "key": "Player.position.1",
+      "gt": 0.5
+    },
+    {
+      "at": 915,
+      "do": "assert",
+      "key": "Player.position.0",
+      "gt": 27.0
+    },
+    {
+      "at": 920,
+      "do": "quit"
+    }
+  ]
+}

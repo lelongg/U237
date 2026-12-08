@@ -1,0 +1,454 @@
+{
+ "name": "task_scrub_laundry",
+ "description": "Mini-jeu à deux « Laver le linge » (puits, --touch-ui) : on frotte du doigt chaque tache de boue sur le drap jusqu'à ce qu'elle parte. Trois taches terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "well"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "well",
+    "scrub_laundry"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "scrub_laundry"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_to_task",
+   "args": [
+    "Player",
+    0,
+    true
+   ]
+  },
+  {
+   "at": 70,
+   "do": "assert",
+   "key": "TaskMinigame.alone",
+   "equals": false
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 80,
+   "do": "touch",
+   "x": 338,
+   "y": 287,
+   "pressed": true
+  },
+  {
+   "at": 82,
+   "do": "drag",
+   "x": 378,
+   "y": 287,
+   "dx": 40,
+   "dy": 0
+  },
+  {
+   "at": 84,
+   "do": "drag",
+   "x": 298,
+   "y": 287,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 86,
+   "do": "drag",
+   "x": 378,
+   "y": 287,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 88,
+   "do": "drag",
+   "x": 298,
+   "y": 287,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 90,
+   "do": "drag",
+   "x": 378,
+   "y": 287,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 92,
+   "do": "drag",
+   "x": 298,
+   "y": 287,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 94,
+   "do": "drag",
+   "x": 378,
+   "y": 287,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 96,
+   "do": "drag",
+   "x": 298,
+   "y": 287,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 98,
+   "do": "drag",
+   "x": 378,
+   "y": 287,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 100,
+   "do": "drag",
+   "x": 298,
+   "y": 287,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 102,
+   "do": "drag",
+   "x": 378,
+   "y": 287,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 104,
+   "do": "drag",
+   "x": 298,
+   "y": 287,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 106,
+   "do": "touch",
+   "x": 298,
+   "y": 287,
+   "pressed": false
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "TaskMinigame.game.washed",
+   "equals": 1
+  },
+  {
+   "at": 120,
+   "do": "touch",
+   "x": 575,
+   "y": 267,
+   "pressed": true
+  },
+  {
+   "at": 122,
+   "do": "drag",
+   "x": 615,
+   "y": 267,
+   "dx": 40,
+   "dy": 0
+  },
+  {
+   "at": 124,
+   "do": "drag",
+   "x": 535,
+   "y": 267,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 126,
+   "do": "drag",
+   "x": 615,
+   "y": 267,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 128,
+   "do": "drag",
+   "x": 535,
+   "y": 267,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 130,
+   "do": "drag",
+   "x": 615,
+   "y": 267,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 130,
+   "do": "screenshot",
+   "name": "02_rub"
+  },
+  {
+   "at": 132,
+   "do": "drag",
+   "x": 535,
+   "y": 267,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 134,
+   "do": "drag",
+   "x": 615,
+   "y": 267,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 136,
+   "do": "drag",
+   "x": 535,
+   "y": 267,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 138,
+   "do": "drag",
+   "x": 615,
+   "y": 267,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 140,
+   "do": "drag",
+   "x": 535,
+   "y": 267,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 142,
+   "do": "drag",
+   "x": 615,
+   "y": 267,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 144,
+   "do": "drag",
+   "x": 535,
+   "y": 267,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 146,
+   "do": "touch",
+   "x": 535,
+   "y": 267,
+   "pressed": false
+  },
+  {
+   "at": 160,
+   "do": "touch",
+   "x": 464,
+   "y": 380,
+   "pressed": true
+  },
+  {
+   "at": 162,
+   "do": "drag",
+   "x": 504,
+   "y": 380,
+   "dx": 40,
+   "dy": 0
+  },
+  {
+   "at": 164,
+   "do": "drag",
+   "x": 424,
+   "y": 380,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 166,
+   "do": "drag",
+   "x": 504,
+   "y": 380,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 168,
+   "do": "drag",
+   "x": 424,
+   "y": 380,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 170,
+   "do": "drag",
+   "x": 504,
+   "y": 380,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 172,
+   "do": "drag",
+   "x": 424,
+   "y": 380,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 174,
+   "do": "drag",
+   "x": 504,
+   "y": 380,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 176,
+   "do": "drag",
+   "x": 424,
+   "y": 380,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 178,
+   "do": "drag",
+   "x": 504,
+   "y": 380,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 180,
+   "do": "drag",
+   "x": 424,
+   "y": 380,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 182,
+   "do": "drag",
+   "x": 504,
+   "y": 380,
+   "dx": 80,
+   "dy": 0
+  },
+  {
+   "at": 184,
+   "do": "drag",
+   "x": 424,
+   "y": 380,
+   "dx": -80,
+   "dy": 0
+  },
+  {
+   "at": 186,
+   "do": "touch",
+   "x": 424,
+   "y": 380,
+   "pressed": false
+  },
+  {
+   "at": 220,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 220,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 225,
+   "do": "quit"
+  }
+ ]
+}
