@@ -1,0 +1,214 @@
+{
+ "name": "task_stack_logs",
+ "description": "Mini-jeu à deux « Empiler les bûches » (tas de bois, --touch-ui) : la bûche balance au-dessus du tas ; on la lâche d'un tap quand elle est au-dessus de la pile, sinon elle roule à côté (raté). Cinq bûches terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "woodpile"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "woodpile",
+    "stack_logs"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "stack_logs"
+  },
+  {
+   "at": 50,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_to_task",
+   "args": [
+    "Player",
+    0,
+    true
+   ]
+  },
+  {
+   "at": 70,
+   "do": "assert",
+   "key": "TaskMinigame.alone",
+   "equals": false
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 101,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 103,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 150,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 152,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 158,
+   "do": "screenshot",
+   "name": "02_roll"
+  },
+  {
+   "at": 160,
+   "do": "assert",
+   "key": "TaskMinigame.game.rolled",
+   "equals": 1
+  },
+  {
+   "at": 202,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 204,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 207,
+   "do": "assert",
+   "key": "TaskMinigame.game.stacked",
+   "equals": 2
+  },
+  {
+   "at": 307,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 309,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 412,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 414,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 516,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 518,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 566,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 566,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 566,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 566,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 571,
+   "do": "quit"
+  }
+ ]
+}

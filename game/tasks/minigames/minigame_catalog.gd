@@ -25,6 +25,12 @@ const GAMES := {
 	"shore_gallery": ["Étayer la galerie", preload("res://tasks/minigames/shore_gallery.gd"), 4],
 	"recipe_rush": ["Recette express", preload("res://tasks/minigames/recipe_rush.gd"), 3],
 	"stir_cauldron": ["Remuer le chaudron", preload("res://tasks/minigames/stir_cauldron.gd"), 4],
+	"sort_parcels": ["Trier les colis", preload("res://tasks/minigames/sort_parcels.gd"), 5],
+	"tie_load": ["Arrimer la charge", preload("res://tasks/minigames/tie_load.gd"), 4],
+	"scrub_laundry": ["Laver le linge", preload("res://tasks/minigames/scrub_laundry.gd"), 3],
+	"whack_rats": ["Chasser les rats", preload("res://tasks/minigames/whack_rats.gd"), 6],
+	"stack_logs": ["Empiler les bûches", preload("res://tasks/minigames/stack_logs.gd"), 5],
+	"saw_log": ["Scier la bûche", preload("res://tasks/minigames/saw_log.gd"), 3],
 	"oil_bell": ["Huiler la cloche", preload("res://tasks/minigames/oil_bell.gd"), 4],
 	"crank_well": ["Remonter le puits", preload("res://tasks/minigames/crank_well.gd"), 4],
 	"chop_wood": ["Fendre le bois", preload("res://tasks/minigames/chop_wood.gd"), 4],
@@ -39,9 +45,9 @@ const POOLS := {
 	"hunter": ["fletch_bolts", "grease_crossbow", "wind_crossbow"],
 	"guard": ["relight_lanterns", "match_keys", "slam_shutters"],
 	"bellringer": ["oil_bell", "ring_carillon", "shoo_pigeons"],
-	"well": ["crank_well"],
-	"woodpile": ["chop_wood"],
-	"cart": ["stack_crates"],
+	"well": ["crank_well", "scrub_laundry", "whack_rats"],
+	"woodpile": ["chop_wood", "stack_logs", "saw_log"],
+	"cart": ["stack_crates", "sort_parcels", "tie_load"],
 }
 
 
