@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 		if not _last_mud.has(carrier):
 			_last_mud[carrier] = Vector3.INF
 			carrier.killed.connect(_on_killed)
-		if carrier.state == Carrier.State.MONSTER:
+		if carrier.state == Carrier.State.MONSTER or carrier.muddy_left > 0.0:
 			_drop_mud(carrier)
 	for node in get_tree().get_nodes_in_group(Apothecary.GROUP):
 		var apothecary := node as Apothecary
