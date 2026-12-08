@@ -1,0 +1,155 @@
+{
+ "name": "ghost_mode",
+ "description": "Un bot meurt près du joueur vivant : son corps reste au sol, son fantôme est invisible pour le vivant. Le joueur meurt à son tour : il devient un fantôme translucide qui flotte au-dessus de son corps, voit l'autre fantôme et traverse une maison de part en part.",
+ "steps": [
+  {
+   "at": 300,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    18.22,
+    1.0,
+    7.0
+   ]
+  },
+  {
+   "at": 301,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    -1.5708
+   ]
+  },
+  {
+   "at": 302,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    17.0,
+    1.0,
+    8.6
+   ]
+  },
+  {
+   "at": 310,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "die",
+   "args": []
+  },
+  {
+   "at": 340,
+   "do": "assert",
+   "key": "Bot1.ghost",
+   "equals": true
+  },
+  {
+   "at": 340,
+   "do": "assert",
+   "key": "Bot1.ghost_visible",
+   "equals": false
+  },
+  {
+   "at": 340,
+   "do": "screenshot",
+   "name": "00_vivant_voit_le_corps"
+  },
+  {
+   "at": 341,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "die",
+   "args": []
+  },
+  {
+   "at": 380,
+   "do": "assert",
+   "key": "Player.ghost_visible",
+   "equals": true
+  },
+  {
+   "at": 380,
+   "do": "assert",
+   "key": "Bot1.ghost_visible",
+   "equals": true
+  },
+  {
+   "at": 380,
+   "do": "assert",
+   "key": "Bot1.ghost_animation",
+   "equals": "ghost/Float"
+  },
+  {
+   "at": 380,
+   "do": "assert",
+   "key": "Player.ghost_animation",
+   "equals": "ghost/Float"
+  },
+  {
+   "at": 380,
+   "do": "assert",
+   "key": "Player.position.1",
+   "gt": 1.1
+  },
+  {
+   "at": 380,
+   "do": "screenshot",
+   "name": "01_fantome_au_dessus_du_corps"
+  },
+  {
+   "at": 380,
+   "do": "dump",
+   "name": "01_fantome"
+  },
+  {
+   "at": 381,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 456,
+   "do": "screenshot",
+   "name": "02_dans_le_mur"
+  },
+  {
+   "at": 561,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 600,
+   "do": "screenshot",
+   "name": "03_de_l_autre_cote"
+  },
+  {
+   "at": 600,
+   "do": "dump",
+   "name": "03_traverse"
+  },
+  {
+   "at": 600,
+   "do": "assert",
+   "key": "Player.position.0",
+   "gt": 25.0
+  },
+  {
+   "at": 600,
+   "do": "assert",
+   "key": "Player.corpse.0",
+   "lt": 18.5
+  },
+  {
+   "at": 600,
+   "do": "assert",
+   "key": "Player.alive",
+   "equals": false
+  },
+  {
+   "at": 605,
+   "do": "quit"
+  }
+ ]
+}

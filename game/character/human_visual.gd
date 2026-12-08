@@ -33,7 +33,7 @@ const SKIRT_RADIUS := 0.04
 const TAIL_BONE := "Tail_%d"
 const TAIL_RADIUS := 0.05
 
-static var _climb_cache: Animation
+static var _clip_cache := {}
 
 var model: Node3D
 var model_title := "-"
@@ -69,7 +69,7 @@ func show_role(title: String) -> void:
 	model.position.y = FOOT_OFFSET
 	add_child(model)
 	_animation = model.find_children("*", "AnimationPlayer", true, false)[0]
-	_add_climb()
+	_add_clip(_clip_source(CLIMB_SCENE), &"ladder", &"Climb")
 	_add_springs()
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
@@ -153,41 +153,40 @@ func _on_rungs() -> bool:
 	return ladder != null and ladder.on_rungs(body.feet_position())
 
 
-func _add_climb() -> void:
+func _add_clip(source: Animation, library_name: StringName, clip_name: StringName) -> void:
 	var skeleton := _skeleton()
 	if skeleton == null:
 		return
 	var root := _animation.get_node(_animation.root_node)
 	var skeleton_path := str(root.get_path_to(skeleton))
-	var source := _climb_source()
-	var climb := Animation.new()
-	climb.length = source.length
-	climb.loop_mode = Animation.LOOP_LINEAR
+	var clip := Animation.new()
+	clip.length = source.length
+	clip.loop_mode = Animation.LOOP_LINEAR
 	for i in source.get_track_count():
 		if source.track_get_type(i) != Animation.TYPE_ROTATION_3D:
 			continue
 		var bone := String(source.track_get_path(i).get_concatenated_subnames())
 		if skeleton.find_bone(bone) < 0:
 			continue
-		var track := climb.add_track(Animation.TYPE_ROTATION_3D)
-		climb.track_set_path(track, NodePath(skeleton_path + ":" + bone))
+		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
+		clip.track_set_path(track, NodePath(skeleton_path + ":" + bone))
 		for k in source.track_get_key_count(i):
-			climb.rotation_track_insert_key(
+			clip.rotation_track_insert_key(
 				track, source.track_get_key_time(i, k), source.track_get_key_value(i, k)
 			)
 	var library := AnimationLibrary.new()
-	library.add_animation(&"Climb", climb)
-	_animation.add_animation_library(&"ladder", library)
+	library.add_animation(clip_name, clip)
+	_animation.add_animation_library(library_name, library)
 
 
-static func _climb_source() -> Animation:
-	if _climb_cache:
-		return _climb_cache
-	var scene := CLIMB_SCENE.instantiate()
+static func _clip_source(packed: PackedScene) -> Animation:
+	if _clip_cache.has(packed):
+		return _clip_cache[packed]
+	var scene := packed.instantiate()
 	var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
-	_climb_cache = player.get_animation(player.get_animation_list()[0])
+	_clip_cache[packed] = player.get_animation(player.get_animation_list()[0])
 	scene.free()
-	return _climb_cache
+	return _clip_cache[packed]
 
 
 func _skeleton() -> Skeleton3D:

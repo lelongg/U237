@@ -7,15 +7,21 @@ const OMEN_TEXT := "Vous frissonnez : quelqu'un vient de muer tout près."
 @export var probe_range := 4.0
 @export var far_probe_range := 8.0
 @export var probe_angle_degrees := 90.0
+@export var hear_dead_seconds := 15.0
 
 var knowledge := {}
 var probed_tonight := false
 var probes_tonight := 0
+var hear_dead_left := 0.0
 var omens := 0
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
+
+
+func _process(delta: float) -> void:
+	hear_dead_left = maxf(0.0, hear_dead_left - delta)
 
 
 func sense_omen() -> void:
@@ -47,7 +53,17 @@ func use_power() -> bool:
 	probes_tonight += 1
 	probed_tonight = probes_tonight >= _probes_per_night()
 	revealed.emit(_verdict(target, found))
+	if character.has_upgrade(&"seer_hear_dead"):
+		listen_to_dead()
 	return true
+
+
+func listen_to_dead() -> void:
+	hear_dead_left = hear_dead_seconds
+
+
+func hears_dead() -> bool:
+	return hear_dead_left > 0.0
 
 
 func think_as_bot() -> void:
@@ -63,6 +79,7 @@ func dump_extra() -> Dictionary:
 			"probed_tonight": probed_tonight,
 			"range": _reach(),
 			"probes_per_night": _probes_per_night(),
+			"hear_dead_left": snappedf(hear_dead_left, 0.1),
 			"omens": omens,
 		}
 	}
