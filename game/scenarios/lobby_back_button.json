@@ -1,0 +1,86 @@
+{
+  "name": "lobby_back_button",
+  "lobby": true,
+  "description": "Solo : en fin de partie, le bouton « Retour à la salle d'attente » ramène tout de suite en salle, sans attendre les 12 s du minuteur.",
+  "steps": [
+    {
+      "at": 20,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "start"
+    },
+    {
+      "at": 90,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "playing"
+    },
+    {
+      "at": 100,
+      "do": "call",
+      "node": "GameRules",
+      "method": "show_end",
+      "args": [
+        0,
+        "Fin forcée par le scénario."
+      ]
+    },
+    {
+      "at": 140,
+      "do": "assert",
+      "key": "GameOverPanel.return_button",
+      "equals": true
+    },
+    {
+      "at": 140,
+      "do": "screenshot",
+      "name": "00_game_over"
+    },
+    {
+      "at": 140,
+      "do": "dump",
+      "name": "00_game_over"
+    },
+    {
+      "at": 150,
+      "do": "touch",
+      "x": 480,
+      "y": 403,
+      "pressed": true
+    },
+    {
+      "at": 152,
+      "do": "touch",
+      "x": 480,
+      "y": 403,
+      "pressed": false
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Lobby.state",
+      "equals": "waiting"
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Lobby.matches",
+      "equals": 1
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Lobby.panel_visible",
+      "equals": true
+    },
+    {
+      "at": 170,
+      "do": "screenshot",
+      "name": "01_back_in_lobby"
+    },
+    {
+      "at": 175,
+      "do": "quit"
+    }
+  ]
+}

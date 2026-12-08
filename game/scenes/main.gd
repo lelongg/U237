@@ -1,6 +1,7 @@
 extends Node3D
 
 signal quit_requested
+signal lobby_requested
 
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
@@ -87,6 +88,7 @@ func _ready() -> void:
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.mic_toggled.connect(Voice.set_muted)
 	hud.quit_requested.connect(quit_requested.emit)
+	game_over_panel.return_pressed.connect(lobby_requested.emit)
 	if not multiplayer.is_server():
 		_warm_up_shaders()
 		return

@@ -1,6 +1,8 @@
 class_name GameOverPanel
 extends CanvasLayer
 
+signal return_pressed
+
 const TITLES := {
 	Roster.Team.VILLAGE: "Le village l'emporte",
 	Roster.Team.MUE: "La Mue l'emporte",
@@ -16,6 +18,8 @@ const HEADERS := ["Joueur", "Rôle", "Camp", "Sort"]
 const ALIVE_TEXT := "vivant"
 const DEAD_TEXT := "mort"
 const RETURN_TEXT := "Retour à la salle d'attente dans %d s."
+const BACK_TEXT := "Retour à la salle d'attente"
+const WAITING_TEXT := "En attente des autres joueurs (%d/%d)"
 const SETTINGS: LobbySettings = preload("res://lobby/lobby_settings.tres")
 
 var _return_left := -1.0
@@ -26,11 +30,14 @@ var _return_left := -1.0
 @onready var reason_label: Label = %ReasonLabel
 @onready var table: GridContainer = %RolesTable
 @onready var return_label: Label = %ReturnLabel
+@onready var return_button: Button = %ReturnButton
 
 
 func _ready() -> void:
 	add_to_group("dumpable")
 	root.hide()
+	return_button.text = BACK_TEXT
+	return_button.pressed.connect(_on_return_pressed)
 
 
 func _process(delta: float) -> void:
@@ -38,6 +45,10 @@ func _process(delta: float) -> void:
 		return
 	_return_left = maxf(0.0, _return_left - delta)
 	return_label.text = RETURN_TEXT % ceili(_return_left)
+	var lobby := get_tree().get_first_node_in_group(SeatKeeper.LOBBY_GROUP) as Lobby
+	if lobby and return_button.disabled:
+		var votes := lobby.back_votes()
+		return_button.text = WAITING_TEXT % [votes.x, votes.y]
 
 
 func show_result(winner: Roster.Team, reason: String, roster: Roster, local_id := &"") -> void:
@@ -65,6 +76,9 @@ func show_result(winner: Roster.Team, reason: String, roster: Roster, local_id :
 		returns = returns and not arg.begins_with("--autostart")
 	_return_left = SETTINGS.return_delay if returns else -1.0
 	return_label.visible = returns
+	return_button.visible = returns
+	return_button.disabled = false
+	return_button.text = BACK_TEXT
 	root.show()
 
 
@@ -74,7 +88,14 @@ func dump_state() -> Dictionary:
 		"title": title_label.text,
 		"outcome": outcome_label.text if outcome_label.visible else "",
 		"rows": table.get_child_count() / table.columns - 1,
+		"return_button": return_button.visible,
+		"return_text": return_button.text,
 	}
+
+
+func _on_return_pressed() -> void:
+	return_button.disabled = true
+	return_pressed.emit()
 
 
 func _cell(text: String, color: Color) -> void:

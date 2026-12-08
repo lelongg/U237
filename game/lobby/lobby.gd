@@ -63,6 +63,7 @@ var _host_preparing := -1.0
 var _preparing_broadcast_left := 0.0
 var _room_left := -1.0
 var _keys := {}
+var _back_votes := {}
 
 @onready var panel: LobbyPanel = $LobbyPanel
 
@@ -241,6 +242,7 @@ func back_to_lobby() -> void:
 	_return_left = -1.0
 	state = State.WAITING
 	owners.clear()
+	_back_votes.clear()
 	for child in level_root.get_children():
 		level_root.remove_child(child)
 		child.queue_free()
@@ -317,6 +319,7 @@ func dump_state() -> Dictionary:
 		"rehearsing": _rehearsal != null,
 		"host_preparing": _host_preparing,
 		"loading_visible": _loading.visible,
+		"back_votes": _back_votes.size(),
 		"owners": owners,
 	}
 
@@ -378,6 +381,7 @@ func _refuse(peer: int, text: String) -> void:
 
 func _on_peer_disconnected(peer: int) -> void:
 	_keys.erase(peer)
+	_back_votes.erase(peer)
 	if not players.erase(peer):
 		return
 	if players.is_empty():
@@ -532,6 +536,7 @@ func _launch(fill_with_bots := true) -> void:
 	matches += 1
 	state = State.PLAYING
 	last_result = ""
+	_back_votes.clear()
 	owners.clear()
 	level_root.add_child(level)
 	(level.get_node("GameRules") as GameRules).game_over.connect(_on_game_over)
@@ -556,6 +561,7 @@ func _snapshot() -> Dictionary:
 		"players": players,
 		"preparing": _rehearsal.progress() if _launch_pending and _rehearsal else -1.0,
 		"owners": owners,
+		"back_votes": _back_votes.keys(),
 	}
 
 
@@ -606,6 +612,32 @@ func _remember_room(code: String) -> void:
 	last_room = code
 	room_active = true
 	_save_profile()
+
+
+func back_votes() -> Vector2i:
+	return Vector2i(_back_votes.size(), maxi(players.size(), 1))
+
+
+func _ask_back() -> void:
+	if multiplayer.is_server():
+		_vote_back(multiplayer.get_unique_id())
+	else:
+		_request_back.rpc_id(1)
+
+
+func _vote_back(peer: int) -> void:
+	if state != State.PLAYING or _return_left < 0.0:
+		return
+	if is_solo():
+		back_to_lobby()
+		return
+	if not players.has(peer):
+		return
+	_back_votes[peer] = true
+	if players.keys().all(func(p: int) -> bool: return _back_votes.has(p)):
+		back_to_lobby()
+	else:
+		_broadcast()
 
 
 func _current_match() -> Match:
@@ -682,6 +714,12 @@ func _request_start() -> void:
 		_try_start(multiplayer.get_remote_sender_id())
 
 
+@rpc("any_peer", "call_remote", "reliable")
+func _request_back() -> void:
+	if multiplayer.is_server():
+		_vote_back(multiplayer.get_remote_sender_id())
+
+
 @rpc("authority", "call_remote", "reliable")
 func _apply_snapshot(snapshot: Dictionary) -> void:
 	state = snapshot["state"]
@@ -693,6 +731,9 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	room_code = snapshot.get("room_code", "")
 	players = snapshot["players"]
 	owners = snapshot.get("owners", {})
+	_back_votes.clear()
+	for peer: int in snapshot.get("back_votes", []):
+		_back_votes[peer] = true
 	if _current_match():
 		_current_match().seats.apply_owners(owners)
 	_remember_room(room_code)
@@ -740,3 +781,5 @@ func _on_level_added(level: Node) -> void:
 		_rehearsal = null
 	if level.has_signal(&"quit_requested"):
 		level.connect(&"quit_requested", leave_match)
+	if level.has_signal(&"lobby_requested"):
+		level.connect(&"lobby_requested", _ask_back)

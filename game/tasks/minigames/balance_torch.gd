@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.4, 0.37, 0.34))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.4, 0.37, 0.34))
 	var hand := Vector2(_base_x, size.y - 80)
 	var angle := _angle if _fallen <= 0.0 else signf(_angle) * PI * 0.5
 	var tip := hand + Vector2.UP.rotated(angle) * LENGTH

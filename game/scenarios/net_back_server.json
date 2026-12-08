@@ -1,0 +1,81 @@
+{
+  "name": "net_back_server",
+  "description": "Serveur de net_back_a/b : fin de partie forcée, minuteur de retour repoussé à 10 min pour prouver que le retour vient des deux boutons.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 120
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 3,
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "GameRules",
+      "method": "show_end",
+      "args": [
+        0,
+        "Fin forcée par le scénario."
+      ]
+    },
+    {
+      "at": 5,
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "set",
+      "args": [
+        "_return_left",
+        600.0
+      ]
+    },
+    {
+      "at": 7,
+      "do": "wait_until",
+      "key": "Lobby.back_votes",
+      "equals": 1,
+      "timeout_s": 240
+    },
+    {
+      "at": 8,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "waiting",
+      "timeout_s": 120
+    },
+    {
+      "at": 9,
+      "do": "assert",
+      "key": "Lobby.matches",
+      "equals": 1
+    },
+    {
+      "at": 10,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "lt": 0.5,
+      "timeout_s": 120
+    },
+    {
+      "at": 11,
+      "do": "quit"
+    }
+  ]
+}

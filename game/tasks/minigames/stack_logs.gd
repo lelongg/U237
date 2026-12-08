@@ -69,11 +69,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.34, 0.31, 0.3))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.34, 0.31, 0.3))
 	var pivot := Vector2(size.x * 0.5, size.y - 70)
 	draw_colored_polygon(
 		PackedVector2Array([pivot, pivot + Vector2(-40, 60), pivot + Vector2(40, 60)]),
-		Color(0.3, 0.2, 0.12)
+		Color(0.55, 0.38, 0.22)
 	)
 	draw_set_transform(pivot, _tilt)
 	MinigameArt.tile(
@@ -88,7 +88,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if _over <= 0.0:
 		var at := Vector2(pivot.x + _hand * HALF, 60)
-		draw_line(Vector2(at.x, 0), at, Color(0.55, 0.45, 0.3), 3.0)
+		draw_line(Vector2(at.x, 0), at, Color(0.85, 0.72, 0.5), 3.0)
 		_draw_log(at + Vector2(0, 14), weight())
 	var gauge := Rect2(size.x * 0.5 - 150, 100, 300, 10)
 	draw_rect(gauge, Color(0, 0, 0, 0.5))
@@ -107,7 +107,8 @@ func _draw() -> void:
 func _draw_log(at: Vector2, heavy: float) -> void:
 	var half := 26.0 + heavy * 14.0
 	var rect := Rect2(at - Vector2(half, 12), Vector2(half * 2, 24))
-	MinigameArt.tile(self, rect, MinigameArt.BARK, Color(0.7, 0.55, 0.4))
+	MinigameArt.tile(self, rect, MinigameArt.BARK, Color(1.0, 0.82, 0.6))
+	draw_rect(rect, Color(0.15, 0.09, 0.04), false, 2.0)
 	draw_circle(Vector2(rect.end.x, at.y), 12, Color(0.85, 0.7, 0.45))
 
 

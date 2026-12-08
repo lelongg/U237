@@ -113,7 +113,9 @@ func _reset() -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLASTER, Color(0.36, 0.32, 0.3))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.DARK_PLANKS, Color(0.36, 0.32, 0.3)
+	)
 	for flake in _flakes:
 		var wobble := sin(_time * 5.0 + flake.seed) * 4.0
 		var at: Vector2 = flake.at + Vector2(wobble, 0)
@@ -122,8 +124,9 @@ func _draw() -> void:
 			draw_circle(at, 8, Color(1.0, 0.45, 0.15))
 			draw_circle(at, 4, Color(1.0, 0.85, 0.4))
 		else:
-			draw_circle(at, 9, Color(0.55, 0.53, 0.5))
-			draw_circle(at + Vector2(-2, -2), 4, Color(0.75, 0.73, 0.7))
+			draw_circle(at, 12, Color(0.12, 0.1, 0.09))
+			draw_circle(at, 9, Color(0.82, 0.8, 0.77))
+			draw_circle(at + Vector2(-2, -2), 4, Color(0.97, 0.96, 0.94))
 	var rim := bowl_y()
 	var bowl := PackedVector2Array(
 		[
@@ -134,7 +137,7 @@ func _draw() -> void:
 		]
 	)
 	MinigameArt.glow(self, Vector2(_bowl, rim), 120, Color(MinigameArt.CANDLE, 0.35))
-	draw_colored_polygon(bowl, Color(0.55, 0.4, 0.2) if _flash <= 0.0 else Color(0.9, 0.3, 0.2))
+	draw_colored_polygon(bowl, Color(0.78, 0.58, 0.3) if _flash <= 0.0 else Color(0.9, 0.3, 0.2))
 	draw_line(bowl[0], bowl[1], Color(0.85, 0.68, 0.35), 4.0)
 	MinigameArt.vignette(self, size)
 	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
