@@ -523,6 +523,18 @@
   },
   {
    "at": 3040,
+   "do": "assert",
+   "key": "UpgradePanel.seal_button",
+   "equals": true
+  },
+  {
+   "at": 3040,
+   "do": "assert",
+   "key": "UpgradePanel.seal_right",
+   "lt": 625.0
+  },
+  {
+   "at": 3040,
    "do": "dump",
    "name": "07_bot_accuse"
   },
