@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FeedbackSettings" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="FeedbackSettings" load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://feedback/feedback_settings.gd" id="settings"]
 [ext_resource type="Script" path="res://feedback/feedback_cue.gd" id="cue"]
@@ -67,6 +67,7 @@ vibrate_target_ms = 300
 
 [sub_resource type="Resource" id="arrest"]
 script = ExtResource("cue")
+sound = &"thud"
 actor_clip = &"Punch_Cross"
 target_clip = &"Hit_Head"
 target_delay = 0.3
@@ -79,6 +80,7 @@ vibrate_target_ms = 200
 
 [sub_resource type="Resource" id="trap_set"]
 script = ExtResource("cue")
+sound = &"trap_set"
 actor_clip = &"PickUp_Table"
 actor_burst = &"dust"
 vibrate_actor_ms = 40
@@ -93,6 +95,7 @@ vibrate_target_ms = 250
 
 [sub_resource type="Resource" id="probe"]
 script = ExtResource("cue")
+sound = &"page"
 actor_clip = &"Spell_Simple_Shoot"
 actor_burst = &"omen"
 flash_actor = Color(0.5, 0.3, 0.9, 1)
@@ -101,6 +104,7 @@ private = true
 
 [sub_resource type="Resource" id="heal"]
 script = ExtResource("cue")
+sound = &"potion"
 actor_clip = &"Spell_Simple_Shoot"
 target_burst = &"glow"
 target_delay = 0.3
@@ -109,6 +113,7 @@ vibrate_target_ms = 120
 
 [sub_resource type="Resource" id="cure"]
 script = ExtResource("cue")
+sound = &"potion"
 actor_clip = &"Interact"
 actor_burst = &"glow"
 flash_actor = Color(0.4, 1, 0.5, 1)
@@ -117,6 +122,7 @@ private = true
 
 [sub_resource type="Resource" id="poison"]
 script = ExtResource("cue")
+sound = &"potion"
 actor_clip = &"Interact"
 vibrate_actor_ms = 40
 private = true
@@ -130,6 +136,7 @@ vibrate_target_ms = 250
 
 [sub_resource type="Resource" id="watch"]
 script = ExtResource("cue")
+sound = &"page"
 actor_clip = &"Interact"
 vibrate_actor_ms = 40
 private = true
@@ -146,20 +153,30 @@ vibrate_actor_ms = 100
 
 [sub_resource type="Resource" id="hide"]
 script = ExtResource("cue")
+sound = &"cloth"
 actor_burst = &"dust"
 vibrate_actor_ms = 40
 
 [sub_resource type="Resource" id="unhide"]
 script = ExtResource("cue")
+sound = &"cloth"
 actor_burst = &"dust"
 
-[sub_resource type="Resource" id="door"]
+[sub_resource type="Resource" id="door_open"]
 script = ExtResource("cue")
 actor_clip = &"Interact"
 actor_clip_speed = 1.5
+sound = &"door_open"
+
+[sub_resource type="Resource" id="door_close"]
+script = ExtResource("cue")
+actor_clip = &"Interact"
+actor_clip_speed = 1.5
+sound = &"door_close"
 
 [sub_resource type="Resource" id="door_smash"]
 script = ExtResource("cue")
+sound = &"splinter"
 actor_clip = &"Sword_Attack"
 actor_burst = &"splinters"
 shake_actor = 0.5
@@ -169,12 +186,14 @@ vibrate_actor_ms = 120
 
 [sub_resource type="Resource" id="task_step"]
 script = ExtResource("cue")
+sound = &"rustle"
 actor_clip = &"Interact"
 actor_clip_speed = 1.3
 vibrate_actor_ms = 25
 
 [sub_resource type="Resource" id="task_done"]
 script = ExtResource("cue")
+sound = &"success"
 actor_clip = &"PickUp_Table"
 actor_burst = &"sparkle"
 flash_actor = Color(1, 0.82, 0.4, 1)
@@ -182,11 +201,13 @@ vibrate_actor_ms = 80
 
 [sub_resource type="Resource" id="mission_step"]
 script = ExtResource("cue")
+sound = &"rustle"
 actor_clip = &"Interact"
 vibrate_actor_ms = 30
 
 [sub_resource type="Resource" id="mission_done"]
 script = ExtResource("cue")
+sound = &"success"
 actor_burst = &"sparkle"
 flash_actor = Color(1, 0.82, 0.4, 1)
 vibrate_actor_ms = 80
@@ -208,6 +229,7 @@ vibrate_target_ms = 400
 
 [sub_resource type="Resource" id="examine"]
 script = ExtResource("cue")
+sound = &"page"
 target_burst = &"sparkle"
 shake_near = 0.2
 near_range = 60.0
@@ -233,7 +255,8 @@ cues = Dictionary[StringName, ExtResource("cue")]({
 &"alarm": SubResource("alarm"),
 &"hide": SubResource("hide"),
 &"unhide": SubResource("unhide"),
-&"door": SubResource("door"),
+&"door_open": SubResource("door_open"),
+&"door_close": SubResource("door_close"),
 &"door_smash": SubResource("door_smash"),
 &"task_step": SubResource("task_step"),
 &"task_done": SubResource("task_done"),

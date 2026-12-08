@@ -176,6 +176,18 @@
    "equals": "Arrêter (R)"
   },
   {
+   "at": 458,
+   "do": "assert",
+   "key": "Hud.button_pops",
+   "gt": 0
+  },
+  {
+   "at": 458,
+   "do": "assert",
+   "key": "Hud.power_scale",
+   "equals": 1.0
+  },
+  {
    "at": 460,
    "do": "press",
    "action": "power"
@@ -250,6 +262,12 @@
    "at": 482,
    "do": "assert",
    "key": "ActionFeedback.vibrations",
+   "equals": 1
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "Sfx.played.thud",
    "equals": 1
   },
   {
