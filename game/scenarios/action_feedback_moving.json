@@ -1,0 +1,250 @@
+{
+ "name": "action_feedback_moving",
+ "bots": 4,
+ "description": "Retour des actions, lot 3. Le joueur fait un geste en courant : le haut du corps joue le geste (couche UpperBody) pendant que les jambes continuent la course. Un geste commencé à l'arrêt passe sur le haut du corps quand le joueur repart. La nuit, Agnès mue et le Rongeur est touché : écrasement, recul, arrêt sur image et éclair rouge.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 20,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    8
+   ]
+  },
+  {
+   "at": 21,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": "Characters/Player/Visual/Human",
+   "method": "play_action",
+   "args": [
+    "Interact"
+   ]
+  },
+  {
+   "at": 72,
+   "do": "screenshot",
+   "name": "00_geste_en_marchant"
+  },
+  {
+   "at": 72,
+   "do": "dump",
+   "name": "00_geste_en_marchant"
+  },
+  {
+   "at": 72,
+   "do": "assert",
+   "key": "Player.upper_action",
+   "equals": "up/Interact"
+  },
+  {
+   "at": 72,
+   "do": "assert",
+   "key": "Player.action",
+   "equals": "Interact"
+  },
+  {
+   "at": 72,
+   "do": "assert",
+   "key": "Player.animation",
+   "equals": "Jog_Fwd"
+  },
+  {
+   "at": 80,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 200,
+   "do": "assert",
+   "key": "Player.upper_action",
+   "equals": ""
+  },
+  {
+   "at": 210,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 211,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 240,
+   "do": "call",
+   "node": "Characters/Player/Visual/Human",
+   "method": "play_action",
+   "args": [
+    "Interact"
+   ]
+  },
+  {
+   "at": 248,
+   "do": "assert",
+   "key": "Player.animation",
+   "equals": "act/Interact"
+  },
+  {
+   "at": 250,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 270,
+   "do": "assert",
+   "key": "Player.upper_action",
+   "equals": "up/Interact"
+  },
+  {
+   "at": 270,
+   "do": "assert",
+   "key": "Player.animation",
+   "equals": "Jog_Fwd"
+  },
+  {
+   "at": 271,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 280,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 480,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0.5,
+    1,
+    3.5
+   ]
+  },
+  {
+   "at": 480,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 481,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.3
+   ]
+  },
+  {
+   "at": 482,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 740,
+   "do": "assert",
+   "key": "Bot1.form",
+   "equals": "monster"
+  },
+  {
+   "at": 742,
+   "do": "call",
+   "node": "Characters/Bot1/Visual/Monster",
+   "method": "play_hit"
+  },
+  {
+   "at": 745,
+   "do": "screenshot",
+   "name": "01_rongeur_touche"
+  },
+  {
+   "at": 745,
+   "do": "dump",
+   "name": "01_rongeur_touche"
+  },
+  {
+   "at": 745,
+   "do": "assert",
+   "key": "Bot1.monster_action",
+   "equals": "hit"
+  },
+  {
+   "at": 780,
+   "do": "screenshot",
+   "name": "02_rongeur_remis"
+  },
+  {
+   "at": 782,
+   "do": "quit"
+  }
+ ]
+}
