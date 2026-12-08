@@ -7,12 +7,19 @@ const MIN_RUN_RATE := 0.4
 const BLEND := 0.2
 const SPEED_WINDOW := 0.15
 const FLINCH_SCALE := Vector3(1.15, 0.8, 1.15)
-const FLINCH_SECONDS := 0.25
+const FLINCH_SECONDS := 0.35
+const RECOIL_TILT := 0.35
+const RECOIL_SECONDS := 0.5
+const HITSTOP_SECONDS := 0.08
+const HIT_FLASH := Color(1.0, 0.25, 0.15, 0.8)
+const FLASH_SECONDS := 0.3
 
 var last_action := &""
+var hits := 0
 
 var _animation: AnimationPlayer
 var _flinch: Tween
+var _flash_material: StandardMaterial3D
 var _last_position := Vector3.ZERO
 var _attacking := false
 var _window_distance := 0.0
@@ -61,16 +68,48 @@ func play_attack() -> void:
 
 func play_hit() -> void:
 	last_action = &"hit"
+	hits += 1
 	if _flinch:
 		_flinch.kill()
 	scale = FLINCH_SCALE
+	rotation.x = RECOIL_TILT
+	_animation.speed_scale = 0.0
+	_set_flash(HIT_FLASH)
 	_flinch = create_tween()
+	_flinch.tween_interval(HITSTOP_SECONDS)
+	_flinch.tween_callback(func() -> void: _animation.speed_scale = 1.0)
+	_flinch.set_parallel()
 	(
 		_flinch
 		. tween_property(self, "scale", Vector3.ONE, FLINCH_SECONDS)
 		. set_trans(Tween.TRANS_ELASTIC)
 		. set_ease(Tween.EASE_OUT)
 	)
+	(
+		_flinch
+		. tween_property(self, "rotation:x", 0.0, RECOIL_SECONDS)
+		. set_trans(Tween.TRANS_ELASTIC)
+		. set_ease(Tween.EASE_OUT)
+	)
+	_flinch.tween_method(_set_flash, HIT_FLASH, Color(HIT_FLASH, 0.0), FLASH_SECONDS)
+
+
+func _set_flash(color: Color) -> void:
+	if _flash_material == null:
+		_flash_material = StandardMaterial3D.new()
+		_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_flash_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_flash_material.albedo_color = color
+	for mesh in find_children("*", "GeometryInstance3D", true, false):
+		var geometry := mesh as GeometryInstance3D
+		var free := (
+			geometry.material_overlay == null or geometry.material_overlay == _flash_material
+		)
+		if color.a > 0.0 and free:
+			geometry.material_overlay = _flash_material
+		elif color.a <= 0.0 and geometry.material_overlay == _flash_material:
+			geometry.material_overlay = null
 
 
 func _sync_playback() -> void:

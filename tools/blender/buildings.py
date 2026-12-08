@@ -328,6 +328,8 @@ def door_frames(b, length, door_x, back_door):
         for side in (-1, 1):
             b.box((door_x + side * (DOOR_W / 2 + 0.07), y, DOOR_H / 2), (0.14, 0.08, DOOR_H), "timber", jitter=0.004)
         b.box((door_x, y, DOOR_H + 0.07), (DOOR_W + 0.28, 0.08, 0.14), "timber", jitter=0.004)
+        if sign < 0:
+            b.box((door_x, y - 0.01, DOOR_H / 2), (DOOR_W, 0.05, DOOR_H), "wood_dark", jitter=0.003)
     b.rnd = main_rnd
 
 

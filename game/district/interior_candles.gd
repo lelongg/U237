@@ -4,6 +4,9 @@ extends Node
 const REACH := 10.0
 const MAX_LIT := 3
 const PERIOD := 0.1
+const FLICKER := 0.07
+
+var _time := 0.0
 
 var _candles: Array[FireLight] = []
 var _rooms: Array[Vector2] = []
@@ -17,6 +20,9 @@ func add(candle: FireLight, room_half: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	_time += delta
+	var wobble := sin(_time * 7.3) * 0.5 + sin(_time * 13.1 + 1.7) * 0.3 + sin(_time * 23.0) * 0.2
+	RenderingServer.global_shader_parameter_set(&"interior_flicker", 1.0 + FLICKER * wobble)
 	_wait -= delta
 	if _wait > 0.0:
 		return

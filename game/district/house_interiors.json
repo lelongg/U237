@@ -5,7 +5,7 @@
   "occupant": "Apothicaire",
   "role": "apothecary",
   "model": "res://assets/int_house_0.gltf",
-  "triangles": 2490,
+  "triangles": 3211,
   "furniture": [
    [
     1.189,
@@ -58,12 +58,16 @@
    1.484
   ],
   "items": [
+   "bowl",
    "brass_pot",
+   "brass_pot_small",
    "brass_pot_small",
    "broom",
    "firewood",
    "lens",
    "pallet",
+   "plate",
+   "shelf",
    "shelves",
    "table"
   ]
@@ -74,7 +78,7 @@
   "occupant": "Notaire",
   "role": "",
   "model": "res://assets/int_house_1.gltf",
-  "triangles": 5956,
+  "triangles": 6616,
   "furniture": [
    [
     -0.918,
@@ -136,13 +140,17 @@
   ],
   "items": [
    "bookshelf",
+   "bowl",
    "candle",
    "candle",
    "firewood",
    "lens",
    "mirror",
+   "onion",
    "pallet",
    "plate",
+   "plate",
+   "shelf",
    "table_round",
    "throne"
   ]
@@ -153,7 +161,7 @@
   "occupant": "Boulang\u00e8re",
   "role": "",
   "model": "res://assets/int_house_2.gltf",
-  "triangles": 6584,
+  "triangles": 7401,
   "furniture": [
    [
     1.056,
@@ -248,6 +256,7 @@
   "items": [
    "barrel",
    "board",
+   "books",
    "bowl",
    "bowl_wide",
    "brass_pot",
@@ -262,9 +271,12 @@
    "onion",
    "onion",
    "onion",
+   "onion",
    "pallet",
    "pan",
    "plate",
+   "plate",
+   "shelf",
    "stool",
    "table_low"
   ]
@@ -275,7 +287,7 @@
   "occupant": "Boulang\u00e8re",
   "role": "",
   "model": "res://assets/int_house_3.gltf",
-  "triangles": 6508,
+  "triangles": 7144,
   "furniture": [
    [
     0.856,
@@ -371,6 +383,7 @@
    "barrel",
    "board",
    "bowl",
+   "bowl",
    "bowl_wide",
    "brass_pot",
    "brass_pot_small",
@@ -384,9 +397,12 @@
    "onion",
    "onion",
    "onion",
+   "onion",
    "pallet",
    "pan",
    "plate",
+   "plate",
+   "shelf",
    "stool",
    "table"
   ]
@@ -397,7 +413,7 @@
   "occupant": "Menuisier",
   "role": "",
   "model": "res://assets/int_house_4.gltf",
-  "triangles": 2582,
+  "triangles": 3501,
   "furniture": [
    [
     0.917,
@@ -435,12 +451,16 @@
   ],
   "items": [
    "axe",
+   "books",
+   "brass_pot_small",
    "broom",
    "bucket",
    "firewood",
    "hatchet",
+   "jar",
    "pallet",
    "saw",
+   "shelf",
    "stool"
   ]
  },
@@ -450,7 +470,7 @@
   "occupant": "Menuisier",
   "role": "",
   "model": "res://assets/int_house_5.gltf",
-  "triangles": 4392,
+  "triangles": 5195,
   "furniture": [
    [
     0.731,
@@ -497,6 +517,8 @@
   "items": [
    "axe",
    "board",
+   "books",
+   "bowl",
    "bowl",
    "broom",
    "candle",
@@ -505,7 +527,9 @@
    "hatchet",
    "pallet",
    "plane",
+   "plate",
    "saw",
+   "shelf",
    "workbench"
   ]
  },
@@ -515,7 +539,7 @@
   "occupant": "Tisserande",
   "role": "",
   "model": "res://assets/int_house_6.gltf",
-  "triangles": 4657,
+  "triangles": 5407,
   "furniture": [
    [
     1.086,
@@ -569,13 +593,17 @@
   ],
   "items": [
    "bowl",
+   "bowl",
+   "brass_pot_small",
    "broom",
    "candle",
    "firewood",
+   "jar",
    "mirror",
    "onion",
    "pallet",
    "plate",
+   "shelf",
    "spinning_wheel",
    "table_low"
   ]
@@ -586,7 +614,7 @@
   "occupant": "Famille de journaliers",
   "role": "",
   "model": "res://assets/int_house_7.gltf",
-  "triangles": 6453,
+  "triangles": 7388,
   "furniture": [
    [
     2.478,
@@ -658,6 +686,8 @@
    "barrel",
    "bench",
    "board",
+   "books",
+   "bowl",
    "bowl",
    "bowl",
    "bowl",
@@ -670,6 +700,8 @@
    "pallet",
    "pan",
    "plate",
+   "plate",
+   "shelf",
    "spade",
    "stool",
    "stool_round",
@@ -683,7 +715,7 @@
   "occupant": "Garde",
   "role": "guard",
   "model": "res://assets/int_house_8.gltf",
-  "triangles": 5535,
+  "triangles": 6268,
   "furniture": [
    [
     -1.18,
@@ -756,13 +788,17 @@
    "bench",
    "board",
    "bowl",
+   "brass_pot_small",
    "bucket",
    "candle",
    "coffer",
+   "jar",
    "lantern",
    "pallet",
    "plate",
+   "plate",
    "saber",
+   "shelf",
    "shield",
    "stool",
    "table",
@@ -775,7 +811,7 @@
   "occupant": "\u00c9chevin",
   "role": "",
   "model": "res://assets/int_house_9.gltf",
-  "triangles": 9034,
+  "triangles": 9904,
   "furniture": [
    [
     2.708,
@@ -878,6 +914,8 @@
   "items": [
    "bed_gothic",
    "books",
+   "bowl",
+   "brass_pot_small",
    "brass_pot_small",
    "cabinet_gothic",
    "candle",
@@ -887,10 +925,12 @@
    "chest",
    "commode",
    "firewood",
+   "jar",
    "lens",
    "mirror",
    "plate",
    "plate",
+   "shelf",
    "shield",
    "table_dining",
    "throne"
@@ -902,7 +942,7 @@
   "occupant": "Mineur",
   "role": "miner",
   "model": "res://assets/int_house_10.gltf",
-  "triangles": 5909,
+  "triangles": 6835,
   "furniture": [
    [
     1.16,
@@ -980,7 +1020,9 @@
   ],
   "items": [
    "barrel",
+   "books",
    "bowl",
+   "brass_pot_small",
    "bucket",
    "candle",
    "crate_long",
@@ -992,6 +1034,8 @@
    "pickaxe",
    "pickaxe",
    "plate",
+   "plate",
+   "shelf",
    "spade",
    "stool_round",
    "table_low"
@@ -1003,7 +1047,7 @@
   "occupant": "\u00c9chevin",
   "role": "",
   "model": "res://assets/int_house_11.gltf",
-  "triangles": 8950,
+  "triangles": 9598,
   "furniture": [
    [
     1.282,
@@ -1106,6 +1150,7 @@
   "items": [
    "bed_gothic",
    "books",
+   "bowl",
    "brass_pot_small",
    "cabinet_gothic",
    "candle",
@@ -1117,8 +1162,11 @@
    "firewood",
    "lens",
    "mirror",
+   "onion",
    "plate",
    "plate",
+   "plate",
+   "shelf",
    "shield",
    "table_dining",
    "throne"
@@ -1130,7 +1178,7 @@
   "occupant": "Menuisier",
   "role": "",
   "model": "res://assets/int_house_12.gltf",
-  "triangles": 4722,
+  "triangles": 5426,
   "furniture": [
    [
     -1.215,
@@ -1186,14 +1234,18 @@
    "axe",
    "barrel",
    "bowl",
+   "bowl",
+   "brass_pot_small",
    "broom",
    "candle",
    "firewood",
    "hammer",
    "hatchet",
+   "onion",
    "pallet",
    "plane",
    "saw",
+   "shelf",
    "stool"
   ]
  },
@@ -1203,7 +1255,7 @@
   "occupant": "Marchand",
   "role": "",
   "model": "res://assets/int_house_13.gltf",
-  "triangles": 3985,
+  "triangles": 4790,
   "furniture": [
    [
     1.17,
@@ -1256,13 +1308,17 @@
    1.484
   ],
   "items": [
+   "books",
    "broom",
    "candle",
    "firewood",
    "jar",
    "jar",
    "lantern",
+   "onion",
    "pallet",
+   "plate",
+   "shelf",
    "shelves",
    "table",
    "tub"
@@ -1274,7 +1330,7 @@
   "occupant": "Tavernier",
   "role": "",
   "model": "res://assets/int_house_14.gltf",
-  "triangles": 8806,
+  "triangles": 9753,
   "furniture": [
    [
     1.97,
@@ -1379,6 +1435,7 @@
    "barrel",
    "bench",
    "board",
+   "books",
    "bowl",
    "bowl",
    "brass_pot",
@@ -1389,9 +1446,12 @@
    "commode",
    "firewood",
    "jar",
+   "jar",
    "pallet",
    "plate",
    "plate",
+   "plate",
+   "shelf",
    "stool",
    "stool",
    "stool_round",
@@ -1405,7 +1465,7 @@
   "occupant": "Marchand",
   "role": "",
   "model": "res://assets/int_house_15.gltf",
-  "triangles": 3911,
+  "triangles": 4516,
   "furniture": [
    [
     0.918,
@@ -1466,13 +1526,17 @@
    1.66
   ],
   "items": [
+   "bowl",
    "brass_pot",
    "candle",
    "crate_long",
    "firewood",
    "jar",
+   "jar",
    "lantern",
+   "onion",
    "pallet",
+   "shelf",
    "shelves",
    "stool"
   ]
@@ -1483,7 +1547,7 @@
   "occupant": "Famille de journaliers",
   "role": "",
   "model": "res://assets/int_house_16.gltf",
-  "triangles": 6226,
+  "triangles": 7193,
   "furniture": [
    [
     -1.382,
@@ -1555,16 +1619,20 @@
    "barrel",
    "bench",
    "board",
+   "books",
    "bowl",
    "bowl",
    "bowl",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
    "firewood",
+   "jar",
    "onion",
    "pallet",
    "pan",
+   "shelf",
    "spade",
    "stool",
    "stool_round",
@@ -1578,7 +1646,7 @@
   "occupant": "Boulang\u00e8re",
   "role": "",
   "model": "res://assets/int_house_17.gltf",
-  "triangles": 5532,
+  "triangles": 6231,
   "furniture": [
    [
     -1.186,
@@ -1644,6 +1712,7 @@
    "bowl_wide",
    "brass_pot",
    "brass_pot_small",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
@@ -1652,9 +1721,12 @@
    "onion",
    "onion",
    "onion",
+   "onion",
    "pallet",
    "pan",
    "plate",
+   "plate",
+   "shelf",
    "stool",
    "table_long",
    "tub"
@@ -1666,7 +1738,7 @@
   "occupant": "Tavernier",
   "role": "",
   "model": "res://assets/int_house_18.gltf",
-  "triangles": 8785,
+  "triangles": 9614,
   "furniture": [
    [
     -1.47,
@@ -1772,7 +1844,9 @@
    "bench",
    "bowl",
    "bowl",
+   "bowl",
    "brass_pot",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
@@ -1782,6 +1856,8 @@
    "pallet",
    "plate",
    "plate",
+   "plate",
+   "shelf",
    "sideboard",
    "stool",
    "stool",
@@ -1796,7 +1872,7 @@
   "occupant": "Menuisier",
   "role": "",
   "model": "res://assets/int_house_19.gltf",
-  "triangles": 4856,
+  "triangles": 5775,
   "furniture": [
    [
     1.063,
@@ -1842,16 +1918,20 @@
   ],
   "items": [
    "axe",
+   "books",
    "bowl",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
    "firewood",
    "hammer",
    "hatchet",
+   "jar",
    "pallet",
    "plane",
    "saw",
+   "shelf",
    "stool",
    "workbench"
   ]
@@ -1862,7 +1942,7 @@
   "occupant": "Tavernier",
   "role": "",
   "model": "res://assets/int_house_20.gltf",
-  "triangles": 8861,
+  "triangles": 9755,
   "furniture": [
    [
     0.97,
@@ -1967,6 +2047,7 @@
    "barrel",
    "bench",
    "board",
+   "books",
    "bowl",
    "bowl",
    "brass_pot",
@@ -1976,9 +2057,12 @@
    "candle",
    "firewood",
    "jar",
+   "jar",
+   "onion",
    "pallet",
    "plate",
    "plate",
+   "shelf",
    "sideboard",
    "stool",
    "stool",
@@ -1993,7 +2077,7 @@
   "occupant": "Veuve",
   "role": "",
   "model": "res://assets/int_house_21.gltf",
-  "triangles": 5999,
+  "triangles": 6756,
   "furniture": [
    [
     0.958,
@@ -2048,6 +2132,8 @@
   "items": [
    "bed_gothic",
    "bowl",
+   "bowl",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
@@ -2055,7 +2141,9 @@
    "firewood",
    "mirror",
    "plate",
+   "plate",
    "rocking_chair",
+   "shelf",
    "table_low"
   ]
  },
@@ -2065,7 +2153,7 @@
   "occupant": "Veuve",
   "role": "",
   "model": "res://assets/int_house_22.gltf",
-  "triangles": 6220,
+  "triangles": 7151,
   "furniture": [
    [
     -0.964,
@@ -2118,7 +2206,10 @@
    1.88
   ],
   "items": [
+   "books",
    "bowl",
+   "bowl",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
@@ -2129,6 +2220,7 @@
    "pallet",
    "plate",
    "rocking_chair",
+   "shelf",
    "table_round"
   ]
  },
@@ -2138,7 +2230,7 @@
   "occupant": "Batelier",
   "role": "",
   "model": "res://assets/int_house_23.gltf",
-  "triangles": 5665,
+  "triangles": 6289,
   "furniture": [
    [
     0.742,
@@ -2200,6 +2292,7 @@
   ],
   "items": [
    "barrel",
+   "bowl",
    "bowl_wide",
    "broom",
    "bucket",
@@ -2208,9 +2301,12 @@
    "firewood",
    "hatchet",
    "lantern",
+   "onion",
    "pallet",
    "plate",
+   "plate",
    "saw",
+   "shelf",
    "stool_round",
    "table_low",
    "tub"
@@ -2222,7 +2318,7 @@
   "occupant": "Maison abandonn\u00e9e",
   "role": "",
   "model": "res://assets/int_house_24.gltf",
-  "triangles": 4490,
+  "triangles": 5372,
   "furniture": [
    [
     -1.22,
@@ -2284,12 +2380,16 @@
   ],
   "items": [
    "barrel",
+   "books",
    "bowl",
    "broom",
    "candle",
    "firewood",
    "jar",
+   "jar",
+   "onion",
    "pallet",
+   "shelf",
    "shelves",
    "stool",
    "tub"
@@ -2301,7 +2401,7 @@
   "occupant": "Famille de journaliers",
   "role": "",
   "model": "res://assets/int_house_25.gltf",
-  "triangles": 6125,
+  "triangles": 7128,
   "furniture": [
    [
     2.456,
@@ -2372,19 +2472,23 @@
   "items": [
    "bench",
    "board",
+   "books",
    "bowl",
    "bowl",
    "bowl",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
    "crate",
    "firewood",
+   "jar",
    "onion",
    "onion",
    "pallet",
    "pan",
    "plate",
+   "shelf",
    "spade",
    "stool",
    "stool_round",
@@ -2398,7 +2502,7 @@
   "occupant": "Sonneur",
   "role": "bellringer",
   "model": "res://assets/int_house_26.gltf",
-  "triangles": 7140,
+  "triangles": 7964,
   "furniture": [
    [
     1.97,
@@ -2476,6 +2580,8 @@
   ],
   "items": [
    "bowl",
+   "bowl",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
@@ -2486,9 +2592,11 @@
    "lantern",
    "mirror",
    "nightstand",
+   "onion",
    "pallet",
    "plate",
    "rocking_chair",
+   "shelf",
    "table_round"
   ]
  },
@@ -2498,7 +2606,7 @@
   "occupant": "Boulang\u00e8re",
   "role": "",
   "model": "res://assets/int_house_27.gltf",
-  "triangles": 5385,
+  "triangles": 6065,
   "furniture": [
    [
     -1.006,
@@ -2563,17 +2671,21 @@
    "bowl_wide",
    "brass_pot",
    "brass_pot_small",
+   "brass_pot_small",
    "broom",
    "bucket",
    "candle",
    "dresser",
    "firewood",
+   "jar",
+   "onion",
    "onion",
    "onion",
    "onion",
    "onion",
    "pallet",
    "pan",
+   "shelf",
    "stool",
    "table",
    "tub"
@@ -2585,7 +2697,7 @@
   "occupant": "Petite Fille",
   "role": "little_girl",
   "model": "res://assets/int_house_28.gltf",
-  "triangles": 4483,
+  "triangles": 5305,
   "furniture": [
    [
     -1.089,
@@ -2638,17 +2750,21 @@
    1.88
   ],
   "items": [
+   "books",
    "bowl",
    "broom",
    "bucket",
    "candle",
    "crate",
    "firewood",
+   "jar",
    "lantern",
    "onion",
    "onion",
    "onion",
+   "onion",
    "pallet",
+   "shelf",
    "stool_round",
    "tub"
   ]
@@ -2659,7 +2775,7 @@
   "occupant": "Tisserande",
   "role": "",
   "model": "res://assets/int_house_29.gltf",
-  "triangles": 6022,
+  "triangles": 6750,
   "furniture": [
    [
     0.856,
@@ -2729,6 +2845,8 @@
   ],
   "items": [
    "bowl",
+   "bowl",
+   "brass_pot_small",
    "broom",
    "candle",
    "chair",
@@ -2737,8 +2855,10 @@
    "jar",
    "mirror",
    "onion",
+   "onion",
    "pallet",
    "plate",
+   "shelf",
    "spinning_wheel",
    "stool",
    "table",
@@ -2751,7 +2871,7 @@
   "occupant": "Tisserande",
   "role": "",
   "model": "res://assets/int_house_30.gltf",
-  "triangles": 5367,
+  "triangles": 6100,
   "furniture": [
    [
     -1.092,
@@ -2805,14 +2925,18 @@
   ],
   "items": [
    "bowl",
+   "brass_pot_small",
    "broom",
    "candle",
    "chair",
    "firewood",
+   "jar",
    "mirror",
    "onion",
    "pallet",
    "plate",
+   "plate",
+   "shelf",
    "spinning_wheel",
    "stool",
    "table",
@@ -2825,7 +2949,7 @@
   "occupant": "Tisserande",
   "role": "",
   "model": "res://assets/int_house_31.gltf",
-  "triangles": 3975,
+  "triangles": 4720,
   "furniture": [
    [
     -1.033,
@@ -2871,14 +2995,18 @@
   ],
   "items": [
    "bowl",
+   "brass_pot_small",
    "broom",
    "candle",
    "chair",
    "firewood",
+   "jar",
    "mirror",
    "onion",
    "pallet",
    "plate",
+   "plate",
+   "shelf",
    "table"
   ]
  },
@@ -2888,7 +3016,7 @@
   "occupant": "Batelier",
   "role": "",
   "model": "res://assets/int_house_32.gltf",
-  "triangles": 5365,
+  "triangles": 6291,
   "furniture": [
    [
     0.92,
@@ -2950,7 +3078,9 @@
   ],
   "items": [
    "barrel",
+   "books",
    "bowl_wide",
+   "brass_pot_small",
    "broom",
    "bucket",
    "bucket",
@@ -2960,7 +3090,9 @@
    "lantern",
    "pallet",
    "plate",
+   "plate",
    "saw",
+   "shelf",
    "stool_round",
    "table_low"
   ]
@@ -2971,7 +3103,7 @@
   "occupant": "Marchand",
   "role": "",
   "model": "res://assets/int_house_33.gltf",
-  "triangles": 4024,
+  "triangles": 4757,
   "furniture": [
    [
     -0.857,
@@ -3033,13 +3165,17 @@
   ],
   "items": [
    "brass_pot",
+   "brass_pot_small",
    "candle",
    "crate_long",
    "firewood",
    "jar",
    "jar",
+   "jar",
    "lantern",
    "pallet",
+   "plate",
+   "shelf",
    "stool",
    "table"
   ]
@@ -3050,7 +3186,7 @@
   "occupant": "\u00c9chevin",
   "role": "",
   "model": "res://assets/int_house_34.gltf",
-  "triangles": 9034,
+  "triangles": 9952,
   "furniture": [
    [
     2.708,
@@ -3153,6 +3289,8 @@
   "items": [
    "bed_gothic",
    "books",
+   "books",
+   "bowl",
    "brass_pot_small",
    "cabinet_gothic",
    "candle",
@@ -3164,8 +3302,10 @@
    "firewood",
    "lens",
    "mirror",
+   "onion",
    "plate",
    "plate",
+   "shelf",
    "shield",
    "table_dining",
    "throne"
@@ -3177,7 +3317,7 @@
   "occupant": "Tavernier",
   "role": "",
   "model": "res://assets/int_house_35.gltf",
-  "triangles": 7713,
+  "triangles": 8559,
   "furniture": [
    [
     0.856,
@@ -3273,6 +3413,7 @@
    "barrel",
    "barrel",
    "board",
+   "books",
    "bowl",
    "bowl",
    "brass_pot",
@@ -3283,9 +3424,12 @@
    "commode",
    "firewood",
    "jar",
+   "jar",
+   "onion",
    "pallet",
    "plate",
    "plate",
+   "shelf",
    "stool",
    "table_long"
   ]
@@ -3296,7 +3440,7 @@
   "occupant": "Notaire",
   "role": "",
   "model": "res://assets/int_house_36.gltf",
-  "triangles": 5372,
+  "triangles": 5972,
   "furniture": [
    [
     0.806,
@@ -3350,13 +3494,17 @@
   ],
   "items": [
    "bookshelf",
+   "bowl",
    "candle",
    "candle",
    "firewood",
    "lens",
    "mirror",
+   "onion",
    "pallet",
    "plate",
+   "plate",
+   "shelf",
    "throne"
   ]
  },
@@ -3366,7 +3514,7 @@
   "occupant": "Voyante",
   "role": "seer",
   "model": "res://assets/int_house_37.gltf",
-  "triangles": 7670,
+  "triangles": 8403,
   "furniture": [
    [
     -0.993,
@@ -3437,6 +3585,7 @@
   "items": [
    "bowl",
    "bowl_wide",
+   "brass_pot_small",
    "broom",
    "candle",
    "candle",
@@ -3444,10 +3593,13 @@
    "chest",
    "firewood",
    "jar",
+   "jar",
    "lens",
    "mirror",
    "onion",
    "pallet",
+   "plate",
+   "shelf",
    "shelves",
    "stool_round",
    "table_low"
@@ -3459,7 +3611,7 @@
   "occupant": "Chasseur",
   "role": "hunter",
   "model": "res://assets/int_house_38.gltf",
-  "triangles": 5706,
+  "triangles": 6439,
   "furniture": [
    [
     -1.139,
@@ -3532,17 +3684,21 @@
    "barrel",
    "board",
    "bowl",
+   "brass_pot_small",
    "broom",
    "candle",
    "firewood",
    "hatchet",
+   "jar",
    "lantern",
    "onion",
    "onion",
    "onion",
    "pallet",
+   "plate",
    "saber",
    "saw",
+   "shelf",
    "shelves",
    "stool_round",
    "table"
