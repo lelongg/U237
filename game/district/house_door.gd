@@ -4,10 +4,15 @@ extends StaticBody3D
 signal smashed(by: Character, silent: bool)
 
 const GROUP := &"house_door"
-const WOOD_COLOR := Color(0.24, 0.15, 0.09)
+const WOOD_COLOR := Color(0.55, 0.48, 0.42)
+const WOOD_TEXTURE := preload("res://assets/textures/dark_planks_diff.jpg")
+const WOOD_NORMAL := preload("res://assets/textures/dark_planks_nor.jpg")
+const WOOD_TILE := 1.2
 const THICKNESS := 0.06
 const SWING_SECONDS := 0.25
 const SMASH_REACH := 0.9
+
+static var _material: StandardMaterial3D
 
 @export var width := 1.2
 @export var height := 2.15
@@ -21,6 +26,19 @@ var _open_yaw := -PI / 2
 var _shape: CollisionShape3D
 var _leaf: MeshInstance3D
 var _tween: Tween
+
+
+static func _wood() -> StandardMaterial3D:
+	if _material == null:
+		_material = StandardMaterial3D.new()
+		_material.albedo_color = WOOD_COLOR
+		_material.albedo_texture = WOOD_TEXTURE
+		_material.normal_enabled = true
+		_material.normal_texture = WOOD_NORMAL
+		_material.roughness = 0.9
+		_material.uv1_triplanar = true
+		_material.uv1_scale = Vector3.ONE / WOOD_TILE
+	return _material
 
 
 static func nearest(tree: SceneTree, character: Character) -> HouseDoor:
@@ -60,10 +78,7 @@ func _ready() -> void:
 	add_child(_shape)
 	var mesh := BoxMesh.new()
 	mesh.size = box.size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = WOOD_COLOR
-	material.roughness = 0.9
-	mesh.material = material
+	mesh.material = _wood()
 	_leaf = MeshInstance3D.new()
 	_leaf.mesh = mesh
 	_leaf.position = _shape.position
