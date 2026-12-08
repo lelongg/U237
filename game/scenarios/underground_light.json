@@ -1,0 +1,184 @@
+{
+  "name": "underground_light",
+  "description": "Le Mineur entre de jour dans la galerie de la mine : la galerie est éclairée, sa lampe frontale s'allume, et en se retournant vers l'entrée le village reste en plein jour. Puis il est placé dans les tunnels (éclairage souterrain, lampe frontale), et la Voyante au même endroit n'a pas de lampe.",
+  "bots": 0,
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "miner"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -13.0,
+        1.0,
+        -29.0
+      ]
+    },
+    {
+      "at": 6,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "at": 40,
+      "do": "screenshot",
+      "name": "00_mine_portal"
+    },
+    {
+      "at": 40,
+      "do": "assert",
+      "key": "Player.headlamp",
+      "equals": false
+    },
+    {
+      "at": 41,
+      "do": "press",
+      "action": "move_forward"
+    },
+    {
+      "at": 200,
+      "do": "release",
+      "action": "move_forward"
+    },
+    {
+      "at": 230,
+      "do": "screenshot",
+      "name": "01_mine_gallery"
+    },
+    {
+      "at": 230,
+      "do": "dump",
+      "name": "01_mine_gallery"
+    },
+    {
+      "at": 230,
+      "do": "assert",
+      "key": "Player.position.2",
+      "lt": -38.0
+    },
+    {
+      "at": 230,
+      "do": "assert",
+      "key": "Player.headlamp",
+      "equals": true
+    },
+    {
+      "at": 230,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": false
+    },
+    {
+      "at": 231,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -13.0,
+        1.0,
+        -36.0
+      ]
+    },
+    {
+      "at": 232,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        3.1416
+      ]
+    },
+    {
+      "at": 275,
+      "do": "screenshot",
+      "name": "02_mine_toward_village"
+    },
+    {
+      "at": 275,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": false
+    },
+    {
+      "at": 280,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        -21.0,
+        -2.0,
+        -6.0
+      ]
+    },
+    {
+      "at": 281,
+      "do": "call",
+      "node": "Characters/Player/PlayerInput",
+      "method": "set_yaw",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "at": 330,
+      "do": "screenshot",
+      "name": "03_tunnel_miner"
+    },
+    {
+      "at": 330,
+      "do": "dump",
+      "name": "03_tunnel_miner"
+    },
+    {
+      "at": 330,
+      "do": "assert",
+      "key": "Player.headlamp",
+      "equals": true
+    },
+    {
+      "at": 330,
+      "do": "assert",
+      "key": "PhaseLighting.underground",
+      "equals": true
+    },
+    {
+      "at": 331,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "seer"
+      ]
+    },
+    {
+      "at": 360,
+      "do": "screenshot",
+      "name": "04_tunnel_seer"
+    },
+    {
+      "at": 360,
+      "do": "assert",
+      "key": "Player.headlamp",
+      "equals": false
+    },
+    {
+      "at": 365,
+      "do": "quit"
+    }
+  ]
+}

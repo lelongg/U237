@@ -36,6 +36,7 @@ var yaw := 0.0
 var pitch := -0.47
 var indoor := false
 var underground := false
+var tunnels := false
 var lookout := false
 var stairwell := false
 var shaft := false
@@ -150,13 +151,14 @@ func _set_shaft(ladder: Ladder) -> void:
 	shaft_pcam.priority = pcam.priority + 1 if shaft else 0
 
 
-func set_area(area: Node, inside: bool, is_underground: bool) -> void:
+func set_area(area: Node, inside: bool, place: District.Place) -> void:
 	if inside:
-		_areas[area] = is_underground
+		_areas[area] = place
 	else:
 		_areas.erase(area)
 	indoor = not _areas.is_empty()
-	underground = _areas.values().has(true)
+	tunnels = _areas.values().has(District.Place.TUNNEL)
+	underground = tunnels or _areas.values().has(District.Place.CAVE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -239,6 +241,7 @@ func dump_extra() -> Dictionary:
 			"yaw": snappedf(yaw, 0.01),
 			"indoor": indoor,
 			"underground": underground,
+			"tunnels": tunnels,
 			"lookout": lookout,
 			"stairwell": stairwell,
 			"shaft": shaft,
