@@ -1,0 +1,184 @@
+{
+ "name": "task_aim_crossbow",
+ "description": "Jeu à score du Chasseur « Viser juste » (debug, entraînement, --touch-ui) : le viseur balaie l'établi, un tap tire ; chaque carreau en plein dans la cible la rétrécit et accélère le viseur. 6 tirs réussis (bronze à 5), puis un tir raté finit la manche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "aim_crossbow"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "aim_crossbow"
+  },
+  {
+   "at": 121,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": true
+  },
+  {
+   "at": 122,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": false
+  },
+  {
+   "at": 306,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": true
+  },
+  {
+   "at": 307,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": false
+  },
+  {
+   "at": 450,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": true
+  },
+  {
+   "at": 450,
+   "do": "screenshot",
+   "name": "01_aim"
+  },
+  {
+   "at": 451,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": false
+  },
+  {
+   "at": 563,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": true
+  },
+  {
+   "at": 564,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": false
+  },
+  {
+   "at": 692,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": true
+  },
+  {
+   "at": 693,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": false
+  },
+  {
+   "at": 696,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 827,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": true
+  },
+  {
+   "at": 828,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": false
+  },
+  {
+   "at": 831,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 6
+  },
+  {
+   "at": 858,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": true
+  },
+  {
+   "at": 859,
+   "do": "touch",
+   "x": 480,
+   "y": 448,
+   "pressed": false
+  },
+  {
+   "at": 861,
+   "do": "screenshot",
+   "name": "02_miss"
+  },
+  {
+   "at": 864,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 864,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 6
+  },
+  {
+   "at": 879,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 884,
+   "do": "quit"
+  }
+ ]
+}

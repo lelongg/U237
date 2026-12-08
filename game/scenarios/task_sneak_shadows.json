@@ -1,6 +1,6 @@
 {
  "name": "task_sneak_shadows",
- "description": "Mini-jeu « Filer dans l'ombre » (Roublard, --touch-ui) : une lanterne balaie la rue ; toucher fait filer à l'ombre suivante, et arriver dans la lumière renvoie à l'ombre de départ (raté). Quatre ombres franchies terminent la tâche.",
+ "description": "Jeu à score du Roublard « Filer sur les toits » (debug, entraînement, --touch-ui) : le Roublard court sur les toits de plus en plus vite, un tap le fait sauter par-dessus les cheminées éclairées ; 10 cheminées franchies (bronze à 8), puis plus de saut : il s'y cogne et la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -13,184 +13,207 @@
    ]
   },
   {
-   "at": 11,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "assign_tasks",
-   "args": [
-    "Player",
-    [
-     "little_girl"
-    ]
-   ]
-  },
-  {
-   "at": 11,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "force_game",
-   "args": [
-    "little_girl",
-    "sneak_shadows"
-   ]
-  },
-  {
-   "at": 12,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "move_human_to_task",
-   "args": [
-    0
-   ]
-  },
-  {
    "at": 30,
    "do": "call",
    "node": "Hud/HintPanel",
    "method": "hide"
   },
   {
-   "at": 40,
+   "at": 45,
    "do": "call",
-   "node": "Hud",
-   "method": "open_minigame"
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "sneak_shadows"
+   ]
   },
   {
-   "at": 45,
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
    "do": "assert",
    "key": "TaskMinigame.game_id",
    "equals": "sneak_shadows"
   },
   {
-   "at": 50,
+   "at": 215,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 50,
+   "at": 216,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 277,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 52,
+   "at": 278,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 52,
+   "at": 364,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 365,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 60,
+   "at": 429,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 430,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 442,
    "do": "screenshot",
-   "name": "01_street"
+   "name": "01_jump"
   },
   {
-   "at": 163,
+   "at": 481,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 165,
+   "at": 482,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 184,
-   "do": "screenshot",
-   "name": "02_spotted"
+   "at": 558,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
   },
   {
-   "at": 185,
+   "at": 559,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 616,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 617,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 680,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 681,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 748,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 749,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 800,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 801,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 886,
    "do": "assert",
-   "key": "TaskMinigame.game.spotted",
+   "key": "TaskMinigame.game.medal",
    "equals": 1
   },
   {
-   "at": 185,
+   "at": 892,
+   "do": "screenshot",
+   "name": "02_seen"
+  },
+  {
+   "at": 894,
    "do": "assert",
-   "key": "TaskMinigame.game.spot",
+   "key": "TaskMinigame.game.runs",
    "equals": 1
   },
   {
-   "at": 187,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
+   "at": 894,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 10
   },
   {
-   "at": 189,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 211,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
-  },
-  {
-   "at": 213,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 235,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
-  },
-  {
-   "at": 237,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 305,
-   "do": "screenshot",
-   "name": "09_done"
-  },
-  {
-   "at": 305,
+   "at": 919,
    "do": "dump",
-   "name": "09_done"
+   "name": "99_end"
   },
   {
-   "at": 305,
-   "do": "assert",
-   "key": "TaskMinigame.open",
-   "equals": false
-  },
-  {
-   "at": 305,
-   "do": "assert",
-   "key": "TaskBoard.Player.done",
-   "equals": 1
-  },
-  {
-   "at": 310,
+   "at": 924,
    "do": "quit"
   }
  ]

@@ -1,0 +1,178 @@
+{
+ "name": "task_pick_lock",
+ "description": "Jeu à score du Roublard « Crocheter la serrure » (debug, entraînement, --touch-ui) : le crochet tourne autour de la serrure, un tap sur l'encoche dorée la valide et il repart en sens inverse, plus vite. 7 encoches (bronze à 6), puis le crochet dépasse l'encoche sans tap et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "little_girl"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "pick_lock"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "pick_lock"
+  },
+  {
+   "at": 99,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 100,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 130,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 131,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 190,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 191,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 211,
+   "do": "screenshot",
+   "name": "01_lock"
+  },
+  {
+   "at": 226,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 227,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 286,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 287,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 306,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 307,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 310,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 348,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 349,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 383,
+   "do": "screenshot",
+   "name": "02_snap"
+  },
+  {
+   "at": 385,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 385,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 7
+  },
+  {
+   "at": 410,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 415,
+   "do": "quit"
+  }
+ ]
+}

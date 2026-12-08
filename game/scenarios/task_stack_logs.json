@@ -1,6 +1,6 @@
 {
  "name": "task_stack_logs",
- "description": "Mini-jeu à deux « Empiler les bûches » (tas de bois, --touch-ui) : la bûche balance au-dessus du tas ; on la lâche d'un tap quand elle est au-dessus de la pile, sinon elle roule à côté (raté). Cinq bûches terminent la tâche.",
+ "description": "Jeu à score du tas de bois (poste à deux) « Équilibrer le chevalet » (debug, entraînement, --touch-ui) : la main passe d'un bout à l'autre du chevalet, un tap pose la bûche (de poids variable) ; la jauge doit rester au milieu. 9 bûches posées (bronze à 8), puis une posée du mauvais côté : tout dégringole et la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -9,38 +9,7 @@
    "method": "force_role",
    "args": [
     "Player",
-    "hunter"
-   ]
-  },
-  {
-   "at": 11,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "assign_tasks",
-   "args": [
-    "Player",
-    [
-     "woodpile"
-    ]
-   ]
-  },
-  {
-   "at": 11,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "force_game",
-   "args": [
-    "woodpile",
-    "stack_logs"
-   ]
-  },
-  {
-   "at": 12,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "move_human_to_task",
-   "args": [
-    0
+    "miner"
    ]
   },
   {
@@ -50,164 +19,215 @@
    "method": "hide"
   },
   {
-   "at": 40,
+   "at": 45,
    "do": "call",
-   "node": "Hud",
-   "method": "open_minigame"
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "stack_logs"
+   ]
   },
   {
-   "at": 45,
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
    "do": "assert",
    "key": "TaskMinigame.game_id",
    "equals": "stack_logs"
   },
   {
-   "at": 50,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "move_to_task",
-   "args": [
-    "Player",
-    0,
-    true
-   ]
-  },
-  {
-   "at": 70,
-   "do": "assert",
-   "key": "TaskMinigame.alone",
-   "equals": false
-  },
-  {
-   "at": 80,
-   "do": "screenshot",
-   "name": "01_open"
-  },
-  {
-   "at": 101,
+   "at": 102,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": true
   },
   {
    "at": 103,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 150,
+   "at": 119,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 152,
+   "at": 120,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 158,
-   "do": "screenshot",
-   "name": "02_roll"
+   "at": 132,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
   },
   {
-   "at": 160,
+   "at": 133,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 235,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 236,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 246,
+   "do": "screenshot",
+   "name": "01_pile"
+  },
+  {
+   "at": 248,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 249,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 261,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 262,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 347,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 348,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 360,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 361,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 443,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 444,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 447,
    "do": "assert",
-   "key": "TaskMinigame.game.rolled",
+   "key": "TaskMinigame.game.medal",
    "equals": 1
   },
   {
-   "at": 202,
+   "at": 598,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 204,
+   "at": 599,
    "do": "touch",
    "x": 480,
-   "y": 300,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 207,
+   "at": 783,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 784,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 789,
    "do": "assert",
-   "key": "TaskMinigame.game.stacked",
-   "equals": 2
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
   },
   {
-   "at": 307,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
+   "at": 789,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 10
   },
   {
-   "at": 309,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 412,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
-  },
-  {
-   "at": 414,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 516,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
-  },
-  {
-   "at": 518,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 566,
+   "at": 814,
    "do": "screenshot",
-   "name": "09_done"
+   "name": "02_tumble"
   },
   {
-   "at": 566,
+   "at": 824,
    "do": "dump",
-   "name": "09_done"
+   "name": "99_end"
   },
   {
-   "at": 566,
-   "do": "assert",
-   "key": "TaskMinigame.open",
-   "equals": false
-  },
-  {
-   "at": 566,
-   "do": "assert",
-   "key": "TaskBoard.Player.done",
-   "equals": 1
-  },
-  {
-   "at": 571,
+   "at": 829,
    "do": "quit"
   }
  ]

@@ -1,108 +1,142 @@
-extends TaskMinigame
+extends ScoreMinigame
 
-const SPOTS := 5
-const ROGUE := Color(0.62, 0.58, 0.7)
-const BEAM := Color(1.0, 0.82, 0.45)
+const GAPS := [1.0, 0.7, 1.2, 0.8, 0.6, 1.1, 0.75, 0.9]
+const RUNNER_X := 130.0
+const FOOT := 0.78
 
-@export var beam_speed := 1.3
-@export var beam_half_width := 0.1
-@export var hop_seconds := 0.3
+@export var base_speed := 260.0
+@export var speed_per_jump := 10.0
+@export var gravity := 2000.0
+@export var jump_speed := 700.0
+@export var restart_seconds := 1.0
 
-var _left := 0
+var _y := 0.0
+var _vy := 0.0
+var _chimneys: Array[Dictionary] = []
+var _spawned := 0
+var _next := 0.6
+var _score := 0
+var _runs := 0
+var _over := 0.0
+var _scroll := 0.0
 var _time := 0.0
-var _spot := 0
-var _hop_to := -1
-var _hop_time := 0.0
-var _spotted := 0
-var _flash := 0.0
 
 
 func _init() -> void:
-	instruction = "Touchez pour filer à l'ombre suivante quand la lanterne regarde ailleurs."
+	instruction = "Touchez pour sauter par-dessus les cheminées."
+	step_sound = &"task_ring"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func begin(steps_left: int, _steps_total: int) -> void:
-	_left = steps_left
-
-
 func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed) or _left <= 0 or _hop_to >= 0:
+	if not (event is InputEventMouseButton and event.pressed) or _over > 0.0 or medal() >= 3:
 		return
-	_hop_to = mini(_spot + 1, SPOTS - 1)
-	_hop_time = 0.0
+	if _y >= 0.0:
+		_vy = -jump_speed
+		Sfx.play(&"task_hit")
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_flash = maxf(0.0, _flash - delta)
-	if _hop_to >= 0:
-		_hop_time += delta
-		if _hop_time >= hop_seconds:
-			_arrive()
+	if _over > 0.0:
+		_over -= delta
+		if _over <= 0.0:
+			_reset()
+		queue_redraw()
+		return
+	if size.x <= 0.0 or medal() >= 3:
+		queue_redraw()
+		return
+	var speed := base_speed + speed_per_jump * _score
+	_scroll += speed * delta
+	_vy += gravity * delta
+	_y = minf(0.0, _y + _vy * delta)
+	if _y >= 0.0:
+		_vy = 0.0
+	_next -= delta
+	if _next <= 0.0:
+		var tall := _spawned % 3 == 2
+		_chimneys.append(
+			{"x": size.x + 30.0, "w": 34.0, "h": 70.0 if tall else 46.0, "passed": false}
+		)
+		_spawned += 1
+		_next = GAPS[_spawned % GAPS.size()] * 260.0 / speed + 0.35
+	for c in _chimneys:
+		c.x -= speed * delta
+		if not c.passed and c.x + c.w / 2 < RUNNER_X - 14:
+			c.passed = true
+			_score += 1
+			record(_score)
+		elif absf(c.x - RUNNER_X) < c.w / 2 + 12 and -_y < c.h:
+			_runs += 1
+			_over = restart_seconds
+			Sfx.play(&"task_miss")
+			report()
+			break
+	_chimneys = _chimneys.filter(func(c: Dictionary) -> bool: return c.x > -60.0)
 	queue_redraw()
 
 
-func beam_x() -> float:
-	return 0.5 + 0.42 * sin(_time * beam_speed)
-
-
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.22, 0.22, 0.28))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.08, 0.14))
+	draw_circle(Vector2(size.x * 0.8, 60), 30, Color(0.85, 0.85, 0.75))
+	MinigameArt.glow(self, Vector2(size.x * 0.8, 60), 90, Color(0.7, 0.75, 0.9, 0.3))
+	var far := fposmod(-_scroll * 0.3, 160.0)
+	for i in 8:
+		var x := far + i * 160.0 - 160.0
+		draw_rect(Rect2(x, size.y * 0.45, 120, size.y), Color(0.12, 0.1, 0.14))
+	var roof := size.y * FOOT
 	MinigameArt.tile(
-		self, Rect2(0, 0, size.x, size.y * 0.45), MinigameArt.WALL, Color(0.25, 0.24, 0.3)
+		self,
+		Rect2(0, roof, size.x, size.y - roof),
+		MinigameArt.DARK_PLANKS,
+		Color(0.35, 0.25, 0.22)
 	)
-	for i in SPOTS:
-		var center := _spot_center(i)
-		draw_circle(center, 46, Color(0, 0, 0, 0.55))
-		MinigameArt.tile(
-			self,
-			Rect2(center + Vector2(-40, -150), Vector2(80, 110)),
-			MinigameArt.PLANKS,
-			Color(0.3, 0.24, 0.2)
-		)
-	var lamp := Vector2(beam_x() * size.x, size.y * 0.62)
-	MinigameArt.glow(self, lamp, beam_half_width * size.x * 1.6, Color(BEAM, 0.55))
-	MinigameArt.vignette(self, size)
-	var at := _spot_center(_spot)
-	if _hop_to >= 0:
-		at = at.lerp(_spot_center(_hop_to), _hop_time / hop_seconds)
-	draw_circle(at + Vector2(0, -20), 16, ROGUE)
+	for c in _chimneys:
+		var rect := Rect2(c.x - c.w / 2, roof - c.h, c.w, c.h)
+		MinigameArt.glow(self, Vector2(c.x, roof - c.h - 20), 70, Color(MinigameArt.CANDLE, 0.45))
+		MinigameArt.tile(self, rect, MinigameArt.WALL, Color(0.5, 0.4, 0.35))
+		draw_rect(Rect2(c.x - 6, roof - c.h - 22, 12, 16), Color(1.0, 0.8, 0.4))
+	var feet := Vector2(RUNNER_X, roof + _y)
+	var stride := sin(_time * 18.0) * 8.0 if _y >= 0.0 else 4.0
+	var cloak := Color(0.05, 0.04, 0.06)
 	draw_colored_polygon(
-		PackedVector2Array([at + Vector2(-20, 10), at + Vector2(0, -10), at + Vector2(20, 10)]),
-		ROGUE
+		PackedVector2Array(
+			[feet + Vector2(-16, -10), feet + Vector2(0, -58), feet + Vector2(18, -12)]
+		),
+		cloak
 	)
-	var text := "Repéré ! Retour à l'ombre" if _flash > 0.0 else ""
-	MinigameArt.caption(self, Vector2(0, 30), size.x, text, 22)
-	MinigameArt.caption(
-		self, Vector2(0, size.y - 8), size.x, "Ombres franchies : %d / %d" % [_spot, SPOTS - 1], 18
-	)
+	draw_circle(feet + Vector2(4, -60), 12, cloak)
+	draw_line(feet + Vector2(-4, -12), feet + Vector2(-8 - stride, 0), cloak, 5.0)
+	draw_line(feet + Vector2(6, -12), feet + Vector2(8 + stride, 0), cloak, 5.0)
+	MinigameArt.vignette(self, size)
+	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
+	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
+	draw_medals(Vector2(size.x - 236, 14), 220)
+	if _over > 0.0:
+		MinigameArt.caption(self, Vector2(0, size.y * 0.4), size.x, "Repéré ! On recommence", 26)
 
 
 func dump_state() -> Dictionary:
+	var next_x := -1.0
+	for c in _chimneys:
+		if not c.passed:
+			next_x = c.x
+			break
 	return {
-		"left": _left,
-		"spot": _spot,
-		"spotted": _spotted,
-		"beam_x": snappedf(beam_x(), 0.01),
-		"hopping": _hop_to >= 0,
+		"score": _score,
+		"best": best,
+		"medal": medal(),
+		"runs": _runs,
+		"y": snappedf(_y, 0.1),
+		"next": snappedf(next_x, 0.1),
 	}
 
 
-func _spot_center(i: int) -> Vector2:
-	return Vector2((0.1 + 0.2 * i) * size.x, size.y * 0.7)
-
-
-func _arrive() -> void:
-	var target := _hop_to
-	_hop_to = -1
-	if absf(beam_x() - (0.1 + 0.2 * target)) < beam_half_width:
-		_spotted += 1
-		_flash = 0.6
-		Sfx.play(&"task_miss")
-		return
-	_spot = target
-	_left -= 1
-	stepped.emit()
-	if _left == 0:
-		finished.emit()
+func _reset() -> void:
+	_y = 0.0
+	_vy = 0.0
+	_chimneys.clear()
+	_spawned = 0
+	_next = 0.6
+	_score = 0

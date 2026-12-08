@@ -1,7 +1,6 @@
-extends TaskMinigame
+extends ScoreMinigame
 
 const LENGTH := 170.0
-const STEP_SECONDS := 5.0
 const FALL_ANGLE := 1.1
 const WOOD := Color(0.55, 0.38, 0.22)
 
@@ -11,15 +10,12 @@ const WOOD := Color(0.55, 0.38, 0.22)
 @export var gust_strength := 0.9
 @export var restart_seconds := 1.0
 
-var _left := 0
-var _total := 1
 var _angle := 0.03
 var _spin := 0.0
 var _base_x := 0.0
 var _target_x := 0.0
 var _base_v := 0.0
 var _held := 0.0
-var _best := 0.0
 var _runs := 0
 var _fallen := 0.0
 var _gust := 0.0
@@ -33,14 +29,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func begin(steps_left: int, steps_total: int) -> void:
-	_left = steps_left
-	_total = maxi(1, steps_total)
-	_best = (steps_total - steps_left) * STEP_SECONDS
-
-
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED and _base_x == 0.0:
+	if what == NOTIFICATION_RESIZED and _held == 0.0:
 		_base_x = size.x * 0.5
 		_target_x = _base_x
 
@@ -57,7 +47,7 @@ func _process(delta: float) -> void:
 			_reset()
 		queue_redraw()
 		return
-	if _left <= 0 or delta <= 0.0:
+	if medal() >= 3 or delta <= 0.0:
 		queue_redraw()
 		return
 	var new_v := (_target_x - _base_x) / delta
@@ -75,15 +65,10 @@ func _process(delta: float) -> void:
 	_spin *= 0.995
 	_angle += _spin * delta
 	_held += delta
-	if _held > _best:
-		_best = _held
-		while _left > 0 and _best >= (_total - _left + 1) * STEP_SECONDS:
-			_left -= 1
-			stepped.emit()
-			if _left == 0:
-				finished.emit()
+	record(floori(_held))
 	if absf(_angle) > FALL_ANGLE:
 		_runs += 1
+		report()
 		_fallen = restart_seconds
 		Sfx.play(&"task_miss")
 	queue_redraw()
@@ -119,8 +104,8 @@ func _draw() -> void:
 			)
 	MinigameArt.shade(self, size, tip, size.x * 0.65)
 	MinigameArt.caption(self, Vector2(0, 46), 200, "%.1f s" % _held, 36)
-	var text := "Record : %.1f s   (objectif %d s)" % [_best, int(_total * STEP_SECONDS)]
-	MinigameArt.caption(self, Vector2(0, size.y - 8), size.x, text, 18)
+	MinigameArt.caption(self, Vector2(16, 80), 200, "Record %d s" % best, 18)
+	draw_medals(Vector2(size.x - 236, 14), 220)
 	if _fallen > 0.0:
 		MinigameArt.caption(
 			self, Vector2(0, size.y * 0.45), size.x, "Elle tombe ! On recommence", 26
@@ -129,9 +114,9 @@ func _draw() -> void:
 
 func dump_state() -> Dictionary:
 	return {
-		"left": _left,
 		"held": snappedf(_held, 0.1),
-		"best": snappedf(_best, 0.1),
+		"best": best,
+		"medal": medal(),
 		"runs": _runs,
 		"angle": snappedf(_angle, 0.01),
 		"fallen": _fallen > 0.0,
