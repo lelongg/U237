@@ -33,6 +33,7 @@ id = &"mue_second_bite"
 tree = &"mue"
 title = "Seconde morsure"
 text = "Une morsure de plus dans la partie."
+implemented = true
 
 [sub_resource type="Resource" id="u4"]
 script = ExtResource("1")
@@ -62,6 +63,7 @@ id = &"seer_detect_mue"
 tree = &"seer"
 title = "Déceler la Mue"
 text = "Le sondage dit aussi si la cible porte la Mue."
+implemented = true
 
 [sub_resource type="Resource" id="u8"]
 script = ExtResource("1")
@@ -247,6 +249,7 @@ id = &"apothecary_antidote"
 tree = &"apothecary"
 title = "Antidote"
 text = "Un remède qui empêche la Mue de prendre chez un mordu."
+implemented = true
 
 [sub_resource type="Resource" id="u32"]
 script = ExtResource("1")

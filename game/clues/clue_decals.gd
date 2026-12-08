@@ -20,9 +20,7 @@ const CELLS := [
 	&"bile_pool",
 	&"claw_scratches",
 ]
-const GLOW_CELLS := [&"glow_dust_a", &"glow_dust_b"]
 const MATERIAL := preload("res://clues/decal_material.tres")
-const GLOW_MATERIAL := preload("res://clues/decal_glow_material.tres")
 const DECOR_MASK := 1
 const LIFT := 0.015
 const RAY_UP := 0.6
@@ -39,7 +37,7 @@ const FIT_TOLERANCE := 0.06
 var _space: PhysicsDirectSpaceState3D
 var _origin: Transform3D
 var _rng := RandomNumberGenerator.new()
-var _tools := {}
+var _tool: SurfaceTool
 
 
 static func build(
@@ -64,9 +62,6 @@ func _stamp_kind(kind: String, heading: float) -> void:
 			_body()
 		ClueBoard.MUD:
 			_paws(heading)
-		ClueBoard.GLOW:
-			_floor(&"glow_dust_a" if _rng.randf() < 0.5 else &"glow_dust_b", Vector2.ZERO, 1.7)
-			_floor(&"glow_dust_a", _scatter(0.5, 0.9), 0.9)
 		ClueBoard.POISON:
 			_floor(&"bile_pool", Vector2.ZERO, 1.3)
 			_floor(&"bile_pool", _scatter(0.6, 0.9), 0.55)
@@ -174,7 +169,7 @@ func _quad(
 	var index := CELLS.find(cell)
 	var cell_size := 1.0 / GRID
 	var uv0 := Vector2(index % GRID, index / GRID) * cell_size
-	var tool := _tool_for(cell)
+	var tool := _surface()
 	var local := _origin.affine_inverse()
 	var corners := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	var vertices: Array[Vector3] = []
@@ -187,20 +182,17 @@ func _quad(
 		tool.add_vertex(vertices[i])
 
 
-func _tool_for(cell: StringName) -> SurfaceTool:
-	var glow := cell in GLOW_CELLS
-	if not _tools.has(glow):
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tool.set_material(GLOW_MATERIAL if glow else MATERIAL)
-		_tools[glow] = tool
-	return _tools[glow]
+func _surface() -> SurfaceTool:
+	if _tool == null:
+		_tool = SurfaceTool.new()
+		_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_tool.set_material(MATERIAL)
+	return _tool
 
 
 func _commit() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	for glow: bool in _tools:
-		var tool: SurfaceTool = _tools[glow]
-		tool.generate_tangents()
-		tool.commit(mesh)
+	if _tool:
+		_tool.generate_tangents()
+		_tool.commit(mesh)
 	return mesh

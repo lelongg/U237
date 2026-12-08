@@ -10,7 +10,6 @@ const CLUES := [
 	[ClueBoard.MUD, Vector3(-2.0, 0, 7.0), -PI / 2.0],
 	[ClueBoard.MUD, Vector3(2.0, 0, 7.2), -PI / 2.0],
 	[ClueBoard.MUD, Vector3(6.0, 0, 6.8), -PI / 2.0],
-	[ClueBoard.GLOW, Vector3(-7.5, 0, 1.5), 0.0],
 	[ClueBoard.POISON, Vector3(-4.6, 0, -1.0), 0.0],
 ]
 const SHOTS := {
@@ -22,7 +21,6 @@ const SHOTS := {
 	"wall": [Vector3(5.8, 1.2, 0.2), Vector3(2.6, 0.6, 0.8), 55.0],
 	"mud": [Vector3(5.0, 1.6, 9.0), Vector3(0.5, 0.0, 7.0), 55.0],
 	"mud_close": [Vector3(0.6, 1.4, 8.6), Vector3(2.0, 0.0, 7.1), 50.0],
-	"glow": [Vector3(-9.4, 1.8, 3.6), Vector3(-7.5, 0.0, 1.5), 50.0],
 	"poison": [Vector3(-6.4, 1.7, 1.0), Vector3(-4.6, 0.0, -1.0), 50.0],
 }
 
