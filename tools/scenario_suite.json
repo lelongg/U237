@@ -132,6 +132,7 @@
   {"name": "net_task_score", "ci_seconds": 31, "run": ["run_net_scenario.sh", "net_task_score_client.json", "--server-scenario", "net_task_score_server.json", "--touch-ui", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_camera_auto_follow", "ci_seconds": 11, "run": ["run_net_scenario.sh", "net_camera_auto_follow.json", "--latency", "60:20", "--fps", "30"]},
   {"name": "net_chat", "ci_seconds": 30, "run": ["run_net_scenario.sh", "net_chat_sender.json", "net_chat_reader.json", "--server-scenario", "net_chat_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
+  {"name": "net_back", "ci_seconds": 120, "run": ["run_net_scenario.sh", "net_back_a.json", "net_back_b.json", "--server-scenario", "net_back_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_lobby", "ci_seconds": 121, "quarantine": "#161", "run": ["run_net_scenario.sh", "net_lobby_a.json", "net_lobby_b.json", "net_lobby_spectator.json", "--server-scenario", "net_lobby_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "belfry_descend", "ci_seconds": 65, "run": ["run_scenario.sh", "belfry_descend.json"]},
   {"name": "belfry_lookout_role", "ci_seconds": 36, "run": ["run_scenario.sh", "belfry_lookout_role.json"]},
