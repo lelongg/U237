@@ -121,7 +121,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   sous le plafond de 0,1 CPU de l'offre gratuite (mesuré en local : ~4 % d'un cœur à vide, ~6,5 % avec 2 joueurs). Une requête HTTP simple
   sur le serveur répond 502 (il ne parle que WebSocket) : tester avec `curl --http1.1` et les en-têtes `Upgrade` (101 attendu).
   L'API Render (`https://api.render.com/v1/...`) répond depuis le cloud Claude : la clé est injectée par le proxy, sans en-tête à fournir.
-- Web : le jeu démarre en solo avec un bouton « Jouer en ligne » (`net/online_menu.tscn`) qui rejoint `server_url`, en réessayant
+- Web : le jeu démarre en solo avec un bouton « Jouer en ligne », dans le cadre de la salle d’attente quand elle est affichée (`LobbyPanel`, scénarios `net_cancel_join.json`, `lobby_online_phone.json` en paysage et portrait), sinon en haut à droite (`net/online_menu.tscn`), qui rejoint `server_url`, en réessayant
   jusqu'à `wake_timeout` le temps que Render se réveille. Scénario : `net_online_menu.json` (clé `"net_client": "menu"`).
 - Les nœuds d'un personnage portent le même nom sur tous les pairs : `Player` pour le pair 1, `Player<id>` sinon, `Bot<n>`.
 - La logique de jeu (porteur, mue, attaque, rôles, tâches, indices) ne tourne que sur le serveur. Les clients reçoivent :

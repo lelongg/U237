@@ -9,6 +9,7 @@ var mode := Mode.SOLO
 var server_url := ""
 var online_url := SETTINGS.server_url
 var fell_back := false
+var online_offered := false
 var room_from_link := ""
 
 var _deadline_ms := 0
@@ -35,6 +36,7 @@ func _ready() -> void:
 			elif not online_url.is_empty() and (OS.has_feature("web") or args.has("online-ui")):
 				if room_from_link:
 					join(online_url, SETTINGS.wake_timeout)
+				online_offered = true
 				add_child(ONLINE_MENU.instantiate())
 
 
