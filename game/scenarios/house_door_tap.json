@@ -1,0 +1,73 @@
+{
+ "name": "house_door_tap",
+ "description": "Bouton de porte au doigt : un appui maintenu un demi-seconde, plus long qu'une mise à jour du HUD (0,2 s), ouvre puis referme la porte de la maison au couvre-feu. Avant, le HUD masquait le bouton un instant à chaque mise à jour et l'appui était perdu.",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 280,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Ouvrir la porte (T)"
+  },
+  {
+   "at": 282,
+   "do": "touch",
+   "x": 826,
+   "y": 470,
+   "pressed": true
+  },
+  {
+   "at": 312,
+   "do": "touch",
+   "x": 826,
+   "y": 470,
+   "pressed": false
+  },
+  {
+   "at": 326,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Fermer la porte (T)"
+  },
+  {
+   "at": 326,
+   "do": "screenshot",
+   "name": "01_porte_ouverte_au_doigt"
+  },
+  {
+   "at": 330,
+   "do": "touch",
+   "x": 826,
+   "y": 470,
+   "pressed": true
+  },
+  {
+   "at": 358,
+   "do": "touch",
+   "x": 826,
+   "y": 470,
+   "pressed": false
+  },
+  {
+   "at": 372,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Ouvrir la porte (T)"
+  },
+  {
+   "at": 372,
+   "do": "screenshot",
+   "name": "02_porte_refermee_au_doigt"
+  },
+  {
+   "at": 376,
+   "do": "quit"
+  }
+ ]
+}

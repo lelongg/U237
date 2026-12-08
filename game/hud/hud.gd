@@ -52,6 +52,7 @@ var _minigame_station := ""
 var _minigame_steps: Array = []
 var _mission_verb := ""
 var _door_label := ""
+var _can_work := false
 var _minigame_game := ""
 
 @onready var phase_label: Label = %PhaseLabel
@@ -109,6 +110,7 @@ func _ready() -> void:
 	resume_button.pressed.connect(quit_panel.hide)
 	quit_button.pressed.connect(_on_quit_pressed)
 	show_work(false)
+	show_night_action("", [], "")
 	show_power("")
 	show_alarm("")
 	show_actions("", false)
@@ -174,7 +176,7 @@ func show_tasks(text: String) -> void:
 
 
 func show_work(can_work: bool, station_id := "", steps: Array = [], game := "") -> void:
-	work_button.visible = can_work
+	_can_work = can_work
 	_minigame_station = station_id if not MinigameCatalog.pool(station_id).is_empty() else ""
 	_minigame_steps = steps
 	_minigame_game = game
@@ -186,17 +188,16 @@ func show_work(can_work: bool, station_id := "", steps: Array = [], game := "") 
 func show_night_action(verb: String, steps: Array, door: String) -> void:
 	_mission_verb = verb
 	_door_label = door
+	var door_shown := not door.is_empty() and _minigame_station.is_empty()
+	work_button.visible = _can_work or not verb.is_empty() or door_shown
 	if not verb.is_empty():
-		work_button.visible = true
 		work_button.text = (
 			"%s (T) %d/%d" % [verb, steps[0], steps[1]] if steps.size() == 2 else verb
 		)
-		return
-	work_button.text = WORK_TEXT
-	if door.is_empty() or not _minigame_station.is_empty():
-		return
-	work_button.visible = true
-	work_button.text = door
+	elif door_shown:
+		work_button.text = door
+	else:
+		work_button.text = WORK_TEXT
 
 
 func show_clues_found(count: int) -> void:
