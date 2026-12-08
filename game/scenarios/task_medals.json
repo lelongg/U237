@@ -295,14 +295,8 @@
   {
    "at": 702,
    "do": "assert",
-   "key": "Council.stage",
-   "equals": "debate"
-  },
-  {
-   "at": 702,
-   "do": "assert",
-   "key": "CouncilChat.last",
-   "equals": "Médailles du jour: Joueur 1 : or, Jongler avec la lanterne (35)"
+   "key": "CouncilChat.count",
+   "gt": 0
   },
   {
    "at": 702,

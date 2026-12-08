@@ -50,9 +50,9 @@ func _process(delta: float) -> void:
 	if size.x <= 0.0 or medal() >= 3:
 		queue_redraw()
 		return
-	var before := angle_difference(_angle, _notch) * _dir
+	var before := angle_difference(_notch, _angle) * _dir
 	_angle += _dir * _speed * delta
-	var after := angle_difference(_angle, _notch) * _dir
+	var after := angle_difference(_notch, _angle) * _dir
 	if after > tolerance and before <= tolerance and before > -PI / 2:
 		_fail()
 	queue_redraw()
