@@ -22,6 +22,7 @@ var _press_time := 0.0
 @onready var fps_button: Button = %FpsButton
 @onready var carrier_button: Button = %CarrierButton
 @onready var seal_button: Button = %SealButton
+@onready var refill_button: Button = %RefillButton
 @onready var follow_button: Button = %FollowButton
 @onready var close_button: Button = %CloseButton
 @onready var minigame_picker: OptionButton = %MinigamePicker
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_add_button(role_buttons, TASKS_LABEL, &"tasks", "")
 	carrier_button.pressed.connect(command_requested.emit.bind(&"carrier", ""))
 	seal_button.pressed.connect(command_requested.emit.bind(&"seal", ""))
+	refill_button.pressed.connect(command_requested.emit.bind(&"refill", ""))
 	fps_button.pressed.connect(_cycle_fps)
 	follow_button.pressed.connect(_cycle_follow)
 	close_button.pressed.connect(toggle)

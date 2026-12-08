@@ -1,0 +1,58 @@
+{
+  "name": "net_rules_server",
+  "description": "Serveur de net_rules_host/guest : vérifie que la partie lancée applique les règles de l'hôte (jour 2 min, 2 morsures), puis libère les clients.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 180
+    },
+    {
+      "at": 2,
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "Match.party.day_seconds",
+      "equals": 120
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "Match.rules.role_choice",
+      "equals": false
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "BiteMarks.bites_per_game",
+      "equals": 2
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "Match.humans",
+      "equals": 2
+    },
+    {
+      "at": 4,
+      "do": "signal",
+      "name": "fin"
+    },
+    {
+      "at": 5,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "lt": 0.5,
+      "timeout_s": 120
+    },
+    {
+      "at": 6,
+      "do": "quit"
+    }
+  ]
+}

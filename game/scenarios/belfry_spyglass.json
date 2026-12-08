@@ -1,0 +1,425 @@
+{
+ "name": "belfry_spyglass",
+ "description": "Amélioration Longue-vue du Sonneur : au guet, sans elle le zoom reste à 1 ; avec elle, pincer (ou la molette) zoome jusqu'à x6 ; en quittant le guet, la caméra reprend son champ normal.",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    1.2,
+    11.4,
+    -1.2
+   ]
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.8
+   ]
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_zoom",
+   "args": [
+    4.0
+   ]
+  },
+  {
+   "at": 62,
+   "do": "screenshot",
+   "name": "00_guet_sans_longue_vue"
+  },
+  {
+   "at": 62,
+   "do": "dump",
+   "name": "00_guet_sans_longue_vue"
+  },
+  {
+   "at": 62,
+   "do": "assert",
+   "key": "Player.camera.lookout",
+   "equals": true
+  },
+  {
+   "at": 62,
+   "do": "assert",
+   "key": "Player.camera.zoom",
+   "equals": 1.0
+  },
+  {
+   "at": 64,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "bell_spyglass"
+   ]
+  },
+  {
+   "at": 70,
+   "do": "touch",
+   "index": 0,
+   "x": 600,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 70,
+   "do": "touch",
+   "index": 1,
+   "x": 800,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 72,
+   "do": "drag",
+   "index": 1,
+   "x": 810,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 74,
+   "do": "drag",
+   "index": 1,
+   "x": 820,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 76,
+   "do": "drag",
+   "index": 1,
+   "x": 830,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 78,
+   "do": "drag",
+   "index": 1,
+   "x": 840,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 80,
+   "do": "drag",
+   "index": 1,
+   "x": 850,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 82,
+   "do": "drag",
+   "index": 1,
+   "x": 860,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 84,
+   "do": "drag",
+   "index": 1,
+   "x": 870,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 86,
+   "do": "drag",
+   "index": 1,
+   "x": 880,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 88,
+   "do": "drag",
+   "index": 1,
+   "x": 890,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 90,
+   "do": "drag",
+   "index": 1,
+   "x": 900,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 92,
+   "do": "drag",
+   "index": 1,
+   "x": 910,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 94,
+   "do": "drag",
+   "index": 1,
+   "x": 920,
+   "y": 300,
+   "dy": 0
+  },
+  {
+   "at": 98,
+   "do": "touch",
+   "index": 1,
+   "x": 920,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 98,
+   "do": "touch",
+   "index": 0,
+   "x": 600,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 110,
+   "do": "screenshot",
+   "name": "01_pincer"
+  },
+  {
+   "at": 110,
+   "do": "dump",
+   "name": "01_pincer"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "Player.camera.zoom",
+   "gt": 1.3
+  },
+  {
+   "at": 112,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_zoom",
+   "args": [
+    4.0
+   ]
+  },
+  {
+   "at": 130,
+   "do": "screenshot",
+   "name": "02_longue_vue_zoom"
+  },
+  {
+   "at": 130,
+   "do": "dump",
+   "name": "02_longue_vue_zoom"
+  },
+  {
+   "at": 130,
+   "do": "assert",
+   "key": "Player.camera.zoom",
+   "equals": 4.0
+  },
+  {
+   "at": 130,
+   "do": "assert",
+   "key": "Player.camera.fov",
+   "lt": 20.0
+  },
+  {
+   "at": 132,
+   "do": "touch",
+   "index": 0,
+   "x": 700,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 134,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 280,
+   "dy": -20
+  },
+  {
+   "at": 136,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 260,
+   "dy": -20
+  },
+  {
+   "at": 138,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 240,
+   "dy": -20
+  },
+  {
+   "at": 140,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 220,
+   "dy": -20
+  },
+  {
+   "at": 142,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 200,
+   "dy": -20
+  },
+  {
+   "at": 144,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 180,
+   "dy": -20
+  },
+  {
+   "at": 146,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 160,
+   "dy": -20
+  },
+  {
+   "at": 148,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 140,
+   "dy": -20
+  },
+  {
+   "at": 150,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 120,
+   "dy": -20
+  },
+  {
+   "at": 152,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 100,
+   "dy": -20
+  },
+  {
+   "at": 154,
+   "do": "drag",
+   "index": 0,
+   "x": 700,
+   "y": 80,
+   "dy": -20
+  },
+  {
+   "at": 158,
+   "do": "touch",
+   "index": 0,
+   "x": 700,
+   "y": 80,
+   "pressed": false
+  },
+  {
+   "at": 170,
+   "do": "screenshot",
+   "name": "03_visee_au_loin"
+  },
+  {
+   "at": 170,
+   "do": "dump",
+   "name": "03_visee_au_loin"
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "Player.camera.zoom",
+   "equals": 4.0
+  },
+  {
+   "at": 172,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_zoom",
+   "args": [
+    1.0
+   ]
+  },
+  {
+   "at": 190,
+   "do": "screenshot",
+   "name": "04_meme_visee_sans_zoom"
+  },
+  {
+   "at": 212,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0.0,
+    0.3,
+    6.0
+   ]
+  },
+  {
+   "at": 270,
+   "do": "dump",
+   "name": "03_redescendu"
+  },
+  {
+   "at": 270,
+   "do": "assert",
+   "key": "Player.camera.lookout",
+   "equals": false
+  },
+  {
+   "at": 270,
+   "do": "assert",
+   "key": "Player.camera.zoom",
+   "equals": 1.0
+  },
+  {
+   "at": 270,
+   "do": "assert",
+   "key": "Player.camera.fov",
+   "equals": 70.0
+  },
+  {
+   "at": 272,
+   "do": "quit"
+  }
+ ]
+}

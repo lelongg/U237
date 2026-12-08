@@ -12,6 +12,8 @@ signal create_pressed
 signal join_pressed(code: String)
 signal solo_pressed
 signal cancel_launch_pressed
+signal rules_changed(data: Dictionary)
+signal sandbox_launched(config: Dictionary)
 
 const CONNECTING_TEXT := "Connexion au serveur… (jusqu'à 1 min s'il dormait)"
 const RECONNECTING_TEXT := "Connexion perdue : retour au salon %s…"
@@ -29,6 +31,7 @@ const READY_TAG := "  ✔ prêt"
 const YOU_TAG := "  ← vous"
 const RANDOM_TITLE := "Au hasard"
 const RANDOM_INTRO := "Un rôle encore libre vous est tiré au sort au lancement."
+const FORCED_RANDOM_INTRO := "L'hôte a imposé le hasard : rôles tirés au sort au lancement."
 const ROLE_TAG := "  · %s"
 const ROLE_BUTTON_SIZE := Vector2(0, 40)
 const ROOM_TEXT := "Salon %s"
@@ -44,12 +47,17 @@ const INVITE_DONE_TEXT := {"shared": "Invitation envoyée ✔", "copied": "Lien 
 const MINIGAME_BUTTON_SIZE := Vector2(130, 44)
 const MINIGAME_BUTTON_MARGIN := 24.0
 
+var rules_panel := MatchRulesPanel.new()
+var rules_summary := ""
+
 var _role_buttons := {}
 var _counting := false
 var _qr_code := ""
 var _qr_url := ""
 var _minigame_lab: MinigameLab
 var _minigame_button: Button
+var _sandbox_panel: SandboxPanel
+var _sandbox_button: Button
 
 @onready var backdrop: Control = %Backdrop
 @onready var frame: Control = $Backdrop/Frame
@@ -82,6 +90,7 @@ var _minigame_button: Button
 @onready var create_button: Button = %CreateButton
 @onready var join_button: Button = %JoinButton
 @onready var solo_button: Button = %SoloButton
+@onready var rules_button: Button = %RulesButton
 
 
 func _ready() -> void:
@@ -107,6 +116,10 @@ func _ready() -> void:
 	home_settings_button.pressed.connect(Settings.open_panel)
 	_add_minigame_lab()
 	qr_button.pressed.connect(show_qr)
+	rules_panel.name = "MatchRulesPanel"
+	add_child(rules_panel)
+	rules_panel.rules_changed.connect(func(data: Dictionary) -> void: rules_changed.emit(data))
+	rules_button.pressed.connect(rules_panel.show)
 	qr_overlay.gui_input.connect(_on_qr_overlay_input)
 	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
@@ -127,23 +140,38 @@ func _add_minigame_lab() -> void:
 		return
 	_minigame_lab = MinigameLab.new()
 	add_child(_minigame_lab)
-	_minigame_button = Button.new()
-	_minigame_button.name = "MinigamesButton"
-	_minigame_button.text = "Mini-jeux"
-	_minigame_button.theme_type_variation = &"SmallButton"
-	_minigame_button.focus_mode = Control.FOCUS_NONE
-	_minigame_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_minigame_button.offset_left = MINIGAME_BUTTON_MARGIN
-	_minigame_button.offset_right = MINIGAME_BUTTON_MARGIN + MINIGAME_BUTTON_SIZE.x
-	_minigame_button.offset_top = -MINIGAME_BUTTON_MARGIN - MINIGAME_BUTTON_SIZE.y
-	_minigame_button.offset_bottom = -MINIGAME_BUTTON_MARGIN
-	_minigame_button.pressed.connect(open_minigames)
-	backdrop.add_child(_minigame_button)
+	_minigame_button = _corner_button("MinigamesButton", "Mini-jeux", 0, open_minigames)
+	_sandbox_panel = SandboxPanel.new()
+	_sandbox_panel.launched.connect(sandbox_launched.emit)
+	add_child(_sandbox_panel)
+	_sandbox_button = _corner_button("SandboxButton", "Bac à sable", 1, open_sandbox)
+
+
+func _corner_button(node_name: String, text: String, index: int, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.theme_type_variation = &"SmallButton"
+	button.focus_mode = Control.FOCUS_NONE
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	var left := MINIGAME_BUTTON_MARGIN + index * (MINIGAME_BUTTON_SIZE.x + MINIGAME_BUTTON_MARGIN)
+	button.offset_left = left
+	button.offset_right = left + MINIGAME_BUTTON_SIZE.x
+	button.offset_top = -MINIGAME_BUTTON_MARGIN - MINIGAME_BUTTON_SIZE.y
+	button.offset_bottom = -MINIGAME_BUTTON_MARGIN
+	button.pressed.connect(action)
+	backdrop.add_child(button)
+	return button
 
 
 func open_minigames() -> void:
 	if _minigame_lab:
 		_minigame_lab.open()
+
+
+func open_sandbox() -> void:
+	if _sandbox_panel:
+		_sandbox_panel.open()
 
 
 func is_shown() -> bool:
@@ -160,11 +188,13 @@ func refresh(lobby: Lobby) -> void:
 	spectator_banner.visible = lobby.is_spectating()
 	if playing:
 		qr_overlay.hide()
+		rules_panel.hide()
 		return
 	home.visible = Network.home_offered()
 	frame.visible = not home.visible
 	if _minigame_button:
 		_minigame_button.visible = frame.visible
+		_sandbox_button.visible = lobby.is_solo()
 	if home.visible:
 		_refresh_home(lobby)
 		return
@@ -188,6 +218,7 @@ func refresh(lobby: Lobby) -> void:
 	if counting:
 		start_button.text = CANCEL_LAUNCH_TEXT
 	status_label.text = _status(lobby, me)
+	_refresh_rules(lobby, waiting)
 	invite_row.visible = not solo and not lobby.room_code.is_empty()
 	room_code_label.text = ROOM_TEXT % lobby.room_code
 	_refresh_qr(lobby.room_code if invite_row.visible else "")
@@ -266,11 +297,20 @@ func tap_points() -> Dictionary:
 		leave_button,
 		online_button,
 		invite_button,
+		rules_button,
 	]:
 		if button.is_visible_in_tree():
 			var center := button.get_global_rect().get_center()
 			points[button.name] = [roundi(center.x), roundi(center.y)]
 	return points
+
+
+func _refresh_rules(lobby: Lobby, waiting: bool) -> void:
+	var auto := Match.PARTY_TABLE.for_count(maxi(lobby.players.size(), lobby.min_characters))
+	rules_panel.show_rules(lobby.rules, lobby.is_local_host() and waiting, auto)
+	rules_summary = MatchRulesPanel.summary(lobby.rules, auto)
+	if lobby.rules.to_dict() != MatchRules.new().to_dict():
+		status_label.text += "\n" + rules_summary
 
 
 func role_button(role_id: String) -> Button:
@@ -283,10 +323,20 @@ func _refresh_roles(lobby: Lobby, me: Dictionary, waiting: bool) -> void:
 		var button := _role_buttons[role_id] as Button
 		var holder := lobby.role_holder(role_id)
 		button.set_pressed_no_signal(role_id == mine)
-		button.disabled = (
-			not waiting or me.is_empty() or (holder != 0 and holder != multiplayer.get_unique_id())
+		var allowed := (
+			role_id == Lobby.RANDOM_ROLE
+			or (lobby.rules.role_choice and lobby.rules.allows_role(role_id))
 		)
-	if mine == Lobby.RANDOM_ROLE:
+		button.visible = role_id == Lobby.RANDOM_ROLE or lobby.rules.allows_role(role_id)
+		button.disabled = (
+			not allowed
+			or not waiting
+			or me.is_empty()
+			or (holder != 0 and holder != multiplayer.get_unique_id())
+		)
+	if not lobby.rules.role_choice:
+		role_intro.text = FORCED_RANDOM_INTRO
+	elif mine == Lobby.RANDOM_ROLE:
 		role_intro.text = RANDOM_INTRO
 	else:
 		role_intro.text = Match.power_text(mine)

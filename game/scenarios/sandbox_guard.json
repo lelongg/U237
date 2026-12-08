@@ -1,0 +1,308 @@
+{
+ "name": "sandbox_guard",
+ "lobby": true,
+ "description": "Bac à sable de debug : bouton « Bac à sable » de la salle d'attente (touché), on choisit Garde, Nuit, autres immobiles, recharge instantanée et l'amélioration Longue portée (celle du Chasseur est refusée), puis Lancer. La partie solo démarre de nuit, horloge figée, personnages à leur place de départ. Le Garde arrête Agnès puis Bastien dans la même nuit : la recharge instantanée lève la limite d'une arrestation par nuit. 10 s plus tard, la nuit n'a pas avancé.",
+ "steps": [
+  {
+   "at": 20,
+   "do": "assert",
+   "key": "Lobby.state",
+   "equals": "waiting"
+  },
+  {
+   "at": 20,
+   "do": "assert",
+   "key": "SandboxPanel.open",
+   "equals": false
+  },
+  {
+   "at": 21,
+   "do": "screenshot",
+   "name": "00_salle_attente"
+  },
+  {
+   "at": 21,
+   "do": "dump",
+   "name": "00_salle_attente"
+  },
+  {
+   "at": 22,
+   "do": "touch",
+   "x": 243,
+   "y": 494,
+   "pressed": true
+  },
+  {
+   "at": 23,
+   "do": "touch",
+   "x": 243,
+   "y": 494,
+   "pressed": false
+  },
+  {
+   "at": 30,
+   "do": "assert",
+   "key": "SandboxPanel.open",
+   "equals": true
+  },
+  {
+   "at": 31,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "role",
+    "guard"
+   ]
+  },
+  {
+   "at": 31,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "phase",
+    "night"
+   ]
+  },
+  {
+   "at": 31,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "bots_move",
+    false
+   ]
+  },
+  {
+   "at": 31,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "choose",
+   "args": [
+    "instant",
+    true
+   ]
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "toggle_upgrade",
+   "args": [
+    "guard_reach"
+   ]
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "toggle_upgrade",
+   "args": [
+    "hunter_second_bolt"
+   ]
+  },
+  {
+   "at": 36,
+   "do": "assert",
+   "key": "SandboxPanel.config.upgrades.0",
+   "equals": "guard_reach"
+  },
+  {
+   "at": 40,
+   "do": "screenshot",
+   "name": "01_bac_a_sable"
+  },
+  {
+   "at": 40,
+   "do": "dump",
+   "name": "01_bac_a_sable"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "/root/Game/Lobby/LobbyPanel/SandboxPanel",
+   "method": "launch"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "Lobby.state",
+   "equals": "playing"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "DebugCommands.sandbox",
+   "equals": true
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "night"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "Player.upgrades.0",
+   "equals": "guard_reach"
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "Player.guard.arrested_tonight",
+   "equals": false
+  },
+  {
+   "at": 240,
+   "do": "screenshot",
+   "name": "02_nuit_figee"
+  },
+  {
+   "at": 240,
+   "do": "dump",
+   "name": "02_nuit_figee"
+  },
+  {
+   "at": 250,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4.3
+   ]
+  },
+  {
+   "at": 250,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 251,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 258,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Arrêter (R)"
+  },
+  {
+   "at": 260,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 262,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 266,
+   "do": "assert",
+   "key": "Bot1.chained",
+   "equals": "arrested"
+  },
+  {
+   "at": 268,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    -20,
+    1,
+    20
+   ]
+  },
+  {
+   "at": 272,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4.3
+   ]
+  },
+  {
+   "at": 278,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Arrêter (R)"
+  },
+  {
+   "at": 280,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 282,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 286,
+   "do": "assert",
+   "key": "Bot2.chained",
+   "equals": "arrested"
+  },
+  {
+   "at": 286,
+   "do": "assert",
+   "key": "Player.guard.arrested_tonight",
+   "equals": false
+  },
+  {
+   "at": 300,
+   "do": "screenshot",
+   "name": "03_deux_arrestations"
+  },
+  {
+   "at": 300,
+   "do": "dump",
+   "name": "03_deux_arrestations"
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "night"
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "DayNightCycle.time_left",
+   "gt": 59.0
+  },
+  {
+   "at": 700,
+   "do": "screenshot",
+   "name": "04_toujours_la_nuit"
+  },
+  {
+   "at": 700,
+   "do": "dump",
+   "name": "04_toujours_la_nuit"
+  },
+  {
+   "at": 710,
+   "do": "quit"
+  }
+ ]
+}

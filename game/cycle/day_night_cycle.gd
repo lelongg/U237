@@ -12,6 +12,7 @@ const PHASE_NAMES := {Phase.DAY: "day", Phase.NIGHT: "night", Phase.COUNCIL: "co
 var phase := Phase.DAY
 var day := 1
 var time_left := 0.0
+var frozen := false
 
 var _after_council := Phase.DAY
 
@@ -30,6 +31,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if frozen:
+		return
 	time_left -= delta
 	if time_left <= 0.0 and multiplayer.is_server():
 		skip_to_next_phase()

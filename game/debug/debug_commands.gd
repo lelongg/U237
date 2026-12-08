@@ -10,10 +10,51 @@ const MAX_PHASE_SKIPS := 3
 @export var upgrade_board: UpgradeBoard
 @export var task_board: TaskBoard
 @export var mission_board: MissionBoard
+@export var rules: GameRules
+
+var sandbox := {}
 
 
 static func enabled() -> bool:
 	return OS.is_debug_build() or OS.has_feature(PLAYTEST_FEATURE)
+
+
+func _ready() -> void:
+	add_to_group("dumpable")
+	set_physics_process(false)
+
+
+func _physics_process(_delta: float) -> void:
+	_refill(game_match.player)
+
+
+func dump_state() -> Dictionary:
+	return {"sandbox": not sandbox.is_empty(), "instant": is_physics_processing()}
+
+
+func start_sandbox(config: Dictionary) -> void:
+	if not enabled() or not multiplayer.is_server() or game_match.player == null:
+		return
+	sandbox = config
+	rules.suspended = true
+	var spots := {}
+	for c in game_match.all_characters():
+		spots[c] = c.global_position
+	var player := game_match.player
+	game_match.force_role(String(player.name), config.get("role", Match.VILLAGER_ROLE))
+	set_carrier(player, config.get("carrier", false))
+	for id: String in config.get("upgrades", []):
+		upgrade_board.force_upgrade(String(player.name), id)
+	_go_to_phase(config.get("phase", "night"))
+	cycle.frozen = true
+	for c: Character in spots:
+		var spot: Vector3 = spots[c]
+		c.teleport(spot.x, spot.y, spot.z)
+		var brain := c.get_node_or_null("BotBrain") as BotBrain
+		if brain and not config.get("bots_move", false):
+			brain.hold()
+	_refill(player)
+	set_physics_process(config.get("instant", true))
 
 
 func request(command: StringName, arg: String) -> void:
@@ -50,6 +91,8 @@ func _run(character: Character, command: StringName, arg: String) -> void:
 				upgrade_board.grant_seal(character)
 		&"tasks":
 			_complete_tasks(character)
+		&"refill":
+			_refill(character)
 
 
 func _go_to_phase(target: String) -> void:
@@ -75,10 +118,27 @@ func _complete_tasks(character: Character) -> void:
 		mission_board.complete(String(character.name))
 
 
-func _toggle_carrier(character: Character) -> void:
+func _refill(character: Character) -> void:
 	if character == null:
 		return
+	var role := character.get_node_or_null("Role") as Role
+	if role:
+		role.refill()
+	var carrier := game_match.carrier_of(character)
+	if carrier:
+		carrier.cooldown_left = 0.0
+		game_match.marks.bites_used = 0
+
+
+func _toggle_carrier(character: Character) -> void:
+	if character:
+		set_carrier(character, game_match.carrier_of(character) == null)
+
+
+func set_carrier(character: Character, value: bool) -> void:
 	var current := game_match.carrier_of(character)
+	if (current != null) == value:
+		return
 	var target := character
 	if current:
 		var others := game_match.living_characters().filter(

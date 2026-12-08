@@ -84,6 +84,9 @@ const POOLS := {
 	"cart": ["stack_crates", "catch_parcels", "cart_balance"],
 }
 
+static var disabled: Array = []
+static var medal_scale := 1.0
+
 
 static func has_game(game_id: String) -> bool:
 	return GAMES.has(game_id)
@@ -102,7 +105,9 @@ static func steps(game_id: String) -> int:
 
 
 static func pool(station_id: String) -> Array:
-	return POOLS.get(station_id, [])
+	var games: Array = POOLS.get(station_id, [])
+	var enabled := games.filter(func(id: String) -> bool: return id not in disabled)
+	return enabled if enabled else games
 
 
 static func is_score(game_id: String) -> bool:
@@ -110,7 +115,11 @@ static func is_score(game_id: String) -> bool:
 
 
 static func medals(game_id: String) -> Array:
-	return MEDALS.get(game_id, [1, 2, 3, 1.0]).slice(0, 3)
+	var scaled: Array = []
+	for value: int in MEDALS.get(game_id, [1, 2, 3, 1.0]).slice(0, 3):
+		var floor_value: int = scaled.back() + 1 if scaled else 1
+		scaled.append(maxi(roundi(value * medal_scale), floor_value))
+	return scaled
 
 
 static func max_rate(game_id: String) -> float:

@@ -1,0 +1,31 @@
+{
+  "name": "task_compass",
+  "description": "Boussole des tâches : de jour, chaque tâche à faire de la liste a une flèche qui pointe vers son poste, par rapport à la caméra, et sa distance ; au poste, la flèche devient un point « ici ». La nuit, la liste ne montre que la mission secrète du joueur, avec sa flèche vers le lieu de la mission.",
+  "bots": 3,
+  "steps": [
+    {"at": 3, "do": "call", "node": "Match", "method": "force_carrier", "args": ["Bot1"]},
+    {"at": 20, "do": "call", "node": "Hud/RoleCard", "method": "hide"},
+    {"at": 22, "do": "call", "node": "Hud/HintPanel", "method": "_close"},
+    {"at": 60, "do": "screenshot", "name": "00_day_compass"},
+    {"at": 60, "do": "dump", "name": "00_day_compass"},
+    {"at": 60, "do": "assert", "key": "Hud.tasks_shown", "equals": true},
+    {"at": 60, "do": "assert", "key": "Hud.compass.0.here", "equals": false},
+    {"at": 60, "do": "assert", "key": "Hud.compass.1.here", "equals": false},
+    {"at": 62, "do": "call", "node": "TaskBoard", "method": "move_to_task", "args": ["Player", 0]},
+    {"at": 120, "do": "screenshot", "name": "01_at_station"},
+    {"at": 120, "do": "dump", "name": "01_at_station"},
+    {"at": 120, "do": "assert", "key": "Hud.compass.0.here", "equals": true},
+    {"at": 120, "do": "assert", "key": "Hud.compass.1.here", "equals": false},
+    {"at": 124, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 320, "do": "call", "node": "Hud/HintPanel", "method": "_close"},
+    {"at": 330, "do": "screenshot", "name": "02_night_mission"},
+    {"at": 330, "do": "dump", "name": "02_night_mission"},
+    {"at": 330, "do": "assert", "key": "Hud.tasks_shown", "equals": true},
+    {"at": 330, "do": "assert", "key": "Hud.tasks", "equals": "○ Mission secrète"},
+    {"at": 330, "do": "assert", "key": "Hud.compass.0.here", "equals": false},
+    {"at": 332, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 500, "do": "dump", "name": "03_council"},
+    {"at": 500, "do": "assert", "key": "Hud.tasks_shown", "equals": false},
+    {"at": 502, "do": "quit"}
+  ]
+}

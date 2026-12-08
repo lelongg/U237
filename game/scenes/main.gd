@@ -5,11 +5,15 @@ signal lobby_requested
 
 const LOCAL_PLAYER := &"Player"
 const HUD_PUSH_SECONDS := 0.2
+const START_SEAL_DELAY := 6.0
+const START_SEAL_NOTICE := "Sceau de départ : choisissez une amélioration."
 const LEVEL_GROUP := &"level"
 const OBJECTIVE_TASKS := "Faites vos tâches et cherchez des indices."
 const OBJECTIVE_CLUES := "Cherchez des indices et surveillez les autres."
 const OBJECTIVE_NIGHT := "Couvre-feu : restez chez vous ou sortez à vos risques."
 const OBJECTIVE_MISSION := "Mission secrète : %s"
+const MISSION_ROW := "Mission secrète"
+const MISSION_DONE_ROW := "✓ Mission accomplie"
 const DOOR_NOISE := "Fracas tout près : une porte vole en éclats !"
 const DOOR_NOISE_RADIUS := 30.0
 const MUTATING_LABEL := "Mue en cours..."
@@ -96,13 +100,27 @@ func _ready() -> void:
 	game_match.begin()
 	mission_board.assign_homes(game_match.all_characters(), game_match.rng_seed)
 	_apply_party(game_match.party)
+	if game_match.rules.start_upgrade:
+		_grant_start_seals()
 	cycle.start()
+	var sandbox := Sandbox.take()
+	if not sandbox.is_empty():
+		debug_commands.start_sandbox(sandbox)
 	_warm_up_shaders()
 
 
 func _warm_up_shaders() -> void:
 	if Harness.shader_warmup and not ShaderWarmup.warmed:
 		shader_warmup.run()
+
+
+func _grant_start_seals() -> void:
+	await get_tree().create_timer(START_SEAL_DELAY, false).timeout
+	if rules.over:
+		return
+	for character in game_match.all_characters():
+		upgrade_board.grant_seal(character, START_SEAL_NOTICE)
+	upgrade_board.settle_bots()
 
 
 func _apply_party(party: PartySize) -> void:
@@ -144,6 +162,10 @@ func _process(delta: float) -> void:
 		_push_remote_huds(delta)
 	var upgrades: Array = state.get("upgrades", {}).get("ids", [])
 	thermal_vision.far_sight = upgrades.has("girl_sharp_eyes")
+	if game_match.player:
+		var player_input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
+		if player_input:
+			player_input.spyglass = upgrades.has("bell_spyglass")
 	thermal_vision.update(game_match.player, game_match.all_characters())
 	night_vision.update(
 		game_match.player if is_instance_valid(game_match.player) else null,
@@ -164,7 +186,10 @@ func _process(delta: float) -> void:
 	)
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
-	hud.show_tasks(state.get("panel", ""))
+	hud.show_tasks(state.get("panel", ""), state.get("compass", []))
+	if game_match.player:
+		hud.task_list.origin = game_match.player.global_position
+	hud.task_list.has_origin = game_match.player != null
 	hud.show_work(
 		state.get("work", false),
 		state.get("station", ""),
@@ -216,6 +241,11 @@ func hud_state(character: Character) -> Dictionary:
 	var clues := clue_board.summary(character)
 	state["clues"] = clue_board.found_count(character)
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
+	state["compass"] = task_board.pending(character).map(
+		func(id: String) -> Array:
+			var at := task_board.station_position(id)
+			return [at.x, at.y, at.z]
+	)
 	var minigame := task_board.minigame_state(character)
 	state["work"] = not (task_board.station_in_reach(character).is_empty() and minigame.is_empty())
 	state.merge(minigame)
@@ -233,7 +263,22 @@ func hud_state(character: Character) -> Dictionary:
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
 	if state.has("mission") and character.alive and not state["mission_done"]:
 		state["objective"] = OBJECTIVE_MISSION % state["mission"]
+	_phase_panel(state, character)
 	return state
+
+
+func _phase_panel(state: Dictionary, character: Character) -> void:
+	if cycle.phase == DayNightCycle.Phase.DAY:
+		return
+	state["panel"] = ""
+	state["compass"] = []
+	if cycle.phase != DayNightCycle.Phase.NIGHT or not state.has("mission") or not character.alive:
+		return
+	if state["mission_done"]:
+		state["panel"] = MISSION_DONE_ROW
+	else:
+		state["panel"] = TaskList.PENDING_MARK + MISSION_ROW
+		state["compass"] = [state["mission_at"]]
 
 
 func _objective(character: Character, is_carrier: bool, has_tasks: bool) -> String:

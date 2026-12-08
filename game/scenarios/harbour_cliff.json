@@ -215,17 +215,47 @@
   },
   {
    "at": 234,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "quay_edge"
+   ]
+  },
+  {
+   "at": 246,
+   "do": "screenshot",
+   "name": "day_quay_edge"
+  },
+  {
+   "at": 250,
+   "do": "call",
+   "node": ".",
+   "method": "show_view",
+   "args": [
+    "day",
+    "quay_edge_south"
+   ]
+  },
+  {
+   "at": 262,
+   "do": "screenshot",
+   "name": "day_quay_edge_south"
+  },
+  {
+   "at": 266,
    "do": "dump",
    "name": "end"
   },
   {
-   "at": 234,
+   "at": 266,
    "do": "assert",
    "key": "CityTour.children",
    "gt": 50
   },
   {
-   "at": 236,
+   "at": 268,
    "do": "quit"
   }
  ]
