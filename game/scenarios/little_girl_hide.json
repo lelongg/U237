@@ -1,6 +1,6 @@
 {
   "name": "little_girl_hide",
-  "description": "Le joueur est la Petite Fille (tâches validées d'office). La nuit, près d'un tonneau, elle se cache : Bastien tout près ne la voit plus et elle ne peut plus bouger. Le Rongeur (Agnès) passe à 1 m sans pouvoir la débusquer ni l'attaquer. Au bout de 30 s, elle sort d'office et doit attendre 20 s avant de se recacher.",
+  "description": "Le joueur est le Roublard (tâches validées d'office). La nuit, près d'un tonneau, il se cache : Bastien tout près ne le voit plus et il ne peut plus bouger. Le Rongeur (Agnès) passe à 1 m sans pouvoir le débusquer ni l'attaquer. Au bout de 30 s, il sort d'office et doit attendre 20 s avant de se recacher.",
   "steps": [
     {
       "at": 2,

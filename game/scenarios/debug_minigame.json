@@ -1,0 +1,225 @@
+{
+ "name": "debug_minigame",
+ "description": "Écran de debug : « Tester un mini-jeu » lance n'importe quel mini-jeu hors poste, en entraînement (rien n'est envoyé au serveur, aucune tâche n'avance) ; ici « Fendre le bois », seul, sans binôme exigé.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 35,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "toggle"
+  },
+  {
+   "at": 40,
+   "do": "screenshot",
+   "name": "01_debug_panel"
+  },
+  {
+   "at": 40,
+   "do": "assert",
+   "key": "DebugPanel.open",
+   "equals": true
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "chop_wood"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "DebugPanel.open",
+   "equals": false
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "chop_wood"
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.alone",
+   "equals": false
+  },
+  {
+   "at": 70,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 72,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 73,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 95,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 97,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 98,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 100,
+   "do": "screenshot",
+   "name": "02_practice"
+  },
+  {
+   "at": 120,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 122,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 123,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 140,
+   "do": "assert",
+   "key": "TaskMinigame.done",
+   "equals": 3
+  },
+  {
+   "at": 145,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 147,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 148,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 170,
+   "do": "touch",
+   "x": 480,
+   "y": 180,
+   "pressed": true
+  },
+  {
+   "at": 172,
+   "do": "drag",
+   "x": 482,
+   "y": 420,
+   "dx": 2,
+   "dy": 240
+  },
+  {
+   "at": 173,
+   "do": "touch",
+   "x": 482,
+   "y": 420,
+   "pressed": false
+  },
+  {
+   "at": 240,
+   "do": "screenshot",
+   "name": "09_closed"
+  },
+  {
+   "at": 240,
+   "do": "dump",
+   "name": "09_closed"
+  },
+  {
+   "at": 240,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 240,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 0
+  },
+  {
+   "at": 245,
+   "do": "quit"
+  }
+ ]
+}

@@ -5,32 +5,19 @@ signal character_notice(character: Character, text: String)
 
 const GROUP := &"task_board"
 const STATIONS := {
-	"seer": ["Lire les cendres", Vector3(-25.5, 0, 2), 1],
-	"hunter": ["Graisser l'arbalète", Vector3(28.5, 0, -12), 1],
-	"little_girl": ["Écouter aux portes", Vector3(-12, 0, 21.5), 1],
-	"apothecary": ["Distiller la Lueur", Vector3(22, 0, 14), 1],
-	"bellringer": ["Huiler la cloche", Vector3(2.6, 0, -3.4), 1],
-	"guard": ["Faire la ronde", Vector3(14, 0, 30), 1],
-	"miner": ["Trier le minerai", Vector3(-13, 0, -37), 1],
-	"villager": ["Balayer la place", Vector3(-5, 0, 0), 1],
-	"cart": ["Décharger la charrette", Vector3(18, 0, 4.5), 2],
-	"well": ["Remonter le puits", Vector3(-17.8, 0, 11.6), 2],
-	"woodpile": ["Fendre le bois", Vector3(4, 0, -19.8), 2],
+	"seer": ["Chaire du Prêcheur", Vector3(-25.5, 0, 2), 1],
+	"hunter": ["Établi du Chasseur", Vector3(28.5, 0, -12), 1],
+	"little_girl": ["Ruelle du Roublard", Vector3(-12, 0, 21.5), 1],
+	"apothecary": ["Officine de l'Apothicaire", Vector3(22, 0, 14), 1],
+	"bellringer": ["Pied du beffroi", Vector3(2.6, 0, -3.4), 1],
+	"guard": ["Corps de garde", Vector3(14, 0, 30), 1],
+	"miner": ["Carreau de la mine", Vector3(-13, 0, -37), 1],
+	"villager": ["Place du marché", Vector3(-5, 0, 0), 1],
+	"cart": ["Charrette", Vector3(18, 0, 4.5), 2],
+	"well": ["Puits", Vector3(-17.8, 0, 11.6), 2],
+	"woodpile": ["Tas de bois", Vector3(4, 0, -19.8), 2],
 }
 const SHARED_STATIONS := ["cart", "well", "woodpile"]
-const MINIGAME_STEPS := {
-	"miner": 6,
-	"apothecary": 6,
-	"villager": 5,
-	"seer": 3,
-	"little_girl": 3,
-	"guard": 5,
-	"bellringer": 4,
-	"hunter": 3,
-	"well": 4,
-	"woodpile": 4,
-	"cart": 5,
-}
 
 @export var work_seconds := 6.0
 @export var shared_work_seconds := 5.0
@@ -46,6 +33,8 @@ var _tasks := {}
 var _working := {}
 var _last_step := {}
 var _step_tokens := {}
+var _games := {}
+var _game_rng := RandomNumberGenerator.new()
 var _crews := {}
 var _rng := RandomNumberGenerator.new()
 
@@ -70,7 +59,7 @@ func _physics_process(delta: float) -> void:
 		var waiting := station_in_reach(character)
 		if (
 			waiting in SHARED_STATIONS
-			and has_minigame(waiting)
+			and _has_minigame(waiting)
 			and character.has_node("PlayerInput")
 		):
 			_working[character] = waiting
@@ -93,7 +82,12 @@ func _physics_process(delta: float) -> void:
 
 func deal(characters: Array[Character], seed_value: int) -> void:
 	_rng.seed = seed_value
+	_game_rng.seed = seed_value + 1
 	_tasks.clear()
+	_games.clear()
+	for id: String in MinigameCatalog.POOLS:
+		var games: Array = MinigameCatalog.pool(id)
+		_games[id] = games[_game_rng.randi() % games.size()]
 	var living := characters.filter(func(c: Character) -> bool: return c.alive)
 	for c: Character in living:
 		var role := c.get_node_or_null("Role") as Role
@@ -121,7 +115,7 @@ func work(character: Character) -> bool:
 
 
 func step(character: Character, id: String) -> bool:
-	if not has_minigame(id) or not _in_reach(character, id) or id not in pending(character):
+	if not _has_minigame(id) or not _in_reach(character, id) or id not in pending(character):
 		return false
 	var now := Time.get_ticks_msec() / 1000.0
 	if _stations[id].workers_needed > 1 and not _has_partner(character, id):
@@ -135,21 +129,27 @@ func step(character: Character, id: String) -> bool:
 		_step_tokens[character] = tokens
 		return false
 	_step_tokens[character] = tokens - 1.0
-	_advance(character, id, _duration(id) / MINIGAME_STEPS[id] + 0.001)
+	_advance(character, id, _duration(id) / _steps_total(id) + 0.001)
 	return true
 
 
-func has_minigame(id: String) -> bool:
-	return MINIGAME_STEPS.has(id)
+func _has_minigame(id: String) -> bool:
+	return not MinigameCatalog.pool(id).is_empty()
+
+
+func force_game(id: String, game_id: String) -> void:
+	if game_id in MinigameCatalog.pool(id):
+		_games[id] = game_id
 
 
 func minigame_state(character: Character) -> Dictionary:
 	var id := station_in_reach(character)
-	if not has_minigame(id):
+	if not _has_minigame(id):
 		return {}
 	return {
 		"station": id,
-		"steps": [_steps_done(character, id), MINIGAME_STEPS[id]],
+		"game": _game_of(id),
+		"steps": [_steps_done(character, id), _steps_total(id)],
 		"alone": _stations[id].workers_needed > 1 and not _has_partner(character, id),
 	}
 
@@ -204,7 +204,7 @@ func summary(character: Character) -> String:
 	var lines: PackedStringArray = ["Tâches du jour"]
 	for id: String in tasks:
 		var done: bool = tasks[id] >= _duration(id)
-		var line := "%s %s" % ["✓" if done else "○", _stations[id].title]
+		var line := "%s %s" % ["✓" if done else "○", _task_title(id)]
 		if _stations[id].workers_needed > 1:
 			line += " (à deux)"
 		if not done and tasks[id] > 0.0:
@@ -279,17 +279,17 @@ func _advance(character: Character, id: String, delta: float) -> void:
 	tasks[id] += delta
 	if tasks[id] < _duration(id):
 		return
-	character_notice.emit(character, "Tâche terminée : %s" % _stations[id].title)
+	character_notice.emit(character, "Tâche terminée : %s" % _task_title(id))
 	if pending(character).is_empty():
 		_charge(character)
 
 
 func _steps_done(character: Character, id: String) -> int:
-	return mini(floori(progress(character, id) * MINIGAME_STEPS[id] + 0.01), MINIGAME_STEPS[id])
+	return mini(floori(progress(character, id) * _steps_total(id) + 0.01), _steps_total(id))
 
 
 func _plays_minigame(character: Character, id: String) -> bool:
-	return has_minigame(id) and character.has_node("PlayerInput")
+	return _has_minigame(id) and character.has_node("PlayerInput")
 
 
 func _has_partner(character: Character, id: String) -> bool:
@@ -328,3 +328,17 @@ func _duration(id: String) -> float:
 func _refresh_highlights() -> void:
 	for id: String in _stations:
 		_stations[id].highlight(day and id in highlighted)
+
+
+func _game_of(id: String) -> String:
+	var games := MinigameCatalog.pool(id)
+	return _games.get(id, games[0] if games else "")
+
+
+func _task_title(id: String) -> String:
+	var game := _game_of(id)
+	return MinigameCatalog.title(game) if game else _stations[id].title
+
+
+func _steps_total(id: String) -> int:
+	return MinigameCatalog.steps(_game_of(id))

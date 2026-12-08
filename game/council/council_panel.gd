@@ -19,8 +19,9 @@ const VOTED_MARK := "✓ "
 const DEAD_COLOR := "#9a9a9a"
 const NAME_COLOR := "#e8c87a"
 
-@export var button_min_size := Vector2(150, 48)
-@export var emote_min_size := Vector2(0, 36)
+@export var button_min_size := Vector2(0, 48)
+@export var emote_min_size := Vector2(0, 48)
+@export var wide_grid_from := 9
 
 var council: Council
 var chat: CouncilChat
@@ -34,8 +35,9 @@ var _buttons := {}
 var _accuse_button: Button
 
 @onready var root: Control = %Root
+@onready var tabs: TabContainer = %Tabs
 @onready var status_label: Label = %StatusLabel
-@onready var button_row: HFlowContainer = %ButtonRow
+@onready var button_row: GridContainer = %ButtonRow
 @onready var message_edit: LineEdit = %MessageEdit
 @onready var send_button: Button = %SendButton
 @onready var emote_row: HFlowContainer = %EmoteRow
@@ -51,18 +53,16 @@ func _ready() -> void:
 		var button := Button.new()
 		button.custom_minimum_size = emote_min_size
 		button.focus_mode = Control.FOCUS_NONE
-		button.add_theme_font_size_override("font_size", 15)
 		button.text = label
 		button.pressed.connect(message_submitted.emit.bind(CouncilChat.EMOTES[label]))
 		emote_row.add_child(button)
 	_accuse_button = Button.new()
 	_accuse_button.custom_minimum_size = emote_min_size
 	_accuse_button.focus_mode = Control.FOCUS_NONE
-	_accuse_button.add_theme_font_size_override("font_size", 15)
 	_accuse_button.text = ACCUSE_LABEL
 	_accuse_button.pressed.connect(func() -> void: accuse_requested.emit(choice))
-	emote_row.add_child(_accuse_button)
-	emote_row.move_child(_accuse_button, 0)
+	_accuse_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button_row.add_child(_accuse_button)
 
 
 func bind(
@@ -87,6 +87,7 @@ func _on_stage_changed(stage: Council.Stage) -> void:
 		has_choice = false
 		_build_buttons()
 		chat_log.clear()
+		tabs.current_tab = 0
 	root.show()
 	if stage != Council.Stage.VERDICT:
 		_refresh()
@@ -122,20 +123,24 @@ func _on_verdict_reached(condemned: StringName, tally: Dictionary) -> void:
 
 
 func _build_buttons() -> void:
-	for child in button_row.get_children():
-		child.queue_free()
+	for button: Button in _buttons.values():
+		button.queue_free()
 	_buttons.clear()
 	var targets: Array[StringName] = roster.alive_ids()
 	targets.append(Council.NOBODY)
+	button_row.columns = 3 if targets.size() >= wide_grid_from else 2
 	for target in targets:
 		var button := Button.new()
 		button.custom_minimum_size = button_min_size
 		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.clip_text = true
 		button.text = _label_for(target)
 		button.disabled = target == local_id
 		button.pressed.connect(_on_name_pressed.bind(target))
 		button_row.add_child(button)
 		_buttons[target] = button
+	button_row.move_child(_accuse_button, -1)
 
 
 func _on_name_pressed(target: StringName) -> void:
@@ -161,6 +166,7 @@ func dump_state() -> Dictionary:
 			. size()
 		),
 		"accuse_enabled": not _accuse_button.disabled,
+		"tab": String(tabs.get_current_tab_control().name),
 	}
 
 

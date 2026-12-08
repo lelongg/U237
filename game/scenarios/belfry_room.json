@@ -1,6 +1,6 @@
 {
   "name": "belfry_room",
-  "description": "Le jour, le joueur entre au pied de la cage d'escalier du beffroi (caméra de cage d'escalier au centre du puits). La nuit, la porte reste ouverte : la Voyante entre aussi.",
+  "description": "Le jour, le joueur entre au pied de la cage d'escalier du beffroi (caméra de cage d'escalier au centre du puits). La nuit, la porte reste ouverte : le Prêcheur entre aussi.",
   "steps": [
     {
       "at": 5,

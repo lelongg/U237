@@ -1,6 +1,6 @@
 {
   "name": "belfry_lookout_role",
-  "description": "En haut du beffroi, seule la Sonneuse ou le Sonneur a la vue d'en haut (caméra de guet) : la Voyante garde la caméra normale, puis la vue de guet s'ouvre dès qu'elle devient Sonneur.",
+  "description": "En haut du beffroi, seule la Sonneuse ou le Sonneur a la vue d'en haut (caméra de guet) : le Prêcheur garde la caméra normale, puis la vue de guet s'ouvre dès qu'il devient Sonneur.",
   "bots": 0,
   "steps": [
     {

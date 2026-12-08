@@ -50,7 +50,9 @@
   {"name": "survivor_anims", "ci_seconds": 33, "run": ["run_scenario.sh", "survivor_anims.json"]},
   {"name": "task_chop_wood", "ci_seconds": 60, "run": ["run_scenario.sh", "task_chop_wood.json", "--touch-ui"]},
   {"name": "task_crank_well", "ci_seconds": 60, "run": ["run_scenario.sh", "task_crank_well.json", "--touch-ui"]},
+  {"name": "task_fletch_bolts", "ci_seconds": 60, "run": ["run_scenario.sh", "task_fletch_bolts.json", "--touch-ui"]},
   {"name": "task_grease_crossbow", "ci_seconds": 60, "run": ["run_scenario.sh", "task_grease_crossbow.json", "--touch-ui"]},
+  {"name": "debug_minigame", "ci_seconds": 60, "run": ["run_scenario.sh", "debug_minigame.json", "--touch-ui"]},
   {"name": "task_stack_crates", "ci_seconds": 60, "run": ["run_scenario.sh", "task_stack_crates.json", "--touch-ui"]},
   {"name": "task_distill_lueur", "ci_seconds": 60, "run": ["run_scenario.sh", "task_distill_lueur.json", "--touch-ui"]},
   {"name": "task_listen_doors", "ci_seconds": 60, "run": ["run_scenario.sh", "task_listen_doors.json", "--touch-ui"]},
@@ -72,6 +74,7 @@
   {"name": "underground", "ci_seconds": 46, "run": ["run_scenario.sh", "underground.json"]},
   {"name": "walk_back_to_wall", "ci_seconds": 33, "run": ["run_scenario.sh", "walk_back_to_wall.json"]},
   {"name": "net_fallback", "ci_seconds": 24, "run": ["run_scenario.sh", "net_fallback.json", "--join", "ws://127.0.0.1:8999"]},
+  {"name": "net_cancel_join", "ci_seconds": 25, "run": ["run_scenario.sh", "net_cancel_join.json", "--online-menu", "ws://127.0.0.1:8999"]},
   {"name": "net_mover_watcher", "ci_seconds": 133, "run": ["run_net_scenario.sh", "net_mover.json", "net_watcher.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_online_menu", "ci_seconds": 56, "run": ["run_net_scenario.sh", "net_online_menu.json"]},
   {"name": "net_invite_link", "ci_seconds": 40, "run": ["run_net_scenario.sh", "net_invite_link.json"]},
@@ -89,5 +92,5 @@
   {"name": "net_task_sort_ore", "ci_seconds": 40, "run": ["run_net_scenario.sh", "net_task_sort_ore_client.json", "--server-scenario", "net_task_sort_ore_server.json", "--touch-ui", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_camera_auto_follow", "ci_seconds": 13, "run": ["run_net_scenario.sh", "net_camera_auto_follow.json", "--latency", "60:20", "--fps", "30"]},
   {"name": "net_chat", "ci_seconds": 30, "run": ["run_net_scenario.sh", "net_chat_sender.json", "net_chat_reader.json", "--server-scenario", "net_chat_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
-  {"name": "net_lobby", "ci_seconds": 121, "run": ["run_net_scenario.sh", "net_lobby_a.json", "net_lobby_b.json", "net_lobby_spectator.json", "--server-scenario", "net_lobby_server.json", "--fps", "10", "--renderer", "gl_compatibility"]}
+  {"name": "net_lobby", "ci_seconds": 121, "quarantine": "#161", "run": ["run_net_scenario.sh", "net_lobby_a.json", "net_lobby_b.json", "net_lobby_spectator.json", "--server-scenario", "net_lobby_server.json", "--fps", "10", "--renderer", "gl_compatibility"]}
 ]

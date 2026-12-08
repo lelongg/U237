@@ -1,0 +1,27 @@
+{
+  "name": "net_cancel_join",
+  "lobby": true,
+  "description": "Lancer avec --online-menu vers un port fermé. Pendant la connexion, « Annuler » (en haut à droite) ramène tout de suite en solo, sans attendre la minute de réveil du serveur ; « Quitter la salle » dans la salle d'attente en ligne fait de même.",
+  "steps": [
+    {"at": 20, "do": "call", "node": "/root/Network/OnlineMenu", "method": "go_online"},
+    {"at": 80, "do": "assert", "key": "Network.mode", "equals": "client"},
+    {"at": 80, "do": "assert", "key": "OnlineMenu.cancel_visible", "equals": true},
+    {"at": 80, "do": "screenshot", "name": "00_connecting"},
+    {"at": 82, "do": "touch", "x": 887, "y": 40, "pressed": true},
+    {"at": 84, "do": "touch", "x": 887, "y": 40, "pressed": false},
+    {"at": 140, "do": "assert", "key": "Network.mode", "equals": "solo"},
+    {"at": 140, "do": "assert", "key": "Network.fell_back", "equals": false},
+    {"at": 140, "do": "assert", "key": "OnlineMenu.cancel_visible", "equals": false},
+    {"at": 140, "do": "assert", "key": "Lobby.panel_visible", "equals": true},
+    {"at": 140, "do": "screenshot", "name": "01_back_to_solo"},
+    {"at": 150, "do": "call", "node": "/root/Network/OnlineMenu", "method": "go_online"},
+    {"at": 210, "do": "assert", "key": "Network.mode", "equals": "client"},
+    {"at": 210, "do": "screenshot", "name": "02_connecting_again"},
+    {"at": 212, "do": "touch", "x": 480, "y": 442, "pressed": true},
+    {"at": 214, "do": "touch", "x": 480, "y": 442, "pressed": false},
+    {"at": 270, "do": "assert", "key": "Network.mode", "equals": "solo"},
+    {"at": 270, "do": "assert", "key": "Network.fell_back", "equals": false},
+    {"at": 270, "do": "screenshot", "name": "03_left_room"},
+    {"at": 272, "do": "quit"}
+  ]
+}

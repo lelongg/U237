@@ -8,7 +8,7 @@
     {"at": 30, "do": "screenshot", "name": "00_role_card"},
     {"at": 30, "do": "dump", "name": "00_role_card"},
     {"at": 30, "do": "assert", "key": "RoleCard.visible", "equals": true},
-    {"at": 30, "do": "assert", "key": "RoleCard.title", "equals": "Voyante"},
+    {"at": 30, "do": "assert", "key": "RoleCard.title", "equals": "Prêcheur"},
     {"at": 30, "do": "assert", "key": "RoleCard.team", "equals": "Village"},
     {"at": 40, "do": "touch", "x": 587, "y": 405, "pressed": true},
     {"at": 42, "do": "touch", "x": 587, "y": 405, "pressed": false},

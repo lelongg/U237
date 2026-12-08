@@ -1,7 +1,7 @@
 {
   "name": "net_lobby_a",
   "lobby": true,
-  "description": "Client Alice : rejoint la salle d'attente du serveur dédié avec un autre joueur, choisit la Voyante (Bruno, qui la voulait aussi, se rabat sur le Chasseur), demande à lancer (seul l'hôte est écouté), joue, revient en salle après la fin forcée par net_lobby_server.json, retrouve le spectateur arrivé en cours de partie, se dit prêt et enchaîne une seconde partie à trois.",
+  "description": "Client Alice : rejoint la salle d'attente du serveur dédié avec un autre joueur, choisit le Prêcheur (Bruno, qui le voulait aussi, se rabat sur le Chasseur), demande à lancer (seul l'hôte est écouté), joue, revient en salle après la fin forcée par net_lobby_server.json, retrouve le spectateur arrivé en cours de partie, se dit prêt et enchaîne une seconde partie à trois.",
   "steps": [
     {
       "at": 1,
@@ -87,7 +87,7 @@
       "at": 53,
       "do": "wait_until",
       "key": "Match.local.role",
-      "equals": "Voyante",
+      "equals": "Prêcheur",
       "timeout_s": 30
     },
     {
@@ -204,7 +204,7 @@
       "at": 150,
       "do": "assert",
       "key": "Match.local.role",
-      "equals": "Voyante"
+      "equals": "Prêcheur"
     },
     {
       "at": 200,
