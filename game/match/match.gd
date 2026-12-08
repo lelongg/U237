@@ -522,7 +522,6 @@ func _add_carrier(character: Character) -> void:
 	carrier.witnessed.connect(_on_carrier_witnessed.bind(carrier))
 	carrier.killed.connect(_on_carrier_killed.bind(carrier))
 	carrier.trace_dropped.connect(_on_trace_dropped.bind(carrier))
-	carrier.form_changed.connect(_on_carrier_form_changed.bind(carrier))
 	carrier.bit.connect(_on_carrier_bit.bind(carrier))
 	marks.mark(character.name)
 
@@ -756,30 +755,15 @@ func _on_trace_dropped(at: Vector3, angle: float, carrier: Carrier) -> void:
 				angle,
 				carrier.trace_seconds(),
 				carrier.trace_glow(),
-				carrier.fresh_trace_seconds,
-				carrier.character.name
+				carrier.fresh_trace_seconds
 			)
 
 
-func _on_carrier_form_changed(form: Character.Form, carrier: Carrier) -> void:
-	if form != Character.Form.HUMAN:
-		return
-	for c in _humans():
-		var peer := human_peer(c)
-		if c.get_node_or_null("Role") is Hunter and peer != multiplayer.get_unique_id():
-			_clear_traces.rpc_id(peer, carrier.character.name)
-
-
-@rpc("authority", "call_remote", "reliable")
+@rpc("authority", "call_remote", "unreliable_ordered")
 func _show_trace(
-	at: Vector3, angle: float, lifetime: float, glow: float, glow_seconds: float, maker: StringName
+	at: Vector3, angle: float, lifetime: float, glow: float, glow_seconds: float
 ) -> void:
-	Carrier.make_trace(characters, at, angle, lifetime, glow, glow_seconds, maker)
-
-
-@rpc("authority", "call_remote", "reliable")
-func _clear_traces(maker: StringName) -> void:
-	Carrier.clear_traces(get_tree(), maker)
+	Carrier.make_trace(characters, at, angle, lifetime, glow, glow_seconds)
 
 
 func _on_role_revealed(text: String, holder: Character) -> void:
