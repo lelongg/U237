@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 speed = 20.0
-station_clear = 0.5
+station_clear = 1.5
 fork_reach = 1.6
 dead_zone = 0.3
 light_color = Color(1, 0.72, 0.42, 1)

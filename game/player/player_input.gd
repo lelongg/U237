@@ -59,6 +59,8 @@ var _since_look := INF
 var _moving_for := 0.0
 var _follow_blend := 0.0
 var _move_yaw := 0.0
+var _was_riding := false
+var _ride_heading := 0.0
 var _latched_input := Vector2.ZERO
 var _latched_stairwell := false
 
@@ -340,21 +342,22 @@ func _read_input(delta: float) -> void:
 		_latched_input = Vector2.ZERO
 	if stairwell and _latched_stairwell:
 		_move_yaw = yaw
-	if character.riding():
-		_move_yaw = _ride_yaw()
+	var cart := character.riding()
+	var flat := Vector2(character.velocity.x, character.velocity.z)
+	if cart and flat.length() > 1.0:
+		_ride_heading = atan2(-flat.x, -flat.y)
+	if _was_riding and not cart:
+		_move_yaw = _ride_heading
+		_latched_input = input
+	_was_riding = cart
 	_follow(input, delta)
-	direction = Basis(Vector3.UP, _move_yaw) * Vector3(input.x, 0, input.y)
+	direction = Vector3(input.x, 0, input.y)
+	if not cart:
+		direction = Basis(Vector3.UP, _move_yaw) * direction
 	gaze = Basis(Vector3.UP, yaw) * Vector3.FORWARD
 	for action: StringName in [&"mutate", &"attack", &"scream", &"power", &"alarm"]:
 		if Input.is_action_just_pressed(action):
 			_act(action)
-
-
-func _ride_yaw() -> float:
-	var flat := Vector2(character.velocity.x, character.velocity.z)
-	if flat.length() < 1.0:
-		return yaw
-	return atan2(-flat.x, -flat.y)
 
 
 func _follow(input: Vector2, delta: float) -> void:

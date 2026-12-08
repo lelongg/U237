@@ -73,7 +73,10 @@ static func ride_velocity(
 				best_dot = score
 				best = dir
 				best_seg = seg
-	if best_seg.is_empty() or best_dot < REVERSE or want.length() < SETTINGS.dead_zone:
+	if best_seg.is_empty() or want.length() < SETTINGS.dead_zone:
+		return Vector3.ZERO
+	var braking := want.normalized().dot(travel) < REVERSE
+	if braking or (travel == Vector2.ZERO and best_dot < REVERSE):
 		return Vector3.ZERO
 	var reach := SETTINGS.speed * minf(1.0, want.length()) * delta
 	var target := _advance(best_seg, best, _closest(best_seg, p), reach, want)

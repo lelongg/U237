@@ -149,7 +149,9 @@ func _step(wanted: Vector3, delta: float, time_factor: float) -> void:
 	if ladder:
 		velocity = ladder.climb_velocity(feet_position(), is_on_floor(), dir, current_speed)
 	elif cart:
-		var ride := MineRails.ride_velocity(feet_position(), dir, velocity, delta)
+		var ride := MineRails.ride_velocity(
+			feet_position(), Basis(Vector3.UP, facing) * dir, velocity, delta
+		)
 		velocity.x = ride.x
 		velocity.z = ride.z
 		if not is_on_floor():

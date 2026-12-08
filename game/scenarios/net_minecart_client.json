@@ -76,9 +76,14 @@
     {
       "at": 26,
       "do": "wait_until",
-      "key": "Match.local.riding",
-      "equals": false,
+      "key": "Match.local.position.2",
+      "lt": -48.0,
       "timeout_s": 30
+    },
+    {
+      "at": 27,
+      "do": "wait",
+      "seconds": 2
     },
     {
       "at": 27,
@@ -98,8 +103,14 @@
     {
       "at": 35,
       "do": "assert",
-      "key": "Match.local.position.0",
-      "lt": -8.0
+      "key": "Match.local.position.2",
+      "lt": -48.0
+    },
+    {
+      "at": 35,
+      "do": "assert",
+      "key": "Match.local.riding",
+      "equals": false
     },
     {
       "at": 40,
