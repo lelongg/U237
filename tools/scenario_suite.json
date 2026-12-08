@@ -34,6 +34,7 @@
   {"name": "how_to_play", "ci_seconds": 45, "run": ["run_scenario.sh", "how_to_play.json", "--touch-ui"]},
   {"name": "hud_layout", "ci_seconds": 60, "run": ["run_scenario.sh", "hud_layout.json", "--touch-ui"]},
   {"name": "rotate_prompt", "ci_seconds": 20, "run": ["run_scenario.sh", "rotate_prompt.json", "--touch-ui", "--resolution", "720x1560"]},
+  {"name": "thermal_vision_look", "ci_seconds": 60, "run": ["run_scenario.sh", "thermal_vision_look.json", "--renderer", "gl_compatibility"]},
   {"name": "ui_screens", "ci_seconds": 60, "run": ["run_scenario.sh", "ui_screens.json", "--touch-ui"]},
   {"name": "hud_touch", "ci_seconds": 33, "run": ["run_scenario.sh", "hud_touch.json", "--touch-ui"]},
   {"name": "hunter_shot", "ci_seconds": 26, "run": ["run_scenario.sh", "hunter_shot.json"]},
