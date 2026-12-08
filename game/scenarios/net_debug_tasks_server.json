@@ -1,0 +1,42 @@
+{
+  "name": "net_debug_tasks_server",
+  "description": "Serveur de net_debug_tasks_client.json : vérifie que la mission de nuit du client a été validée par la commande debug.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 3,
+      "do": "wait_until",
+      "key": "MissionBoard.humans_done",
+      "gt": 0.5,
+      "timeout_s": 120
+    },
+    {
+      "at": 4,
+      "do": "assert",
+      "key": "MissionBoard.humans_done",
+      "equals": 1
+    },
+    {
+      "at": 5,
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "at": 6,
+      "do": "quit"
+    }
+  ]
+}

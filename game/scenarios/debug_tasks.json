@@ -1,0 +1,244 @@
+{
+  "name": "debug_tasks",
+  "description": "Le bouton debug « Tâches faites » valide les tâches du jour du joueur et charge son pouvoir ; la nuit, il valide aussi sa mission secrète.",
+  "steps": [
+    {
+      "at": 20,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": true
+    },
+    {
+      "at": 90,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": false
+    },
+    {
+      "at": 91,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": true
+    },
+    {
+      "at": 91,
+      "do": "screenshot",
+      "name": "01_panel"
+    },
+    {
+      "at": 100,
+      "do": "touch",
+      "x": 640,
+      "y": 214,
+      "pressed": true
+    },
+    {
+      "at": 102,
+      "do": "touch",
+      "x": 640,
+      "y": 214,
+      "pressed": false
+    },
+    {
+      "at": 115,
+      "do": "assert",
+      "key": "Match.local.role",
+      "equals": "Chasseur"
+    },
+    {
+      "at": 115,
+      "do": "assert",
+      "key": "TaskBoard.Player.charged",
+      "equals": false
+    },
+    {
+      "at": 120,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": true
+    },
+    {
+      "at": 122,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": false
+    },
+    {
+      "at": 135,
+      "do": "assert",
+      "key": "TaskBoard.Player.charged",
+      "equals": true
+    },
+    {
+      "at": 135,
+      "do": "assert",
+      "key": "TaskBoard.Player.done",
+      "equals": 2
+    },
+    {
+      "at": 135,
+      "do": "dump",
+      "name": "02_tasks_done"
+    },
+    {
+      "at": 140,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": true
+    },
+    {
+      "at": 142,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": false
+    },
+    {
+      "at": 150,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": true
+    },
+    {
+      "at": 150,
+      "do": "touch",
+      "x": 806,
+      "y": 478,
+      "pressed": true
+    },
+    {
+      "at": 152,
+      "do": "touch",
+      "x": 806,
+      "y": 478,
+      "pressed": false
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": false
+    },
+    {
+      "at": 160,
+      "do": "screenshot",
+      "name": "02_day_charged"
+    },
+    {
+      "at": 160,
+      "do": "dump",
+      "name": "02_day"
+    },
+    {
+      "at": 165,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": true
+    },
+    {
+      "at": 230,
+      "do": "touch",
+      "x": 480,
+      "y": 30,
+      "pressed": false
+    },
+    {
+      "at": 231,
+      "do": "assert",
+      "key": "DebugPanel.open",
+      "equals": true
+    },
+    {
+      "at": 235,
+      "do": "touch",
+      "x": 412,
+      "y": 127,
+      "pressed": true
+    },
+    {
+      "at": 237,
+      "do": "touch",
+      "x": 412,
+      "y": 127,
+      "pressed": false
+    },
+    {
+      "at": 255,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "night"
+    },
+    {
+      "at": 255,
+      "do": "assert",
+      "key": "MissionBoard.humans_done",
+      "equals": 0
+    },
+    {
+      "at": 260,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": true
+    },
+    {
+      "at": 262,
+      "do": "touch",
+      "x": 640,
+      "y": 318,
+      "pressed": false
+    },
+    {
+      "at": 275,
+      "do": "assert",
+      "key": "MissionBoard.Player.done",
+      "equals": true
+    },
+    {
+      "at": 275,
+      "do": "assert",
+      "key": "MissionBoard.humans_done",
+      "equals": 1
+    },
+    {
+      "at": 275,
+      "do": "assert",
+      "key": "TaskBoard.Player.charged",
+      "equals": true
+    },
+    {
+      "at": 277,
+      "do": "touch",
+      "x": 806,
+      "y": 478,
+      "pressed": true
+    },
+    {
+      "at": 279,
+      "do": "touch",
+      "x": 806,
+      "y": 478,
+      "pressed": false
+    },
+    {
+      "at": 290,
+      "do": "screenshot",
+      "name": "03_night_mission_done"
+    },
+    {
+      "at": 290,
+      "do": "dump",
+      "name": "03_night"
+    },
+    {
+      "at": 300,
+      "do": "quit"
+    }
+  ]
+}

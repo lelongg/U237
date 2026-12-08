@@ -40,14 +40,14 @@
       "at": 33,
       "do": "touch",
       "x": 412,
-      "y": 171,
+      "y": 127,
       "pressed": true
     },
     {
       "at": 43,
       "do": "touch",
       "x": 412,
-      "y": 171,
+      "y": 127,
       "pressed": false
     },
     {
@@ -61,14 +61,14 @@
       "at": 63,
       "do": "touch",
       "x": 640,
-      "y": 258,
+      "y": 214,
       "pressed": true
     },
     {
       "at": 73,
       "do": "touch",
       "x": 640,
-      "y": 258,
+      "y": 214,
       "pressed": false
     },
     {
@@ -98,15 +98,15 @@
     {
       "at": 103,
       "do": "touch",
-      "x": 632,
-      "y": 435,
+      "x": 571,
+      "y": 484,
       "pressed": true
     },
     {
       "at": 113,
       "do": "touch",
-      "x": 632,
-      "y": 435,
+      "x": 571,
+      "y": 484,
       "pressed": false
     },
     {
