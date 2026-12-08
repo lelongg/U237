@@ -1,6 +1,6 @@
 {
  "name": "atmosphere_look",
- "description": "Image finale et atmosphère : vues fixes de la ville de jour, de nuit et au conseil (étalonnage, brume, poussière, matières patinées et mouillées), à comparer avant/après.",
+ "description": "Image finale et atmosphère : vues fixes de la ville de jour, de nuit et au conseil (étalonnage, brume, poussière, matières patinées et mouillées), à comparer avant/après ; fumée des cheminées la nuit et au conseil seulement.",
  "scene": "res://gallery/city_tour.tscn",
  "steps": [
   {
@@ -64,6 +64,17 @@
    "name": "day_aerial"
   },
   {
+   "at": 252,
+   "do": "dump",
+   "name": "day"
+  },
+  {
+   "at": 252,
+   "do": "assert",
+   "key": "Atmosphere.smoking",
+   "equals": 0
+  },
+  {
    "at": 254,
    "do": "call",
    "node": ".",
@@ -107,6 +118,17 @@
    "at": 482,
    "do": "screenshot",
    "name": "night_lane"
+  },
+  {
+   "at": 482,
+   "do": "dump",
+   "name": "night"
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "Atmosphere.smoking",
+   "gt": 10
   },
   {
    "at": 484,

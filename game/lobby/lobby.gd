@@ -46,6 +46,7 @@ func _ready() -> void:
 	panel.role_chosen.connect(set_role)
 	panel.invite_pressed.connect(invite)
 	panel.leave_pressed.connect(Network.leave)
+	panel.online_pressed.connect(Network.join_online)
 	changed.connect(panel.refresh.bind(self))
 	level_root.child_entered_tree.connect(_on_level_added)
 	if not multiplayer.is_server():
@@ -187,6 +188,9 @@ func dump_state() -> Dictionary:
 		"last_result": last_result,
 		"room_code": room_code,
 		"invite_visible": panel.invite_button.is_visible_in_tree(),
+		"online_visible": panel.online_button.is_visible_in_tree(),
+		"leave_text": panel.leave_button.text,
+		"online_in_frame": panel.online_in_frame(),
 		"invite_status": invite_status,
 	}
 
