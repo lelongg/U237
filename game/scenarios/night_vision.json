@@ -1,8 +1,18 @@
 {
  "name": "night_vision",
  "bots": 4,
- "description": "Vision nocturne du Rongeur : la nuit, le joueur porte la Mue. Humain, la rue est sombre ; muté, l'image s'éclaircit en teinte froide, avec un léger vignettage, et Bastien se détache au bout de la rue. Redevenu humain, la vision normale revient.",
+ "description": "Vision nocturne du Rongeur (amélioration de l'arbre de la Mue) : la nuit, le joueur porte la Mue et a l'amélioration. Humain, la rue est sombre ; muté, l'image s'éclaircit en teinte froide, avec un léger vignettage, et Bastien se détache au bout de la rue. Redevenu humain, la vision normale revient.",
  "steps": [
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "mue_night_vision"
+   ]
+  },
   {
    "at": 2,
    "do": "call",
