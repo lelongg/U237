@@ -1,147 +1,144 @@
-extends TaskMinigame
+extends ScoreMinigame
 
-const WOOD := Color(0.5, 0.36, 0.2)
-const CRATE := Vector2(96, 64)
-const TOLERANCE := 40.0
+const CRATE := 56.0
+const ROPE := 120.0
+const VISIBLE := 4
 
-var _left := 0
-var _stacked := 0
-var _dropped := 0
-var _crate: Crate
+@export var base_swing := 1.6
+@export var swing_per_crate := 0.08
+@export var amplitude := 0.7
+@export var gravity := 1400.0
+@export var restart_seconds := 1.0
+
+var _stack: Array[float] = []
+var _phase := 0.0
+var _falling := false
+var _crate := Vector2.ZERO
+var _crate_v := Vector2.ZERO
+var _score := 0
+var _runs := 0
+var _over := 0.0
+var _view := 0.0
+var _lost: Array[Dictionary] = []
 
 
 func _init() -> void:
-	instruction = "Glissez chaque caisse de la charrette sur la pile, bien d'aplomb."
+	instruction = "Touchez pour lâcher la caisse : elle doit tenir sur la pile."
+	step_sound = &"task_ring"
+	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func begin(steps_left: int, steps_total: int) -> void:
-	_left = steps_left
-	_stacked = steps_total - steps_left
-	var pile := StackZone.new()
-	pile.anchor_left = 0.75
-	pile.anchor_right = 0.75
-	pile.anchor_top = 0.0
-	pile.anchor_bottom = 1.0
-	pile.offset_left = -TOLERANCE
-	pile.offset_right = TOLERANCE
-	pile.dropped.connect(_on_dropped)
-	add_child(pile)
-	_spawn()
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _score == 0 and _over <= 0.0:
+		_reset()
+
+
+func hook() -> Vector2:
+	var pivot := Vector2(size.x * 0.5, 0)
+	return pivot + Vector2.DOWN.rotated(sin(_phase) * amplitude) * ROPE
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed) or _over > 0.0 or _falling:
+		return
+	if medal() >= 3:
+		return
+	var speed := base_swing + swing_per_crate * _score
+	var angle := sin(_phase) * amplitude
+	var omega := cos(_phase) * amplitude * speed
+	_crate = hook() + Vector2(0, CRATE / 2)
+	_crate_v = Vector2(-cos(angle), -sin(angle)) * omega * ROPE
+	_falling = true
+	Sfx.play(&"task_hit")
+
+
+func _top_y() -> float:
+	return size.y - 16.0 - (_stack.size() - _view) * CRATE
+
+
+func _process(delta: float) -> void:
+	_view = lerpf(_view, maxf(0.0, _stack.size() - VISIBLE), minf(1.0, delta * 5.0))
+	for piece in _lost:
+		piece.at += piece.v * delta
+		piece.v.y += gravity * delta
+	_lost = _lost.filter(func(p: Dictionary) -> bool: return p.at.y < size.y + 200.0)
+	if _over > 0.0:
+		_over -= delta
+		if _over <= 0.0:
+			_reset()
+		queue_redraw()
+		return
+	if size.x <= 0.0 or medal() >= 3:
+		queue_redraw()
+		return
+	_phase += delta * (base_swing + swing_per_crate * _score)
+	if not _falling:
+		queue_redraw()
+		return
+	_crate_v.y += gravity * delta
+	_crate += _crate_v * delta
+	if _crate.y + CRATE / 2 >= _top_y():
+		_falling = false
+		var below: float = _stack[-1]
+		if absf(_crate.x - below) <= CRATE * 0.6:
+			_stack.append(_crate.x)
+			_score += 1
+			Sfx.play(&"task_hit")
+			record(_score)
+		else:
+			_lost.append({"at": _crate, "v": Vector2(signf(_crate.x - below) * 200.0, 0.0)})
+			_runs += 1
+			_over = restart_seconds
+			Sfx.play(&"task_miss")
+			report()
+	queue_redraw()
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.55, 0.5, 0.45))
-	MinigameArt.tile(
-		self, Rect2(0, 0, size.x, size.y * 0.45), MinigameArt.PLASTER, Color(0.45, 0.4, 0.34)
-	)
-	var bed := Rect2(Vector2(size.x * 0.04, size.y * 0.62), Vector2(size.x * 0.36, size.y * 0.16))
-	MinigameArt.tile(self, bed, MinigameArt.WOOD, Color(0.75, 0.6, 0.45))
-	draw_rect(bed, MinigameArt.SHADOW, false, 3.0)
-	for x in [0.25, 0.75]:
-		var hub := bed.position + Vector2(bed.size.x * x, bed.size.y + 20)
-		draw_circle(hub, 36, MinigameArt.SHADOW)
-		draw_arc(hub, 30, 0, TAU, 24, Color(0.45, 0.32, 0.2), 8.0)
-		for k in 4:
-			draw_line(hub, hub + Vector2.from_angle(k * PI / 4) * 30, Color(0.4, 0.28, 0.16), 4.0)
-	var floor_y := size.y - 6
-	draw_rect(Rect2(size.x * 0.6, floor_y, size.x * 0.3, 6), MinigameArt.SHADOW)
-	for i in _stacked:
-		Crate.draw_box(self, _slot(i))
-	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.2), size.x * 0.6)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLASTER, Color(0.4, 0.36, 0.32))
+	draw_rect(Rect2(0, size.y - 16 + _view * CRATE, size.x, 40), Color(0.2, 0.14, 0.1))
+	for i in _stack.size():
+		_draw_crate(Vector2(_stack[i], size.y - 16.0 - (i + 0.5 - _view) * CRATE))
+	for piece in _lost:
+		_draw_crate(piece.at)
+	var pivot := Vector2(size.x * 0.5, 0)
+	draw_rect(Rect2(pivot + Vector2(-80, -4), Vector2(160, 12)), Color(0.3, 0.2, 0.12))
+	if not _falling and _over <= 0.0:
+		var at := hook()
+		draw_line(pivot, at, Color(0.55, 0.45, 0.3), 3.0)
+		_draw_crate(at + Vector2(0, CRATE / 2))
+	elif _falling:
+		draw_line(pivot, hook(), Color(0.55, 0.45, 0.3), 3.0)
+		_draw_crate(_crate)
+	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.4), size.x * 0.7)
+	MinigameArt.caption(self, Vector2(16, 46), 120, str(_score), 40)
+	MinigameArt.caption(self, Vector2(16, 80), 160, "Record %d" % best, 18)
+	draw_medals(Vector2(size.x - 236, 14), 220)
+	if _over > 0.0:
+		MinigameArt.caption(self, Vector2(0, size.y * 0.5), size.x, "Ça tombe ! On recommence", 26)
+
+
+func _draw_crate(center: Vector2) -> void:
+	var rect := Rect2(center - Vector2.ONE * CRATE / 2, Vector2.ONE * CRATE)
+	MinigameArt.tile(self, rect, MinigameArt.PLANKS, Color(0.75, 0.6, 0.42))
+	draw_rect(rect, Color(0.3, 0.2, 0.1), false, 3.0)
+	draw_line(rect.position, rect.end, Color(0.35, 0.24, 0.12), 3.0)
 
 
 func dump_state() -> Dictionary:
-	var at := get_global_rect().position
 	return {
-		"left": _left,
-		"dropped": _dropped,
-		"crate": _crate.get_global_rect().get_center() if _crate else Vector2.ZERO,
-		"target": at + _slot(_stacked) + CRATE / 2,
+		"score": _score,
+		"best": best,
+		"medal": medal(),
+		"runs": _runs,
+		"height": _stack.size(),
+		"falling": _falling,
 	}
 
 
-func _slot(index: int) -> Vector2:
-	var base := Vector2(size.x * 0.75 - CRATE.x / 2, size.y - CRATE.y - 6)
-	return base - Vector2(0, index * (CRATE.y - 4))
-
-
-func _spawn() -> void:
-	if _left <= 0:
-		return
-	_crate = Crate.new()
-	_crate.anchor_left = 0.22
-	_crate.anchor_right = 0.22
-	_crate.anchor_top = 0.62
-	_crate.anchor_bottom = 0.62
-	_crate.offset_left = -CRATE.x / 2
-	_crate.offset_right = CRATE.x / 2
-	_crate.offset_top = -CRATE.y
-	_crate.offset_bottom = 0
-	_crate.missed.connect(_on_missed)
-	add_child(_crate)
-
-
-func _on_dropped() -> void:
-	if _crate == null:
-		return
-	_crate.queue_free()
-	_crate = null
-	_stacked += 1
-	_left -= 1
-	queue_redraw()
-	stepped.emit()
-	if _left == 0:
-		finished.emit()
-	else:
-		_spawn()
-
-
-func _on_missed() -> void:
-	_dropped += 1
-	Sfx.play(&"task_miss")
-
-
-class Crate:
-	extends Control
-
-	signal missed
-
-	static func draw_box(canvas: CanvasItem, at: Vector2) -> void:
-		var rect := Rect2(at, CRATE)
-		MinigameArt.tile(canvas, rect, MinigameArt.PLANKS, Color(0.85, 0.7, 0.5))
-		canvas.draw_rect(rect, MinigameArt.SHADOW, false, 4.0)
-		canvas.draw_line(at + Vector2(4, 4), at + CRATE - Vector2(4, 4), Color(0.3, 0.2, 0.12), 5.0)
-		canvas.draw_rect(
-			Rect2(at + Vector2(0, CRATE.y - 6), Vector2(CRATE.x, 6)), Color(0, 0, 0, 0.35)
-		)
-
-	func _draw() -> void:
-		draw_box(self, Vector2.ZERO)
-
-	func _get_drag_data(_at: Vector2) -> Variant:
-		var holder := Control.new()
-		var ghost := Crate.new()
-		ghost.size = size
-		ghost.position = -size / 2
-		holder.add_child(ghost)
-		set_drag_preview(holder)
-		modulate.a = 0.25
-		return self
-
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_DRAG_END and modulate.a < 1.0:
-			modulate.a = 1.0
-			if not get_viewport().gui_is_drag_successful():
-				missed.emit()
-
-
-class StackZone:
-	extends Control
-
-	signal dropped
-
-	func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-		return data is Crate
-
-	func _drop_data(_at: Vector2, _data: Variant) -> void:
-		dropped.emit()
+func _reset() -> void:
+	_stack.clear()
+	_stack.append(size.x * 0.5)
+	_phase = 0.0
+	_falling = false
+	_score = 0

@@ -1,6 +1,6 @@
 {
  "name": "task_minigame_monkey",
- "description": "Test singe sur le mini-jeu « Trier le minerai » (lancer avec --touch-ui) : le joueur, mineur à son poste, ouvre le tri, puis trois doigts tapent, maintiennent et glissent au hasard (sauf la zone du mode debug) ; le singe peut fermer, rouvrir, trier ou se tromper. Le harness vérifie à chaque image qu'aucune action ne reste enfoncée ; à la fin, mini-jeu et fenêtres refermés, le joueur repart au joystick.",
+ "description": "Test singe sur le mini-jeu à score « Wagonnet fou » (lancer avec --touch-ui) : le joueur, mineur à son poste, ouvre le jeu, puis trois doigts tapent, maintiennent et glissent au hasard (sauf la zone du mode debug) ; le singe peut fermer, rouvrir, changer de voie ou s'écraser. Le harness vérifie à chaque image qu'aucune action ne reste enfoncée ; à la fin, mini-jeu et fenêtres refermés, le joueur repart au joystick.",
  "steps": [
   {
    "at": 10,
@@ -31,7 +31,7 @@
    "method": "force_game",
    "args": [
     "miner",
-    "sort_ore"
+    "minecart_dodge"
    ]
   },
   {

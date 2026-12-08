@@ -1,6 +1,6 @@
 {
  "name": "day_tasks",
- "description": "Le jour, le joueur fait la tâche de son rôle (mini-jeu « Huiler la cloche » du Sonneur), puis sa tâche à deux (« Fendre le bois ») : seul au poste, ses coups ne comptent pas ; dès qu'un autre personnage le rejoint (aucun binôme désigné), la tâche avance. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
+ "description": "Le jour, le joueur fait la tâche de son rôle (jeu à score « Sonner à la volée » du Sonneur : un score de 8, la médaille de bronze, part au serveur et termine la tâche), puis sa tâche à deux (« Fendre au vol ») : seul au poste, son score est refusé ; dès qu'un autre personnage le rejoint (aucun binôme désigné), son score de bronze compte. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
  "steps": [
   {
    "at": 10,
@@ -37,7 +37,7 @@
    "method": "force_game",
    "args": [
     "bellringer",
-    "oil_bell"
+    "swing_bell"
    ]
   },
   {
@@ -79,74 +79,27 @@
    "equals": "bellringer"
   },
   {
-   "at": 88,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
+   "at": 284,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "_on_scored",
+   "args": [
+    8
+   ]
   },
   {
-   "at": 90,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 136,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
-  },
-  {
-   "at": 138,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 184,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
-  },
-  {
-   "at": 186,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 232,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": true
-  },
-  {
-   "at": 234,
-   "do": "touch",
-   "x": 480,
-   "y": 300,
-   "pressed": false
-  },
-  {
-   "at": 280,
+   "at": 288,
    "do": "screenshot",
    "name": "01_bell_done"
   },
   {
-   "at": 280,
+   "at": 288,
    "do": "assert",
    "key": "TaskBoard.Player.done",
    "equals": 1
   },
   {
-   "at": 280,
+   "at": 288,
    "do": "assert",
    "key": "TaskBoard.Player.charged",
    "equals": false
@@ -179,29 +132,22 @@
    "name": "02_shared_alone"
   },
   {
-   "at": 320,
-   "do": "touch",
-   "x": 480,
-   "y": 180,
-   "pressed": true
-  },
-  {
-   "at": 322,
-   "do": "drag",
-   "x": 482,
-   "y": 420,
-   "dx": 2,
-   "dy": 240
-  },
-  {
-   "at": 323,
-   "do": "touch",
-   "x": 482,
-   "y": 420,
-   "pressed": false
-  },
-  {
    "at": 330,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 332,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "_on_scored",
+   "args": [
+    10
+   ]
+  },
+  {
+   "at": 336,
    "do": "assert",
    "key": "TaskBoard.Player.done",
    "equals": 1
@@ -224,92 +170,13 @@
    "equals": false
   },
   {
-   "at": 370,
-   "do": "touch",
-   "x": 480,
-   "y": 180,
-   "pressed": true
-  },
-  {
-   "at": 372,
-   "do": "drag",
-   "x": 482,
-   "y": 420,
-   "dx": 2,
-   "dy": 240
-  },
-  {
-   "at": 373,
-   "do": "touch",
-   "x": 482,
-   "y": 420,
-   "pressed": false
-  },
-  {
-   "at": 395,
-   "do": "touch",
-   "x": 480,
-   "y": 180,
-   "pressed": true
-  },
-  {
-   "at": 397,
-   "do": "drag",
-   "x": 482,
-   "y": 420,
-   "dx": 2,
-   "dy": 240
-  },
-  {
-   "at": 398,
-   "do": "touch",
-   "x": 482,
-   "y": 420,
-   "pressed": false
-  },
-  {
-   "at": 420,
-   "do": "touch",
-   "x": 480,
-   "y": 180,
-   "pressed": true
-  },
-  {
-   "at": 422,
-   "do": "drag",
-   "x": 482,
-   "y": 420,
-   "dx": 2,
-   "dy": 240
-  },
-  {
-   "at": 423,
-   "do": "touch",
-   "x": 482,
-   "y": 420,
-   "pressed": false
-  },
-  {
-   "at": 445,
-   "do": "touch",
-   "x": 480,
-   "y": 180,
-   "pressed": true
-  },
-  {
-   "at": 447,
-   "do": "drag",
-   "x": 482,
-   "y": 420,
-   "dx": 2,
-   "dy": 240
-  },
-  {
-   "at": 448,
-   "do": "touch",
-   "x": 482,
-   "y": 420,
-   "pressed": false
+   "at": 440,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "_on_scored",
+   "args": [
+    10
+   ]
   },
   {
    "at": 510,

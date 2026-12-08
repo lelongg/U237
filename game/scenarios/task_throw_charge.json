@@ -1,0 +1,350 @@
+{
+ "name": "task_throw_charge",
+ "description": "Jeu à score du Mineur « Lancer la mèche » (debug, entraînement, --touch-ui) : le doigt tiré vers l'arrière vise (pointillés), lâché il lance la mèche en cloche ; elle doit tomber dans la fissure, qui rétrécit et change de place. 6 mèches dans la fissure (bronze à 5), puis trois lancers trop courts et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "miner"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "throw_charge"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "throw_charge"
+  },
+  {
+   "at": 56,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 58,
+   "do": "drag",
+   "x": 416,
+   "y": 338,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 60,
+   "do": "drag",
+   "x": 416,
+   "y": 338,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 62,
+   "do": "touch",
+   "x": 416,
+   "y": 338,
+   "pressed": false
+  },
+  {
+   "at": 131,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 133,
+   "do": "drag",
+   "x": 402,
+   "y": 352,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 135,
+   "do": "drag",
+   "x": 402,
+   "y": 352,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 137,
+   "do": "touch",
+   "x": 402,
+   "y": 352,
+   "pressed": false
+  },
+  {
+   "at": 161,
+   "do": "screenshot",
+   "name": "01_flight"
+  },
+  {
+   "at": 214,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 216,
+   "do": "drag",
+   "x": 424,
+   "y": 330,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 218,
+   "do": "drag",
+   "x": 424,
+   "y": 330,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 220,
+   "do": "touch",
+   "x": 424,
+   "y": 330,
+   "pressed": false
+  },
+  {
+   "at": 285,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 287,
+   "do": "drag",
+   "x": 395,
+   "y": 359,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 289,
+   "do": "drag",
+   "x": 395,
+   "y": 359,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 291,
+   "do": "touch",
+   "x": 395,
+   "y": 359,
+   "pressed": false
+  },
+  {
+   "at": 373,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 375,
+   "do": "drag",
+   "x": 409,
+   "y": 345,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 377,
+   "do": "drag",
+   "x": 409,
+   "y": 345,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 379,
+   "do": "touch",
+   "x": 409,
+   "y": 345,
+   "pressed": false
+  },
+  {
+   "at": 452,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 454,
+   "do": "drag",
+   "x": 420,
+   "y": 334,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 456,
+   "do": "drag",
+   "x": 420,
+   "y": 334,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 458,
+   "do": "touch",
+   "x": 420,
+   "y": 334,
+   "pressed": false
+  },
+  {
+   "at": 518,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 525,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 527,
+   "do": "drag",
+   "x": 476,
+   "y": 268,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 529,
+   "do": "drag",
+   "x": 476,
+   "y": 268,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 531,
+   "do": "touch",
+   "x": 476,
+   "y": 268,
+   "pressed": false
+  },
+  {
+   "at": 567,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 569,
+   "do": "drag",
+   "x": 476,
+   "y": 268,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 571,
+   "do": "drag",
+   "x": 476,
+   "y": 268,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 573,
+   "do": "touch",
+   "x": 476,
+   "y": 268,
+   "pressed": false
+  },
+  {
+   "at": 609,
+   "do": "touch",
+   "x": 490,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 611,
+   "do": "drag",
+   "x": 476,
+   "y": 268,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 613,
+   "do": "drag",
+   "x": 476,
+   "y": 268,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 615,
+   "do": "touch",
+   "x": 476,
+   "y": 268,
+   "pressed": false
+  },
+  {
+   "at": 639,
+   "do": "screenshot",
+   "name": "02_out"
+  },
+  {
+   "at": 646,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 646,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 6
+  },
+  {
+   "at": 671,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 676,
+   "do": "quit"
+  }
+ ]
+}

@@ -1,125 +1,142 @@
-extends TaskMinigame
+extends ScoreMinigame
 
-const HOLES := [
-	Vector2(0.2, 0.42),
-	Vector2(0.8, 0.42),
-	Vector2(0.32, 0.8),
-	Vector2(0.68, 0.8),
-	Vector2(0.5, 0.88),
-]
-const ORDER := [0, 3, 1, 4, 2, 1, 0, 3, 4, 2]
-const FUR := Color(0.36, 0.3, 0.27)
+const LIVES := 3
+const HIT_RADIUS := 46.0
+const RIM := 120.0
 
-@export var start_delay := 1.0
-@export var interval := 0.75
-@export var stay_seconds := 1.1
+@export var base_speed := 0.9
+@export var speed_per_rat := 0.04
+@export var base_interval := 1.2
+@export var interval_per_rat := 0.03
+@export var min_interval := 0.45
+@export var lap := 1.0
+@export var restart_seconds := 1.0
 
-var _left := 0
-var _time := 0.0
-var _hit := {}
-var _bonked := 0
-var _escaped := 0
-var _stars: Array[Dictionary] = []
+var _rats: Array[Dictionary] = []
+var _spawned := 0
+var _next := 0.3
+var _score := 0
+var _lives := LIVES
+var _runs := 0
+var _over := 0.0
+var _hits: Array[Dictionary] = []
 
 
 func _init() -> void:
-	instruction = "Des rats sortent des trous autour du puits : touchez-les pour les renvoyer."
-	step_sound = &"task_hit"
+	instruction = "Touchez les rats qui courent sur la margelle avant qu'ils plongent dans le seau."
+	step_sound = &"task_ring"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func begin(steps_left: int, _steps_total: int) -> void:
-	_left = steps_left
+func _center() -> Vector2:
+	return size * Vector2(0.5, 0.58)
+
+
+func rat_at(rat: Dictionary) -> Vector2:
+	return _center() + Vector2.from_angle(rat.angle) * Vector2(RIM * 1.9, RIM)
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed) or _left <= 0:
+	if not (event is InputEventMouseButton and event.pressed) or _over > 0.0 or medal() >= 3:
 		return
-	for k in _out_now():
-		var at := _hole_pos(ORDER[k % ORDER.size()]) + Vector2(0, -24)
-		if event.position.distance_to(at) <= 60.0:
-			_hit[k] = true
-			_bonked += 1
-			_stars.append({"at": at, "age": 0.0})
-			_left -= 1
-			stepped.emit()
-			if _left == 0:
-				finished.emit()
+	for rat in _rats:
+		if rat_at(rat).distance_to(event.position) <= HIT_RADIUS:
+			_hits.append({"at": rat_at(rat), "life": 0.3})
+			_rats.erase(rat)
+			_score += 1
+			Sfx.play(&"task_hit")
+			record(_score)
 			return
 
 
 func _process(delta: float) -> void:
-	_time += delta
-	for star in _stars:
-		star.age += delta
-	_stars = _stars.filter(func(star: Dictionary) -> bool: return star.age < 0.5)
-	if _left > 0:
-		var gone := 0
-		var k := 0
-		while _start(k) + stay_seconds < _time:
-			if not _hit.has(k):
-				gone += 1
-			k += 1
-		if gone > _escaped:
-			Sfx.play(&"task_miss")
-		_escaped = gone
+	for h in _hits:
+		h.life -= delta
+	_hits = _hits.filter(func(h: Dictionary) -> bool: return h.life > 0.0)
+	if _over > 0.0:
+		_over -= delta
+		if _over <= 0.0:
+			_reset()
+		queue_redraw()
+		return
+	if size.x <= 0.0 or medal() >= 3:
+		queue_redraw()
+		return
+	_next -= delta
+	if _next <= 0.0:
+		var dir := 1.0 if _spawned % 2 == 0 else -1.0
+		_rats.append({"angle": _spawned * 2.4, "dir": dir, "run": 0.0})
+		_spawned += 1
+		_next = maxf(min_interval, base_interval - interval_per_rat * _score)
+	var speed := base_speed + speed_per_rat * _score
+	var gone: Array[Dictionary] = []
+	for rat in _rats:
+		rat.angle += rat.dir * speed * TAU * delta / 2.0
+		rat.run += speed * delta / 2.0
+		if rat.run >= lap:
+			gone.append(rat)
+	for rat in gone:
+		_rats.erase(rat)
+		_lives -= 1
+		Sfx.play(&"task_miss")
+	if _lives <= 0:
+		_runs += 1
+		_over = restart_seconds
+		_rats.clear()
+		report()
 	queue_redraw()
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.46, 0.43, 0.4))
-	var well := Vector2(size.x * 0.5, size.y * 0.4)
-	draw_circle(well + Vector2(6, 10), 110, Color(0, 0, 0, 0.4))
-	draw_circle(well, 110, Color(0.62, 0.6, 0.56))
-	draw_circle(well, 84, Color(0.04, 0.05, 0.06))
-	draw_arc(well, 97, 0, TAU, 40, Color(0.45, 0.43, 0.4), 6.0, true)
-	var out := []
-	for k in _out_now():
-		out.append(ORDER[k % ORDER.size()])
-	for i in HOLES.size():
-		var at := _hole_pos(i)
-		draw_circle(at, 34, Color(0.05, 0.04, 0.03))
-		if i in out and _left > 0:
-			_draw_rat(at + Vector2(0, -24))
-	for star in _stars:
-		MinigameArt.caption(self, star.at + Vector2(-60, -40 - star.age * 60), 120, "Paf !", 22)
-	MinigameArt.shade(self, size, well, size.x * 0.6)
-	var text := "Rats chassés : %d" % _bonked
-	MinigameArt.caption(self, Vector2(0, size.y - 8), size.x, text, 18)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.4, 0.37, 0.34))
+	var center := _center()
+	draw_set_transform(center, 0.0, Vector2(1.9, 1.0))
+	draw_circle(Vector2.ZERO, RIM + 26, Color(0.3, 0.28, 0.27))
+	draw_circle(Vector2.ZERO, RIM - 26, Color(0.03, 0.04, 0.06))
+	draw_set_transform(Vector2.ZERO)
+	MinigameArt.tile(
+		self,
+		Rect2(center - Vector2(28, 30), Vector2(56, 44)),
+		MinigameArt.WOOD,
+		Color(0.6, 0.45, 0.3)
+	)
+	for rat in _rats:
+		var at := rat_at(rat)
+		var ahead := Vector2.from_angle(rat.angle + rat.dir * PI / 2) * Vector2(1.9, 1.0)
+		var face := ahead.normalized()
+		draw_circle(at, 16, Color(0.28, 0.22, 0.2))
+		draw_circle(at + face * 16, 9, Color(0.32, 0.25, 0.22))
+		draw_line(at - face * 14, at - face * 40, Color(0.6, 0.45, 0.45), 3.0)
+		draw_circle(at + face * 20 + face.orthogonal() * 4, 2, Color(1, 0.4, 0.3))
+	for h in _hits:
+		draw_arc(h.at, 24 + (0.3 - h.life) * 80, 0, TAU, 24, Color(1, 0.9, 0.6, h.life * 3), 3.0)
+	MinigameArt.vignette(self, size)
+	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
+	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
+	for k in LIVES:
+		var color := Color(0.9, 0.8, 0.5) if k < _lives else Color(0.3, 0.3, 0.3, 0.7)
+		draw_circle(Vector2(30 + k * 26, 44), 9, color)
+	draw_medals(Vector2(size.x - 236, 14), 220)
+	if _over > 0.0:
+		MinigameArt.caption(
+			self, Vector2(0, size.y * 0.3), size.x, "Le seau est infesté ! On recommence", 26
+		)
 
 
 func dump_state() -> Dictionary:
-	var holes := []
-	for i in HOLES.size():
-		holes.append(get_global_rect().position + _hole_pos(i) + Vector2(0, -24))
-	var out := []
-	for k in _out_now():
-		out.append(ORDER[k % ORDER.size()])
-	return {"left": _left, "bonked": _bonked, "escaped": _escaped, "out": out, "holes": holes}
+	return {
+		"score": _score,
+		"best": best,
+		"medal": medal(),
+		"lives": _lives,
+		"runs": _runs,
+		"spawned": _spawned,
+	}
 
 
-func _draw_rat(at: Vector2) -> void:
-	draw_circle(at + Vector2(0, 10), 30, FUR)
-	draw_circle(at + Vector2(0, -16), 20, FUR.lightened(0.1))
-	for side in [-1, 1]:
-		draw_circle(at + Vector2(side * 16, -32), 9, Color(0.75, 0.55, 0.5))
-		draw_circle(at + Vector2(side * 7, -18), 4, Color(0.9, 0.2, 0.15))
-	draw_circle(at + Vector2(0, -4), 4, Color(0.85, 0.6, 0.6))
-
-
-func _start(k: int) -> float:
-	return start_delay + interval * k
-
-
-func _out_now() -> Array[int]:
-	var out: Array[int] = []
-	var k := 0
-	while _start(k) <= _time:
-		if not _hit.has(k) and _time <= _start(k) + stay_seconds:
-			out.append(k)
-		k += 1
-	return out
-
-
-func _hole_pos(i: int) -> Vector2:
-	return HOLES[i] * size
+func _reset() -> void:
+	_score = 0
+	_lives = LIVES
+	_spawned = 0
+	_next = 0.3
+	_rats.clear()

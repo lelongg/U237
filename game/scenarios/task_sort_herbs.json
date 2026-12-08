@@ -1,0 +1,248 @@
+{
+ "name": "task_sort_herbs",
+ "description": "Jeu à score de l'Apothicaire « Trier les herbes » (debug, entraînement, --touch-ui) : un glissé à gauche range un remède, à droite un poison, avant la fin du compte à rebours qui raccourcit ; 12 herbes rangées (bronze à 12), puis on attend : trois trop lentes et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "sort_herbs"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "sort_herbs"
+  },
+  {
+   "at": 63,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 65,
+   "do": "touch",
+   "x": 340,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 87,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 89,
+   "do": "touch",
+   "x": 620,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 108,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 110,
+   "do": "touch",
+   "x": 340,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 128,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 130,
+   "do": "touch",
+   "x": 340,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 148,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 150,
+   "do": "touch",
+   "x": 620,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 168,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 170,
+   "do": "touch",
+   "x": 340,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 188,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 190,
+   "do": "touch",
+   "x": 620,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 208,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 210,
+   "do": "touch",
+   "x": 340,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 228,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 230,
+   "do": "touch",
+   "x": 340,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 246,
+   "do": "screenshot",
+   "name": "01_sort"
+  },
+  {
+   "at": 248,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 250,
+   "do": "touch",
+   "x": 620,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 268,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 270,
+   "do": "touch",
+   "x": 340,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 288,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 290,
+   "do": "touch",
+   "x": 620,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 539,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 609,
+   "do": "screenshot",
+   "name": "02_slow"
+  },
+  {
+   "at": 624,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 624,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 12
+  },
+  {
+   "at": 649,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 654,
+   "do": "quit"
+  }
+ ]
+}

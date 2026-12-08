@@ -89,6 +89,10 @@ La barrière de fusion doit rester sous ~10 min. Ce qui la tient :
   Un scénario qui mesure le rendu à chaque image (draw calls, préchauffage des shaders) porte `"render_every_frame": true`.
   Les clients en ligne gardent la cadence réelle (`--pace-fps`, le harness attend entre deux images). `SPARSE_RENDER=0` rend tout.
   Avec `--video` tout est rendu : c'est ce que les threads regardent avant de livrer.
+  En Forward+ (Vulkan), le moteur rend quand même chaque image où des ressources GPU attendent d'être envoyées
+  (`has_pending_resources_for_processing` dans `Main::iteration`) : un `_draw` 2D qui trace des polygones à chaque image (mini-jeux)
+  y suffit, et le scénario redevient 10 fois plus lent. Ces scénarios tournent en `--renderer gl_compatibility` (le renderer du web)
+  dans `tools/scenario_suite.json`.
 - **Quarantaine** : un scénario instable qui rougit les PR sans lien avec lui reçoit `"quarantine": "#issue"` dans
   `tools/scenario_suite.json`. Il tourne toujours et apparaît en ⚠️ dans le résumé du run, sans faire échouer la part.
   L'issue reste ouverte jusqu'au correctif, qui retire la clé.

@@ -1,111 +1,141 @@
-extends TaskMinigame
+extends ScoreMinigame
 
-const BARK := Color(0.45, 0.32, 0.2)
-const STEEL := Color(0.62, 0.64, 0.68)
+const LIVES := 3
+const SPAN := 0.32
 
-@export var stroke_pixels := 120.0
-@export var strokes_per_log := 4
+@export var base_beat := 0.9
+@export var beat_per_stroke := 0.02
+@export var min_beat := 0.38
+@export var restart_seconds := 1.0
 
-var _left := 0
-var _sawing := false
-var _last_x := 0.0
-var _travel := 0.0
-var _direction := 0
-var _strokes := 0
-var _cut := 0
-var _saw_x := 0.0
-var _dust: Array[Dictionary] = []
+var _side := 1
+var _timer := 0.0
+var _saw := 0.0
+var _score := 0
+var _lives := LIVES
+var _runs := 0
+var _over := 0.0
+var _cut := 0.0
+var _flash := 0.0
+var _miss := 0.0
 
 
 func _init() -> void:
-	instruction = "Faites aller et venir la scie du doigt, en grands gestes, pour couper la bûche."
-	step_sound = &"task_hit"
+	instruction = "Glissez la scie d'un bout à l'autre avant que la marque ne s'éteigne."
+	step_sound = &"task_ring"
 	mouse_filter = Control.MOUSE_FILTER_STOP
-
-
-func begin(steps_left: int, _steps_total: int) -> void:
-	_left = steps_left
+	_timer = base_beat
 
 
 func _gui_input(event: InputEvent) -> void:
-	if _left <= 0:
-		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_sawing = event.pressed and absf(event.position.y - size.y * 0.42) < 110.0
-		_last_x = event.position.x
-		_travel = 0.0
-		_direction = 0
-		return
-	if not (event is InputEventMouseMotion and _sawing):
-		return
-	var dx: float = event.position.x - _last_x
-	_last_x = event.position.x
-	_saw_x = clampf(_saw_x + dx, -160.0, 160.0)
-	var direction := int(signf(dx))
-	if direction == 0:
-		return
-	if direction != _direction:
-		_direction = direction
-		_travel = 0.0
-	_travel += absf(dx)
-	if _travel >= stroke_pixels:
-		_travel = -INF
-		_stroke()
+	if event is InputEventMouseButton and event.pressed or event is InputEventMouseMotion:
+		_saw = clampf((event.position.x / size.x - 0.5) / SPAN, -1.0, 1.0)
+
+
+func beat() -> float:
+	return maxf(min_beat, base_beat - beat_per_stroke * _score)
 
 
 func _process(delta: float) -> void:
-	for grain in _dust:
-		grain.at += grain.v * delta
-		grain.v.y += 600.0 * delta
-		grain.age += delta
-	_dust = _dust.filter(func(grain: Dictionary) -> bool: return grain.age < 0.8)
+	_flash = maxf(0.0, _flash - delta)
+	_miss = maxf(0.0, _miss - delta)
+	if _over > 0.0:
+		_over -= delta
+		if _over <= 0.0:
+			_reset()
+		queue_redraw()
+		return
+	if size.x <= 0.0 or medal() >= 3:
+		queue_redraw()
+		return
+	if _saw * _side >= 0.9:
+		_score += 1
+		_cut = fmod(_cut + 0.04, 1.0)
+		_side = -_side
+		_timer = beat()
+		_flash = 0.15
+		Sfx.play(&"task_hit")
+		record(_score)
+		queue_redraw()
+		return
+	_timer -= delta
+	if _timer <= 0.0:
+		_lives -= 1
+		_miss = 0.4
+		Sfx.play(&"task_miss")
+		_timer = beat()
+		if _lives <= 0:
+			_runs += 1
+			_over = restart_seconds
+			report()
 	queue_redraw()
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.COBBLES, Color(0.44, 0.4, 0.36))
-	var cut := Vector2(size.x * 0.5, size.y * 0.62)
-	for side in [-1, 1]:
-		var trestle := Rect2(cut.x + side * 220 - 14, cut.y, 28, size.y * 0.36)
-		MinigameArt.tile(self, trestle, MinigameArt.WOOD, Color(0.6, 0.45, 0.3))
-	var log_rect := Rect2(size.x * 0.12, cut.y - 50, size.x * 0.76, 100)
-	draw_rect(Rect2(log_rect.position + Vector2(6, 8), log_rect.size), Color(0, 0, 0, 0.4))
-	MinigameArt.tile(self, log_rect, MinigameArt.BARK, BARK.lightened(0.4))
-	var depth := float(_strokes) / strokes_per_log
-	draw_rect(
-		Rect2(cut.x - 4, log_rect.position.y, 8, log_rect.size.y * depth), Color(0.1, 0.06, 0.03)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.42, 0.36, 0.3))
+	var center := size * Vector2(0.5, 0.62)
+	var piece := Rect2(center - Vector2(90, 60), Vector2(180, 120))
+	MinigameArt.tile(self, piece, MinigameArt.BARK, Color(0.65, 0.5, 0.36))
+	draw_line(
+		Vector2(center.x, piece.position.y),
+		Vector2(center.x, piece.position.y + piece.size.y * (0.2 + _cut * 0.7)),
+		Color(0.15, 0.1, 0.05),
+		4.0
 	)
-	var blade_y := log_rect.position.y + log_rect.size.y * depth - 10
-	var blade := Rect2(cut.x - 200 + _saw_x, blade_y - 30, 400, 40)
-	MinigameArt.tile(self, blade, MinigameArt.IRON, STEEL)
-	for i in 20:
-		var tooth := Vector2(blade.position.x + i * 20, blade.end.y)
+	var reach := size.x * SPAN
+	for side: int in [-1, 1]:
+		var at := Vector2(center.x + side * reach, center.y - 70)
+		var active := side == _side and _over <= 0.0
+		var glow := clampf(_timer / beat(), 0.0, 1.0) if active else 0.2
+		var color := Color(1.0, 0.8, 0.3, glow) if _miss <= 0.0 else Color(1, 0.3, 0.2, 0.8)
+		draw_circle(at, 26, color)
+	var blade_x := center.x + _saw * reach
+	var blade := Rect2(blade_x - 150, center.y - 84, 300, 28)
+	draw_rect(blade, Color(0.75, 0.77, 0.8))
+	for k in 15:
+		var x := blade.position.x + k * 20.0
 		draw_colored_polygon(
-			PackedVector2Array([tooth, tooth + Vector2(10, 10), tooth + Vector2(20, 0)]), STEEL
+			PackedVector2Array(
+				[
+					Vector2(x, blade.end.y),
+					Vector2(x + 10, blade.end.y + 10),
+					Vector2(x + 20, blade.end.y)
+				]
+			),
+			Color(0.6, 0.62, 0.66)
 		)
-	var handle := Rect2(blade.end.x, blade.position.y - 20, 60, 70)
-	MinigameArt.tile(self, handle, MinigameArt.WOOD, Color(0.7, 0.5, 0.3))
-	for grain in _dust:
-		draw_circle(grain.at, 4, Color(0.85, 0.7, 0.45, 1.0 - grain.age))
-	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.35), size.x * 0.6)
-	MinigameArt.caption(self, Vector2(0, size.y - 8), size.x, "Bûches coupées : %d" % _cut, 18)
+	draw_rect(Rect2(blade.end.x, blade.position.y - 10, 40, 48), Color(0.45, 0.3, 0.18))
+	if _flash > 0.0:
+		MinigameArt.glow(
+			self, Vector2(center.x, piece.position.y), 80, Color(1.0, 0.8, 0.5, _flash * 4)
+		)
+	MinigameArt.vignette(self, size)
+	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
+	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
+	for k in LIVES:
+		var color := Color(0.9, 0.8, 0.5) if k < _lives else Color(0.3, 0.3, 0.3, 0.7)
+		draw_circle(Vector2(30 + k * 26, 44), 9, color)
+	draw_medals(Vector2(size.x - 236, 14), 220)
+	if _over > 0.0:
+		MinigameArt.caption(
+			self, Vector2(0, size.y * 0.3), size.x, "La scie coince ! On recommence", 26
+		)
 
 
 func dump_state() -> Dictionary:
-	return {"left": _left, "cut": _cut, "strokes": _strokes}
+	return {
+		"score": _score,
+		"best": best,
+		"medal": medal(),
+		"lives": _lives,
+		"runs": _runs,
+		"saw": snappedf(_saw, 0.01),
+		"side": _side,
+	}
 
 
-func _stroke() -> void:
-	_strokes += 1
-	Sfx.play(&"task_hit")
-	for i in 6:
-		var at := Vector2(size.x * 0.5, size.y * 0.62)
-		_dust.append({"at": at, "v": Vector2((i - 2.5) * 60.0, -200.0 - i * 20.0), "age": 0.0})
-	if _strokes < strokes_per_log:
-		return
-	_strokes = 0
-	_cut += 1
-	_left -= 1
-	stepped.emit()
-	if _left == 0:
-		finished.emit()
+func _reset() -> void:
+	_score = 0
+	_lives = LIVES
+	_side = 1
+	_timer = base_beat
