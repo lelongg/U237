@@ -73,8 +73,12 @@ func run(show_overlay := true) -> void:
 	await _cycle_presets()
 	light.visible = false
 	await _cycle_presets()
+	if not is_inside_tree():
+		return
 	stage = STAGE_CHARACTERS
 	await _visit_characters(camera)
+	if not is_inside_tree():
+		return
 	stage = STAGE_STREETS
 	if is_instance_valid(previous):
 		previous.make_current()
@@ -86,6 +90,8 @@ func run(show_overlay := true) -> void:
 				child.queue_free()
 	await _cycle_presets()
 	await _cycle_presets(true)
+	if not is_inside_tree():
+		return
 	if is_instance_valid(rig):
 		rig.queue_free()
 	phase_lighting.release()
@@ -116,10 +122,13 @@ func _cycle_presets(dark := false) -> void:
 			_hide_point_lights()
 			RenderingServer.frame_pre_draw.connect(_hide_point_lights)
 		for i in frames_per_preset:
+			if not is_inside_tree():
+				break
 			await get_tree().process_frame
 		if dark:
-			RenderingServer.frame_pre_draw.disconnect(_hide_point_lights)
-			_show_point_lights()
+			_stop_hiding_lights()
+		if not is_inside_tree():
+			return
 		if overlay and overlay.visible:
 			_report(stage)
 
@@ -135,6 +144,8 @@ func _visit_characters(camera: Camera3D) -> void:
 			visual.visible = true
 		await _cycle_presets()
 		await _cycle_presets(true)
+		if not is_inside_tree():
+			return
 		if visual:
 			visual.visible = was_visible
 		visits += 1
@@ -152,7 +163,19 @@ func _report(text: String) -> void:
 	overlay.show_progress(progress(), text)
 
 
+func _exit_tree() -> void:
+	_stop_hiding_lights()
+
+
+func _stop_hiding_lights() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_hide_point_lights):
+		RenderingServer.frame_pre_draw.disconnect(_hide_point_lights)
+		_show_point_lights()
+
+
 func _hide_point_lights() -> void:
+	if not is_inside_tree():
+		return
 	for light: Light3D in get_tree().root.find_children("*", "Light3D", true, false):
 		if light.visible and not light is DirectionalLight3D:
 			light.visible = false

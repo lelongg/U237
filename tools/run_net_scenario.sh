@@ -36,6 +36,13 @@ specs = [json.load(open(p)) for p in sys.argv[1:]]
 print(0 if any(s.get("lobby") for s in specs) else sum(1 for s in specs if not s.get("join_delay_s")))
 ' "${SCENARIOS[@]}")"
 
+SERVER_ROOM=()
+ROOM_CODE="$(python3 -c '
+import json, sys
+print(next((json.load(open(p)).get("server_room", "") for p in sys.argv[1:] if json.load(open(p)).get("server_room")), ""))
+' "${SCENARIOS[@]}")"
+[ -n "$ROOM_CODE" ] && SERVER_ROOM=(--room-code="$ROOM_CODE")
+
 mkdir -p "$ROOT/out"
 godot --headless --path "$ROOT/game" --import >/dev/null 2>&1
 touch "$ROOT/game/.godot"
@@ -51,7 +58,7 @@ if [ -n "$HOST_SCENARIO" ]; then
   done
   cp "$ROOT/out/$HOST_NAME/godot.log" "$SERVER_LOG" 2>/dev/null
 else
-  godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" --autostart="$AUTOSTART" "${SERVER_SCENARIO[@]}" >"$SERVER_LOG" 2>&1 &
+  godot --headless --path "$ROOT/game" --audio-driver Dummy -- --net=server --port="$PORT" --autostart="$AUTOSTART" "${SERVER_ROOM[@]}" "${SERVER_SCENARIO[@]}" >"$SERVER_LOG" 2>&1 &
   SERVER=$!
 fi
 trap 'kill $SERVER 2>/dev/null' EXIT
