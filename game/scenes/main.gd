@@ -9,6 +9,8 @@ const OBJECTIVE_TASKS := "Faites vos tâches et cherchez des indices."
 const OBJECTIVE_CLUES := "Cherchez des indices et surveillez les autres."
 const OBJECTIVE_NIGHT := "Couvre-feu : restez chez vous ou sortez à vos risques."
 const OBJECTIVE_MISSION := "Mission secrète : %s"
+const MISSION_ROW := "Mission secrète"
+const MISSION_DONE_ROW := "✓ Mission accomplie"
 const DOOR_NOISE := "Fracas tout près : une porte vole en éclats !"
 const DOOR_NOISE_RADIUS := 30.0
 const MUTATING_LABEL := "Mue en cours..."
@@ -162,7 +164,10 @@ func _process(delta: float) -> void:
 	)
 	hud.show_power(state.get("power", ""))
 	hud.show_alarm(state.get("alarm", ""))
-	hud.show_tasks(state.get("panel", ""))
+	hud.show_tasks(state.get("panel", ""), state.get("compass", []))
+	if game_match.player:
+		hud.task_list.origin = game_match.player.global_position
+	hud.task_list.has_origin = game_match.player != null
 	hud.show_work(
 		state.get("work", false),
 		state.get("station", ""),
@@ -214,6 +219,11 @@ func hud_state(character: Character) -> Dictionary:
 	var clues := clue_board.summary(character)
 	state["clues"] = clue_board.found_count(character)
 	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
+	state["compass"] = task_board.pending(character).map(
+		func(id: String) -> Array:
+			var at := task_board.station_position(id)
+			return [at.x, at.y, at.z]
+	)
 	var minigame := task_board.minigame_state(character)
 	state["work"] = not (task_board.station_in_reach(character).is_empty() and minigame.is_empty())
 	state.merge(minigame)
@@ -231,7 +241,22 @@ func hud_state(character: Character) -> Dictionary:
 	state["objective"] = _objective(character, carrier != null, not state["pending"].is_empty())
 	if state.has("mission") and character.alive and not state["mission_done"]:
 		state["objective"] = OBJECTIVE_MISSION % state["mission"]
+	_phase_panel(state, character)
 	return state
+
+
+func _phase_panel(state: Dictionary, character: Character) -> void:
+	if cycle.phase == DayNightCycle.Phase.DAY:
+		return
+	state["panel"] = ""
+	state["compass"] = []
+	if cycle.phase != DayNightCycle.Phase.NIGHT or not state.has("mission") or not character.alive:
+		return
+	if state["mission_done"]:
+		state["panel"] = MISSION_DONE_ROW
+	else:
+		state["panel"] = TaskList.PENDING_MARK + MISSION_ROW
+		state["compass"] = [state["mission_at"]]
 
 
 func _objective(character: Character, is_carrier: bool, has_tasks: bool) -> String:
