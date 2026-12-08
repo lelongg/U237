@@ -103,6 +103,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
   scénario `net_smooth_move_low_fps.json` (`--fps 20`). Les bots n'ont pas de rollback :
   le serveur les simule dans `_physics_process` et un `StateSynchronizer` envoie `position` et `facing`. Le déplacement tourne alors dans
   `_rollback_tick`, pas dans `_physics_process`. `ServerSync` (`MultiplayerSynchronizer`) ne réplique que `alive`, `frozen`, `form` et `role_title`.
+  L'autoload `NetworkTimeSynchronizer` pointe sur `net/time_synchronizer.gd`, sous-classe du synchroniseur de netfox qui écarte les échantillons d'horloge au temps aller-retour nul ou négatif (horloge recalée pendant leur vol, fréquent sur un appareil lent) : netfox en tirerait `log(1 + rtt)` négatif ou NaN, et l'horloge, puis toutes les positions interpolées, deviendraient NaN (scénario `net_clock_samples.json`).
   Une propriété d'état modifiée hors tick est écrasée par le rollback : passer par une méthode qui l'applique dans `_rollback_tick`
   (voir `Character.teleport()`). En solo (pair hors ligne), netfox n'est pas démarré et le code d'origine tourne tel quel.
 - Modes (arguments après `--`) : `--net=server` (dédié, sans joueur local), `--net=host` (hôte qui joue), `--join=ws://hôte:8910`.
@@ -155,7 +156,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
 - Export local : `godot --headless --path game --export-release Web ../build/web/index.html` (templates web dans
   `~/.local/share/godot/export_templates/4.7.1.stable/`). Build sans threads : pas besoin de SharedArrayBuffer.
 - Taille : itch.io refuse tout fichier de plus de 200 Mo. Le preset `Web` n'exporte que les textures mobiles (ETC2/ASTC, `vram_texture_compression/for_desktop=false`) ;
-  un navigateur de bureau sans ETC2 affiche alors les textures en noir (à régler, #137). `web.yml` échoue si `index.pck` dépasse 150 Mo.
+  un navigateur de bureau sans ETC2 affiche alors les textures en noir (à régler, #137). `web.yml` échoue si `index.pck` dépasse 180 Mo (152 Mo le 2026-12-08, à réduire : #209).
 
 ## Limites connues
 - Pas de GPU : rendu Vulkan logiciel (lavapipe) ou OpenGL (llvmpipe). ~10-30 fps réels, `--write-movie` ~6 % du temps réel.
