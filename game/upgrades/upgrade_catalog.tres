@@ -250,6 +250,7 @@ id = &"guard_search"
 tree = &"guard"
 title = "Fouille"
 text = "Pendant une arrestation, voir les objets de l'arrêté."
+implemented = true
 
 [sub_resource type="Resource" id="u32"]
 script = ExtResource("1")
@@ -297,6 +298,7 @@ id = &"apothecary_herbalist"
 tree = &"apothecary"
 title = "Herboriste"
 text = "Voir les objets cachés à moins de 10 m."
+implemented = true
 
 [sub_resource type="Resource" id="u38"]
 script = ExtResource("1")

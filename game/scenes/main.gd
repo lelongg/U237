@@ -45,6 +45,7 @@ var _hud_push_left := 0.0
 @onready var clue_board: ClueBoard = $ClueBoard
 @onready var upgrade_board: UpgradeBoard = $UpgradeBoard
 @onready var mission_board: MissionBoard = $MissionBoard
+@onready var item_board: ItemBoard = $ItemBoard
 @onready var soundscape: Soundscape = $Soundscape
 @onready var debug_commands: DebugCommands = $DebugCommands
 @onready var debug_panel: DebugPanel = $DebugPanel
@@ -79,10 +80,13 @@ func _ready() -> void:
 	clue_board.character_notice.connect(game_match.tell)
 	upgrade_board.character_notice.connect(game_match.tell)
 	mission_board.character_notice.connect(game_match.tell)
+	item_board.character_notice.connect(game_match.tell)
 	mission_board.mission_completed.connect(upgrade_board.reward_mission)
 	task_board.gold_won.connect(upgrade_board.grant_seal.bind(UpgradeBoard.GOLD_NOTICE))
 	hud.mission_step.connect(_on_mission_step)
 	hud.door_toggle.connect(_on_door_toggle)
+	hud.search_requested.connect(_on_search)
+	hud.item_used.connect(_on_item_used)
 	for door in get_tree().get_nodes_in_group(HouseDoor.GROUP):
 		(door as HouseDoor).smashed.connect(_on_door_smashed.bind(door))
 	debug_panel.command_requested.connect(debug_commands.request)
@@ -101,6 +105,7 @@ func _ready() -> void:
 	upgrade_board.rng.seed = hash([game_match.rng_seed, UpgradeBoard.GROUP])
 	game_match.begin()
 	mission_board.assign_homes(game_match.all_characters(), game_match.rng_seed)
+	item_board.stock(game_match.all_characters(), game_match.rng_seed)
 	_apply_party(game_match.party)
 	if game_match.rules.start_upgrade:
 		_grant_start_seals()
@@ -200,9 +205,14 @@ func _process(delta: float) -> void:
 		state.get("best", 0)
 	)
 	hud.show_night_action(
-		state.get("mission_verb", ""), state.get("mission_steps", []), state.get("door", "")
+		state.get("mission_verb", ""),
+		state.get("mission_steps", []),
+		state.get("door", ""),
+		state.get("search", ""),
+		state.get("usable", [])
 	)
 	mission_board.show_local(state)
+	item_board.show_local(state)
 	hud.minigame.set_alone(state.get("alone", false))
 	hud.show_objective(state.get("objective", ""))
 	hud.show_role_card(state.get("role_card", {}))
@@ -242,7 +252,10 @@ func hud_state(character: Character) -> Dictionary:
 	var tasks := task_board.summary(character)
 	var clues := clue_board.summary(character)
 	state["clues"] = clue_board.found_count(character)
-	state["panel"] = tasks + ("\n\n" if tasks and clues else "") + clues
+	var pockets := item_board.summary(character)
+	state["panel"] = "\n\n".join(
+		[tasks, clues, pockets].filter(func(t: String) -> bool: return not t.is_empty())
+	)
 	state["compass"] = task_board.pending(character).map(
 		func(id: String) -> Array:
 			var at := task_board.station_position(id)
@@ -253,10 +266,14 @@ func hud_state(character: Character) -> Dictionary:
 	state.merge(minigame)
 	state.merge(mission_board.hud_state(character))
 	var in_council := council.stage != Council.Stage.IDLE
-	if not (state["work"] or in_council) and state.get("mission_verb", "").is_empty():
+	state.merge(item_board.hud_state(character))
+	if state["work"] or in_council or not state.get("mission_verb", "").is_empty():
+		state["search"] = ""
+	else:
 		var door := HouseDoor.nearest(get_tree(), character)
-		if door:
+		if door and door.distance_to(character) < item_board.spot_distance(character):
 			state["door"] = door.label()
+			state["search"] = ""
 	state["pending"] = task_board.pending(character)
 	state["role_card"] = game_match.role_card(character)
 	state["upgrades"] = upgrade_board.hud_state(character)
@@ -384,6 +401,18 @@ func _on_door_toggle() -> void:
 	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
 	if input:
 		(input as PlayerInput).door_toggle()
+
+
+func _on_search() -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).item_action("")
+
+
+func _on_item_used(id: String) -> void:
+	var input := game_match.player.get_node_or_null("PlayerInput") if game_match.player else null
+	if input:
+		(input as PlayerInput).item_action(id)
 
 
 func _on_mission_step() -> void:

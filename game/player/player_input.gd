@@ -648,6 +648,29 @@ func _toggle_door() -> void:
 		ActionFeedback.send(get_tree(), &"door_close" if door.closed else &"door_open", character)
 
 
+func item_action(id: String) -> void:
+	if multiplayer.is_server():
+		_item_action(id)
+	else:
+		_request_item_action.rpc_id(1, id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_item_action(id: String) -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_item_action(id)
+
+
+func _item_action(id: String) -> void:
+	var board := get_tree().get_first_node_in_group(ItemBoard.GROUP) as ItemBoard
+	if board == null:
+		return
+	if id.is_empty():
+		board.start_search(character)
+	else:
+		board.use_item(character, StringName(id))
+
+
 func mission_step() -> void:
 	if multiplayer.is_server():
 		_step_mission()

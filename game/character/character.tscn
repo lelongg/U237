@@ -32,6 +32,9 @@ properties/5/replication_mode = 2
 properties/6/path = NodePath(".:corpse_position")
 properties/6/spawn = true
 properties/6/replication_mode = 2
+properties/7/path = NodePath(".:smoked")
+properties/7/spawn = true
+properties/7/replication_mode = 2
 
 [node name="Character" type="CharacterBody3D"]
 collision_layer = 2

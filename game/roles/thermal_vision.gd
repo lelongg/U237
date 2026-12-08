@@ -67,7 +67,7 @@ func _grade(raw: bool) -> void:
 
 
 func _heat_of(viewer: Character, c: Character) -> Material:
-	if c == viewer or c.hiding:
+	if c == viewer or c.hiding or c.smoked:
 		return null
 	if c.body_position().distance_to(viewer.global_position) > _range():
 		return null

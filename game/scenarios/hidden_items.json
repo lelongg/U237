@@ -1,0 +1,390 @@
+{
+ "name": "hidden_items",
+ "bots": 3,
+ "description": "Objets cachés : le joueur (Apothicaire) fouille un tonneau (Fouiller, T, 3 s accroupi) et trouve une amulette de sel ; avec Herboriste il voit un objet caché tout près ; il brûle des herbes fumantes (plus de traces), marque sa porte à la craie la nuit ; le Rongeur l'attaque, l'amulette le sauve ; la croix apparaît sur la porte au matin.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold",
+   "args": []
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "place",
+   "args": [
+    "street_barrel",
+    "amulet"
+   ]
+  },
+  {
+   "at": 430,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "move_to_spot",
+   "args": [
+    "Player",
+    "street_barrel"
+   ]
+  },
+  {
+   "at": 460,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "move_to_spot",
+   "args": [
+    "Player",
+    "street_barrel"
+   ]
+  },
+  {
+   "at": 480,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Fouiller (T)"
+  },
+  {
+   "at": 480,
+   "do": "screenshot",
+   "name": "01_spot"
+  },
+  {
+   "at": 482,
+   "do": "call",
+   "node": "Hud",
+   "method": "_on_work_pressed",
+   "args": []
+  },
+  {
+   "at": 510,
+   "do": "assert",
+   "key": "ItemBoard.searching",
+   "equals": 1
+  },
+  {
+   "at": 510,
+   "do": "assert",
+   "key": "Match.local.animation",
+   "equals": "Crouch_Idle"
+  },
+  {
+   "at": 510,
+   "do": "assert",
+   "key": "Hud.work_button",
+   "equals": false
+  },
+  {
+   "at": 510,
+   "do": "screenshot",
+   "name": "02_searching"
+  },
+  {
+   "at": 680,
+   "do": "assert",
+   "key": "ItemBoard.searching",
+   "equals": 0
+  },
+  {
+   "at": 680,
+   "do": "assert",
+   "key": "ItemBoard.found",
+   "equals": 1
+  },
+  {
+   "at": 680,
+   "do": "assert",
+   "key": "ItemBoard.pockets.Player.0",
+   "equals": "amulet"
+  },
+  {
+   "at": 680,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Fouiller (T)"
+  },
+  {
+   "at": 682,
+   "do": "screenshot",
+   "name": "03_found"
+  },
+  {
+   "at": 684,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "apothecary_herbalist"
+   ]
+  },
+  {
+   "at": 684,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "place",
+   "args": [
+    "street_barrel",
+    "mayor_seal"
+   ]
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "ItemBoard.markers",
+   "gt": 0.5
+  },
+  {
+   "at": 700,
+   "do": "screenshot",
+   "name": "04_herbalist"
+  },
+  {
+   "at": 702,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "give",
+   "args": [
+    "Player",
+    "herbs"
+   ]
+  },
+  {
+   "at": 702,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "give",
+   "args": [
+    "Player",
+    "chalk"
+   ]
+  },
+  {
+   "at": 720,
+   "do": "assert",
+   "key": "Hud.item_buttons.0",
+   "equals": "Herbes fumantes (U)"
+  },
+  {
+   "at": 722,
+   "do": "call",
+   "node": "Hud",
+   "method": "_use_item",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 740,
+   "do": "assert",
+   "key": "Player.smoked",
+   "equals": true
+  },
+  {
+   "at": 740,
+   "do": "assert",
+   "key": "ItemBoard.pockets.Player",
+   "equals": [
+    "amulet",
+    "chalk"
+   ]
+  },
+  {
+   "at": 750,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 840,
+   "do": "assert",
+   "key": "Player.smoked",
+   "equals": true
+  },
+  {
+   "at": 840,
+   "do": "assert",
+   "key": "Hud.item_buttons.0",
+   "equals": "Marquer la porte (U)"
+  },
+  {
+   "at": 842,
+   "do": "call",
+   "node": "Hud",
+   "method": "_use_item",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 860,
+   "do": "assert",
+   "key": "ItemBoard.chalk_pending",
+   "equals": 1
+  },
+  {
+   "at": 860,
+   "do": "assert",
+   "key": "ItemBoard.pockets.Player",
+   "equals": [
+    "amulet"
+   ]
+  },
+  {
+   "at": 870,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation",
+   "args": []
+  },
+  {
+   "at": 880,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "move_to_spot",
+   "args": [
+    "Player",
+    "street_barrel"
+   ]
+  },
+  {
+   "at": 1160,
+   "do": "assert",
+   "key": "Match.carrier_state",
+   "equals": "monster"
+  },
+  {
+   "at": 1162,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "move_to_spot",
+   "args": [
+    "Bot1",
+    "street_barrel"
+   ]
+  },
+  {
+   "at": 1180,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "attack",
+   "args": []
+  },
+  {
+   "at": 1190,
+   "do": "assert",
+   "key": "Match.local.alive",
+   "equals": true
+  },
+  {
+   "at": 1190,
+   "do": "assert",
+   "key": "ItemBoard.pockets.Player",
+   "equals": []
+  },
+  {
+   "at": 1192,
+   "do": "screenshot",
+   "name": "05_amulet"
+  },
+  {
+   "at": 1200,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_revert",
+   "args": []
+  },
+  {
+   "at": 1460,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 1480,
+   "do": "assert",
+   "key": "ItemBoard.chalk_shown",
+   "equals": 1
+  },
+  {
+   "at": 1482,
+   "do": "call",
+   "node": "Council",
+   "method": "abort",
+   "args": []
+  },
+  {
+   "at": 1484,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase",
+   "args": []
+  },
+  {
+   "at": 1490,
+   "do": "call",
+   "node": "ItemBoard",
+   "method": "move_to_door",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 1980,
+   "do": "assert",
+   "key": "ItemBoard.chalk_shown",
+   "equals": 1
+  },
+  {
+   "at": 1980,
+   "do": "screenshot",
+   "name": "06_chalk"
+  },
+  {
+   "at": 1980,
+   "do": "dump",
+   "name": "06_chalk"
+  },
+  {
+   "at": 1990,
+   "do": "quit"
+  }
+ ]
+}

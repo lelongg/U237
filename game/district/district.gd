@@ -10,6 +10,7 @@ const STREET_PROPS: JSON = preload("res://district/street_props.json")
 const HOUSE_INTERIORS: JSON = preload("res://district/house_interiors.json")
 const TASK_PROPS: JSON = preload("res://district/task_props.json")
 const PROP_LAYER := 4
+const SEARCHABLE_CLUTTER := ["sacks", "barrel", "crate_long", "firewood"]
 const FAR_CHUNK_DISTANCE := 26.0
 const DETAIL_GROUP := &"detail"
 const SCENERY_GROUP := &"scenery"
@@ -108,6 +109,7 @@ const CANDLE_FLICKER := 0.12
 var waypoints: Array[Vector3] = []
 var homes: Array[Dictionary] = []
 var lanterns: Array[Vector3] = []
+var search_spots: Array[Dictionary] = []
 var lantern_lights: Array[FireLight] = []
 
 var _candles := InteriorCandles.new()
@@ -197,6 +199,9 @@ func _house(house: Dictionary, interior: Dictionary) -> void:
 		_add_box(furniture, _box_offset(box) * scale_by, _box_size(box) * scale_by)
 	for box: Array in interior["furniture"]:
 		_add_box(furniture, _box_offset(box), _box_size(box))
+	for spot: Dictionary in interior["search_spots"]:
+		var at: Array = spot["at"]
+		_search_spot(spot["kind"], furniture.transform * Vector3(at[0], at[1], at[2]))
 	var room: Array = model["room"]
 	_interior(furniture, interior, Vector2(room[3] * scale_by.x, room[5] * scale_by.z) / 2)
 	_indoor_area(
@@ -552,12 +557,18 @@ func _stall(pos: Vector3) -> void:
 
 func _barrel(pos: Vector3) -> void:
 	_cylinder_prop("Barrel", pos, BARREL_SCENE, 0.4, 1.1)
+	_search_spot("street_barrel", pos + Vector3.UP * 0.55)
 
 
 func _crate(pos: Vector3, facing := 0.0) -> void:
 	var body := _prop_body("Crate", pos, CRATE_SCENE)
 	body.rotation.y = facing
 	_add_box(body, Vector3(0, CRATE_SIZE / 2, 0), Vector3.ONE * CRATE_SIZE)
+	_search_spot("street_crate", pos + Vector3.UP * CRATE_SIZE / 2)
+
+
+func _search_spot(kind: String, at: Vector3) -> void:
+	search_spots.append({"kind": kind, "at": at})
 
 
 func _clutter(kind: String, pos: Vector3, yaw: float) -> void:
@@ -570,6 +581,8 @@ func _clutter(kind: String, pos: Vector3, yaw: float) -> void:
 	add_child(body, true)
 	var height := maxf(size[1], CLUTTER_MIN_HEIGHT)
 	_add_box(body, Vector3(0, height / 2.0, 0), Vector3(size[0], height, size[2]))
+	if kind in SEARCHABLE_CLUTTER:
+		_search_spot(kind, pos + Vector3.UP * height / 2.0)
 
 
 func _task_prop(id: String, prop: Dictionary) -> void:
