@@ -1,0 +1,29 @@
+{
+  "name": "net_rejoin_server",
+  "description": "Serveur de net_rejoin_a/b/b2 : une fois les deux joueurs dans le salon, coupe toutes les connexions comme une coupure réseau.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 180
+    },
+    {
+      "at": 2,
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "at": 3,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "disconnect_all"
+    },
+    {
+      "at": 4,
+      "do": "wait",
+      "seconds": 400
+    }
+  ]
+}

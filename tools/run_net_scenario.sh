@@ -90,7 +90,8 @@ for s in "${SCENARIOS[@]}"; do
   ROOM="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("room", ""))' "$s")"
   ROOM_OPT=()
   [ -n "$ROOM" ] && ROOM_OPT=(--room "$ROOM")
-  USER_DATA="${TMPDIR:-/tmp}/u237-userdata/$(basename "$s" .json)"
+  DATA_NAME="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("user_data", ""))' "$s")"
+  USER_DATA="${TMPDIR:-/tmp}/u237-userdata/${DATA_NAME:-$(basename "$s" .json)}"
   rm -rf "$USER_DATA"; mkdir -p "$USER_DATA"
   if [ "$HOW" = menu ]; then
     (sleep "$DELAY"; XDG_DATA_HOME="$USER_DATA" "$ROOT/tools/run_scenario.sh" "$s" "${OPTS[@]}" "${ROOM_OPT[@]}" --online-menu "ws://127.0.0.1:$CLIENT_PORT") &

@@ -14,6 +14,7 @@ signal solo_pressed
 signal cancel_launch_pressed
 
 const CONNECTING_TEXT := "Connexion au serveur… (jusqu'à 1 min s'il dormait)"
+const RECONNECTING_TEXT := "Connexion perdue : retour au salon %s…"
 const UNREACHABLE_TEXT := "Serveur injoignable : partie solo.\n"
 const LEAVE_TEXT := "Quitter la salle"
 const CANCEL_TEXT := "Annuler"
@@ -268,6 +269,8 @@ func _role_title(role_id: String) -> String:
 
 func _status(lobby: Lobby, me: Dictionary) -> String:
 	if me.is_empty():
+		if Network.reconnecting:
+			return RECONNECTING_TEXT % Network.wanted_room
 		return CONNECTING_TEXT
 	if lobby.state == Lobby.State.COUNTDOWN:
 		return COUNTDOWN_TEXT % ceili(lobby.countdown)
