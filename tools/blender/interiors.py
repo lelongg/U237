@@ -12,7 +12,7 @@ import fetch_models  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 from PIL import Image, ImageChops  # noqa: E402
-from shapely.geometry import Point, box as rect  # noqa: E402
+from shapely.geometry import MultiPoint, Point, box as rect  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
 out_dir = Path(sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "game/assets")
@@ -499,6 +499,7 @@ def build_library():
         obj.data = src.data.copy()
         bpy.context.scene.collection.objects.link(obj)
         obj.hide_set(False)
+        obj.rotation_mode = "XYZ"
         obj.name = name
         mats = [_texture_stem(m) for m in obj.data.materials]
         for s in mats:
@@ -736,6 +737,7 @@ def _placed_object(lib, item, pallet_cache):
     obj.data = src.data.copy()
     bpy.context.scene.collection.objects.link(obj)
     obj.hide_set(False)
+    obj.rotation_mode = "XYZ"
     if item.get("tilt"):
         obj.rotation_euler = item["tilt"]
         _apply(obj)
@@ -863,6 +865,7 @@ def furnish(index, house, theme_name, lib, tiles):
                 light = item["pos"] + Vector((0, 0, obj.dimensions.z + 0.08))
     for p in pallets:
         bpy.data.objects.remove(p)
+    overlaps(room, index)
     if PLOT:
         _plot(room, index)
     if light is None:
@@ -872,6 +875,38 @@ def furnish(index, house, theme_name, lib, tiles):
 
 
 PLOT = "--plot" in sys.argv
+SHADOW_MATERIAL = "contact_shadow"
+SHADOW_PAD = 0.12
+SHADOW_SPREAD = 0.15
+SHADOW_LIFT = 0.046
+
+
+def _shape(obj):
+    zs = [v.co.z for v in obj.data.vertices]
+    hull = MultiPoint([(v.co.x, v.co.y) for v in obj.data.vertices]).convex_hull
+    return hull, min(zs), max(zs)
+
+
+def overlaps(room, index):
+    found = []
+    placed = [(i, *_shape(i["placed"])) for i in room.items if i.get("placed") and i["wall"] != "small"]
+    walls = room.area.buffer(0.01)
+    for k, (a, ha, za0, za1) in enumerate(placed):
+        if a["wall"] != "hang" and ha.difference(walls).area > 0.004:
+            found.append((a["name"], "wall", round(ha.difference(walls).area, 3)))
+        if ha.intersection(room.hearth_rect).area > 0.004 and za0 < 1.0:
+            found.append((a["name"], "hearth", round(ha.intersection(room.hearth_rect).area, 3)))
+        for b, hb, zb0, zb1 in placed[k + 1:]:
+            if min(za1, zb1) - max(za0, zb0) < 0.02:
+                continue
+            if "seat" in (LIB.get(a["name"], ("",) * 4)[3], LIB.get(b["name"], ("",) * 4)[3]):
+                continue
+            area = ha.intersection(hb).area
+            if area > 0.004:
+                found.append((a["name"], b["name"], round(area, 3)))
+    for f in found:
+        print(f"house {index}: overlap {f[0]} / {f[1]} {f[2]} m2")
+    return found
 
 
 def _plot(room, index):
@@ -898,13 +933,49 @@ def _godot_point(v):
     return [round(v.x, 3), round(v.z, 3), round(-v.y, 3)]
 
 
-def _export(objs, name):
+def _contact_shadows(room, name):
+    verts, faces, uvs = [], [], []
+    for item in room.items:
+        placed = item.get("placed")
+        if placed is None or item["wall"] in ("small", "hang") or item["pos"].z > 0.05:
+            continue
+        hull, _, _ = _shape(placed)
+        minx, miny, maxx, maxy = hull.bounds
+        pad = SHADOW_PAD + SHADOW_SPREAD * max(maxx - minx, maxy - miny)
+        area = rect(minx - pad, miny - pad, maxx + pad, maxy + pad).intersection(room.area)
+        if area.is_empty:
+            continue
+        x0, y0, x1, y1 = rect(minx - pad, miny - pad, maxx + pad, maxy + pad).bounds
+        ax0, ay0, ax1, ay1 = area.bounds
+        base = len(verts)
+        for x, y in ((ax0, ay0), (ax1, ay0), (ax1, ay1), (ax0, ay1)):
+            verts.append((x, y, SHADOW_LIFT))
+            uvs.append(((x - x0) / (x1 - x0), (y - y0) / (y1 - y0)))
+        faces.append((base, base + 1, base + 2, base + 3))
+    if not faces:
+        return None
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    uv = mesh.uv_layers.new(name="UVMap")
+    for poly_ in mesh.polygons:
+        for li in poly_.loop_indices:
+            uv.data[li].uv = uvs[mesh.loops[li].vertex_index]
+    material = bpy.data.materials.get(SHADOW_MATERIAL) or bpy.data.materials.new(SHADOW_MATERIAL)
+    mesh.materials.append(material)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def _export(objs, name, shadows=None):
     obj = _join(objs, name)
     obj.data.materials.clear()
     obj.data.materials.append(kit._mats["interior"])
     tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
+    if shadows is not None:
+        shadows.select_set(True)
     bpy.ops.export_scene.gltf(
         filepath=str(out_dir / f"{name}.gltf"),
         export_format="GLTF_SEPARATE",
@@ -916,6 +987,8 @@ def _export(objs, name):
     )
     print(f"{name}.gltf: {tris} triangles{'' if tris <= INTERIOR_BUDGET else '  OVER BUDGET'}")
     bpy.data.objects.remove(obj)
+    if shadows is not None:
+        bpy.data.objects.remove(shadows)
     return tris
 
 
@@ -973,7 +1046,7 @@ def main(only=None):
             continue
         room, objs, light = furnish(index, house, theme, lib, tiles)
         name = f"int_house_{index}"
-        tris = _export(objs, name) if objs else 0
+        tris = _export(objs, name, _contact_shadows(room, f"{name}_shadows")) if objs else 0
         furniture = []
         spots = []
         for item in room.items:
@@ -994,6 +1067,7 @@ def main(only=None):
             "search_spots": spots,
             "light": _godot_point(light),
             "hearth": _godot_point(Vector((room.hearth[0], room.hearth[1] + room.hearth[3] + 0.25, 0.45))),
+            "fire": _godot_point(Vector((room.hearth[0], room.hearth[1] - room.hearth[3] + 0.32, 0.14))),
             "items": sorted(i["name"] for i in room.items),
         })
     if only is None:

@@ -6,7 +6,6 @@ signal smashed(by: Character, silent: bool)
 const GROUP := &"house_door"
 const WOOD_COLOR := Color(0.24, 0.15, 0.09)
 const THICKNESS := 0.06
-const OPEN_YAW := -PI / 2
 const SWING_SECONDS := 0.25
 const SMASH_REACH := 0.9
 
@@ -18,6 +17,7 @@ var closed := false
 var broken := false
 
 var _facing := 0.0
+var _open_yaw := -PI / 2
 var _shape: CollisionShape3D
 var _leaf: MeshInstance3D
 var _tween: Tween
@@ -37,10 +37,14 @@ static func nearest(tree: SceneTree, character: Character) -> HouseDoor:
 	return best
 
 
-func setup(hinge: Vector3, facing: float, leaf_width: float) -> void:
+func setup(
+	hinge: Vector3, facing: float, open_yaw: float, leaf_width: float, leaf_height: float
+) -> void:
 	position = hinge
 	_facing = facing
+	_open_yaw = open_yaw
 	width = leaf_width
+	height = leaf_height
 	rotation.y = _target_yaw()
 
 
@@ -143,4 +147,4 @@ func _apply(is_closed: bool, is_broken: bool) -> void:
 
 
 func _target_yaw() -> float:
-	return _facing + (0.0 if closed and not broken else OPEN_YAW)
+	return _facing + (0.0 if closed and not broken else _open_yaw)
