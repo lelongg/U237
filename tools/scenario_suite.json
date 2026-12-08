@@ -60,6 +60,7 @@
   {"name": "task_whack_rats", "ci_seconds": 65, "run": ["run_scenario.sh", "task_whack_rats.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_stack_logs", "ci_seconds": 59, "run": ["run_scenario.sh", "task_stack_logs.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_saw_log", "ci_seconds": 59, "run": ["run_scenario.sh", "task_saw_log.json", "--touch-ui", "--renderer", "gl_compatibility"]},
+  {"name": "minigame_lab", "ci_seconds": 40, "run": ["run_scenario.sh", "minigame_lab.json", "--renderer", "gl_compatibility"]},
   {"name": "task_juggle_lantern", "ci_seconds": 60, "run": ["run_scenario.sh", "task_juggle_lantern.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_medals", "ci_seconds": 94, "run": ["run_scenario.sh", "task_medals.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_catch_parcels", "ci_seconds": 78, "run": ["run_scenario.sh", "task_catch_parcels.json", "--touch-ui", "--renderer", "gl_compatibility"]},
