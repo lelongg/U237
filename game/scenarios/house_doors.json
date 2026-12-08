@@ -13,9 +13,9 @@
     {"at": 80, "do": "call", "node": "Characters/Bot1/Carrier", "method": "start_mutation"},
     {"at": 300, "do": "assert", "key": "Bot1.form", "equals": "monster"},
     {"at": 302, "do": "call", "node": "MissionBoard", "method": "move_to_door", "args": ["Bot1", "Player"]},
-    {"at": 340, "do": "assert", "key": "Hud.notice", "equals": "Fracas tout près : une porte vole en éclats !"},
-    {"at": 340, "do": "assert", "key": "Hud.work_text", "equals": ""},
-    {"at": 340, "do": "screenshot", "name": "03_porte_cassee"},
+    {"at": 310, "do": "assert", "key": "Hud.notice", "equals": "Fracas tout près : une porte vole en éclats !"},
+    {"at": 310, "do": "assert", "key": "Hud.work_text", "equals": ""},
+    {"at": 310, "do": "screenshot", "name": "03_porte_cassee"},
     {"at": 345, "do": "quit"}
   ]
 }

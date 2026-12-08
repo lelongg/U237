@@ -183,21 +183,20 @@ func show_work(can_work: bool, station_id := "", steps: Array = [], game := "") 
 		hint_panel.offer("work", HINTS["work"])
 
 
-func show_mission(verb: String, steps: Array = []) -> void:
+func show_night_action(verb: String, steps: Array, door: String) -> void:
 	_mission_verb = verb
-	if verb.is_empty():
-		work_button.text = WORK_TEXT
+	_door_label = door
+	if not verb.is_empty():
+		work_button.visible = true
+		work_button.text = (
+			"%s (T) %d/%d" % [verb, steps[0], steps[1]] if steps.size() == 2 else verb
+		)
+		return
+	work_button.text = WORK_TEXT
+	if door.is_empty() or not _minigame_station.is_empty():
 		return
 	work_button.visible = true
-	work_button.text = "%s (T) %d/%d" % [verb, steps[0], steps[1]] if steps.size() == 2 else verb
-
-
-func show_door(text: String) -> void:
-	_door_label = text
-	if text.is_empty() or not _mission_verb.is_empty() or not _minigame_station.is_empty():
-		return
-	work_button.visible = true
-	work_button.text = text
+	work_button.text = door
 
 
 func show_clues_found(count: int) -> void:

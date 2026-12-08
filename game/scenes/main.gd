@@ -141,8 +141,9 @@ func _process(delta: float) -> void:
 		state.get("steps", []),
 		state.get("game", "")
 	)
-	hud.show_mission(state.get("mission_verb", ""), state.get("mission_steps", []))
-	hud.show_door(state.get("door", ""))
+	hud.show_night_action(
+		state.get("mission_verb", ""), state.get("mission_steps", []), state.get("door", "")
+	)
 	mission_board.show_local(state)
 	hud.minigame.set_alone(state.get("alone", false))
 	hud.show_objective(state.get("objective", ""))

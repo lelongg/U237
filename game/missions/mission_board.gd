@@ -220,7 +220,7 @@ func move_to_door(character_name: String, owner_name: String) -> void:
 		if String(c.name) == character_name:
 			mover = c
 		if String(c.name) == owner_name:
-			spot = homes[c]["door"] + Vector3.UP
+			spot = (homes[c]["door"] as Vector3).lerp(homes[c]["inside"], 0.1) + Vector3.UP
 	if mover:
 		mover.teleport(spot.x, spot.y, spot.z)
 
