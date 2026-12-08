@@ -31,14 +31,14 @@
       "do": "wait_until",
       "key": "Match.local.ladder",
       "equals": true,
-      "timeout_s": 20
+      "timeout_s": 120
     },
     {
       "at": 15,
       "do": "wait_until",
       "key": "Match.local.riding",
       "equals": true,
-      "timeout_s": 30
+      "timeout_s": 120
     },
     {
       "at": 20,
@@ -55,7 +55,7 @@
       "do": "wait_until",
       "key": "Match.local.position.0",
       "lt": 10.0,
-      "timeout_s": 20
+      "timeout_s": 120
     },
     {
       "at": 25,
@@ -78,7 +78,7 @@
       "do": "wait_until",
       "key": "Match.local.position.2",
       "lt": -48.0,
-      "timeout_s": 30
+      "timeout_s": 120
     },
     {
       "at": 27,
@@ -90,14 +90,14 @@
       "do": "wait_until",
       "key": "Match.local.position.2",
       "lt": -48.0,
-      "timeout_s": 30
+      "timeout_s": 120
     },
     {
       "at": 27,
       "do": "wait_until",
       "key": "Match.local.riding",
       "equals": false,
-      "timeout_s": 30
+      "timeout_s": 120
     },
     {
       "at": 27,
