@@ -42,6 +42,7 @@ var _role_buttons := {}
 @onready var start_button: Button = %StartButton
 @onready var leave_button: Button = %LeaveButton
 @onready var online_button: Button = %OnlineButton
+@onready var settings_button: Button = %SettingsButton
 @onready var spectator_banner: Control = %SpectatorBanner
 @onready var role_grid: GridContainer = %RoleGrid
 @onready var role_intro: Label = %RoleIntro
@@ -60,6 +61,7 @@ func _ready() -> void:
 	invite_button.pressed.connect(func() -> void: invite_pressed.emit())
 	leave_button.pressed.connect(func() -> void: leave_pressed.emit())
 	online_button.pressed.connect(func() -> void: online_pressed.emit())
+	settings_button.pressed.connect(Settings.open_panel)
 	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()

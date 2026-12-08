@@ -75,6 +75,13 @@ layout_mode = 2
 size_flags_vertical = 4
 text = "Jouer en ligne"
 
+[node name="SettingsButton" type="Button" parent="LobbyPanel/Backdrop/Frame/Box/TitleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Réglages"
+
 [node name="InviteLink" type="LineEdit" parent="LobbyPanel/Backdrop/Frame/Box"]
 unique_name_in_owner = true
 visible = false

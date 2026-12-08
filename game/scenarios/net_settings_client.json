@@ -1,0 +1,27 @@
+{
+  "name": "net_settings_client",
+  "description": "En ligne (client à 10 images/s, renderer du web) : menu ☰ > Réglages, qualité Bas et volume des bruitages appliqués chez le client, toujours connecté après fermeture.",
+  "steps": [
+    {"at": 40, "do": "assert", "key": "Network.mode", "equals": "client"},
+    {"at": 40, "do": "assert", "key": "Network.connected", "equals": true},
+    {"at": 40, "do": "screenshot", "name": "00_client_haut"},
+    {"at": 42, "do": "touch", "x": 220, "y": 36, "pressed": true},
+    {"at": 44, "do": "touch", "x": 220, "y": 36, "pressed": false},
+    {"at": 48, "do": "touch", "x": 480, "y": 243, "pressed": true},
+    {"at": 50, "do": "touch", "x": 480, "y": 243, "pressed": false},
+    {"at": 54, "do": "assert", "key": "Settings.panel_open", "equals": true},
+    {"at": 56, "do": "touch", "x": 579, "y": 135, "pressed": true},
+    {"at": 58, "do": "touch", "x": 579, "y": 135, "pressed": false},
+    {"at": 60, "do": "touch", "x": 535, "y": 328, "pressed": true},
+    {"at": 62, "do": "touch", "x": 535, "y": 328, "pressed": false},
+    {"at": 66, "do": "assert", "key": "GraphicsQuality.level", "equals": "low"},
+    {"at": 66, "do": "assert", "key": "Settings.buses.Effets.db", "lt": -8.0},
+    {"at": 66, "do": "screenshot", "name": "01_client_reglages"},
+    {"at": 68, "do": "touch", "x": 480, "y": 455, "pressed": true},
+    {"at": 70, "do": "touch", "x": 480, "y": 455, "pressed": false},
+    {"at": 74, "do": "assert", "key": "Settings.panel_open", "equals": false},
+    {"at": 90, "do": "assert", "key": "Network.connected", "equals": true},
+    {"at": 90, "do": "screenshot", "name": "02_client_bas"},
+    {"at": 92, "do": "quit"}
+  ]
+}
