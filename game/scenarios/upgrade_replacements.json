@@ -1,0 +1,296 @@
+{
+ "name": "upgrade_replacements",
+ "bots": 4,
+ "description": "Remplaçants des améliorations obsolètes, côté village : Trappe qui marque (le Rongeur pris garde de la boue aux pieds 60 s) et Flagrant délit (arrêter le Rongeur muté le tient deux fois plus longtemps, 60 s au lieu de 30).",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "miner"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "miner_mark_trap"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    9
+   ]
+  },
+  {
+   "at": 210,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Poser une trappe (R)"
+  },
+  {
+   "at": 212,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 214,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "Player.miner.traps_tonight",
+   "equals": 1
+  },
+  {
+   "at": 222,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    14
+   ]
+  },
+  {
+   "at": 224,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4
+   ]
+  },
+  {
+   "at": 226,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 480,
+   "do": "assert",
+   "key": "Bot1.carrier.state",
+   "equals": "monster"
+  },
+  {
+   "at": 480,
+   "do": "assert",
+   "key": "Bot1.carrier.muddy_left",
+   "equals": 0.0
+  },
+  {
+   "at": 482,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    9
+   ]
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "Bot1.chained",
+   "equals": "trapped"
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "Bot1.carrier.muddy_left",
+   "gt": 50
+  },
+  {
+   "at": 500,
+   "do": "assert",
+   "key": "Bot1.carrier.leaves_mud",
+   "equals": true
+  },
+  {
+   "at": 500,
+   "do": "screenshot",
+   "name": "01_trappe_qui_marque"
+  },
+  {
+   "at": 500,
+   "do": "dump",
+   "name": "01_trappe_qui_marque"
+  },
+  {
+   "at": 1000,
+   "do": "assert",
+   "key": "Bot1.chained",
+   "equals": ""
+  },
+  {
+   "at": 1002,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 1003,
+   "do": "call",
+   "node": "Characters/Player/Role",
+   "method": "set",
+   "args": [
+    "charged",
+    true
+   ]
+  },
+  {
+   "at": 1003,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "guard_red_handed"
+   ]
+  },
+  {
+   "at": 1004,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    9
+   ]
+  },
+  {
+   "at": 1005,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    10.9
+   ]
+  },
+  {
+   "at": 1006,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 1012,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Arrêter (R)"
+  },
+  {
+   "at": 1014,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 1016,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 1024,
+   "do": "assert",
+   "key": "Bot1.chained",
+   "equals": "arrested"
+  },
+  {
+   "at": 1024,
+   "do": "screenshot",
+   "name": "02_flagrant_delit"
+  },
+  {
+   "at": 1024,
+   "do": "dump",
+   "name": "02_flagrant_delit"
+  },
+  {
+   "at": 3424,
+   "do": "assert",
+   "key": "Bot1.chained",
+   "equals": "arrested"
+  },
+  {
+   "at": 3424,
+   "do": "assert",
+   "key": "DayNightCycle.phase",
+   "equals": "night"
+  },
+  {
+   "at": 3429,
+   "do": "quit"
+  }
+ ]
+}

@@ -292,6 +292,8 @@ func _can_ring(character: Character) -> bool:
 	var role := character.get_node_or_null("Role") as Role
 	if role == null or role.role_id != BELLRINGER:
 		return false
+	if character.has_upgrade(&"bell_low_rope"):
+		return BelfryTop.footprint(character.global_position)
 	return BelfryTop.contains(character.global_position)
 
 

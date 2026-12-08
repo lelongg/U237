@@ -624,7 +624,7 @@ func _on_carrier_killed(victim: Character, carrier: Carrier) -> void:
 
 
 func _on_arrested(target: Character, guard: Character) -> void:
-	var seconds := int((guard.get_node("Role") as Guard).arrest_duration())
+	var seconds := int((guard.get_node("Role") as Guard).arrest_duration(target))
 	if target.form == Character.Form.MONSTER:
 		tell(guard, "Vous avez enchaîné le Rongeur pour %d s !" % seconds)
 	else:
@@ -642,6 +642,9 @@ func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
 func _on_trap_sprung(trap: MinerTrap, prey: Character, miner: Character) -> void:
 	tell(miner, "Votre trappe a pris le Rongeur ! Il est retenu là-bas.")
 	tell(prey, "Une trappe ! Vous voilà pris pour %d s." % int(trap.hold_seconds))
+	var prey_carrier := prey.get_node_or_null("Carrier") as Carrier
+	if prey_carrier and miner.has_upgrade(&"miner_mark_trap"):
+		prey_carrier.mark_mud()
 	if miner.has_upgrade(&"miner_loud_trap"):
 		for c in living_characters():
 			var near := c.global_position.distance_to(trap.global_position) <= LOUD_TRAP_RANGE
