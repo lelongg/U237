@@ -34,6 +34,8 @@ static var traces_visible := false
 @export var fresh_trace_seconds := 30.0
 @export var fresh_trace_glow := 3.0
 @export var omen_range := 20.0
+@export var muddy_seconds := 60.0
+@export var burrow_exit := 0.9
 
 var night := false
 var state := State.HUMAN
@@ -41,6 +43,9 @@ var witnesses: Array[Character] = []
 var kills := 0
 var stunned := 0
 var exposed_at_dawn := false
+var muddy_left := 0.0
+var burrows := 0
+var burrowed := false
 
 var _progress := 0.0
 var _monster_time := 0.0
@@ -56,9 +61,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
+	muddy_left = maxf(0.0, muddy_left - delta)
 	if state == State.MONSTER:
 		_monster_time += delta
 		_drop_trace()
+		_try_burrow()
 	if state != State.MUTATING and state != State.REVERTING:
 		return
 	if character.chained != Character.Chain.NONE:
@@ -80,7 +87,30 @@ func mutation_duration() -> float:
 
 
 func leaves_mud() -> bool:
+	if muddy_left > 0.0:
+		return true
 	return not (character.has_upgrade(&"mue_soft_steps") and _monster_time < soft_steps_seconds)
+
+
+func mark_mud() -> void:
+	muddy_left = muddy_seconds
+
+
+func _try_burrow() -> void:
+	if burrowed or not character.has_upgrade(&"mue_burrow"):
+		return
+	var entry := Ladder.holding(character)
+	if entry == null:
+		return
+	var ladders := character.get_tree().get_nodes_in_group(Ladder.GROUP)
+	ladders.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
+	var exit := ladders[(ladders.find(entry) + 1) % ladders.size()] as Ladder
+	if exit == entry:
+		return
+	burrowed = true
+	burrows += 1
+	var out := exit.to_global(Vector3(0, 0.1, -burrow_exit))
+	character.teleport(out.x, out.y, out.z)
 
 
 func can_scream() -> bool:
@@ -134,6 +164,7 @@ func toggle_form() -> void:
 
 func end_night() -> void:
 	night = false
+	burrowed = false
 	if state != State.HUMAN and character.alive:
 		exposed_at_dawn = true
 		character.frozen = false
@@ -203,6 +234,8 @@ func dump_extra() -> Dictionary:
 			"cooldown": snappedf(_cooldown, 0.1),
 			"leaves_mud": leaves_mud(),
 			"stunned": stunned,
+			"muddy_left": snappedf(muddy_left, 0.1),
+			"burrows": burrows,
 		}
 	}
 
