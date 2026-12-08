@@ -21,6 +21,8 @@ const STATIONS := {
 const SHARED_STATIONS := ["cart", "well", "woodpile"]
 const MEDALS_SENDER := "Médailles du jour"
 const MEDAL_NOTICE := "Médaille %s : %s (%d)"
+const POWER_POINTS := 2
+const MEDAL_POINTS := [0, 1, 2, 2]
 
 @export var work_seconds := 6.0
 @export var shared_work_seconds := 5.0
@@ -169,6 +171,7 @@ func score(character: Character, id: String, value: int) -> bool:
 		ActionFeedback.send(get_tree(), &"task_step", character)
 	if after >= 1 and id in pending(character):
 		_advance(character, id, _duration(id))
+	_check_charge(character)
 	if after >= 3 and before < 3:
 		gold_won.emit(character)
 	return true
@@ -264,9 +267,21 @@ func summary(character: Character) -> String:
 		if not done and tasks[id] > 0.0:
 			line += " %d %%" % roundi(progress(character, id) * 100)
 		lines.append(line)
-	if pending(character).is_empty():
+	if power_points(character) >= POWER_POINTS:
 		lines.append("Pouvoir chargé pour la nuit")
+	else:
+		lines.append("Pouvoir de nuit : %d / %d points" % [power_points(character), POWER_POINTS])
 	return "\n".join(lines)
+
+
+func power_points(character: Character) -> int:
+	var points := 0
+	var tasks: Dictionary = _tasks.get(character, {})
+	for id: String in tasks:
+		var medal_points: int = MEDAL_POINTS[_medal(character, id)]
+		var done := 1 if tasks[id] >= _duration(id) else 0
+		points += maxi(medal_points, done)
+	return points
 
 
 func complete_all(character_name: String) -> void:
@@ -322,6 +337,7 @@ func dump_state() -> Dictionary:
 			"pending": pending(character),
 			"done": _tasks[character].size() - pending(character).size(),
 			"charged": role != null and role.charged,
+			"points": power_points(character),
 			"best": medals.of(character),
 		}
 	return state
@@ -336,8 +352,7 @@ func _advance(character: Character, id: String, delta: float) -> void:
 		return
 	character_notice.emit(character, "Tâche terminée : %s" % _task_title(id))
 	ActionFeedback.send(get_tree(), &"task_done", character)
-	if pending(character).is_empty():
-		_charge(character)
+	_check_charge(character)
 
 
 func _score_station_in_reach(character: Character) -> String:
@@ -394,11 +409,17 @@ func _in_reach(character: Character, id: String) -> bool:
 	return offset.length() <= work_radius
 
 
+func _check_charge(character: Character) -> void:
+	var role := character.get_node_or_null("Role") as Role
+	if role and not role.charged and power_points(character) >= POWER_POINTS:
+		_charge(character)
+
+
 func _charge(character: Character) -> void:
 	var role := character.get_node_or_null("Role") as Role
 	if role:
 		role.charged = true
-	character_notice.emit(character, "Tâches finies : votre pouvoir est chargé pour la nuit.")
+	character_notice.emit(character, "Pouvoir chargé pour la nuit.")
 
 
 func _duration(id: String) -> float:
