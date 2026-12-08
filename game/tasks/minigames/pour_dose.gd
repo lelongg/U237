@@ -99,7 +99,9 @@ func _next_vial() -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.42, 0.36, 0.3))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.42, 0.36, 0.3)
+	)
 	var vial := Rect2(size.x * 0.5 - 60, 70, 120, size.y - 100)
 	MinigameArt.glow(self, vial.get_center(), 200, Color(0.5, 0.9, 0.5, 0.25))
 	draw_rect(vial.grow(6), Color(0.15, 0.12, 0.1))

@@ -1,0 +1,160 @@
+{
+  "name": "upgrade_keep_offer",
+  "description": "Le choix d'amélioration survit aux changements de phase : un sceau reçu la nuit, panneau ouvert, reste proposé au conseil puis au jour suivant (rien n'est tiré au hasard pour le joueur), et le joueur choisit ensuite.",
+  "bots": 5,
+  "steps": [
+    {
+      "at": 20,
+      "do": "call",
+      "node": "Match",
+      "method": "force_role",
+      "args": [
+        "Player",
+        "seer"
+      ]
+    },
+    {
+      "at": 30,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase",
+      "args": []
+    },
+    {
+      "at": 250,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "grant_seal_to",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 260,
+      "do": "assert",
+      "key": "UpgradePanel.open",
+      "equals": true
+    },
+    {
+      "at": 260,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 3
+    },
+    {
+      "at": 260,
+      "do": "screenshot",
+      "name": "01_nuit_choix"
+    },
+    {
+      "at": 270,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase",
+      "args": []
+    },
+    {
+      "at": 480,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 3
+    },
+    {
+      "at": 480,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.taken_count",
+      "equals": 0
+    },
+    {
+      "at": 480,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.seals",
+      "equals": 1
+    },
+    {
+      "at": 480,
+      "do": "assert",
+      "key": "UpgradePanel.open",
+      "equals": true
+    },
+    {
+      "at": 480,
+      "do": "screenshot",
+      "name": "02_conseil_choix_garde"
+    },
+    {
+      "at": 482,
+      "do": "call",
+      "node": "Hud/UpgradePanel",
+      "method": "close",
+      "args": []
+    },
+    {
+      "at": 490,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase",
+      "args": []
+    },
+    {
+      "at": 700,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 3
+    },
+    {
+      "at": 700,
+      "do": "assert",
+      "key": "UpgradePanel.seal_button",
+      "equals": true
+    },
+    {
+      "at": 700,
+      "do": "screenshot",
+      "name": "03_jour_bouton_sceau"
+    },
+    {
+      "at": 702,
+      "do": "call",
+      "node": "Hud/UpgradePanel",
+      "method": "open",
+      "args": []
+    },
+    {
+      "at": 710,
+      "do": "call",
+      "node": "Hud/UpgradePanel",
+      "method": "choose_index",
+      "args": [
+        2
+      ]
+    },
+    {
+      "at": 720,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.taken_count",
+      "equals": 1
+    },
+    {
+      "at": 720,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 0
+    },
+    {
+      "at": 720,
+      "do": "assert",
+      "key": "UpgradePanel.open",
+      "equals": false
+    },
+    {
+      "at": 720,
+      "do": "screenshot",
+      "name": "04_choisie"
+    },
+    {
+      "at": 730,
+      "do": "quit"
+    }
+  ]
+}

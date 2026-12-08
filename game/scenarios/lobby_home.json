@@ -41,8 +41,8 @@
     {"at": 300, "do": "assert", "key": "Lobby.panel_visible", "equals": true},
     {"at": 300, "do": "assert", "key": "Lobby.online_visible", "equals": true},
     {"at": 300, "do": "assert", "key": "Network.mode", "equals": "solo"},
-    {"at": 302, "do": "touch", "x": 664, "y": 60, "pressed": true},
-    {"at": 304, "do": "touch", "x": 664, "y": 60, "pressed": false},
+    {"at": 302, "do": "touch", "x": 498, "y": 60, "pressed": true},
+    {"at": 304, "do": "touch", "x": 498, "y": 60, "pressed": false},
     {"at": 360, "do": "assert", "key": "Lobby.home_visible", "equals": true},
     {"at": 360, "do": "screenshot", "name": "04_back_home"},
     {"at": 362, "do": "quit"}

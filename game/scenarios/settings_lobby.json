@@ -4,8 +4,8 @@
   "description": "Salle d'attente : le bouton Réglages ouvre le même panneau ; la qualité Bas choisie ici s'applique à la partie lancée ensuite.",
   "steps": [
     {"at": 30, "do": "assert", "key": "Lobby.panel_visible", "equals": true},
-    {"at": 32, "do": "touch", "x": 855, "y": 60, "pressed": true},
-    {"at": 34, "do": "touch", "x": 855, "y": 60, "pressed": false},
+    {"at": 32, "do": "touch", "x": 689, "y": 60, "pressed": true},
+    {"at": 34, "do": "touch", "x": 689, "y": 60, "pressed": false},
     {"at": 42, "do": "assert", "key": "Settings.panel_open", "equals": true},
     {"at": 44, "do": "touch", "x": 579, "y": 135, "pressed": true},
     {"at": 46, "do": "touch", "x": 579, "y": 135, "pressed": false},

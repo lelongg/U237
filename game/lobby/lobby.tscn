@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://lobby/lobby.gd" id="1"]
 [ext_resource type="Script" path="res://lobby/lobby_panel.gd" id="2"]
+[ext_resource type="Script" path="res://ui/fullscreen_button.gd" id="3"]
 
 [node name="Lobby" type="Node"]
 script = ExtResource("1")
@@ -83,6 +84,13 @@ layout_mode = 2
 size_flags_vertical = 4
 text = "Réglages"
 
+
+[node name="LobbyFullscreenButton" type="Button" parent="LobbyPanel/Backdrop/Frame/Box/TitleRow"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Plein écran"
+script = ExtResource("3")
 [node name="InviteLink" type="LineEdit" parent="LobbyPanel/Backdrop/Frame/Box"]
 unique_name_in_owner = true
 visible = false
@@ -319,6 +327,13 @@ layout_mode = 2
 theme_type_variation = &"SmallButton"
 text = "Réglages"
 
+
+[node name="HomeFullscreenButton" type="Button" parent="LobbyPanel/Backdrop/Home/Box/BottomRow"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "Plein écran"
+script = ExtResource("3")
 [node name="QrOverlay" type="ColorRect" parent="LobbyPanel"]
 unique_name_in_owner = true
 visible = false

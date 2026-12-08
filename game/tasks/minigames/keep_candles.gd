@@ -66,7 +66,7 @@ func candle_x(i: int) -> float:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.34, 0.31, 0.3))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.34, 0.31, 0.3))
 	var altar := Rect2(0, size.y * 0.78, size.x, size.y * 0.22)
 	MinigameArt.tile(self, altar, MinigameArt.WOOD, Color(0.45, 0.32, 0.22))
 	draw_rect(Rect2(altar.position, Vector2(size.x, 6)), Color(0.2, 0.13, 0.08))

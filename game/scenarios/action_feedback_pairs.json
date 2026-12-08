@@ -101,6 +101,26 @@
    ]
   },
   {
+   "at": 201,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "set",
+   "args": [
+    "facing",
+    1.21
+   ]
+  },
+  {
+   "at": 201,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "set",
+   "args": [
+    "facing",
+    -1.93
+   ]
+  },
+  {
    "at": 220,
    "do": "call",
    "node": "ActionFeedback",

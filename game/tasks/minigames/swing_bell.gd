@@ -93,7 +93,7 @@ func _end() -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.3, 0.28, 0.3))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.3, 0.28, 0.3))
 	var pivot := Vector2(size.x * 0.5, 40)
 	var arm := size.y * 0.62
 	var limits := band()

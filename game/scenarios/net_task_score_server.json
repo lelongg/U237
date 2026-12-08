@@ -17,6 +17,13 @@
    "timeout_s": 90
   },
   {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Harness.signals.ready",
+   "equals": true,
+   "timeout_s": 240
+  },
+  {
    "at": 39,
    "do": "call",
    "node": "Match",

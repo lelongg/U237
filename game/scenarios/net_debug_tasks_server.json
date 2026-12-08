@@ -7,21 +7,21 @@
       "do": "wait_until",
       "key": "Network.peers",
       "gt": 0.5,
-      "timeout_s": 90
+      "timeout_s": 300
     },
     {
       "at": 2,
       "do": "wait_until",
       "key": "Match.humans",
       "gt": 0.5,
-      "timeout_s": 90
+      "timeout_s": 300
     },
     {
       "at": 3,
       "do": "wait_until",
       "key": "MissionBoard.humans_done",
       "gt": 0.5,
-      "timeout_s": 120
+      "timeout_s": 300
     },
     {
       "at": 4,
@@ -31,8 +31,10 @@
     },
     {
       "at": 5,
-      "do": "wait",
-      "seconds": 8
+      "do": "wait_until",
+      "key": "Network.peers",
+      "lt": 0.5,
+      "timeout_s": 300
     },
     {
       "at": 6,

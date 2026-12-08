@@ -14,7 +14,21 @@ const CLOTH := preload("res://assets/textures/hessian_230_diff.jpg")
 const CANDLE := Color(1.0, 0.72, 0.38)
 const LUEUR := Color(0.62, 0.84, 1.0)
 const SHADOW := Color(0.02, 0.015, 0.01)
-const INK := Color(0.93, 0.86, 0.72)
+const INK := Color(0.97, 0.92, 0.82)
+const BACKDROP_VALUE := 0.34
+const BACKDROP_DETAIL := 0.55
+const MEAN_VALUE := {
+	"rough_wood": 0.39,
+	"weathered_planks": 0.28,
+	"dark_planks": 0.37,
+	"cobblestone_floor_001": 0.46,
+	"castle_wall_slates": 0.5,
+	"damaged_plaster": 0.52,
+	"rusty_metal_02": 0.57,
+	"dark_rock": 0.11,
+	"bark_brown_01": 0.37,
+	"hessian_230": 0.48,
+}
 
 static var _vignette: GradientTexture2D
 static var _glow: GradientTexture2D
@@ -26,11 +40,11 @@ static func tile(
 	var tex_size := texture.get_size()
 	var y := 0.0
 	while y < rect.size.y:
-		var v := fposmod((rect.position.y + y) * texel, tex_size.y)
+		var v := fposmod(y * texel, tex_size.y)
 		var h := minf((tex_size.y - v) / texel, rect.size.y - y)
 		var x := 0.0
 		while x < rect.size.x:
-			var u := fposmod((rect.position.x + x) * texel, tex_size.x)
+			var u := fposmod(x * texel, tex_size.x)
 			var w := minf((tex_size.x - u) / texel, rect.size.x - x)
 			canvas.draw_texture_rect_region(
 				texture,
@@ -40,6 +54,23 @@ static func tile(
 			)
 			x += w
 		y += h
+
+
+static func backdrop(
+	canvas: CanvasItem, rect: Rect2, texture: Texture2D, tint := Color.WHITE, texel := 2.0
+) -> void:
+	var value := maxf(tint.get_luminance(), 0.01)
+	var flat := _scaled(tint, BACKDROP_VALUE / value)
+	canvas.draw_rect(rect, flat)
+	var name := texture.resource_path.get_file().get_basename().trim_suffix("_diff")
+	var mean: float = MEAN_VALUE.get(name, 0.4)
+	var lifted := _scaled(tint, BACKDROP_VALUE / (value * mean))
+	lifted.a = BACKDROP_DETAIL
+	tile(canvas, rect, texture, lifted, texel)
+
+
+static func _scaled(color: Color, gain: float) -> Color:
+	return Color(minf(color.r * gain, 1.0), minf(color.g * gain, 1.0), minf(color.b * gain, 1.0))
 
 
 static func polygon(
@@ -60,7 +91,7 @@ static func shade(canvas: CanvasItem, size: Vector2, light: Vector2, radius: flo
 		_glow_texture(),
 		Rect2(light - Vector2.ONE * radius, Vector2.ONE * radius * 2),
 		false,
-		Color(CANDLE, 0.35)
+		Color(CANDLE, 0.45)
 	)
 	vignette(canvas, size)
 
@@ -90,7 +121,7 @@ static func caption(
 
 static func _vignette_texture() -> GradientTexture2D:
 	if _vignette == null:
-		_vignette = _radial(Color(0, 0, 0, 0), Color(0, 0, 0, 0.82), 0.35)
+		_vignette = _radial(Color(0, 0, 0, 0), Color(0, 0, 0, 0.45), 0.55)
 	return _vignette
 
 

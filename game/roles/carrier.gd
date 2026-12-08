@@ -11,8 +11,13 @@ enum State { HUMAN, MUTATING, MONSTER, REVERTING }
 
 const GROUP := &"carrier"
 const TRACE_GROUP := &"monster_trace"
-const TRACE_SIZE := Vector3(0.35, 0.02, 0.5)
-const TRACE_COLOR := Color(0.6, 0.05, 0.04)
+const TRACE_SIZE := 1.0
+const TRACE_STRIDE := 0.17
+const TRACE_LIFT := 0.02
+const TRACE_FADE := 0.25
+const TRACE_SHADER := preload("res://roles/monster_trace.gdshader")
+const TRACE_ATLAS := preload("res://assets/decals/clue_decals_albedo.png")
+const TRACE_CELLS := [&"paw_front", &"paw_hind"]
 const WALL_MASK := 1
 const REACH_HEIGHT := Vector3(0, 0.5, 0)
 
@@ -54,6 +59,7 @@ var _progress := 0.0
 var _monster_time := 0.0
 var _cooldown := 0.0
 var _last_trace := Vector3.INF
+var _trace_side := 1.0
 
 @onready var character: Character = get_parent()
 
@@ -328,18 +334,28 @@ func _drop_trace() -> void:
 	var pos := character.global_position
 	if _last_trace.distance_to(pos) < trace_spacing:
 		return
+	var heading := character.visual.rotation.y
+	if _last_trace.is_finite() and _last_trace.distance_to(pos) < trace_spacing * 3.0:
+		heading = atan2(_last_trace.x - pos.x, _last_trace.z - pos.z)
 	_last_trace = pos
-	var at := Vector3(pos.x, pos.y - 0.88, pos.z)
+	_trace_side = -_trace_side
+	var side := Vector3(cos(heading), 0.0, -sin(heading)) * TRACE_STRIDE * _trace_side
+	var at := _floor_under(pos + side)
 	var trace := make_trace(
-		character.get_parent(),
-		at,
-		character.visual.rotation.y,
-		trace_seconds(),
-		trace_glow(),
-		fresh_trace_seconds
+		character.get_parent(), at, heading, trace_seconds(), trace_glow(), fresh_trace_seconds
 	)
 	trace.visible = traces_visible
-	trace_dropped.emit(at, character.visual.rotation.y)
+	trace_dropped.emit(at, heading)
+
+
+func _floor_under(pos: Vector3) -> Vector3:
+	var ray := PhysicsRayQueryParameters3D.create(
+		pos + Vector3.UP * 0.2, pos + Vector3.DOWN * 1.5, WALL_MASK
+	)
+	var hit := character.get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		return Vector3(pos.x, pos.y - 0.88 + TRACE_LIFT, pos.z)
+	return hit["position"] + Vector3.UP * TRACE_LIFT
 
 
 static func make_trace(
@@ -347,21 +363,35 @@ static func make_trace(
 ) -> MeshInstance3D:
 	var trace := MeshInstance3D.new()
 	trace.add_to_group(TRACE_GROUP)
-	var mesh := BoxMesh.new()
-	mesh.size = TRACE_SIZE
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = TRACE_COLOR
-	mat.emission_enabled = true
-	mat.emission = TRACE_COLOR * 0.6
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2.ONE * TRACE_SIZE
+	var mat := ShaderMaterial.new()
+	mat.shader = TRACE_SHADER
+	mat.set_shader_parameter(&"atlas", TRACE_ATLAS)
+	var index := ClueDecals.CELLS.find(TRACE_CELLS[int(at.x * 7.0 + at.z * 3.0) & 1])
+	var cell := 1.0 / ClueDecals.GRID
+	mat.set_shader_parameter(
+		&"cell", Vector4(index % ClueDecals.GRID * cell, index / ClueDecals.GRID * cell, cell, cell)
+	)
 	mesh.material = mat
 	trace.mesh = mesh
+	trace.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(trace)
 	trace.global_position = at
 	trace.rotation.y = angle
-	parent.get_tree().create_timer(lifetime).timeout.connect(trace.queue_free)
+	var tree := parent.get_tree()
+	tree.create_timer(lifetime).timeout.connect(trace.queue_free)
+	var fading := tree.create_timer(lifetime * (1.0 - TRACE_FADE))
+	fading.timeout.connect(
+		func() -> void:
+			if is_instance_valid(trace):
+				trace.create_tween().tween_property(
+					mat, ^"shader_parameter/fade", 0.0, lifetime * TRACE_FADE
+				)
+	)
 	if glow > 1.0:
-		mat.emission_energy_multiplier = glow
-		parent.get_tree().create_timer(glow_seconds).timeout.connect(
-			func() -> void: mat.emission_energy_multiplier = 1.0
+		mat.set_shader_parameter(&"glow", glow)
+		tree.create_timer(glow_seconds).timeout.connect(
+			func() -> void: mat.set_shader_parameter(&"glow", 1.0)
 		)
 	return trace

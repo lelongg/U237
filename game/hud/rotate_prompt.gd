@@ -2,21 +2,6 @@ class_name RotatePrompt
 extends ColorRect
 
 const TEXT := "Tournez votre téléphone\npour jouer en paysage."
-const LOCK_JS := """
-(function () {
-	var lock = function () {
-		if (screen.orientation && screen.orientation.lock) {
-			screen.orientation.lock('landscape').catch(function () {});
-		}
-	};
-	var root = document.documentElement;
-	if (!document.fullscreenElement && root.requestFullscreen) {
-		root.requestFullscreen({navigationUI: 'hide'}).then(lock).catch(lock);
-	} else {
-		lock();
-	}
-})();
-"""
 
 static var _lock_asked := false
 
@@ -50,7 +35,7 @@ func _input(event: InputEvent) -> void:
 	if not (OS.has_feature("web_android") or OS.has_feature("web_ios")):
 		return
 	_lock_asked = true
-	JavaScriptBridge.eval(LOCK_JS)
+	Fullscreen.enter()
 
 
 func dump_state() -> Dictionary:

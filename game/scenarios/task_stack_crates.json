@@ -1,6 +1,6 @@
 {
  "name": "task_stack_crates",
- "description": "Jeu à score de la charrette (poste à deux) « Empiler les caisses » (debug, entraînement, --touch-ui) : la caisse se balance au bout de la grue, un tap la lâche avec son élan ; elle doit tenir sur la pile. 7 caisses (bronze à 6), puis une lâchée à côté et la manche recommence.",
+ "description": "Jeu à score de la charrette (poste à deux) « Empiler les caisses » (debug, entraînement, --touch-ui) : la caisse se balance au bout de la grue, au-dessus de la pile, un tap la lâche avec son élan ; elle doit tenir sur la pile. 7 caisses (bronze à 6), puis une lâchée trop au bord : son centre dépasse, elle bascule et tombe en tournant, la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -40,152 +40,164 @@
    "equals": "stack_crates"
   },
   {
-   "at": 142,
+   "at": 129,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": true
   },
   {
-   "at": 143,
+   "at": 130,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": false
   },
   {
-   "at": 262,
+   "at": 257,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": true
   },
   {
-   "at": 263,
+   "at": 258,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": false
   },
   {
-   "at": 379,
+   "at": 356,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": true
   },
   {
-   "at": 380,
+   "at": 357,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": false
   },
   {
-   "at": 395,
+   "at": 366,
    "do": "screenshot",
    "name": "01_drop"
   },
   {
-   "at": 483,
+   "at": 471,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": true
   },
   {
-   "at": 484,
+   "at": 472,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": false
   },
   {
-   "at": 580,
+   "at": 558,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": true
   },
   {
-   "at": 581,
+   "at": 559,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": false
   },
   {
-   "at": 675,
+   "at": 664,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": true
   },
   {
-   "at": 676,
+   "at": 665,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": false
   },
   {
-   "at": 716,
+   "at": 700,
    "do": "assert",
    "key": "TaskMinigame.game.medal",
    "equals": 1
   },
   {
-   "at": 765,
+   "at": 700,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 0
+  },
+  {
+   "at": 743,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": true
   },
   {
-   "at": 766,
+   "at": 744,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": false
   },
   {
-   "at": 786,
+   "at": 821,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": true
   },
   {
-   "at": 787,
+   "at": 822,
    "do": "touch",
    "x": 480,
    "y": 313,
    "pressed": false
   },
   {
-   "at": 790,
+   "at": 866,
    "do": "screenshot",
    "name": "02_fall"
   },
   {
-   "at": 792,
+   "at": 870,
    "do": "assert",
    "key": "TaskMinigame.game.runs",
    "equals": 1
   },
   {
-   "at": 792,
+   "at": 870,
    "do": "assert",
    "key": "TaskMinigame.game.best",
    "equals": 7
   },
   {
-   "at": 817,
+   "at": 870,
+   "do": "assert",
+   "key": "TaskMinigame.game.height",
+   "equals": 8
+  },
+  {
+   "at": 880,
    "do": "dump",
    "name": "99_end"
   },
   {
-   "at": 822,
+   "at": 885,
    "do": "quit"
   }
  ]

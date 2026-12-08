@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.3, 0.27, 0.26))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.3, 0.27, 0.26))
 	var center := _center()
 	MinigameArt.glow(self, center + Vector2(0, 80), 160, Color(1.0, 0.5, 0.2, 0.6))
 	draw_circle(center, 120, Color(0.12, 0.11, 0.1))

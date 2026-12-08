@@ -41,11 +41,15 @@ const LAST_ROOM_TEXT := "Votre dernier salon était %s : touchez Rejoindre pour 
 const NAME_PROMPT := "Votre nom"
 const CODE_PROMPT := "Code du salon"
 const INVITE_DONE_TEXT := {"shared": "Invitation envoyée ✔", "copied": "Lien copié ✔"}
+const MINIGAME_BUTTON_SIZE := Vector2(130, 44)
+const MINIGAME_BUTTON_MARGIN := 24.0
 
 var _role_buttons := {}
 var _counting := false
 var _qr_code := ""
 var _qr_url := ""
+var _minigame_lab: MinigameLab
+var _minigame_button: Button
 
 @onready var backdrop: Control = %Backdrop
 @onready var frame: Control = $Backdrop/Frame
@@ -101,6 +105,7 @@ func _ready() -> void:
 	TextPrompt.attach(code_edit, CODE_PROMPT, true, false)
 	settings_button.pressed.connect(Settings.open_panel)
 	home_settings_button.pressed.connect(Settings.open_panel)
+	_add_minigame_lab()
 	qr_button.pressed.connect(show_qr)
 	qr_overlay.gui_input.connect(_on_qr_overlay_input)
 	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
@@ -115,6 +120,30 @@ func _ready() -> void:
 		button.pressed.connect(func() -> void: role_chosen.emit(role_id))
 		role_grid.add_child(button)
 		_role_buttons[role_id] = button
+
+
+func _add_minigame_lab() -> void:
+	if not MinigameLab.enabled():
+		return
+	_minigame_lab = MinigameLab.new()
+	add_child(_minigame_lab)
+	_minigame_button = Button.new()
+	_minigame_button.name = "MinigamesButton"
+	_minigame_button.text = "Mini-jeux"
+	_minigame_button.theme_type_variation = &"SmallButton"
+	_minigame_button.focus_mode = Control.FOCUS_NONE
+	_minigame_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_minigame_button.offset_left = MINIGAME_BUTTON_MARGIN
+	_minigame_button.offset_right = MINIGAME_BUTTON_MARGIN + MINIGAME_BUTTON_SIZE.x
+	_minigame_button.offset_top = -MINIGAME_BUTTON_MARGIN - MINIGAME_BUTTON_SIZE.y
+	_minigame_button.offset_bottom = -MINIGAME_BUTTON_MARGIN
+	_minigame_button.pressed.connect(open_minigames)
+	backdrop.add_child(_minigame_button)
+
+
+func open_minigames() -> void:
+	if _minigame_lab:
+		_minigame_lab.open()
 
 
 func is_shown() -> bool:
@@ -134,6 +163,8 @@ func refresh(lobby: Lobby) -> void:
 		return
 	home.visible = Network.home_offered()
 	frame.visible = not home.visible
+	if _minigame_button:
+		_minigame_button.visible = frame.visible
 	if home.visible:
 		_refresh_home(lobby)
 		return

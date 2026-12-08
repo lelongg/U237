@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.BARK, Color(0.35, 0.3, 0.25))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.32, 0.33, 0.36))
 	for piece in _logs:
 		_draw_log(piece.at, piece.turn, 1.0)
 	for h in _halves:
@@ -128,7 +128,8 @@ func _draw() -> void:
 func _draw_log(at: Vector2, turn: float, width: float) -> void:
 	draw_set_transform(at, turn)
 	var rect := Rect2(-LOG_RADIUS, -16 * width - 4, LOG_RADIUS * 2, 32 * width + 8)
-	MinigameArt.tile(self, rect, MinigameArt.BARK, Color(0.7, 0.55, 0.4))
+	MinigameArt.tile(self, rect, MinigameArt.BARK, Color(1.0, 0.82, 0.6))
+	draw_rect(rect, Color(0.15, 0.09, 0.04), false, 3.0)
 	draw_circle(Vector2(LOG_RADIUS, 0), 16 * width + 4, Color(0.85, 0.7, 0.45))
 	draw_set_transform(Vector2.ZERO)
 

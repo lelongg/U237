@@ -87,16 +87,16 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.32, 0.3, 0.27))
-	draw_rect(Rect2(0, 0, size.x, LAMP_LINE), Color(0.12, 0.09, 0.07))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.32, 0.3, 0.27))
+	draw_rect(Rect2(0, 0, size.x, LAMP_LINE), Color(0.22, 0.17, 0.13))
 	for k in 4:
 		var lamp := Vector2(size.x * (k + 0.5) / 4.0, LAMP_LINE - 14)
 		MinigameArt.glow(self, lamp, 70, Color(1.0, 0.7, 0.3, 0.7))
 		draw_circle(lamp, 9, Color(1.0, 0.85, 0.5))
 	for bubble in _bubbles:
 		var at := bubble_at(bubble)
-		draw_circle(at, 30, Color(0.55, 0.8, 0.45, 0.35))
-		draw_arc(at, 30, 0, TAU, 24, Color(0.75, 0.95, 0.6, 0.8), 3.0)
+		draw_circle(at, 30, Color(0.55, 0.85, 0.45, 0.6))
+		draw_arc(at, 30, 0, TAU, 24, Color(0.85, 1.0, 0.7), 4.0)
 		draw_circle(at + Vector2(-10, -10), 6, Color(1, 1, 1, 0.4))
 	for p in _pops:
 		draw_arc(p.at, 30 + (0.3 - p.life) * 120, 0, TAU, 24, Color(0.8, 1.0, 0.7, p.life * 3), 3.0)

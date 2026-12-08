@@ -1,0 +1,103 @@
+{
+  "name": "net_back_a",
+  "lobby": true,
+  "description": "Fin de partie en ligne, premier joueur (avec net_back_b et net_back_server) : il touche « Retour à la salle d'attente » ; le bouton attend l'autre joueur (1/2) ; quand le second touche aussi, tous reviennent en salle sans attendre le minuteur.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Lobby.players",
+      "equals": 2,
+      "timeout_s": 120
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "/root/Game/Lobby",
+      "method": "start"
+    },
+    {
+      "at": 11,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "playing",
+      "timeout_s": 90
+    },
+    {
+      "at": 12,
+      "do": "wait_until",
+      "key": "GameOverPanel.visible",
+      "equals": true,
+      "timeout_s": 240
+    },
+    {
+      "at": 13,
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "at": 14,
+      "do": "screenshot",
+      "name": "00_game_over"
+    },
+    {
+      "at": 15,
+      "do": "call",
+      "node": "GameOverPanel/Root/Panel/VBox/ReturnButton",
+      "method": "emit_signal",
+      "args": [
+        "pressed"
+      ]
+    },
+    {
+      "at": 16,
+      "do": "wait_until",
+      "key": "GameOverPanel.return_text",
+      "equals": "En attente des autres joueurs (1/2)",
+      "timeout_s": 30
+    },
+    {
+      "at": 20,
+      "do": "screenshot",
+      "name": "01_waiting_other"
+    },
+    {
+      "at": 21,
+      "do": "signal",
+      "name": "a_voted"
+    },
+    {
+      "at": 22,
+      "do": "wait_until",
+      "key": "Lobby.state",
+      "equals": "waiting",
+      "timeout_s": 60
+    },
+    {
+      "at": 30,
+      "do": "screenshot",
+      "name": "02_back_in_lobby"
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "Lobby.matches",
+      "equals": 1
+    },
+    {
+      "at": 30,
+      "do": "assert",
+      "key": "Lobby.panel_visible",
+      "equals": true
+    },
+    {
+      "at": 31,
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "at": 32,
+      "do": "quit"
+    }
+  ]
+}

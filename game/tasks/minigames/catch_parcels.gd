@@ -88,23 +88,24 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.38, 0.35, 0.33))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.38, 0.35, 0.33))
 	MinigameArt.tile(
 		self,
 		Rect2(0, floor_y(), size.x, size.y - floor_y()),
 		MinigameArt.COBBLES,
 		Color(0.5, 0.45, 0.4)
 	)
-	draw_circle(Vector2(50, size.y * 0.55 + 20), 24, Color(0.3, 0.25, 0.22))
+	draw_circle(Vector2(50, size.y * 0.55 + 20), 24, Color(0.48, 0.38, 0.32))
 	draw_circle(Vector2(50, size.y * 0.55 - 14), 14, Color(0.75, 0.58, 0.45))
 	for p in _parcels:
 		draw_set_transform(p.at, p.spin)
-		draw_rect(Rect2(-16, -12, 32, 24), Color(0.6, 0.45, 0.28))
+		draw_rect(Rect2(-16, -12, 32, 24), Color(0.9, 0.7, 0.44))
+		draw_rect(Rect2(-16, -12, 32, 24), Color(0.15, 0.09, 0.04), false, 3.0)
 		draw_line(Vector2(0, -12), Vector2(0, 12), Color(0.3, 0.2, 0.1), 3.0)
 		draw_set_transform(Vector2.ZERO)
 	var cart := Rect2(_cart - CART_HALF, floor_y() - 40, CART_HALF * 2, 34)
-	MinigameArt.tile(self, cart, MinigameArt.PLANKS, Color(0.7, 0.55, 0.38))
-	draw_rect(cart, Color(0.3, 0.2, 0.1), false, 3.0)
+	MinigameArt.tile(self, cart, MinigameArt.PLANKS, Color(1.0, 0.82, 0.58))
+	draw_rect(cart, Color(0.15, 0.09, 0.04), false, 3.0)
 	draw_circle(Vector2(cart.position.x + 18, floor_y()), 14, Color(0.25, 0.18, 0.1))
 	draw_circle(Vector2(cart.end.x - 18, floor_y()), 14, Color(0.25, 0.18, 0.1))
 	MinigameArt.vignette(self, size)
