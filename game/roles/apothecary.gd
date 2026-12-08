@@ -69,6 +69,7 @@ func use_power() -> bool:
 	if target == null:
 		return _diagnose()
 	has_poison = false
+	ActionFeedback.send(character.get_tree(), &"poison", character)
 	if character.has_upgrade(&"apothecary_slow_poison"):
 		_poison_later(target)
 	else:

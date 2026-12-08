@@ -6,8 +6,13 @@ const RUN_NATURAL_SPEED := 6.5
 const MIN_RUN_RATE := 0.4
 const BLEND := 0.2
 const SPEED_WINDOW := 0.15
+const FLINCH_SCALE := Vector3(1.15, 0.8, 1.15)
+const FLINCH_SECONDS := 0.25
+
+var last_action := &""
 
 var _animation: AnimationPlayer
+var _flinch: Tween
 var _last_position := Vector3.ZERO
 var _attacking := false
 var _window_distance := 0.0
@@ -48,9 +53,24 @@ func _process(delta: float) -> void:
 
 
 func play_attack() -> void:
+	last_action = &"attack"
 	_attacking = true
 	_animation.speed_scale = 1.0
 	_animation.play(&"attack", BLEND)
+
+
+func play_hit() -> void:
+	last_action = &"hit"
+	if _flinch:
+		_flinch.kill()
+	scale = FLINCH_SCALE
+	_flinch = create_tween()
+	(
+		_flinch
+		. tween_property(self, "scale", Vector3.ONE, FLINCH_SECONDS)
+		. set_trans(Tween.TRANS_ELASTIC)
+		. set_ease(Tween.EASE_OUT)
+	)
 
 
 func _sync_playback() -> void:

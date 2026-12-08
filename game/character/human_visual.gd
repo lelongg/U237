@@ -14,6 +14,9 @@ const MODELS := {
 const DEFAULT_MODEL := preload("res://assets/char_villageois.gltf")
 const CLIMB_SCENE := preload("res://assets/anim_climb_ladder.glb")
 const CLIMB := &"ladder/Climb"
+const ACTIONS_SCENE := preload("res://assets/anim_actions.glb")
+const ACTIONS := &"act"
+const HIPS := "DEF-hips"
 const CLIMB_CYCLE_RISE := 0.6
 const FOOT_OFFSET := -0.9
 const WALK_SPEED := 0.3
@@ -39,6 +42,8 @@ var model: Node3D
 var model_title := "-"
 var switches := 0
 var crouching := false
+var last_action := &""
+var actions_played := 0
 
 var _animation: AnimationPlayer
 var _color_material := StandardMaterial3D.new()
@@ -49,6 +54,7 @@ var _window_rise := 0.0
 var _window_time := 0.0
 var _clearance := INF
 var _skirt_chains := 0
+var _action_left := 0.0
 
 
 func _ready() -> void:
@@ -70,6 +76,7 @@ func show_role(title: String) -> void:
 	add_child(model)
 	_animation = model.find_children("*", "AnimationPlayer", true, false)[0]
 	_add_clip(_clip_source(CLIMB_SCENE), &"ladder", &"Climb")
+	_add_actions()
 	_add_springs()
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
@@ -95,8 +102,27 @@ func play_death() -> void:
 
 func play_revive() -> void:
 	_dead = false
+	_action_left = 0.0
 	if _animation:
 		_animation.play(&"Idle", BLEND)
+
+
+func play_action(clip: StringName, speed := 1.0) -> bool:
+	var full := StringName("%s/%s" % [ACTIONS, clip])
+	if _dead or _animation == null or not _animation.has_animation(full):
+		return false
+	if _riding() or _on_rungs():
+		return false
+	_animation.speed_scale = speed
+	_animation.play(full, BLEND * 0.5)
+	_action_left = _animation.get_animation(full).length / maxf(speed, 0.01)
+	last_action = clip
+	actions_played += 1
+	return true
+
+
+func acting() -> bool:
+	return _action_left > 0.0
 
 
 func _play_death(instant: bool) -> void:
@@ -114,6 +140,13 @@ func _process(delta: float) -> void:
 	_window_distance += Vector2(moved.x, moved.z).length()
 	_window_rise += moved.y
 	_window_time += delta
+	if _action_left > 0.0:
+		_action_left -= delta
+		var walking := _window_time >= SPEED_WINDOW and _window_distance / _window_time > JOG_SPEED
+		if _action_left > 0.0 and not walking:
+			return
+		_action_left = 0.0
+		_animation.speed_scale = 1.0
 	if _window_time < SPEED_WINDOW:
 		return
 	var speed := _window_distance / _window_time
@@ -154,29 +187,76 @@ func _on_rungs() -> bool:
 
 
 func _add_clip(source: Animation, library_name: StringName, clip_name: StringName) -> void:
+	var clip := _retarget(source, true)
+	if clip == null:
+		return
+	var library := AnimationLibrary.new()
+	library.add_animation(clip_name, clip)
+	_animation.add_animation_library(library_name, library)
+
+
+func _add_actions() -> void:
+	if _skeleton() == null:
+		return
+	var scene := ACTIONS_SCENE.instantiate()
+	var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
+	var source_skeleton: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
+	var library := AnimationLibrary.new()
+	for clip_name in player.get_animation_list():
+		var clip := _retarget(player.get_animation(clip_name), false, source_skeleton)
+		if clip:
+			library.add_animation(clip_name, clip)
+	_animation.add_animation_library(ACTIONS, library)
+	scene.free()
+
+
+func _retarget(source: Animation, loop: bool, source_skeleton: Skeleton3D = null) -> Animation:
 	var skeleton := _skeleton()
 	if skeleton == null:
-		return
+		return null
 	var root := _animation.get_node(_animation.root_node)
 	var skeleton_path := str(root.get_path_to(skeleton))
 	var clip := Animation.new()
 	clip.length = source.length
-	clip.loop_mode = Animation.LOOP_LINEAR
+	clip.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 	for i in source.get_track_count():
-		if source.track_get_type(i) != Animation.TYPE_ROTATION_3D:
-			continue
 		var bone := String(source.track_get_path(i).get_concatenated_subnames())
 		if skeleton.find_bone(bone) < 0:
 			continue
-		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
-		clip.track_set_path(track, NodePath(skeleton_path + ":" + bone))
-		for k in source.track_get_key_count(i):
-			clip.rotation_track_insert_key(
-				track, source.track_get_key_time(i, k), source.track_get_key_value(i, k)
-			)
-	var library := AnimationLibrary.new()
-	library.add_animation(clip_name, clip)
-	_animation.add_animation_library(library_name, library)
+		var type := source.track_get_type(i)
+		if type == Animation.TYPE_ROTATION_3D:
+			var track := clip.add_track(Animation.TYPE_ROTATION_3D)
+			clip.track_set_path(track, NodePath(skeleton_path + ":" + bone))
+			for k in source.track_get_key_count(i):
+				clip.rotation_track_insert_key(
+					track, source.track_get_key_time(i, k), source.track_get_key_value(i, k)
+				)
+		elif type == Animation.TYPE_POSITION_3D and bone == HIPS and source_skeleton:
+			_add_hips_track(clip, source, i, skeleton, source_skeleton, skeleton_path)
+	return clip
+
+
+func _add_hips_track(
+	clip: Animation,
+	source: Animation,
+	index: int,
+	skeleton: Skeleton3D,
+	source_skeleton: Skeleton3D,
+	skeleton_path: String
+) -> void:
+	var source_bone := source_skeleton.find_bone(HIPS)
+	if source_bone < 0:
+		return
+	var source_rest := source_skeleton.get_bone_rest(source_bone).origin
+	var rest := skeleton.get_bone_rest(skeleton.find_bone(HIPS)).origin
+	var ratio := rest.length() / maxf(source_rest.length(), 0.001)
+	var track := clip.add_track(Animation.TYPE_POSITION_3D)
+	clip.track_set_path(track, NodePath(skeleton_path + ":" + HIPS))
+	for k in source.track_get_key_count(index):
+		var value: Vector3 = source.track_get_key_value(index, k)
+		clip.position_track_insert_key(
+			track, source.track_get_key_time(index, k), rest + (value - source_rest) * ratio
+		)
 
 
 static func _clip_source(packed: PackedScene) -> Animation:

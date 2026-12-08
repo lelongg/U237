@@ -599,9 +599,9 @@ func _assign_role(character: Character, role_id: String) -> void:
 	if role is Bellringer:
 		(role as Bellringer).watched.connect(_on_watched.bind(character))
 	if role is Apothecary:
-		(role as Apothecary).healed.connect(_on_healed)
-		(role as Apothecary).poisoned.connect(_on_poisoned)
-		(role as Apothecary).cured.connect(_on_cured)
+		(role as Apothecary).healed.connect(_on_healed.bind(character))
+		(role as Apothecary).poisoned.connect(_on_poisoned.bind(character))
+		(role as Apothecary).cured.connect(_on_cured.bind(character))
 	Carrier.traces_visible = player_role() is Hunter
 	for trace in get_tree().get_nodes_in_group(Carrier.TRACE_GROUP):
 		trace.visible = Carrier.traces_visible
@@ -676,6 +676,7 @@ func _spread_bites() -> void:
 
 
 func _on_arrested(target: Character, guard: Character) -> void:
+	ActionFeedback.send(get_tree(), &"arrest", guard, target)
 	var seconds := int((guard.get_node("Role") as Guard).arrest_duration(target))
 	if target.form == Character.Form.MONSTER:
 		tell(guard, "Vous avez enchaîné le Rongeur pour %d s !" % seconds)
@@ -685,6 +686,7 @@ func _on_arrested(target: Character, guard: Character) -> void:
 
 
 func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
+	ActionFeedback.send(get_tree(), &"trap_set", miner)
 	tell(miner, "Trappe posée. Vous seul la voyez.")
 	var peer := human_peer(miner)
 	if peer and peer != multiplayer.get_unique_id():
@@ -692,6 +694,7 @@ func _on_trap_set(trap: MinerTrap, miner: Character) -> void:
 
 
 func _on_trap_sprung(trap: MinerTrap, prey: Character, miner: Character) -> void:
+	ActionFeedback.send(get_tree(), &"trap_sprung", null, prey)
 	tell(miner, "Votre trappe a pris le Rongeur ! Il est retenu là-bas.")
 	tell(prey, "Une trappe ! Vous voilà pris pour %d s." % int(trap.hold_seconds))
 	var prey_carrier := prey.get_node_or_null("Carrier") as Carrier
@@ -755,20 +758,24 @@ func _on_role_revealed(text: String, holder: Character) -> void:
 	tell(holder, text)
 
 
-func _on_healed(target: Character) -> void:
+func _on_healed(target: Character, apothecary: Character) -> void:
+	ActionFeedback.send(get_tree(), &"heal", apothecary, target)
 	roster.restore(target.name)
 	tell(target, "L'Apothicaire vous a ramené à la vie.")
 
 
-func _on_cured(target: Character) -> void:
+func _on_cured(target: Character, apothecary: Character) -> void:
+	ActionFeedback.send(get_tree(), &"cure", apothecary, target)
 	tell(target, "L'Apothicaire a soigné votre morsure : la Mue ne prendra pas.")
 
 
-func _on_poisoned(target: Character) -> void:
+func _on_poisoned(target: Character, _apothecary: Character) -> void:
+	ActionFeedback.send(get_tree(), &"poisoned", null, target)
 	tell(target, "Vous avez été empoisonné.")
 
 
 func _on_watched(torches: Array[Vector2], holder: Character) -> void:
+	ActionFeedback.send(get_tree(), &"watch", holder)
 	if holder == player:
 		watch_shown.emit(torches)
 		return
@@ -785,6 +792,7 @@ func _show_watch(torches: Array) -> void:
 
 
 func _on_hunter_shot(target: Character, hunter: Character) -> void:
+	ActionFeedback.send(get_tree(), &"shot", hunter, target)
 	Sfx.broadcast_at(&"shot", hunter.global_position)
 	tell_everyone("Un coup de feu ! Le Rongeur est abattu : c'était %s." % target.display_name)
 

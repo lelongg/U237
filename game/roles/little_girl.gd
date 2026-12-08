@@ -75,6 +75,8 @@ func _set_hiding(value: bool) -> void:
 		)
 	elif character.hiding:
 		rest_left = agile_rehide_delay if character.has_upgrade(&"girl_agile") else rehide_delay
+	if value != character.hiding:
+		ActionFeedback.send(character.get_tree(), &"hide" if value else &"unhide", character)
 	character.hiding = value
 	character.frozen = value
 
