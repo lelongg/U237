@@ -1,100 +1,130 @@
-extends TaskMinigame
+extends ScoreMinigame
 
-const BARK := Color(0.45, 0.32, 0.2)
-const LOG_SIZE := Vector2(220, 40)
+const WEIGHTS := [1.0, 1.4, 0.8, 1.8, 1.2, 0.6, 1.6]
+const LIMIT := 1.6
+const HALF := 300.0
 
-@export var start_delay := 1.0
-@export var swing_speed := 1.8
-@export var tolerance := 0.07
+@export var base_speed := 0.8
+@export var speed_per_log := 0.05
+@export var restart_seconds := 1.2
 
-var _left := 0
-var _time := 0.0
-var _stack: Array[float] = []
-var _rolled := 0
-var _falling := 0.0
-var _fall_x := 0.0
-var _fall_good := true
+var _logs: Array[Vector2] = []
+var _hand := -1.0
+var _dir := 1.0
+var _torque := 0.0
+var _tilt := 0.0
+var _score := 0
+var _runs := 0
+var _over := 0.0
 
 
 func _init() -> void:
-	instruction = "Touchez pour lâcher la bûche juste au-dessus de la pile."
-	step_sound = &"task_hit"
+	instruction = "Touchez pour poser la bûche : le chevalet doit rester en équilibre."
+	step_sound = &"task_ring"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func begin(steps_left: int, steps_total: int) -> void:
-	_left = steps_left
-	for i in steps_total - steps_left:
-		_stack.append(0.5)
+func weight() -> float:
+	return WEIGHTS[_score % WEIGHTS.size()]
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed) or _left <= 0:
+	if not (event is InputEventMouseButton and event.pressed) or _over > 0.0 or medal() >= 3:
 		return
-	if _time < start_delay or _falling > 0.0:
-		return
-	_fall_x = hook_x()
-	_falling = 0.45
-	_fall_good = absf(_fall_x - 0.5) <= tolerance
-	if not _fall_good:
-		_rolled += 1
+	_logs.append(Vector2(_hand, weight()))
+	_torque += _hand * weight()
+	Sfx.play(&"task_hit")
+	if absf(_torque) > LIMIT:
+		_runs += 1
+		_over = restart_seconds
 		Sfx.play(&"task_miss")
+		report()
 		return
-	_stack.append(_fall_x)
-	_left -= 1
-	stepped.emit()
-	if _left == 0:
-		finished.emit()
+	_score += 1
+	record(_score)
 
 
 func _process(delta: float) -> void:
-	_time += delta
-	_falling = maxf(0.0, _falling - delta)
+	var target := clampf(_torque / LIMIT, -1.0, 1.0) * 0.3
+	if _over > 0.0:
+		target = signf(_torque) * 0.7
+	_tilt = move_toward(_tilt, target, delta * 1.5)
+	if _over > 0.0:
+		_over -= delta
+		if _over <= 0.0:
+			_reset()
+		queue_redraw()
+		return
+	if size.x <= 0.0 or medal() >= 3:
+		queue_redraw()
+		return
+	_hand += _dir * (base_speed + speed_per_log * _score) * delta
+	if _hand > 1.0:
+		_hand = 1.0
+		_dir = -1.0
+	elif _hand < -1.0:
+		_hand = -1.0
+		_dir = 1.0
 	queue_redraw()
 
 
-func hook_x() -> float:
-	return 0.5 + 0.34 * sin(swing_speed * maxf(0.0, _time - start_delay))
-
-
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.44, 0.4, 0.36))
-	var ground := Rect2(0, size.y * 0.9, size.x, size.y * 0.1)
-	MinigameArt.tile(self, ground, MinigameArt.COBBLES, Color(0.42, 0.38, 0.34))
-	var base := Vector2(size.x * 0.5, size.y * 0.9)
-	draw_rect(Rect2(base - Vector2(140, 4), Vector2(280, 8)), Color(0.9, 0.8, 0.5, 0.35))
-	for i in _stack.size():
-		_draw_log(Vector2(_stack[i] * size.x, base.y - LOG_SIZE.y * (i + 0.5)))
-	var top_y := base.y - LOG_SIZE.y * (_stack.size() + 0.5)
-	if _falling > 0.0:
-		var t := 1.0 - _falling / 0.45
-		var x := _fall_x * size.x + (0.0 if _fall_good else signf(_fall_x - 0.5) * t * 200.0)
-		_draw_log(Vector2(x, lerpf(size.y * 0.16, top_y + (0.0 if _fall_good else 60.0), t)))
-	elif _left > 0:
-		var hand := Vector2(hook_x() * size.x, size.y * 0.16)
-		draw_line(Vector2(hand.x, 0), hand, Color(0.7, 0.6, 0.4), 5.0)
-		_draw_log(hand)
-	MinigameArt.glow(
-		self, Vector2(size.x * 0.5, size.y * 0.6), size.x * 0.4, Color(MinigameArt.CANDLE, 0.35)
+	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.WALL, Color(0.34, 0.31, 0.3))
+	var pivot := Vector2(size.x * 0.5, size.y - 70)
+	draw_colored_polygon(
+		PackedVector2Array([pivot, pivot + Vector2(-40, 60), pivot + Vector2(40, 60)]),
+		Color(0.3, 0.2, 0.12)
 	)
-	MinigameArt.shade(self, size, Vector2(size.x * 0.5, size.y * 0.5), size.x * 0.85)
-	var text := "Bûches empilées : %d" % _stack.size()
-	MinigameArt.caption(self, Vector2(0, size.y - 8), size.x, text, 18)
+	draw_set_transform(pivot, _tilt)
+	MinigameArt.tile(
+		self, Rect2(-HALF, -16, HALF * 2, 16), MinigameArt.PLANKS, Color(0.7, 0.55, 0.4)
+	)
+	var stacks := {}
+	for piece in _logs:
+		var slot := roundi(piece.x * 10.0)
+		var level: int = stacks.get(slot, 0)
+		stacks[slot] = level + 1
+		_draw_log(Vector2(piece.x * HALF, -30 - level * 26), piece.y)
+	draw_set_transform(Vector2.ZERO)
+	if _over <= 0.0:
+		var at := Vector2(pivot.x + _hand * HALF, 60)
+		draw_line(Vector2(at.x, 0), at, Color(0.55, 0.45, 0.3), 3.0)
+		_draw_log(at + Vector2(0, 14), weight())
+	var gauge := Rect2(size.x * 0.5 - 150, 100, 300, 10)
+	draw_rect(gauge, Color(0, 0, 0, 0.5))
+	var mark := gauge.get_center().x + clampf(_torque / LIMIT, -1.0, 1.0) * 150.0
+	draw_rect(Rect2(mark - 4, 94, 8, 22), Color(1.0, 0.8, 0.35))
+	MinigameArt.vignette(self, size)
+	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
+	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
+	draw_medals(Vector2(size.x - 236, 14), 220)
+	if _over > 0.0:
+		MinigameArt.caption(
+			self, Vector2(0, size.y * 0.45), size.x, "Tout dégringole ! On recommence", 26
+		)
+
+
+func _draw_log(at: Vector2, heavy: float) -> void:
+	var half := 26.0 + heavy * 14.0
+	var rect := Rect2(at - Vector2(half, 12), Vector2(half * 2, 24))
+	MinigameArt.tile(self, rect, MinigameArt.BARK, Color(0.7, 0.55, 0.4))
+	draw_circle(Vector2(rect.end.x, at.y), 12, Color(0.85, 0.7, 0.45))
 
 
 func dump_state() -> Dictionary:
 	return {
-		"left": _left,
-		"stacked": _stack.size(),
-		"rolled": _rolled,
-		"hook_x": snappedf(hook_x(), 0.01),
+		"score": _score,
+		"best": best,
+		"medal": medal(),
+		"runs": _runs,
+		"hand": snappedf(_hand, 0.001),
+		"torque": snappedf(_torque, 0.001),
 	}
 
 
-func _draw_log(center: Vector2) -> void:
-	var rect := Rect2(center - LOG_SIZE / 2, LOG_SIZE)
-	draw_rect(Rect2(rect.position + Vector2(4, 6), rect.size), Color(0, 0, 0, 0.4))
-	MinigameArt.tile(self, rect, MinigameArt.BARK, BARK.lightened(0.7))
-	draw_rect(rect, Color(0.12, 0.07, 0.03), false, 2.0)
-	draw_circle(Vector2(rect.end.x, center.y), LOG_SIZE.y / 2, Color(0.78, 0.62, 0.4))
-	draw_arc(Vector2(rect.end.x, center.y), LOG_SIZE.y / 4, 0, TAU, 12, BARK, 2.0, true)
+func _reset() -> void:
+	_logs.clear()
+	_torque = 0.0
+	_hand = -1.0
+	_dir = 1.0
+	_score = 0

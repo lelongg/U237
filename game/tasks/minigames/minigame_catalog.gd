@@ -2,6 +2,16 @@ class_name MinigameCatalog
 extends RefCounted
 
 const GAMES := {
+	"stack_crates": ["Empiler les caisses", preload("res://tasks/minigames/stack_crates.gd"), 1],
+	"catch_parcels": ["Rattraper les colis", preload("res://tasks/minigames/catch_parcels.gd"), 1],
+	"cart_balance":
+	["Garder la charrette droite", preload("res://tasks/minigames/cart_balance.gd"), 1],
+	"skip_stones": ["Faire des ricochets", preload("res://tasks/minigames/skip_stones.gd"), 1],
+	"whack_rats": ["Chasser les rats", preload("res://tasks/minigames/whack_rats.gd"), 1],
+	"scrub_laundry": ["Tordre le linge", preload("res://tasks/minigames/scrub_laundry.gd"), 1],
+	"chop_wood": ["Fendre au vol", preload("res://tasks/minigames/chop_wood.gd"), 1],
+	"saw_log": ["Scier la bûche", preload("res://tasks/minigames/saw_log.gd"), 1],
+	"stack_logs": ["Équilibrer le chevalet", preload("res://tasks/minigames/stack_logs.gd"), 1],
 	"build_barricade":
 	["Dresser la barricade", preload("res://tasks/minigames/build_barricade.gd"), 1],
 	"catch_thieves": ["Arrêter les voleurs", preload("res://tasks/minigames/catch_thieves.gd"), 1],
@@ -23,20 +33,20 @@ const GAMES := {
 	"keep_candles": ["Garder les cierges", preload("res://tasks/minigames/keep_candles.gd"), 1],
 	"catch_ashes": ["Recueillir les cendres", preload("res://tasks/minigames/catch_ashes.gd"), 1],
 	"sweep_square": ["Balayer la place", preload("res://tasks/minigames/sweep_square.gd"), 5],
-	"sort_parcels": ["Trier les colis", preload("res://tasks/minigames/sort_parcels.gd"), 5],
-	"tie_load": ["Arrimer la charge", preload("res://tasks/minigames/tie_load.gd"), 4],
-	"scrub_laundry": ["Laver le linge", preload("res://tasks/minigames/scrub_laundry.gd"), 3],
-	"whack_rats": ["Chasser les rats", preload("res://tasks/minigames/whack_rats.gd"), 6],
-	"stack_logs": ["Empiler les bûches", preload("res://tasks/minigames/stack_logs.gd"), 5],
-	"saw_log": ["Scier la bûche", preload("res://tasks/minigames/saw_log.gd"), 3],
 	"juggle_lantern":
 	["Jongler avec la lanterne", preload("res://tasks/minigames/juggle_lantern.gd"), 1],
 	"balance_torch": ["Torche en équilibre", preload("res://tasks/minigames/balance_torch.gd"), 1],
-	"crank_well": ["Remonter le puits", preload("res://tasks/minigames/crank_well.gd"), 4],
-	"chop_wood": ["Fendre le bois", preload("res://tasks/minigames/chop_wood.gd"), 4],
-	"stack_crates": ["Décharger la charrette", preload("res://tasks/minigames/stack_crates.gd"), 5],
 }
 const MEDALS := {
+	"stack_crates": [6, 14, 24, 2.0],
+	"catch_parcels": [8, 20, 35, 2.0],
+	"cart_balance": [10, 22, 40, 1.1],
+	"skip_stones": [8, 20, 40, 8.0],
+	"whack_rats": [10, 25, 40, 3.0],
+	"scrub_laundry": [12, 30, 50, 3.0],
+	"chop_wood": [10, 25, 45, 4.0],
+	"saw_log": [15, 35, 60, 4.0],
+	"stack_logs": [8, 16, 26, 2.0],
 	"build_barricade": [6, 12, 20, 3.0],
 	"catch_thieves": [10, 25, 40, 3.0],
 	"pick_pocket": [4, 9, 15, 1.0],
@@ -69,9 +79,9 @@ const POOLS := {
 	"hunter": ["shoot_crows", "aim_crossbow", "track_beast"],
 	"guard": ["juggle_lantern", "build_barricade", "catch_thieves"],
 	"bellringer": ["swing_bell", "beat_carillon", "haul_rope"],
-	"well": ["crank_well", "scrub_laundry", "whack_rats"],
-	"woodpile": ["chop_wood", "stack_logs", "saw_log"],
-	"cart": ["stack_crates", "sort_parcels", "tie_load"],
+	"well": ["skip_stones", "whack_rats", "scrub_laundry"],
+	"woodpile": ["chop_wood", "saw_log", "stack_logs"],
+	"cart": ["stack_crates", "catch_parcels", "cart_balance"],
 }
 
 

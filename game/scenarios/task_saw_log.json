@@ -1,6 +1,6 @@
 {
  "name": "task_saw_log",
- "description": "Mini-jeu à deux « Scier la bûche » (tas de bois, --touch-ui) : on fait aller et venir la scie du doigt en grands gestes ; quatre allers ou retours coupent une bûche. Trois bûches terminent la tâche.",
+ "description": "Jeu à score du tas de bois (poste à deux) « Scier la bûche » (debug, entraînement, --touch-ui) : le doigt glisse la scie d'une marque à l'autre avant qu'elle s'éteigne, la cadence accélère ; 16 coups de scie (bronze à 15), puis la scie arrêtée : trois marques manquées et la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -9,38 +9,7 @@
    "method": "force_role",
    "args": [
     "Player",
-    "hunter"
-   ]
-  },
-  {
-   "at": 11,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "assign_tasks",
-   "args": [
-    "Player",
-    [
-     "woodpile"
-    ]
-   ]
-  },
-  {
-   "at": 11,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "force_game",
-   "args": [
-    "woodpile",
-    "saw_log"
-   ]
-  },
-  {
-   "at": 12,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "move_human_to_task",
-   "args": [
-    0
+    "miner"
    ]
   },
   {
@@ -50,288 +19,209 @@
    "method": "hide"
   },
   {
-   "at": 40,
+   "at": 45,
    "do": "call",
-   "node": "Hud",
-   "method": "open_minigame"
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "saw_log"
+   ]
   },
   {
-   "at": 45,
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
    "do": "assert",
    "key": "TaskMinigame.game_id",
    "equals": "saw_log"
   },
   {
-   "at": 50,
-   "do": "call",
-   "node": "TaskBoard",
-   "method": "move_to_task",
-   "args": [
-    "Player",
-    0,
-    true
-   ]
-  },
-  {
-   "at": 70,
-   "do": "assert",
-   "key": "TaskMinigame.alone",
-   "equals": false
-  },
-  {
-   "at": 80,
-   "do": "screenshot",
-   "name": "01_open"
-  },
-  {
-   "at": 80,
+   "at": 66,
    "do": "touch",
-   "x": 410,
-   "y": 330,
+   "x": 480,
+   "y": 279,
    "pressed": true
   },
   {
-   "at": 82,
+   "at": 70,
    "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 84,
-   "do": "drag",
-   "x": 550,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 86,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 88,
-   "do": "drag",
-   "x": 410,
-   "y": 330,
-   "dx": -70,
+   "x": 714,
+   "y": 279,
+   "dx": 0,
    "dy": 0
   },
   {
    "at": 90,
    "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 92,
-   "do": "drag",
-   "x": 550,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 94,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 96,
-   "do": "drag",
-   "x": 410,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 98,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 100,
-   "do": "drag",
-   "x": 550,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 102,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 104,
-   "do": "drag",
-   "x": 410,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 106,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 108,
-   "do": "drag",
-   "x": 550,
-   "y": 330,
-   "dx": 70,
+   "x": 246,
+   "y": 279,
+   "dx": 0,
    "dy": 0
   },
   {
    "at": 110,
-   "do": "assert",
-   "key": "TaskMinigame.game.cut",
-   "gt": 0.5
-  },
-  {
-   "at": 110,
    "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 110,
-   "do": "screenshot",
-   "name": "02_saw"
-  },
-  {
-   "at": 112,
-   "do": "drag",
-   "x": 410,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 114,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 116,
-   "do": "drag",
-   "x": 550,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 118,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 120,
-   "do": "drag",
-   "x": 410,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 122,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 124,
-   "do": "drag",
-   "x": 550,
-   "y": 330,
-   "dx": 70,
-   "dy": 0
-  },
-  {
-   "at": 126,
-   "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": -70,
-   "dy": 0
-  },
-  {
-   "at": 128,
-   "do": "drag",
-   "x": 410,
-   "y": 330,
-   "dx": -70,
+   "x": 714,
+   "y": 279,
+   "dx": 0,
    "dy": 0
   },
   {
    "at": 130,
    "do": "drag",
-   "x": 480,
-   "y": 330,
-   "dx": 70,
+   "x": 246,
+   "y": 279,
+   "dx": 0,
    "dy": 0
   },
   {
-   "at": 132,
-   "do": "touch",
-   "x": 480,
-   "y": 330,
-   "pressed": false
-  },
-  {
-   "at": 160,
+   "at": 146,
    "do": "screenshot",
-   "name": "09_done"
+   "name": "01_saw"
   },
   {
-   "at": 160,
-   "do": "dump",
-   "name": "09_done"
+   "at": 150,
+   "do": "drag",
+   "x": 714,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
   },
   {
-   "at": 160,
+   "at": 170,
+   "do": "drag",
+   "x": 246,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 190,
+   "do": "drag",
+   "x": 714,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 210,
+   "do": "drag",
+   "x": 246,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 230,
+   "do": "drag",
+   "x": 714,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 250,
+   "do": "drag",
+   "x": 246,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 270,
+   "do": "drag",
+   "x": 714,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 290,
+   "do": "drag",
+   "x": 246,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 310,
+   "do": "drag",
+   "x": 714,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 330,
+   "do": "drag",
+   "x": 246,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 350,
+   "do": "drag",
+   "x": 714,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 370,
+   "do": "drag",
+   "x": 246,
+   "y": 279,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 388,
    "do": "assert",
-   "key": "TaskMinigame.open",
-   "equals": false
-  },
-  {
-   "at": 160,
-   "do": "assert",
-   "key": "TaskBoard.Player.done",
+   "key": "TaskMinigame.game.medal",
    "equals": 1
   },
   {
-   "at": 165,
+   "at": 388,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 16
+  },
+  {
+   "at": 390,
+   "do": "touch",
+   "x": 246,
+   "y": 279,
+   "pressed": false
+  },
+  {
+   "at": 524,
+   "do": "screenshot",
+   "name": "02_stuck"
+  },
+  {
+   "at": 534,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 534,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 16
+  },
+  {
+   "at": 544,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 549,
    "do": "quit"
   }
  ]

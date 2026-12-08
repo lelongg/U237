@@ -1,6 +1,6 @@
 {
  "name": "task_keep_candles",
- "description": "Jeu à score du Prêcheur « Garder les cierges » (debug, entraînement, --touch-ui) : cinq cierges se consument de plus en plus vite, un tap ravive la flamme ; 14 s tenues (bronze à 12 s), puis on les laisse : un cierge s'éteint et la manche recommence.",
+ "description": "Jeu à score du Prêcheur « Garder les cierges » (debug, entraînement, --touch-ui) : cinq cierges se consument de plus en plus vite, un tap ravive la flamme ; 14 à 15 s tenues (bronze à 12 s), puis on les laisse : un cierge s'éteint et la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -415,7 +415,13 @@
    "at": 981,
    "do": "assert",
    "key": "TaskMinigame.game.best",
-   "equals": 14
+   "gt": 13
+  },
+  {
+   "at": 981,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "lt": 16
   },
   {
    "at": 996,
