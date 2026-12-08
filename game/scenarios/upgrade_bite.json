@@ -100,6 +100,16 @@
    "node": "UpgradeBoard",
    "method": "force_upgrade",
    "args": [
+    "Player",
+    "seer_quick"
+   ]
+  },
+  {
+   "at": 6,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
     "Bot3",
     "apothecary_antidote"
    ]

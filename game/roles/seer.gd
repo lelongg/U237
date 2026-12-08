@@ -3,17 +3,23 @@ extends Role
 
 const GROUP := &"seer"
 const OMEN_TEXT := "Vous frissonnez : quelqu'un vient de muer tout près."
+const PROBING_TEXT := "Vous sondez %s : restez près de lui %d s."
+const BROKEN_TEXT := "Sondage interrompu : vous vous êtes trop éloigné."
 
 @export var probe_range := 4.0
 @export var far_probe_range := 8.0
 @export var probe_angle_degrees := 90.0
 @export var hear_dead_seconds := 15.0
+@export var probe_seconds := 3.0
+@export var probe_slack := 1.5
 
 var knowledge := {}
 var probed_tonight := false
 var probes_tonight := 0
 var hear_dead_left := 0.0
 var omens := 0
+var probe_left := 0.0
+var probing: Character = null
 
 
 func _ready() -> void:
@@ -22,6 +28,20 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	hear_dead_left = maxf(0.0, hear_dead_left - delta)
+
+
+func _physics_process(delta: float) -> void:
+	if probing == null:
+		return
+	if not (night and character.alive and _still_in_reach(probing)):
+		probing = null
+		revealed.emit(BROKEN_TEXT)
+		return
+	probe_left -= delta
+	if probe_left <= 0.0:
+		var target := probing
+		probing = null
+		_finish_probe(target)
 
 
 func sense_omen() -> void:
@@ -38,6 +58,7 @@ func set_night(value: bool) -> void:
 	super(value)
 	probed_tonight = false
 	probes_tonight = 0
+	probing = null
 
 
 func refill() -> void:
@@ -47,13 +68,30 @@ func refill() -> void:
 
 
 func can_use_power() -> bool:
-	return charged and night and character.alive and not probed_tonight and not _target().is_empty()
+	return (
+		charged
+		and night
+		and character.alive
+		and probing == null
+		and not probed_tonight
+		and not _target().is_empty()
+	)
 
 
 func use_power() -> bool:
 	if not can_use_power():
 		return false
 	var target: Character = _target()[0]
+	if character.has_upgrade(&"seer_quick"):
+		_finish_probe(target)
+		return true
+	probing = target
+	probe_left = probe_seconds
+	revealed.emit(PROBING_TEXT % [target.display_name, ceili(probe_seconds)])
+	return true
+
+
+func _finish_probe(target: Character) -> void:
 	var found := _sense(target)
 	knowledge[String(target.name)] = found
 	probes_tonight += 1
@@ -62,7 +100,6 @@ func use_power() -> bool:
 	revealed.emit(_verdict(target, found))
 	if character.has_upgrade(&"seer_hear_dead"):
 		listen_to_dead()
-	return true
 
 
 func listen_to_dead() -> void:
@@ -88,6 +125,7 @@ func dump_extra() -> Dictionary:
 			"probes_per_night": _probes_per_night(),
 			"hear_dead_left": snappedf(hear_dead_left, 0.1),
 			"omens": omens,
+			"probing": String(probing.name) if probing else "",
 		}
 	}
 
@@ -109,6 +147,14 @@ func _verdict(target: Character, found: bool) -> String:
 	if found:
 		return "%s porte une marque de morsure, mais pas la Mue." % who
 	return "%s n'a ni marque ni Mue." % who
+
+
+func _still_in_reach(target: Character) -> bool:
+	return (
+		target.alive
+		and target.form == Character.Form.HUMAN
+		and target.global_position.distance_to(character.global_position) <= _reach() + probe_slack
+	)
 
 
 func _reach() -> float:
