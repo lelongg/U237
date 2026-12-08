@@ -31,7 +31,7 @@
 - `.github/workflows/scenarios.yml` : la batterie complète en CI, en parts parallèles (matrice, `SHARDS`), Godot et l'import `.godot/` en cache,
   résumé par part dans l'onglet du run, captures et rapports dans les artefacts `scenarios-<k>`. Tourne sur chaque PR sortie du brouillon,
   après chaque fusion sur `main` (échec → issue `regression`) et à la main (`workflow_dispatch`) : le dépôt est public depuis le 2026-12-07, les minutes Actions y sont gratuites.
-- `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io à chaque merge sur `main`.
+- `.github/workflows/web.yml` : export web (preset `Web` de `game/export_presets.cfg`) à chaque PR (artefact `web-build`) et publication sur itch.io et sur GitHub Pages (https://lelongg.github.io/U237/, job `pages`, `actions/deploy-pages`) à chaque merge sur `main`. Export sans threads : pas besoin des en-têtes COOP/COEP, que Pages ne sait pas envoyer.
 
 ## Studio
 Gérald est producteur/éditeur : vision, fun, direction artistique, scope, go/no-go aux jalons.
