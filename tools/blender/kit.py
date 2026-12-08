@@ -86,6 +86,7 @@ def materials(seed: int = 237) -> None:
                 rough = tree.nodes.new("ShaderNodeTexImage")
                 rough.image = _image(GENERATED / f"{texture}_rough.png", non_color=True)
                 tree.links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
+            if (GENERATED / f"{texture}_nor.png").exists():
                 nor = tree.nodes.new("ShaderNodeTexImage")
                 nor.image = _image(GENERATED / f"{texture}_nor.png", non_color=True)
                 nmap = tree.nodes.new("ShaderNodeNormalMap")
