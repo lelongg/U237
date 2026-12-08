@@ -1,6 +1,6 @@
 {
   "name": "tunnel_ladder_touch",
-  "description": "Au joystick tactile (lancer avec --touch-ui) : le joueur descend l'échelle du puits de la rue de la mine en poussant le joystick vers l'avant jusque dans le tunnel, puis remonte en le tirant vers l'arrière et ressort dans la rue sans rester coincé.",
+  "description": "Au joystick tactile (lancer avec --touch-ui) : le joueur descend l'échelle du puits de la porte murée (sud de la ville) en poussant le joystick vers l'avant jusque dans le tunnel, puis remonte en le tirant vers l'arrière et ressort dans la rue sans rester coincé.",
   "steps": [
     {
       "at": 2,
@@ -18,9 +18,9 @@
       "node": "Characters/Player",
       "method": "teleport",
       "args": [
-        -10.9,
+        0.9,
         1.0,
-        -20.34
+        27.6
       ]
     },
     {
@@ -29,7 +29,7 @@
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
       "args": [
-        0.412
+        0.0
       ]
     },
     {

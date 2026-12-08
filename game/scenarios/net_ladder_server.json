@@ -13,8 +13,9 @@
       "at": 59,
       "do": "call",
       "node": "Match",
-      "method": "force_role_first_human",
+      "method": "force_role",
       "args": [
+        "@human",
         "seer"
       ]
     },

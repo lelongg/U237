@@ -152,9 +152,9 @@
       "node": "Characters/Player",
       "method": "teleport",
       "args": [
-        -10.9,
+        0.9,
         1.0,
-        -20.34
+        27.6
       ]
     },
     {
@@ -163,13 +163,13 @@
       "node": "Characters/Player/PlayerInput",
       "method": "set_yaw",
       "args": [
-        0.412
+        0.0
       ]
     },
     {
       "at": 565,
       "do": "screenshot",
-      "name": "02_rue_de_la_mine_haut"
+      "name": "02_porte_muree_haut"
     },
     {
       "at": 566,
@@ -179,12 +179,12 @@
     {
       "at": 645,
       "do": "screenshot",
-      "name": "02_rue_de_la_mine_descente"
+      "name": "02_porte_muree_descente"
     },
     {
       "at": 645,
       "do": "dump",
-      "name": "02_rue_de_la_mine_descente"
+      "name": "02_porte_muree_descente"
     },
     {
       "at": 645,
@@ -206,12 +206,12 @@
     {
       "at": 805,
       "do": "screenshot",
-      "name": "03_rue_de_la_mine_fond"
+      "name": "03_porte_muree_fond"
     },
     {
       "at": 805,
       "do": "dump",
-      "name": "03_rue_de_la_mine_fond"
+      "name": "03_porte_muree_fond"
     },
     {
       "at": 805,
@@ -239,7 +239,7 @@
     {
       "at": 915,
       "do": "screenshot",
-      "name": "03_rue_de_la_mine_montee"
+      "name": "03_porte_muree_montee"
     },
     {
       "at": 915,
@@ -255,12 +255,12 @@
     {
       "at": 1055,
       "do": "screenshot",
-      "name": "03_rue_de_la_mine_sortie"
+      "name": "03_porte_muree_sortie"
     },
     {
       "at": 1055,
       "do": "dump",
-      "name": "03_rue_de_la_mine_sortie"
+      "name": "03_porte_muree_sortie"
     },
     {
       "at": 1055,
