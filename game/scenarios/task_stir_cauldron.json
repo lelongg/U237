@@ -1,0 +1,766 @@
+{
+ "name": "task_stir_cauldron",
+ "description": "Mini-jeu « Remuer le chaudron » (Apothicaire, --touch-ui) : on tourne le doigt autour du chaudron, chaque tour complet compte ; tourner trop vite fait déborder (raté, le tour en cours est perdu). Quatre tours terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "apothecary"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "apothecary"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "apothecary",
+    "stir_cauldron"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "stir_cauldron"
+  },
+  {
+   "at": 80,
+   "do": "screenshot",
+   "name": "01_open"
+  },
+  {
+   "at": 80,
+   "do": "touch",
+   "x": 580,
+   "y": 327,
+   "pressed": true
+  },
+  {
+   "at": 83,
+   "do": "drag",
+   "x": 572,
+   "y": 365,
+   "dx": -8,
+   "dy": 38
+  },
+  {
+   "at": 86,
+   "do": "drag",
+   "x": 551,
+   "y": 398,
+   "dx": -21,
+   "dy": 33
+  },
+  {
+   "at": 89,
+   "do": "drag",
+   "x": 518,
+   "y": 419,
+   "dx": -33,
+   "dy": 21
+  },
+  {
+   "at": 92,
+   "do": "drag",
+   "x": 480,
+   "y": 427,
+   "dx": -38,
+   "dy": 8
+  },
+  {
+   "at": 95,
+   "do": "drag",
+   "x": 442,
+   "y": 419,
+   "dx": -38,
+   "dy": -8
+  },
+  {
+   "at": 98,
+   "do": "drag",
+   "x": 409,
+   "y": 398,
+   "dx": -33,
+   "dy": -21
+  },
+  {
+   "at": 101,
+   "do": "drag",
+   "x": 388,
+   "y": 365,
+   "dx": -21,
+   "dy": -33
+  },
+  {
+   "at": 104,
+   "do": "drag",
+   "x": 380,
+   "y": 327,
+   "dx": -8,
+   "dy": -38
+  },
+  {
+   "at": 107,
+   "do": "drag",
+   "x": 388,
+   "y": 289,
+   "dx": 8,
+   "dy": -38
+  },
+  {
+   "at": 110,
+   "do": "drag",
+   "x": 409,
+   "y": 256,
+   "dx": 21,
+   "dy": -33
+  },
+  {
+   "at": 113,
+   "do": "drag",
+   "x": 442,
+   "y": 235,
+   "dx": 33,
+   "dy": -21
+  },
+  {
+   "at": 116,
+   "do": "drag",
+   "x": 480,
+   "y": 227,
+   "dx": 38,
+   "dy": -8
+  },
+  {
+   "at": 119,
+   "do": "drag",
+   "x": 518,
+   "y": 235,
+   "dx": 38,
+   "dy": 8
+  },
+  {
+   "at": 122,
+   "do": "drag",
+   "x": 551,
+   "y": 256,
+   "dx": 33,
+   "dy": 21
+  },
+  {
+   "at": 125,
+   "do": "drag",
+   "x": 572,
+   "y": 289,
+   "dx": 21,
+   "dy": 33
+  },
+  {
+   "at": 128,
+   "do": "drag",
+   "x": 580,
+   "y": 327,
+   "dx": 8,
+   "dy": 38
+  },
+  {
+   "at": 130,
+   "do": "screenshot",
+   "name": "02_stirring"
+  },
+  {
+   "at": 131,
+   "do": "drag",
+   "x": 572,
+   "y": 365,
+   "dx": -8,
+   "dy": 38
+  },
+  {
+   "at": 134,
+   "do": "drag",
+   "x": 551,
+   "y": 398,
+   "dx": -21,
+   "dy": 33
+  },
+  {
+   "at": 137,
+   "do": "drag",
+   "x": 518,
+   "y": 419,
+   "dx": -33,
+   "dy": 21
+  },
+  {
+   "at": 140,
+   "do": "drag",
+   "x": 480,
+   "y": 427,
+   "dx": -38,
+   "dy": 8
+  },
+  {
+   "at": 143,
+   "do": "drag",
+   "x": 442,
+   "y": 419,
+   "dx": -38,
+   "dy": -8
+  },
+  {
+   "at": 146,
+   "do": "drag",
+   "x": 409,
+   "y": 398,
+   "dx": -33,
+   "dy": -21
+  },
+  {
+   "at": 149,
+   "do": "drag",
+   "x": 388,
+   "y": 365,
+   "dx": -21,
+   "dy": -33
+  },
+  {
+   "at": 152,
+   "do": "drag",
+   "x": 380,
+   "y": 327,
+   "dx": -8,
+   "dy": -38
+  },
+  {
+   "at": 155,
+   "do": "drag",
+   "x": 388,
+   "y": 289,
+   "dx": 8,
+   "dy": -38
+  },
+  {
+   "at": 158,
+   "do": "drag",
+   "x": 409,
+   "y": 256,
+   "dx": 21,
+   "dy": -33
+  },
+  {
+   "at": 161,
+   "do": "drag",
+   "x": 442,
+   "y": 235,
+   "dx": 33,
+   "dy": -21
+  },
+  {
+   "at": 164,
+   "do": "drag",
+   "x": 480,
+   "y": 227,
+   "dx": 38,
+   "dy": -8
+  },
+  {
+   "at": 167,
+   "do": "drag",
+   "x": 518,
+   "y": 235,
+   "dx": 38,
+   "dy": 8
+  },
+  {
+   "at": 170,
+   "do": "drag",
+   "x": 551,
+   "y": 256,
+   "dx": 33,
+   "dy": 21
+  },
+  {
+   "at": 173,
+   "do": "drag",
+   "x": 572,
+   "y": 289,
+   "dx": 21,
+   "dy": 33
+  },
+  {
+   "at": 176,
+   "do": "drag",
+   "x": 580,
+   "y": 327,
+   "dx": 8,
+   "dy": 38
+  },
+  {
+   "at": 179,
+   "do": "drag",
+   "x": 572,
+   "y": 365,
+   "dx": -8,
+   "dy": 38
+  },
+  {
+   "at": 182,
+   "do": "touch",
+   "x": 572,
+   "y": 365,
+   "pressed": false
+  },
+  {
+   "at": 190,
+   "do": "assert",
+   "key": "TaskMinigame.game.turns",
+   "equals": 2
+  },
+  {
+   "at": 220,
+   "do": "touch",
+   "x": 580,
+   "y": 327,
+   "pressed": true
+  },
+  {
+   "at": 221,
+   "do": "drag",
+   "x": 572,
+   "y": 365,
+   "dx": -8,
+   "dy": 38
+  },
+  {
+   "at": 222,
+   "do": "drag",
+   "x": 551,
+   "y": 398,
+   "dx": -21,
+   "dy": 33
+  },
+  {
+   "at": 223,
+   "do": "drag",
+   "x": 518,
+   "y": 419,
+   "dx": -33,
+   "dy": 21
+  },
+  {
+   "at": 224,
+   "do": "drag",
+   "x": 480,
+   "y": 427,
+   "dx": -38,
+   "dy": 8
+  },
+  {
+   "at": 225,
+   "do": "drag",
+   "x": 442,
+   "y": 419,
+   "dx": -38,
+   "dy": -8
+  },
+  {
+   "at": 226,
+   "do": "drag",
+   "x": 409,
+   "y": 398,
+   "dx": -33,
+   "dy": -21
+  },
+  {
+   "at": 227,
+   "do": "drag",
+   "x": 388,
+   "y": 365,
+   "dx": -21,
+   "dy": -33
+  },
+  {
+   "at": 228,
+   "do": "drag",
+   "x": 380,
+   "y": 327,
+   "dx": -8,
+   "dy": -38
+  },
+  {
+   "at": 228,
+   "do": "screenshot",
+   "name": "03_spill"
+  },
+  {
+   "at": 229,
+   "do": "drag",
+   "x": 388,
+   "y": 289,
+   "dx": 8,
+   "dy": -38
+  },
+  {
+   "at": 230,
+   "do": "touch",
+   "x": 388,
+   "y": 289,
+   "pressed": false
+  },
+  {
+   "at": 240,
+   "do": "assert",
+   "key": "TaskMinigame.game.spills",
+   "equals": 1
+  },
+  {
+   "at": 240,
+   "do": "assert",
+   "key": "TaskMinigame.game.turns",
+   "equals": 2
+  },
+  {
+   "at": 260,
+   "do": "touch",
+   "x": 580,
+   "y": 327,
+   "pressed": true
+  },
+  {
+   "at": 263,
+   "do": "drag",
+   "x": 572,
+   "y": 365,
+   "dx": -8,
+   "dy": 38
+  },
+  {
+   "at": 266,
+   "do": "drag",
+   "x": 551,
+   "y": 398,
+   "dx": -21,
+   "dy": 33
+  },
+  {
+   "at": 269,
+   "do": "drag",
+   "x": 518,
+   "y": 419,
+   "dx": -33,
+   "dy": 21
+  },
+  {
+   "at": 272,
+   "do": "drag",
+   "x": 480,
+   "y": 427,
+   "dx": -38,
+   "dy": 8
+  },
+  {
+   "at": 275,
+   "do": "drag",
+   "x": 442,
+   "y": 419,
+   "dx": -38,
+   "dy": -8
+  },
+  {
+   "at": 278,
+   "do": "drag",
+   "x": 409,
+   "y": 398,
+   "dx": -33,
+   "dy": -21
+  },
+  {
+   "at": 281,
+   "do": "drag",
+   "x": 388,
+   "y": 365,
+   "dx": -21,
+   "dy": -33
+  },
+  {
+   "at": 284,
+   "do": "drag",
+   "x": 380,
+   "y": 327,
+   "dx": -8,
+   "dy": -38
+  },
+  {
+   "at": 287,
+   "do": "drag",
+   "x": 388,
+   "y": 289,
+   "dx": 8,
+   "dy": -38
+  },
+  {
+   "at": 290,
+   "do": "drag",
+   "x": 409,
+   "y": 256,
+   "dx": 21,
+   "dy": -33
+  },
+  {
+   "at": 293,
+   "do": "drag",
+   "x": 442,
+   "y": 235,
+   "dx": 33,
+   "dy": -21
+  },
+  {
+   "at": 296,
+   "do": "drag",
+   "x": 480,
+   "y": 227,
+   "dx": 38,
+   "dy": -8
+  },
+  {
+   "at": 299,
+   "do": "drag",
+   "x": 518,
+   "y": 235,
+   "dx": 38,
+   "dy": 8
+  },
+  {
+   "at": 302,
+   "do": "drag",
+   "x": 551,
+   "y": 256,
+   "dx": 33,
+   "dy": 21
+  },
+  {
+   "at": 305,
+   "do": "drag",
+   "x": 572,
+   "y": 289,
+   "dx": 21,
+   "dy": 33
+  },
+  {
+   "at": 308,
+   "do": "drag",
+   "x": 580,
+   "y": 327,
+   "dx": 8,
+   "dy": 38
+  },
+  {
+   "at": 311,
+   "do": "drag",
+   "x": 572,
+   "y": 365,
+   "dx": -8,
+   "dy": 38
+  },
+  {
+   "at": 314,
+   "do": "drag",
+   "x": 551,
+   "y": 398,
+   "dx": -21,
+   "dy": 33
+  },
+  {
+   "at": 317,
+   "do": "drag",
+   "x": 518,
+   "y": 419,
+   "dx": -33,
+   "dy": 21
+  },
+  {
+   "at": 320,
+   "do": "drag",
+   "x": 480,
+   "y": 427,
+   "dx": -38,
+   "dy": 8
+  },
+  {
+   "at": 323,
+   "do": "drag",
+   "x": 442,
+   "y": 419,
+   "dx": -38,
+   "dy": -8
+  },
+  {
+   "at": 326,
+   "do": "drag",
+   "x": 409,
+   "y": 398,
+   "dx": -33,
+   "dy": -21
+  },
+  {
+   "at": 329,
+   "do": "drag",
+   "x": 388,
+   "y": 365,
+   "dx": -21,
+   "dy": -33
+  },
+  {
+   "at": 332,
+   "do": "drag",
+   "x": 380,
+   "y": 327,
+   "dx": -8,
+   "dy": -38
+  },
+  {
+   "at": 335,
+   "do": "drag",
+   "x": 388,
+   "y": 289,
+   "dx": 8,
+   "dy": -38
+  },
+  {
+   "at": 338,
+   "do": "drag",
+   "x": 409,
+   "y": 256,
+   "dx": 21,
+   "dy": -33
+  },
+  {
+   "at": 341,
+   "do": "drag",
+   "x": 442,
+   "y": 235,
+   "dx": 33,
+   "dy": -21
+  },
+  {
+   "at": 344,
+   "do": "drag",
+   "x": 480,
+   "y": 227,
+   "dx": 38,
+   "dy": -8
+  },
+  {
+   "at": 347,
+   "do": "drag",
+   "x": 518,
+   "y": 235,
+   "dx": 38,
+   "dy": 8
+  },
+  {
+   "at": 350,
+   "do": "drag",
+   "x": 551,
+   "y": 256,
+   "dx": 33,
+   "dy": 21
+  },
+  {
+   "at": 353,
+   "do": "drag",
+   "x": 572,
+   "y": 289,
+   "dx": 21,
+   "dy": 33
+  },
+  {
+   "at": 356,
+   "do": "drag",
+   "x": 580,
+   "y": 327,
+   "dx": 8,
+   "dy": 38
+  },
+  {
+   "at": 359,
+   "do": "drag",
+   "x": 572,
+   "y": 365,
+   "dx": -8,
+   "dy": 38
+  },
+  {
+   "at": 362,
+   "do": "touch",
+   "x": 572,
+   "y": 365,
+   "pressed": false
+  },
+  {
+   "at": 420,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 420,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 425,
+   "do": "quit"
+  }
+ ]
+}
