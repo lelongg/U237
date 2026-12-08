@@ -296,6 +296,8 @@ def build(out: pathlib.Path) -> None:
     write(to_peak(load(member("ui", "confirmation_001.ogg")), -3.0), out, "ui_vote")
     write(to_peak(load(member("ui", "bong_001.ogg")), -3.0), out, "ui_notice")
 
+    build_actions(out)
+
     lines = [
         "Sons du jeu, construits par tools/audio/make_sounds.py.",
         "Toutes les sources sont dans le domaine public (CC0 1.0) :",
@@ -307,6 +309,42 @@ def build(out: pathlib.Path) -> None:
     for key, (url, page, author) in SOURCES.items():
         lines.append(f"{key}: {author}, {page} ({url.rsplit('/', 1)[1]})")
     (out / "LICENSE.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def layer(length: float, parts: list) -> np.ndarray:
+    mix = np.zeros(int(length * RATE))
+    for start, part in parts:
+        i = int(start * RATE)
+        n = min(len(part), len(mix) - i)
+        mix[i:i + n] += part[:n]
+    return mix
+
+
+def build_actions(out: pathlib.Path) -> None:
+    for i, n in enumerate([1, 2]):
+        door = load(member("rpg", f"doorOpen_{n}.ogg"))
+        write(to_peak(fade(door, 0.0, 0.08), -3.0), out, f"sfx_door_open_{i + 1}")
+    for i, n in enumerate([1, 3]):
+        door = load(member("rpg", f"doorClose_{n}.ogg"))
+        write(to_peak(fade(door, 0.0, 0.08), -3.0), out, f"sfx_door_close_{i + 1}")
+    for i, n in enumerate([1, 2, 3]):
+        write(to_peak(fade(load(member("rpg", f"cloth{n}.ogg")), 0.0, 0.05), -6.0), out, f"sfx_cloth_{i + 1}")
+    for i, name in enumerate(["handleSmallLeather.ogg", "handleSmallLeather2.ogg"]):
+        write(to_peak(fade(load(member("rpg", name)), 0.0, 0.05), -6.0), out, f"sfx_rustle_{i + 1}")
+    for i, n in enumerate([1, 2, 3]):
+        write(to_peak(fade(load(member("rpg", f"bookFlip{n}.ogg")), 0.0, 0.05), -6.0), out, f"sfx_page_{i + 1}")
+    latch = to_peak(load(member("rpg", "metalLatch.ogg")))
+    creak = to_peak(load(member("rpg", "creak1.ogg")), -8.0)
+    write(to_peak(fade(layer(1.0, [(0.0, creak), (0.25, latch)]), 0.0, 0.2)), out, "sfx_trap_set")
+    pot = to_peak(load(member("rpg", "metalPot2.ogg")), -6.0)
+    glass = to_peak(load(member("ui", "glass_002.ogg")))
+    glass2 = to_peak(load(member("ui", "glass_004.ogg")), -4.0)
+    write(to_peak(fade(layer(1.0, [(0.0, glass), (0.12, pot), (0.3, glass2)]), 0.0, 0.2)), out, "sfx_potion")
+    write(to_peak(fade(load(member("rpg", "dropLeather.ogg")), 0.0, 0.05)), out, "sfx_thud")
+    chop = to_peak(load(member("rpg", "chop.ogg")))
+    crack = to_peak(load(member("rpg", "creak3.ogg")), -6.0)
+    write(to_peak(fade(layer(1.2, [(0.0, chop), (0.05, crack)]), 0.0, 0.3)), out, "sfx_splinter")
+    write(to_peak(load(member("ui", "confirmation_002.ogg")), -4.0), out, "sfx_success")
 
 
 if __name__ == "__main__":

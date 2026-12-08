@@ -33,7 +33,7 @@
   {
    "at": 54,
    "do": "assert",
-   "key": "ActionFeedback.played.door",
+   "key": "ActionFeedback.played.door_open",
    "gt": 0
   },
   {
@@ -90,6 +90,18 @@
    "equals": "Ouvrir la porte (T)"
   },
   {
+   "at": 262,
+   "do": "assert",
+   "key": "Sfx.played.door_close",
+   "gt": 0
+  },
+  {
+   "at": 262,
+   "do": "assert",
+   "key": "Sfx.played.door_open",
+   "gt": 0
+  },
+  {
    "at": 300,
    "do": "assert",
    "key": "Bot1.form",
@@ -133,6 +145,12 @@
    "do": "assert",
    "key": "ActionFeedback.shakes",
    "gt": 0
+  },
+  {
+   "at": 316,
+   "do": "assert",
+   "key": "Sfx.played.splinter",
+   "equals": 1
   },
   {
    "at": 320,
@@ -234,6 +252,18 @@
    "do": "assert",
    "key": "Player.alive",
    "equals": true
+  },
+  {
+   "at": 545,
+   "do": "assert",
+   "key": "Sfx.played.rustle",
+   "gt": 3
+  },
+  {
+   "at": 545,
+   "do": "assert",
+   "key": "Sfx.played.success",
+   "gt": 0
   },
   {
    "at": 560,

@@ -29,6 +29,23 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/ui_click.ogg" id="23"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ui_notice.ogg" id="24"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ui_vote.ogg" id="25"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_door_open_1.ogg" id="sfx_door_open_1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_door_open_2.ogg" id="sfx_door_open_2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_door_close_1.ogg" id="sfx_door_close_1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_door_close_2.ogg" id="sfx_door_close_2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_cloth_1.ogg" id="sfx_cloth_1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_cloth_2.ogg" id="sfx_cloth_2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_cloth_3.ogg" id="sfx_cloth_3"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_rustle_1.ogg" id="sfx_rustle_1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_rustle_2.ogg" id="sfx_rustle_2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_page_1.ogg" id="sfx_page_1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_page_2.ogg" id="sfx_page_2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_page_3.ogg" id="sfx_page_3"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_trap_set.ogg" id="sfx_trap_set"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_potion.ogg" id="sfx_potion"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_thud.ogg" id="sfx_thud"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_splinter.ogg" id="sfx_splinter"]
+[ext_resource type="AudioStream" path="res://assets/sounds/sfx_success.ogg" id="sfx_success"]
 
 [sub_resource type="Resource" id="step"]
 script = ExtResource("cue")
@@ -210,6 +227,106 @@ pitch_jitter = 0.03
 unit_size = 10.0
 max_distance = 40.0
 
+[sub_resource type="Resource" id="door_open"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_door_open_1"), ExtResource("sfx_door_open_2")])
+bus = &"Effets"
+volume_db = -6.0
+pitch = 1.0
+pitch_jitter = 0.06
+unit_size = 4.0
+max_distance = 20.0
+
+[sub_resource type="Resource" id="door_close"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_door_close_1"), ExtResource("sfx_door_close_2")])
+bus = &"Effets"
+volume_db = -6.0
+pitch = 1.0
+pitch_jitter = 0.06
+unit_size = 4.0
+max_distance = 20.0
+
+[sub_resource type="Resource" id="cloth"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_cloth_1"), ExtResource("sfx_cloth_2"), ExtResource("sfx_cloth_3")])
+bus = &"Effets"
+volume_db = -8.0
+pitch = 1.0
+pitch_jitter = 0.1
+unit_size = 3.0
+max_distance = 12.0
+
+[sub_resource type="Resource" id="rustle"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_rustle_1"), ExtResource("sfx_rustle_2")])
+bus = &"Effets"
+volume_db = -10.0
+pitch = 1.0
+pitch_jitter = 0.1
+unit_size = 3.0
+max_distance = 12.0
+
+[sub_resource type="Resource" id="page"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_page_1"), ExtResource("sfx_page_2"), ExtResource("sfx_page_3")])
+bus = &"Effets"
+volume_db = -8.0
+pitch = 1.0
+pitch_jitter = 0.08
+unit_size = 3.0
+max_distance = 12.0
+
+[sub_resource type="Resource" id="trap_set"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_trap_set")])
+bus = &"Effets"
+volume_db = -6.0
+pitch = 1.0
+pitch_jitter = 0.05
+unit_size = 3.0
+max_distance = 12.0
+
+[sub_resource type="Resource" id="potion"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_potion")])
+bus = &"Effets"
+volume_db = -6.0
+pitch = 1.0
+pitch_jitter = 0.05
+unit_size = 4.0
+max_distance = 15.0
+
+[sub_resource type="Resource" id="thud"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_thud")])
+bus = &"Effets"
+volume_db = -4.0
+pitch = 1.0
+pitch_jitter = 0.1
+unit_size = 5.0
+max_distance = 20.0
+
+[sub_resource type="Resource" id="splinter"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_splinter")])
+bus = &"Effets"
+volume_db = -2.0
+pitch = 1.0
+pitch_jitter = 0.05
+unit_size = 8.0
+max_distance = 35.0
+
+[sub_resource type="Resource" id="success"]
+script = ExtResource("cue")
+streams = Array[AudioStream]([ExtResource("sfx_success")])
+bus = &"Effets"
+volume_db = -8.0
+pitch = 1.0
+pitch_jitter = 0.0
+unit_size = 4.0
+max_distance = 15.0
+
 [resource]
 script = ExtResource("1")
 bus_volumes_db = Dictionary[StringName, float]({
@@ -236,7 +353,17 @@ cues = Dictionary[StringName, ExtResource("cue")]({
 &"ui_notice": SubResource("ui_notice"),
 &"task_hit": SubResource("task_hit"),
 &"task_miss": SubResource("task_miss"),
-&"task_ring": SubResource("task_ring")
+&"task_ring": SubResource("task_ring"),
+&"door_open": SubResource("door_open"),
+&"door_close": SubResource("door_close"),
+&"cloth": SubResource("cloth"),
+&"rustle": SubResource("rustle"),
+&"page": SubResource("page"),
+&"trap_set": SubResource("trap_set"),
+&"potion": SubResource("potion"),
+&"thud": SubResource("thud"),
+&"splinter": SubResource("splinter"),
+&"success": SubResource("success")
 })
 ambiences = Dictionary[StringName, AudioStream]({
 &"day": ExtResource("3"),
