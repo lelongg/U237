@@ -4,6 +4,8 @@
   "realtime": true,
   "steps": [
     {"at": 1, "do": "call", "node": "/root/InterpolationServer", "method": "set_server_enabled", "args": [true]},
+    {"at": 30, "do": "wait_until", "key": "Match.local.has_role", "equals": true, "timeout_s": 60},
+    {"at": 30, "do": "wait", "seconds": 1},
     {"at": 30, "do": "assert", "key": "Network.connected", "equals": true},
     {"at": 32, "do": "dump", "name": "00_start"},
     {"at": 33, "do": "press", "action": "move_left"},
@@ -13,12 +15,12 @@
     {"at": 90, "do": "dump", "name": "02_following"},
     {"at": 55, "do": "assert", "key": "Match.local_camera.follow_rate", "gt": 0.3},
     {"at": 90, "do": "assert", "key": "Match.local_camera.yaw", "gt": 0.6},
-    {"at": 120, "do": "dump", "name": "03_turned"},
-    {"at": 120, "do": "assert", "key": "Match.local_camera.follow_gap", "lt": 0.1},
-    {"at": 120, "do": "assert", "key": "Match.local_camera.follow_gap", "gt": -0.1},
-    {"at": 120, "do": "assert", "key": "Match.local_motion.stalls", "equals": 0},
-    {"at": 120, "do": "release", "action": "move_left"},
-    {"at": 120, "do": "release", "action": "move_forward"},
-    {"at": 140, "do": "quit"}
+    {"at": 104, "do": "dump", "name": "03_turned"},
+    {"at": 104, "do": "assert", "key": "Match.local_camera.follow_gap", "lt": 0.1},
+    {"at": 104, "do": "assert", "key": "Match.local_camera.follow_gap", "gt": -0.1},
+    {"at": 104, "do": "assert", "key": "Match.local_motion.stalls", "equals": 0},
+    {"at": 104, "do": "release", "action": "move_left"},
+    {"at": 104, "do": "release", "action": "move_forward"},
+    {"at": 124, "do": "quit"}
   ]
 }
