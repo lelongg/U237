@@ -143,6 +143,10 @@ textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
 
+horizon_color={
+"type": "color",
+"value": Color(0.5, 0.5, 0.5, 1)
+}
 wetness={
 "type": "float",
 "value": 0.0
