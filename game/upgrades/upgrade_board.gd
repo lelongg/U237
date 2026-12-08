@@ -15,6 +15,8 @@ const TAKEN_NOTICE := "Amélioration acquise : %s."
 @export var cycle: DayNightCycle
 @export var rng_seed := 237
 
+var enabled := true
+var disabled: Array = []
 var rng := RandomNumberGenerator.new()
 var _offers := {}
 var _seals := {}
@@ -41,7 +43,7 @@ func reward_mission(character: Character) -> void:
 
 
 func grant_seal(character: Character, notice := SEAL_NOTICE) -> bool:
-	if not multiplayer.is_server() or character == null:
+	if not multiplayer.is_server() or character == null or not enabled:
 		return false
 	var key := String(character.name)
 	var seals: int = _seals.get(key, 0)
@@ -163,7 +165,8 @@ func _pool(character: Character) -> Array[Upgrade]:
 	for tree in trees(character):
 		pool.append_array(catalog.of_tree(tree))
 	return pool.filter(
-		func(u: Upgrade) -> bool: return u.implemented and not character.upgrades.has(u.id)
+		func(u: Upgrade) -> bool:
+			return u.implemented and u.id not in disabled and not character.upgrades.has(u.id)
 	)
 
 

@@ -1,7 +1,7 @@
 {
   "name": "match_rules",
   "lobby": true,
-  "description": "Solo : l'hôte ouvre « Règles de la partie » dans la salle d'attente, règle au doigt le jour à 1 min et les morsures à 3, puis le reste par submit (nuit 30 s, 2 nuits, hasard imposé, Mineur retiré, mini-jeux difficiles, les trois mini-jeux de la mine retirés : refusé, un poste garde au moins un jeu ; deux de l'Apothicaire retirés, amélioration au départ). Le choix d'un rôle est refusé. La partie applique durées, nuits, morsures et rôles, et chacun reçoit un choix d'amélioration 6 s après le début.",
+  "description": "Solo : l'hôte ouvre « Règles de la partie » dans la salle d'attente, règle au doigt le jour à 1 min et les morsures à 3, puis le reste par submit (nuit 30 s, 2 nuits, hasard imposé, Mineur retiré, mini-jeux difficiles, les trois mini-jeux de la mine retirés : refusé, un poste garde au moins un jeu ; deux de l'Apothicaire retirés, amélioration au départ). Le choix d'un rôle est refusé. La partie applique durées, nuits, morsures et rôles, et chacun reçoit un choix d'amélioration 6 s après le début. Objets : 3 par joueur sans l'amulette ; indices sans la boue ; une amélioration retirée.",
   "steps": [
     {
       "at": 10,
@@ -56,42 +56,42 @@
       "at": 40,
       "do": "touch",
       "x": 874,
-      "y": 140,
+      "y": 197,
       "pressed": true
     },
     {
       "at": 42,
       "do": "touch",
       "x": 874,
-      "y": 140,
+      "y": 197,
       "pressed": false
     },
     {
       "at": 50,
       "do": "touch",
       "x": 874,
-      "y": 311,
+      "y": 368,
       "pressed": true
     },
     {
       "at": 52,
       "do": "touch",
       "x": 874,
-      "y": 311,
+      "y": 368,
       "pressed": false
     },
     {
       "at": 60,
       "do": "touch",
       "x": 874,
-      "y": 311,
+      "y": 368,
       "pressed": true
     },
     {
       "at": 62,
       "do": "touch",
       "x": 874,
-      "y": 311,
+      "y": 368,
       "pressed": false
     },
     {
@@ -145,7 +145,18 @@
             "sort_herbs",
             "pour_dose"
           ],
-          "start_upgrade": true
+          "start_upgrade": true,
+          "items_per_character": 3,
+          "disabled_items": [
+            "amulet"
+          ],
+          "disabled_clues": [
+            "mud",
+            "pair"
+          ],
+          "disabled_upgrades": [
+            "seer_hear_dead"
+          ]
         }
       ]
     },
@@ -188,6 +199,24 @@
     {
       "at": 76,
       "do": "assert",
+      "key": "Lobby.rules.disabled_items.0",
+      "equals": "amulet"
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.rules.disabled_clues.0",
+      "equals": "mud"
+    },
+    {
+      "at": 76,
+      "do": "assert",
+      "key": "Lobby.rules.disabled_upgrades.0",
+      "equals": "seer_hear_dead"
+    },
+    {
+      "at": 76,
+      "do": "assert",
       "key": "Lobby.role",
       "equals": ""
     },
@@ -197,13 +226,54 @@
       "name": "02_regles_reglees"
     },
     {
+      "at": 79,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "open_section",
+      "args": [
+        "games"
+      ]
+    },
+    {
       "at": 80,
       "do": "call",
       "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
       "method": "scroll_to",
       "args": [
-        "Game_vial_pairs"
+        "Toggle_disabled_games_vial_pairs"
       ]
+    },
+    {
+      "at": 98,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "open_section",
+      "args": [
+        "items"
+      ]
+    },
+    {
+      "at": 98,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "open_section",
+      "args": [
+        "clues"
+      ]
+    },
+    {
+      "at": 99,
+      "do": "call",
+      "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
+      "method": "scroll_to",
+      "args": [
+        "Toggle_disabled_clues_poison"
+      ]
+    },
+    {
+      "at": 99,
+      "do": "screenshot",
+      "name": "03b_objets_indices"
     },
     {
       "at": 96,
@@ -292,6 +362,30 @@
       "do": "assert",
       "key": "BiteMarks.bites_per_game",
       "equals": 3
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "ItemBoard.stocked_count",
+      "equals": 12
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "ItemBoard.stocked.amulet",
+      "equals": null
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.rules.disabled_clues.0",
+      "equals": "mud"
+    },
+    {
+      "at": 170,
+      "do": "assert",
+      "key": "Match.rules.disabled_clues.1",
+      "equals": "pair"
     },
     {
       "at": 170,
