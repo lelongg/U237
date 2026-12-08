@@ -1,6 +1,6 @@
 {
  "name": "upgrade_effects_night",
- "description": "Effets du lot 2 de nuit : Cri maîtrisé et Pas feutrés (Mue), Pressentiment (Voyante), Sixième sens (Chasseur), Diagnostic (Apothicaire), Éclair de mue, Silhouettes et Glas (Sonneur).",
+ "description": "Effets du lot 2 de nuit : Cri maîtrisé et Pas feutrés (Mue), Pressentiment (Voyante), Sixième sens (Chasseur), Diagnostic (Apothicaire), Éclair de mue, Silhouettes et Glas (Sonneur). Le couvre-feu renvoie chacun chez lui : le scénario replace tout le monde après la tombée de la nuit.",
  "steps": [
   {
    "at": 2,
@@ -272,6 +272,61 @@
    "do": "assert",
    "key": "DayNightCycle.phase",
    "equals": "night"
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    1.2,
+    11.4,
+    -1.2
+   ]
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    1.1,
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    2.2,
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": "Characters/Bot3",
+   "method": "teleport",
+   "args": [
+    3.3,
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "at": 32,
+   "do": "call",
+   "node": "Characters/Bot4",
+   "method": "teleport",
+   "args": [
+    4.4,
+    1.0,
+    6.0
+   ]
   },
   {
    "at": 40,
