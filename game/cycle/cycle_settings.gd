@@ -5,3 +5,4 @@ extends Resource
 @export var night_seconds := 60.0
 @export var council_seconds := 45.0
 @export var day_count := 3
+@export var twilight_seconds := 20.0

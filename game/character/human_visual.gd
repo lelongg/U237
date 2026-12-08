@@ -17,6 +17,7 @@ const CLIMB := &"ladder/Climb"
 const ACTIONS_SCENE := preload("res://assets/anim_actions.glb")
 const ACTIONS := &"act"
 const HIPS := "DEF-hips"
+const MIN_TURN_SECONDS := 1.0
 const UPPER_ROOT := "DEF-spine.001"
 const UPPER := &"up"
 const CLIMB_CYCLE_RISE := 0.6
@@ -115,7 +116,7 @@ func play_revive() -> void:
 		_animation.play(&"Idle", BLEND)
 
 
-func play_action(clip: StringName, speed := 1.0) -> bool:
+func play_action(clip: StringName, speed := 1.0, toward: Variant = null) -> bool:
 	var full := StringName("%s/%s" % [ACTIONS, clip])
 	if _dead or _animation == null or not _animation.has_animation(full):
 		return false
@@ -128,6 +129,8 @@ func play_action(clip: StringName, speed := 1.0) -> bool:
 	_animation.speed_scale = speed
 	_animation.play(full, BLEND * 0.5)
 	_action_left = _animation.get_animation(full).length / maxf(speed, 0.01)
+	if toward is Vector3:
+		FaceTarget.turn(self, toward, maxf(_action_left, MIN_TURN_SECONDS))
 	return true
 
 

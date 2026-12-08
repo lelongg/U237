@@ -36,6 +36,8 @@ var _below := false
 var _cave := false
 var _held: LightingPreset
 var _torches_held_off := false
+var _twilight := 0.0
+var _twilight_mix: LightingPreset
 
 
 func _ready() -> void:
@@ -55,6 +57,8 @@ func show_phase(phase: DayNightCycle.Phase) -> void:
 		DayNightCycle.Phase.COUNCIL: council,
 	}[phase]
 	_phase_preset = target
+	_twilight = 0.0
+	_twilight_mix = null
 	if not _below:
 		_blend_to(_target(), transition_seconds)
 
@@ -74,12 +78,31 @@ func set_cave(value: bool) -> void:
 		_blend_to(_target(), underground_seconds)
 
 
+func set_twilight(weight: float) -> void:
+	weight = clampf(weight, 0.0, 1.0)
+	if is_equal_approx(weight, _twilight) or (absf(weight - _twilight) < 0.004 and weight > 0.0):
+		return
+	_twilight = weight
+	_twilight_mix = null
+	if weight > 0.0:
+		_twilight_mix = _phase_preset.duplicate() as LightingPreset
+		_mix(_twilight_mix, _phase_preset, council, weight)
+	if _below or (_tween and _tween.is_running()):
+		return
+	var target := _target()
+	_mix(_current, target, target, 1.0)
+	_set_sky(_phase_preset, council)
+	_sky_material().set_shader_parameter("weight", weight)
+	_apply(_held if _held else _current)
+
+
 func _target() -> LightingPreset:
 	if _below:
 		return underground
+	var base := _twilight_mix if _twilight_mix else _phase_preset
 	if not _cave:
-		return _phase_preset
-	var dark := _phase_preset.duplicate() as LightingPreset
+		return base
+	var dark := base.duplicate() as LightingPreset
 	dark.ambient_energy *= cave_ambient
 	return dark
 
@@ -126,33 +149,42 @@ func dump_state() -> Dictionary:
 		"glow_materials": _glow.size(),
 		"underground": _below,
 		"cave": _cave,
+		"twilight": snappedf(_twilight, 0.01),
 	}
 
 
 func _blend(weight: float, from: LightingPreset, to: LightingPreset) -> void:
-	_current.sun_color = from.sun_color.lerp(to.sun_color, weight)
-	_current.sun_energy = lerpf(from.sun_energy, to.sun_energy, weight)
-	_current.sun_shadows = to.sun_shadows if weight >= 1.0 else from.sun_shadows or to.sun_shadows
-	_current.sun_pitch_degrees = lerpf(from.sun_pitch_degrees, to.sun_pitch_degrees, weight)
-	_current.ambient_color = from.ambient_color.lerp(to.ambient_color, weight)
-	_current.ambient_energy = lerpf(from.ambient_energy, to.ambient_energy, weight)
-	_current.sky_texture = to.sky_texture if weight >= 0.5 else from.sky_texture
-	_current.sky_tint = from.sky_tint.lerp(to.sky_tint, weight)
-	_current.fog_color = from.fog_color.lerp(to.fog_color, weight)
-	_current.fog_density = lerpf(from.fog_density, to.fog_density, weight)
-	_current.fog_height_density = lerpf(from.fog_height_density, to.fog_height_density, weight)
-	_current.volumetric_fog_density = lerpf(
-		from.volumetric_fog_density, to.volumetric_fog_density, weight
-	)
-	_current.torch_energy = lerpf(from.torch_energy, to.torch_energy, weight)
-	_current.window_glow = lerpf(from.window_glow, to.window_glow, weight)
-	_current.mist_color = from.mist_color.lerp(to.mist_color, weight)
-	_current.mist_opacity = lerpf(from.mist_opacity, to.mist_opacity, weight)
-	_current.dust = lerpf(from.dust, to.dust, weight)
-	_current.exposure = lerpf(from.exposure, to.exposure, weight)
-	_current.wetness = lerpf(from.wetness, to.wetness, weight)
+	_mix(_current, from, to, weight)
 	_sky_material().set_shader_parameter("weight", weight)
 	_apply(_held if _held else _current)
+
+
+static func _mix(
+	dest: LightingPreset, from: LightingPreset, to: LightingPreset, weight: float
+) -> void:
+	dest.sun_color = from.sun_color.lerp(to.sun_color, weight)
+	dest.sun_energy = lerpf(from.sun_energy, to.sun_energy, weight)
+	dest.sun_shadows = to.sun_shadows if weight >= 1.0 else from.sun_shadows or to.sun_shadows
+	dest.sun_pitch_degrees = lerpf(from.sun_pitch_degrees, to.sun_pitch_degrees, weight)
+	dest.ambient_color = from.ambient_color.lerp(to.ambient_color, weight)
+	dest.ambient_energy = lerpf(from.ambient_energy, to.ambient_energy, weight)
+	dest.sky_texture = to.sky_texture if weight >= 0.5 else from.sky_texture
+	dest.sky_tint = from.sky_tint.lerp(to.sky_tint, weight)
+	dest.fog_color = from.fog_color.lerp(to.fog_color, weight)
+	dest.fog_density = lerpf(from.fog_density, to.fog_density, weight)
+	dest.fog_height_density = lerpf(from.fog_height_density, to.fog_height_density, weight)
+	dest.volumetric_fog_density = lerpf(
+		from.volumetric_fog_density, to.volumetric_fog_density, weight
+	)
+	dest.torch_energy = lerpf(from.torch_energy, to.torch_energy, weight)
+	dest.window_glow = lerpf(from.window_glow, to.window_glow, weight)
+	dest.mist_color = from.mist_color.lerp(to.mist_color, weight)
+	dest.mist_opacity = lerpf(from.mist_opacity, to.mist_opacity, weight)
+	dest.dust = lerpf(from.dust, to.dust, weight)
+	dest.exposure = lerpf(from.exposure, to.exposure, weight)
+	dest.wetness = lerpf(from.wetness, to.wetness, weight)
+	dest.sun_shadow_opacity = lerpf(from.sun_shadow_opacity, to.sun_shadow_opacity, weight)
+	dest.daylight = lerpf(from.daylight, to.daylight, weight)
 
 
 func _refresh_probes() -> void:
@@ -197,12 +229,13 @@ func _apply(preset: LightingPreset) -> void:
 	sun.light_energy = preset.sun_energy
 	sun.visible = preset.sun_energy > 0.0
 	sun.shadow_enabled = preset.sun_shadows and shadows_allowed
+	sun.shadow_opacity = preset.sun_shadow_opacity
 	sun.rotation_degrees = Vector3(preset.sun_pitch_degrees, sun_yaw_degrees, 0)
 	var env := world_environment.environment
 	env.ambient_light_color = preset.ambient_color
 	env.tonemap_exposure = preset.exposure
 	RenderingServer.global_shader_parameter_set(&"wetness", preset.wetness)
-	RenderingServer.global_shader_parameter_set(&"daylight", preset.sun_energy)
+	RenderingServer.global_shader_parameter_set(&"daylight", preset.daylight)
 	RenderingServer.global_shader_parameter_set(&"horizon_color", preset.fog_color)
 	env.ambient_light_energy = preset.ambient_energy
 	env.fog_light_color = preset.fog_color
