@@ -86,6 +86,7 @@ func _ready() -> void:
 	panel.cancel_launch_pressed.connect(_cancel_launch)
 	panel.rules_changed.connect(_send_rules)
 	rules.apply_minigames()
+	panel.sandbox_launched.connect(_start_sandbox)
 	changed.connect(panel.refresh.bind(self))
 	level_root.child_entered_tree.connect(_on_level_added)
 	_loading = LOADING_SCENE.instantiate() as LoadingScreen
@@ -168,6 +169,15 @@ func _play_solo() -> void:
 	set_player_name(panel.home_name())
 	Network.play_solo()
 	changed.emit()
+
+
+func _start_sandbox(config: Dictionary) -> void:
+	if not is_solo() or state != State.WAITING:
+		return
+	Sandbox.request(config)
+	if Network.home_offered():
+		_play_solo()
+	start()
 
 
 func _cancel_launch() -> void:

@@ -31,6 +31,10 @@ func set_night(value: bool) -> void:
 	night = value
 
 
+func refill() -> void:
+	charged = true
+
+
 func think_as_bot() -> void:
 	pass
 

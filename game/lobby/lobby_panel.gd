@@ -13,6 +13,7 @@ signal join_pressed(code: String)
 signal solo_pressed
 signal cancel_launch_pressed
 signal rules_changed(data: Dictionary)
+signal sandbox_launched(config: Dictionary)
 
 const CONNECTING_TEXT := "Connexion au serveur… (jusqu'à 1 min s'il dormait)"
 const RECONNECTING_TEXT := "Connexion perdue : retour au salon %s…"
@@ -55,6 +56,8 @@ var _qr_code := ""
 var _qr_url := ""
 var _minigame_lab: MinigameLab
 var _minigame_button: Button
+var _sandbox_panel: SandboxPanel
+var _sandbox_button: Button
 
 @onready var backdrop: Control = %Backdrop
 @onready var frame: Control = $Backdrop/Frame
@@ -137,23 +140,38 @@ func _add_minigame_lab() -> void:
 		return
 	_minigame_lab = MinigameLab.new()
 	add_child(_minigame_lab)
-	_minigame_button = Button.new()
-	_minigame_button.name = "MinigamesButton"
-	_minigame_button.text = "Mini-jeux"
-	_minigame_button.theme_type_variation = &"SmallButton"
-	_minigame_button.focus_mode = Control.FOCUS_NONE
-	_minigame_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_minigame_button.offset_left = MINIGAME_BUTTON_MARGIN
-	_minigame_button.offset_right = MINIGAME_BUTTON_MARGIN + MINIGAME_BUTTON_SIZE.x
-	_minigame_button.offset_top = -MINIGAME_BUTTON_MARGIN - MINIGAME_BUTTON_SIZE.y
-	_minigame_button.offset_bottom = -MINIGAME_BUTTON_MARGIN
-	_minigame_button.pressed.connect(open_minigames)
-	backdrop.add_child(_minigame_button)
+	_minigame_button = _corner_button("MinigamesButton", "Mini-jeux", 0, open_minigames)
+	_sandbox_panel = SandboxPanel.new()
+	_sandbox_panel.launched.connect(sandbox_launched.emit)
+	add_child(_sandbox_panel)
+	_sandbox_button = _corner_button("SandboxButton", "Bac à sable", 1, open_sandbox)
+
+
+func _corner_button(node_name: String, text: String, index: int, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.theme_type_variation = &"SmallButton"
+	button.focus_mode = Control.FOCUS_NONE
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	var left := MINIGAME_BUTTON_MARGIN + index * (MINIGAME_BUTTON_SIZE.x + MINIGAME_BUTTON_MARGIN)
+	button.offset_left = left
+	button.offset_right = left + MINIGAME_BUTTON_SIZE.x
+	button.offset_top = -MINIGAME_BUTTON_MARGIN - MINIGAME_BUTTON_SIZE.y
+	button.offset_bottom = -MINIGAME_BUTTON_MARGIN
+	button.pressed.connect(action)
+	backdrop.add_child(button)
+	return button
 
 
 func open_minigames() -> void:
 	if _minigame_lab:
 		_minigame_lab.open()
+
+
+func open_sandbox() -> void:
+	if _sandbox_panel:
+		_sandbox_panel.open()
 
 
 func is_shown() -> bool:
@@ -176,6 +194,7 @@ func refresh(lobby: Lobby) -> void:
 	frame.visible = not home.visible
 	if _minigame_button:
 		_minigame_button.visible = frame.visible
+		_sandbox_button.visible = lobby.is_solo()
 	if home.visible:
 		_refresh_home(lobby)
 		return

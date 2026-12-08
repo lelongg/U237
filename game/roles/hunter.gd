@@ -35,6 +35,11 @@ func _physics_process(delta: float) -> void:
 		revealed.emit(BREATH_TEXT)
 
 
+func refill() -> void:
+	super()
+	shots_fired = 0
+
+
 func power_label() -> String:
 	return "Tirer (R)" if has_shot else ""
 
