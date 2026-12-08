@@ -2,7 +2,7 @@ class_name InteriorCandles
 extends Node
 
 const REACH := 10.0
-const MAX_LIT := 3
+const MAX_HOUSES := 2
 const PERIOD := 0.1
 const FLICKER := 0.07
 const FADE_SECONDS := 0.8
@@ -41,20 +41,28 @@ func _process(delta: float) -> void:
 	if PhaseLighting.hearth_lit < PhaseLighting.HEARTH_ON:
 		_wanted.fill(false)
 		return
-	var eye := camera.global_position
-	var ranked: Array = []
+	var eye := _focus(camera)
+	var houses := {}
 	for i in _candles.size():
-		var candle := _candles[i]
-		var distance := candle.global_position.distance_to(eye)
-		if distance > REACH:
-			continue
-		var local := (candle.get_parent() as Node3D).to_local(eye)
+		var body := _candles[i].get_parent() as Node3D
+		var local := body.to_local(eye)
 		var inside := absf(local.x) < _rooms[i].x and absf(local.z) < _rooms[i].y
-		ranked.append([0.0 if inside else distance, i])
-	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	_wanted.fill(false)
-	for entry: Array in ranked.slice(0, MAX_LIT):
-		_wanted[entry[1]] = true
+		var distance := 0.0 if inside else body.global_position.distance_to(eye)
+		if distance <= REACH:
+			houses[body] = minf(houses.get(body, INF), distance)
+	var ranked := houses.keys()
+	ranked.sort_custom(func(a: Node3D, b: Node3D) -> bool: return houses[a] < houses[b])
+	ranked = ranked.slice(0, MAX_HOUSES)
+	for i in _candles.size():
+		_wanted[i] = ranked.has(_candles[i].get_parent())
+
+
+func _focus(camera: Camera3D) -> Vector3:
+	for node in get_tree().get_nodes_in_group(Character.GROUP):
+		var input := node.get_node_or_null("PlayerInput")
+		if input and input.is_multiplayer_authority() and (node as Character).alive:
+			return (node as Node3D).global_position
+	return camera.global_position
 
 
 func _fade_lights(delta: float) -> void:
@@ -74,7 +82,25 @@ func _ready() -> void:
 
 func dump_state() -> Dictionary:
 	var lit := _candles.filter(func(c: FireLight) -> bool: return c.visible)
+	var camera := get_viewport().get_camera_3d()
+	var nearest: Node3D = null
+	if camera:
+		var eye := _focus(camera)
+		for c in _candles:
+			var body := c.get_parent() as Node3D
+			if (
+				nearest == null
+				or body.global_position.distance_to(eye) < nearest.global_position.distance_to(eye)
+			):
+				nearest = body
 	return {
+		"nearest_lit":
+		(
+			nearest != null
+			and _candles.all(
+				func(c: FireLight) -> bool: return c.get_parent() != nearest or c.visible
+			)
+		),
 		"count": _candles.size(),
 		"hearth_lit": snappedf(PhaseLighting.hearth_lit, 0.01),
 		"lit_count": lit.size(),
