@@ -307,7 +307,41 @@
       "node": ".",
       "method": "_on_vote_requested",
       "args": [
-        "Bot2"
+        "Bot2",
+        false
+      ]
+    },
+    {
+      "at": 1712,
+      "do": "call",
+      "node": "Council",
+      "method": "cast_vote",
+      "args": [
+        "Bot3",
+        "Bot2",
+        false
+      ]
+    },
+    {
+      "at": 1712,
+      "do": "call",
+      "node": "Council",
+      "method": "cast_vote",
+      "args": [
+        "Bot4",
+        "Bot2",
+        false
+      ]
+    },
+    {
+      "at": 1712,
+      "do": "call",
+      "node": "Council",
+      "method": "cast_vote",
+      "args": [
+        "Bot5",
+        "Bot2",
+        false
       ]
     },
     {

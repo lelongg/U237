@@ -268,7 +268,6 @@ func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 
 
 func _curfew(day: int) -> void:
-	Sfx.broadcast_at(&"bell", Vector3.ZERO)
 	var living := game_match.living_characters()
 	mission_board.send_home(living)
 	mission_board.deal(living, game_match.rng_seed * 31 + day)
