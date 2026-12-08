@@ -1,0 +1,27 @@
+{
+  "name": "phase_transition",
+  "description": "Transition jour/nuit : la fin du jour assombrit l'écran, la nuit s'ouvre sur un écran noir « Le village s'endort / Nuit 1 » qui masque le renvoi à la maison puis se dissipe ; la fin de la nuit montre « Le village se réveille » avant le conseil.",
+  "steps": [
+    {"at": 10, "do": "assert", "key": "PhaseTransition.black", "lt": 0.01},
+    {"at": 12, "do": "call", "node": "DayNightCycle", "method": "set", "args": ["time_left", 1.0]},
+    {"at": 45, "do": "screenshot", "name": "01_dusk_fading"},
+    {"at": 45, "do": "assert", "key": "DayNightCycle.phase", "equals": "day"},
+    {"at": 45, "do": "assert", "key": "PhaseTransition.black", "gt": 0.3},
+    {"at": 95, "do": "screenshot", "name": "02_nightfall_card"},
+    {"at": 95, "do": "dump", "name": "02_nightfall_card"},
+    {"at": 95, "do": "assert", "key": "DayNightCycle.phase", "equals": "night"},
+    {"at": 95, "do": "assert", "key": "PhaseTransition.title", "equals": "Le village s'endort"},
+    {"at": 95, "do": "assert", "key": "PhaseTransition.black", "gt": 0.95},
+    {"at": 190, "do": "screenshot", "name": "03_card_fading"},
+    {"at": 300, "do": "screenshot", "name": "04_night_home"},
+    {"at": 300, "do": "assert", "key": "PhaseTransition.black", "lt": 0.01},
+    {"at": 300, "do": "assert", "key": "PhaseTransition.title", "equals": ""},
+    {"at": 302, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
+    {"at": 320, "do": "screenshot", "name": "05_dawn_card"},
+    {"at": 320, "do": "assert", "key": "DayNightCycle.phase", "equals": "council"},
+    {"at": 320, "do": "assert", "key": "PhaseTransition.title", "equals": "Le village se réveille"},
+    {"at": 520, "do": "screenshot", "name": "06_council"},
+    {"at": 520, "do": "assert", "key": "PhaseTransition.black", "lt": 0.01},
+    {"at": 525, "do": "quit"}
+  ]
+}
