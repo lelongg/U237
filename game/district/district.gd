@@ -108,6 +108,7 @@ var lanterns: Array[Vector3] = []
 var _candles := InteriorCandles.new()
 var _contact_shadow: StandardMaterial3D
 var _baked_materials := {}
+var _kept := {}
 
 
 func _ready() -> void:
@@ -143,9 +144,9 @@ func _ready() -> void:
 	_build_ruins_edge(layout["ruins_x"], layout["wall_z"])
 	for chunk: Dictionary in VILLAGE_CHUNKS.data:
 		var origin := Vector3(chunk["origin"][0], 0, chunk["origin"][1])
-		_chunk_visual(load(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
+		_chunk_visual(_keep(chunk["near"]), origin, 0.0, FAR_CHUNK_DISTANCE)
 		if chunk["far"] != null:
-			_chunk_visual(load(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
+			_chunk_visual(_keep(chunk["far"]), origin, FAR_CHUNK_DISTANCE, 0.0)
 	for i in layout["houses"].size():
 		_house(layout["houses"][i], HOUSE_INTERIORS.data[i])
 	for piece: Array in layout["walls"]:
@@ -170,6 +171,10 @@ func _ready() -> void:
 	_cylinder_prop("Well", WELL_POSITION, WELL_SCENE, 1.0, 1.0)
 	for p: Array in layout["waypoints"]:
 		waypoints.append(Vector3(p[0], 0, p[1]))
+
+
+func loaded_resources() -> Array:
+	return _kept.values()
 
 
 func _house(house: Dictionary, interior: Dictionary) -> void:
@@ -259,13 +264,19 @@ func _contact_shadow_material() -> StandardMaterial3D:
 	return _contact_shadow
 
 
+func _keep(path: String) -> Resource:
+	if not _kept.has(path):
+		_kept[path] = load(path)
+	return _kept[path]
+
+
 func _interior(body: StaticBody3D, interior: Dictionary, room_half: Vector2) -> void:
 	if interior["model"] != "":
-		var node: Node3D = load(interior["model"]).instantiate()
+		var node: Node3D = _keep(interior["model"]).instantiate()
 		node.name = "Interior"
 		var lightmap_path := INTERIOR_LIGHTMAP % interior["house"]
 		var lightmap: Texture2D = (
-			load(lightmap_path) if ResourceLoader.exists(lightmap_path) else null
+			_keep(lightmap_path) if ResourceLoader.exists(lightmap_path) else null
 		)
 		for geometry: GeometryInstance3D in node.find_children(
 			"*", "GeometryInstance3D", true, false

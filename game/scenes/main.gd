@@ -93,7 +93,7 @@ func _ready() -> void:
 
 
 func _warm_up_shaders() -> void:
-	if Harness.shader_warmup:
+	if Harness.shader_warmup and not ShaderWarmup.warmed:
 		shader_warmup.run()
 
 
