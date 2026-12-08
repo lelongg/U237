@@ -66,7 +66,7 @@ func _fail() -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(
+	MinigameArt.backdrop(
 		self, Rect2(Vector2.ZERO, size), MinigameArt.DARK_PLANKS, Color(0.4, 0.3, 0.24)
 	)
 	var center := size * Vector2(0.5, 0.58)

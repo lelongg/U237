@@ -103,10 +103,10 @@ func _land() -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.35, 0.31, 0.28))
+	MinigameArt.backdrop(self, Rect2(Vector2.ZERO, size), MinigameArt.ROCK, Color(0.35, 0.31, 0.28))
 	var floor_y := ground_y()
 	MinigameArt.tile(
-		self, Rect2(0, floor_y, size.x, size.y - floor_y), MinigameArt.WOOD, Color(0.3, 0.22, 0.15)
+		self, Rect2(0, floor_y, size.x, size.y - floor_y), MinigameArt.WOOD, Color(0.62, 0.46, 0.3)
 	)
 	var tx := target_x()
 	draw_rect(Rect2(tx - _half, floor_y - 4, _half * 2, 18), Color(0.05, 0.03, 0.02))
@@ -117,7 +117,7 @@ func _draw() -> void:
 		Color(1.0, 0.8, 0.35),
 		3.0
 	)
-	draw_circle(HAND + Vector2(-30, 20), 26, Color(0.3, 0.25, 0.2))
+	draw_circle(HAND + Vector2(-30, 20), 26, Color(0.5, 0.4, 0.32))
 	draw_circle(HAND + Vector2(-30, -16), 16, Color(0.75, 0.58, 0.45))
 	if _pulling and _pull.length() > 12.0:
 		var v := -_pull * power

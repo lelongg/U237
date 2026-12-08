@@ -114,7 +114,9 @@ func _reset() -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLASTER, Color(0.42, 0.37, 0.32))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.PLASTER, Color(0.42, 0.37, 0.32)
+	)
 	for i in COLS * ROWS:
 		var rect := window_rect(i)
 		MinigameArt.tile(self, rect.grow(8), MinigameArt.DARK_PLANKS, Color(0.5, 0.4, 0.3))

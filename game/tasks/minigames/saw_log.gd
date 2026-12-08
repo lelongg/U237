@@ -72,7 +72,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	MinigameArt.tile(self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.42, 0.36, 0.3))
+	MinigameArt.backdrop(
+		self, Rect2(Vector2.ZERO, size), MinigameArt.PLANKS, Color(0.42, 0.36, 0.3)
+	)
 	var center := size * Vector2(0.5, 0.62)
 	var piece := Rect2(center - Vector2(90, 60), Vector2(180, 120))
 	MinigameArt.tile(self, piece, MinigameArt.BARK, Color(0.65, 0.5, 0.36))
