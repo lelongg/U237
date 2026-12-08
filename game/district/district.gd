@@ -29,8 +29,9 @@ const BRIDGE_LENGTH := 7.0
 const BRIDGE_WIDTH := 4.4
 const MINE_ROOF := 3.7
 const UNDERGROUND_LIGHT_COLOR := Color(1.0, 0.78, 0.52)
-const UNDERGROUND_LIGHT_RANGE := 10.0
-const UNDERGROUND_LIGHT_ENERGY := 1.6
+const UNDERGROUND_LIGHT_RANGE := 8.0
+const UNDERGROUND_LIGHT_ENERGY := 2.4
+const UNDERGROUND_LIGHT_FLICKER := 0.12
 
 const GROUND_SCENE := preload("res://assets/env_ground.gltf")
 const BELFRY_SCENE := preload("res://assets/env_belfry.gltf")
@@ -358,8 +359,9 @@ func _build_underground(data: Dictionary, place: Place) -> void:
 			place
 		)
 	for p: Array in data["lights"]:
-		var light := OmniLight3D.new()
+		var light := FireLight.new()
 		light.name = "UndergroundLight"
+		light.flicker = UNDERGROUND_LIGHT_FLICKER
 		light.light_color = UNDERGROUND_LIGHT_COLOR
 		light.omni_range = UNDERGROUND_LIGHT_RANGE
 		light.light_energy = UNDERGROUND_LIGHT_ENERGY

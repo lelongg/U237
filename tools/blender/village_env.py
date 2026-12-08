@@ -30,6 +30,10 @@ WALL_HEIGHT = 8.0
 TERRAIN_BUDGET = 14000
 FAR_BANK_X = 47.0
 CHUNK = 20.0
+TUNNEL_HALF = 1.3
+MINE_HALF = 1.6
+WALL_ROCK_DEPTH = 1.3 / 1.15
+MINE_ROCK_DEPTH = 1.65 / 1.35
 TUNNELS_BUDGET = 12500
 MINE_BUDGET = 9000
 GARDEN_WALL_MODULE = 2.0
@@ -800,6 +804,16 @@ def _along(a, b):
     return length, ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
 
 
+def _clear_of_corridors(x, z, lines, half):
+    for line in lines:
+        for a, c in zip(line, line[1:]):
+            length, (ux, uz) = _along(a, c)
+            t = max(0.0, min(length, (x - a[0]) * ux + (z - a[1]) * uz))
+            if math.hypot(x - a[0] - ux * t, z - a[1] - uz * t) < half - 0.05:
+                return False
+    return True
+
+
 def _plank_rail(b, box):
     x, _, z, length, _, thick, yaw, _ = box
     ux, uz = math.cos(yaw), -math.sin(yaw)
@@ -891,7 +905,10 @@ def tunnels():
                     ox, oz = -uz * side * 1.15, ux * side * 1.15
                     _godot_box(b, [px + ox, floor_y + 1.15, pz + oz, 0.22, 2.3, 0.22, yaw + rnd.uniform(-0.05, 0.05), 0.0], "timber", jitter=0.015)
                     if rnd.random() < 0.5:
-                        rock(g2b(px + ox * 1.02 + rnd.uniform(-0.6, 0.6) * ux, pz + oz * 1.02 + rnd.uniform(-0.6, 0.6) * uz, floor_y + rnd.uniform(0.2, 1.9)), rnd.uniform(0.25, 0.45), "rock", subdiv=1, squash=0.8)
+                        rx = px + ox * WALL_ROCK_DEPTH + rnd.uniform(-0.6, 0.6) * ux
+                        rz = pz + oz * WALL_ROCK_DEPTH + rnd.uniform(-0.6, 0.6) * uz
+                        if _clear_of_corridors(rx, rz, data["lines"], TUNNEL_HALF):
+                            rock(g2b(rx, rz, floor_y + rnd.uniform(0.2, 1.9)), rnd.uniform(0.25, 0.45), "rock", subdiv=1, squash=0.8)
                 _godot_box(b, [px, ceiling - 0.13, pz, 0.26, 0.26, 2.6, yaw, 0.0], "timber", jitter=0.015)
                 if rnd.random() < 0.3:
                     side = rnd.choice((-1, 1))
@@ -930,7 +947,10 @@ def mine():
                 ox, oz = -uz * side * 1.35, ux * side * 1.35
                 _godot_box(b, [px + ox, height / 2, pz + oz, 0.26, height, 0.26, yaw + rnd.uniform(-0.05, 0.05), 0.0], "timber", jitter=0.02)
                 for i in range(2):
-                    rock(g2b(px + ox * 1.05 + rnd.uniform(-0.5, 0.5) * ux, pz + oz * 1.05 + rnd.uniform(-0.5, 0.5) * uz, rnd.uniform(0.3, 2.6)), rnd.uniform(0.3, 0.5), "rock", subdiv=1, squash=0.8)
+                    rx = px + ox * MINE_ROCK_DEPTH + rnd.uniform(-0.5, 0.5) * ux
+                    rz = pz + oz * MINE_ROCK_DEPTH + rnd.uniform(-0.5, 0.5) * uz
+                    if _clear_of_corridors(rx, rz, [line], MINE_HALF):
+                        rock(g2b(rx, rz, rnd.uniform(0.3, 2.6)), rnd.uniform(0.3, 0.5), "rock", subdiv=1, squash=0.8)
             _godot_box(b, [px, height - 0.16, pz, 0.3, 0.3, 3.0, yaw, 0.0], "timber", jitter=0.02)
         for side in (-0.55, 0.55):
             ox, oz = -uz * side, ux * side
