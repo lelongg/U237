@@ -19,6 +19,7 @@ CRATE_SIZE = 0.9
 STALL_HALF = (1.3, 0.9)
 BRAZIER_RADIUS = 0.3
 WELL_RADIUS = 1.0
+SIGNPOST_RADIUS = 0.2
 
 
 def check(layout, models):
@@ -98,6 +99,23 @@ def check(layout, models):
             area = shape.intersection(wall).area
             if area > EPS_AREA:
                 issues.append((f"{kind}_in_wall", (k, j), round(area, 2)))
+    for k, (x, z, _) in enumerate(layout.get("signposts", [])):
+        post = Point(x, z).buffer(SIGNPOST_RADIUS)
+        for i, _, fp in houses:
+            if post.intersects(fp["ground"]):
+                issues.append(("signpost_in_house", (k, i), 0))
+        for j, (kind, shape) in enumerate(props):
+            if post.intersects(shape):
+                issues.append((f"signpost_{kind}", (k, j), 0))
+        for j, hole in enumerate(holes):
+            if post.intersects(hole):
+                issues.append(("signpost_on_stairs", (k, j), 0))
+        for j, wall in enumerate(walls):
+            if post.intersects(wall):
+                issues.append(("signpost_in_wall", (k, j), 0))
+        for name, sx, sz in village.spots():
+            if post.intersects(Point(sx, sz).buffer(village.SPOT_RADIUS)):
+                issues.append(("spot_on_signpost", (name, k), 0))
     for name, x, z in village.spots():
         shape = Point(x, z).buffer(village.SPOT_RADIUS)
         for i, _, fp in houses:
@@ -121,7 +139,7 @@ def main():
         counts[kind] = counts.get(kind, 0) + 1
     for issue in issues:
         print(*issue)
-    print(json.dumps(counts) if counts else f"village OK: {len(layout['houses'])} maisons, {len(layout['walls'])} murets, {len(layout['props'])} props, {len(layout.get('clutter', []))} objets de rue, 0 interpénétration")
+    print(json.dumps(counts) if counts else f"village OK: {len(layout['houses'])} maisons, {len(layout['walls'])} murets, {len(layout['props'])} props, {len(layout.get('clutter', []))} objets de rue, {len(layout.get('signposts', []))} poteaux, 0 interpénétration")
     return 1 if issues else 0
 
 
