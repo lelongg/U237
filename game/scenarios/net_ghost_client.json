@@ -65,11 +65,16 @@
    "equals": false
   },
   {
+   "at": 20,
+   "do": "signal",
+   "name": "alive_seen"
+  },
+  {
    "at": 21,
    "do": "wait_until",
    "key": "Match.local.alive",
    "equals": false,
-   "timeout_s": 30
+   "timeout_s": 120
   },
   {
    "at": 22,

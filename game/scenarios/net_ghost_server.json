@@ -64,8 +64,10 @@
   },
   {
    "at": 44,
-   "do": "wait",
-   "seconds": 15
+   "do": "wait_until",
+   "key": "Harness.signals.alive_seen",
+   "equals": true,
+   "timeout_s": 180
   },
   {
    "at": 45,
