@@ -149,6 +149,7 @@ func start_mutation() -> void:
 	if not can_mutate():
 		return
 	_begin(State.MUTATING)
+	ActionFeedback.send(character.get_tree(), &"mutate_start", character)
 
 
 func start_revert() -> void:
@@ -217,8 +218,7 @@ func attack() -> bool:
 	if victim == null:
 		return false
 	victim.die(&"rongeur")
-	if character.monster_visual is MonsterVisual:
-		character.monster_visual.play_attack()
+	ActionFeedback.send(character.get_tree(), &"attack", character, victim)
 	kills += 1
 	_cooldown = attack_cooldown
 	killed.emit(victim)
@@ -236,8 +236,7 @@ func bite() -> bool:
 	var victim := nearest_prey(true)
 	if victim == null:
 		return false
-	if character.monster_visual is MonsterVisual:
-		character.monster_visual.play_attack()
+	ActionFeedback.send(character.get_tree(), &"bite", character, victim)
 	_cooldown = attack_cooldown
 	bit.emit(victim)
 	return true
@@ -275,12 +274,14 @@ func _finish_transition() -> void:
 		state = State.MONSTER
 		_monster_time = 0.0
 		character.set_form(Character.Form.MONSTER)
+		ActionFeedback.send(character.get_tree(), &"mutate_done", character)
 		if not character.has_upgrade(&"mue_shout"):
 			Sfx.broadcast(&"scream")
 		_warn_watchers()
 	else:
 		state = State.HUMAN
 		character.set_form(Character.Form.HUMAN)
+		ActionFeedback.send(character.get_tree(), &"revert_done", character)
 	form_changed.emit(character.form)
 
 

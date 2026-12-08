@@ -1,0 +1,340 @@
+{
+ "name": "action_feedback",
+ "bots": 4,
+ "description": "Retour des actions. Le joueur est le Garde, Agnès (Bot1) porte la Mue. La nuit, Agnès mue (fumée), le Garde arrête Bastien (Bot2) : le Garde frappe (Punch_Cross), Bastien encaisse (Hit_Head), étincelles, petit tremblement de caméra et vibration côté Garde. Puis le Rongeur tue le Garde : attaque du Rongeur, sang, flash rouge, tremblement fort.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    1.8,
+    1,
+    2.5
+   ]
+  },
+  {
+   "at": 201,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 202,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 214,
+   "do": "screenshot",
+   "name": "00_mue_fumee"
+  },
+  {
+   "at": 214,
+   "do": "assert",
+   "key": "ActionFeedback.played.mutate_start",
+   "equals": 1
+  },
+  {
+   "at": 214,
+   "do": "assert",
+   "key": "ActionFeedback.bursts",
+   "gt": 0
+  },
+  {
+   "at": 452,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    -3,
+    1,
+    1
+   ]
+  },
+  {
+   "at": 452,
+   "do": "call",
+   "node": "Characters/Bot2",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    4.3
+   ]
+  },
+  {
+   "at": 452,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    0,
+    1,
+    6.2
+   ]
+  },
+  {
+   "at": 453,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    0.0
+   ]
+  },
+  {
+   "at": 455,
+   "do": "assert",
+   "key": "Bot1.form",
+   "equals": "monster"
+  },
+  {
+   "at": 455,
+   "do": "assert",
+   "key": "ActionFeedback.played.mutate_done",
+   "equals": 1
+  },
+  {
+   "at": 458,
+   "do": "assert",
+   "key": "Hud.power_button",
+   "equals": "Arrêter (R)"
+  },
+  {
+   "at": 460,
+   "do": "press",
+   "action": "power"
+  },
+  {
+   "at": 462,
+   "do": "release",
+   "action": "power"
+  },
+  {
+   "at": 464,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    1.2
+   ]
+  },
+  {
+   "at": 482,
+   "do": "screenshot",
+   "name": "01_arrestation"
+  },
+  {
+   "at": 482,
+   "do": "dump",
+   "name": "01_arrestation"
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "Bot2.chained",
+   "equals": "arrested"
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "Player.action",
+   "equals": "Punch_Cross"
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "Player.animation",
+   "equals": "act/Punch_Cross"
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "Bot2.action",
+   "equals": "Hit_Head"
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "Bot2.animation",
+   "equals": "act/Hit_Head"
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "ActionFeedback.played.arrest",
+   "equals": 1
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "ActionFeedback.shakes",
+   "equals": 2
+  },
+  {
+   "at": 482,
+   "do": "assert",
+   "key": "ActionFeedback.vibrations",
+   "equals": 1
+  },
+  {
+   "at": 560,
+   "do": "assert",
+   "key": "Player.animation",
+   "equals": "Idle"
+  },
+  {
+   "at": 570,
+   "do": "call",
+   "node": "Characters/Bot1",
+   "method": "teleport",
+   "args": [
+    0.7,
+    1,
+    5.4
+   ]
+  },
+  {
+   "at": 580,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "attack"
+  },
+  {
+   "at": 598,
+   "do": "screenshot",
+   "name": "02_attaque_flash"
+  },
+  {
+   "at": 598,
+   "do": "dump",
+   "name": "02_attaque_flash"
+  },
+  {
+   "at": 598,
+   "do": "assert",
+   "key": "Player.alive",
+   "equals": false
+  },
+  {
+   "at": 598,
+   "do": "assert",
+   "key": "Bot1.monster_action",
+   "equals": "attack"
+  },
+  {
+   "at": 598,
+   "do": "assert",
+   "key": "ActionFeedback.played.attack",
+   "equals": 1
+  },
+  {
+   "at": 598,
+   "do": "assert",
+   "key": "ActionFeedback.flashes",
+   "equals": 1
+  },
+  {
+   "at": 598,
+   "do": "assert",
+   "key": "ActionFeedback.flash_alpha",
+   "gt": 0.05
+  },
+  {
+   "at": 598,
+   "do": "assert",
+   "key": "ActionFeedback.shakes",
+   "equals": 3
+  },
+  {
+   "at": 640,
+   "do": "screenshot",
+   "name": "03_apres"
+  },
+  {
+   "at": 640,
+   "do": "assert",
+   "key": "ActionFeedback.flash_alpha",
+   "equals": 0.0
+  },
+  {
+   "at": 642,
+   "do": "quit"
+  }
+ ]
+}

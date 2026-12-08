@@ -130,6 +130,8 @@ func step(character: Character, id: String) -> bool:
 		return false
 	_step_tokens[character] = tokens - 1.0
 	_advance(character, id, _duration(id) / _steps_total(id) + 0.001)
+	if _tasks[character][id] < _duration(id):
+		ActionFeedback.send(get_tree(), &"task_step", character)
 	return true
 
 
@@ -280,6 +282,7 @@ func _advance(character: Character, id: String, delta: float) -> void:
 	if tasks[id] < _duration(id):
 		return
 	character_notice.emit(character, "Tâche terminée : %s" % _task_title(id))
+	ActionFeedback.send(get_tree(), &"task_done", character)
 	if pending(character).is_empty():
 		_charge(character)
 
