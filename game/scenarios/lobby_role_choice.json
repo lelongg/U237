@@ -32,14 +32,14 @@
     {
       "at": 30,
       "do": "touch",
-      "x": 859,
+      "x": 712,
       "y": 158,
       "pressed": true
     },
     {
       "at": 32,
       "do": "touch",
-      "x": 859,
+      "x": 712,
       "y": 158,
       "pressed": false
     },
@@ -58,15 +58,15 @@
     {
       "at": 50,
       "do": "touch",
-      "x": 565,
-      "y": 212,
+      "x": 859,
+      "y": 158,
       "pressed": true
     },
     {
       "at": 52,
       "do": "touch",
-      "x": 565,
-      "y": 212,
+      "x": 859,
+      "y": 158,
       "pressed": false
     },
     {
@@ -87,7 +87,7 @@
       "node": "/root/Game/Lobby",
       "method": "set_role",
       "args": [
-        "mage"
+        "villager"
       ]
     },
     {
@@ -174,47 +174,47 @@
     {
       "at": 890,
       "do": "touch",
-      "x": 712,
-      "y": 158,
+      "x": 859,
+      "y": 212,
       "pressed": true
     },
     {
       "at": 892,
       "do": "touch",
-      "x": 712,
-      "y": 158,
+      "x": 859,
+      "y": 212,
       "pressed": false
     },
     {
       "at": 900,
       "do": "assert",
       "key": "Lobby.role",
-      "equals": "villager"
+      "equals": "bellringer"
     },
     {
       "at": 900,
       "do": "screenshot",
-      "name": "03_villageois_choisi"
+      "name": "03_sonneur_choisi"
     },
     {
       "at": 910,
       "do": "touch",
       "x": 480,
-      "y": 441,
+      "y": 472,
       "pressed": true
     },
     {
       "at": 912,
       "do": "touch",
       "x": 480,
-      "y": 441,
+      "y": 472,
       "pressed": false
     },
     {
       "at": 960,
       "do": "assert",
       "key": "Match.local.role",
-      "equals": "Villageois"
+      "equals": "Sonneur"
     },
     {
       "at": 960,

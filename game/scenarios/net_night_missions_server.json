@@ -1,0 +1,87 @@
+{
+  "name": "net_night_missions_server",
+  "description": "Serveur de net_night_missions_client.json : le client porte la Mue (personne ne meurt), la nuit tombe, le serveur l'envoie au lieu de sa mission, puis déclenche l'aube.",
+  "steps": [
+    {
+      "at": 1,
+      "do": "wait_until",
+      "key": "Network.peers",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 2,
+      "do": "wait_until",
+      "key": "Match.humans",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 3,
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "at": 4,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier_on_human"
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 6,
+      "do": "wait_until",
+      "key": "MissionBoard.missions",
+      "gt": 0.5,
+      "timeout_s": 30
+    },
+    {
+      "at": 7,
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "at": 8,
+      "do": "call",
+      "node": "MissionBoard",
+      "method": "move_human_to_mission"
+    },
+    {
+      "at": 9,
+      "do": "wait_until",
+      "key": "MissionBoard.humans_done",
+      "gt": 0.5,
+      "timeout_s": 90
+    },
+    {
+      "at": 10,
+      "do": "dump",
+      "name": "server_done"
+    },
+    {
+      "at": 11,
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "at": 12,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase"
+    },
+    {
+      "at": 13,
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "at": 14,
+      "do": "quit"
+    }
+  ]
+}

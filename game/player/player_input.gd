@@ -408,6 +408,46 @@ func task_step(station_id: String) -> void:
 		_request_task_step.rpc_id(1, station_id)
 
 
+func door_toggle() -> void:
+	if multiplayer.is_server():
+		_toggle_door()
+	else:
+		_request_door_toggle.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_door_toggle() -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_toggle_door()
+
+
+func _toggle_door() -> void:
+	if character.form != Character.Form.HUMAN:
+		return
+	var door := HouseDoor.nearest(get_tree(), character)
+	if door:
+		door.toggle()
+
+
+func mission_step() -> void:
+	if multiplayer.is_server():
+		_step_mission()
+	else:
+		_request_mission_step.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_mission_step() -> void:
+	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_step_mission()
+
+
+func _step_mission() -> void:
+	var board := get_tree().get_first_node_in_group(MissionBoard.GROUP) as MissionBoard
+	if board:
+		board.step(character)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _request_task_step(station_id: String) -> void:
 	if multiplayer.get_remote_sender_id() == get_multiplayer_authority():

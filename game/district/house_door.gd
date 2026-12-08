@@ -1,0 +1,146 @@
+class_name HouseDoor
+extends StaticBody3D
+
+signal smashed(by: Character, silent: bool)
+
+const GROUP := &"house_door"
+const WOOD_COLOR := Color(0.24, 0.15, 0.09)
+const THICKNESS := 0.06
+const OPEN_YAW := -PI / 2
+const SWING_SECONDS := 0.25
+const SMASH_REACH := 0.9
+
+@export var width := 1.2
+@export var height := 2.15
+@export var reach := 1.8
+
+var closed := false
+var broken := false
+
+var _facing := 0.0
+var _shape: CollisionShape3D
+var _leaf: MeshInstance3D
+var _tween: Tween
+
+
+static func nearest(tree: SceneTree, character: Character) -> HouseDoor:
+	var best: HouseDoor = null
+	var best_distance := INF
+	for node in tree.get_nodes_in_group(GROUP):
+		var door := node as HouseDoor
+		if not door.in_reach(character):
+			continue
+		var d := door.global_position.distance_to(character.global_position)
+		if d < best_distance:
+			best = door
+			best_distance = d
+	return best
+
+
+func setup(hinge: Vector3, facing: float, leaf_width: float) -> void:
+	position = hinge
+	_facing = facing
+	width = leaf_width
+	rotation.y = _target_yaw()
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	collision_layer = 1
+	collision_mask = 0
+	var box := BoxShape3D.new()
+	box.size = Vector3(width, height, THICKNESS)
+	_shape = CollisionShape3D.new()
+	_shape.shape = box
+	_shape.position = Vector3(width / 2, height / 2, 0)
+	add_child(_shape)
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = WOOD_COLOR
+	material.roughness = 0.9
+	mesh.material = material
+	_leaf = MeshInstance3D.new()
+	_leaf.mesh = mesh
+	_leaf.position = _shape.position
+	add_child(_leaf)
+
+
+func _physics_process(_delta: float) -> void:
+	if not closed or broken or not multiplayer.is_server():
+		return
+	for node in get_tree().get_nodes_in_group(Character.GROUP):
+		var c := node as Character
+		if c.alive and c.form == Character.Form.MONSTER and _touches(c, SMASH_REACH):
+			smash(c)
+			return
+
+
+func in_reach(c: Character) -> bool:
+	return not broken and c.alive and _touches(c, reach)
+
+
+func toggle() -> void:
+	if broken or not multiplayer.is_server():
+		return
+	_set_state(not closed, false)
+
+
+func set_closed(value: bool) -> void:
+	if not broken and multiplayer.is_server():
+		_set_state(value, false)
+
+
+func smash(by: Character, silent := false) -> void:
+	if broken or not multiplayer.is_server():
+		return
+	_set_state(false, true)
+	smashed.emit(by, silent)
+
+
+func repair() -> void:
+	if multiplayer.is_server():
+		_set_state(false, false)
+
+
+func label() -> String:
+	return "Fermer la porte (T)" if not closed else "Ouvrir la porte (T)"
+
+
+func dump_state() -> Dictionary:
+	return {"closed": closed, "broken": broken}
+
+
+func _touches(c: Character, distance: float) -> bool:
+	var local := to_local(c.global_position)
+	if closed:
+		return local.x > -0.3 and local.x < width + 0.3 and absf(local.z) <= distance
+	var hinge := Vector2(global_position.x, global_position.z)
+	return hinge.distance_to(Vector2(c.global_position.x, c.global_position.z)) <= distance + 0.5
+
+
+func _set_state(is_closed: bool, is_broken: bool) -> void:
+	_apply(is_closed, is_broken)
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		_mirror.rpc(is_closed, is_broken)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _mirror(is_closed: bool, is_broken: bool) -> void:
+	_apply(is_closed, is_broken)
+
+
+func _apply(is_closed: bool, is_broken: bool) -> void:
+	closed = is_closed
+	broken = is_broken
+	_shape.set_deferred("disabled", broken)
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(self, "rotation:y", _target_yaw(), SWING_SECONDS)
+	_leaf.rotation.x = -1.3 if broken else 0.0
+	_leaf.position.y = height / 2 * (0.2 if broken else 1.0)
+
+
+func _target_yaw() -> float:
+	return _facing + (0.0 if closed and not broken else OPEN_YAW)

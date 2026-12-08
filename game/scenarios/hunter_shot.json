@@ -124,6 +124,61 @@
       ]
     },
     {
+      "at": 216,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 290,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "at": 290,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -20
+      ]
+    },
+    {
+      "at": 365,
+      "do": "call",
+      "node": "Characters/Bot2",
+      "method": "teleport",
+      "args": [
+        0,
+        1,
+        -8
+      ]
+    },
+    {
+      "at": 365,
+      "do": "call",
+      "node": "Characters/Player",
+      "method": "teleport",
+      "args": [
+        23,
+        1,
+        -20
+      ]
+    },
+    {
       "at": 440,
       "do": "call",
       "node": "Characters/Bot2",
