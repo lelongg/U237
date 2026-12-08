@@ -210,10 +210,10 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 | Mesure | Budget qualité basse |
 |---|---|
 | Draw calls | ≤ 720 (cible 450 après l'atlas de matériaux) |
-| Triangles (primitives) | ≤ 550 k (cible 250 k) |
+| Triangles (primitives) | ≤ 560 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
 
-Le plafond de triangles est passé de 420 k à 550 k avec les maisons à encorbellements, soubassements et murets détaillés : un téléphone milieu de gamme
+Le plafond de triangles est passé de 420 k à 550 k avec les maisons à encorbellements, soubassements et murets détaillés, puis à 560 k avec les âtres noircis et les battants de porte ajustés (#226, 551 k au point d'apparition, HUD compris) : un téléphone milieu de gamme
 tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les maisons n'ont pas de biseaux ; au-delà de 30 m, `District` affiche la version allégée de chaque quartier (`env_village_<n>_far`, sans petits éléments ni soubassements, `visibility_range`).
 
 Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :

@@ -8,4 +8,5 @@ extends Resource
 @export var connect_timeout := 15.0
 @export var wake_timeout := 70.0
 @export var retry_delay := 2.0
+@export var handshake_timeout := 30.0
 @export var inbound_buffer_size := 1 << 20
