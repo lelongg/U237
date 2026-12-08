@@ -185,6 +185,8 @@
 | Élément de décor | ≤ 5 k | ≤ 1024² |
 | Scène entière visible | ≤ 150 k | |
 
+Téléchargement web (2026-12-08, #209) : les normales et rugosités des personnages et des atlas partagés (props, panneaux, décalques, falaise, terrain) sont importées à demi-résolution (`process/size_limit` dans leur `.import` : 512 pour une texture 1024², 1024 pour un atlas 2048²) ; l'albédo garde sa résolution. Une nouvelle normale ou rugosité de 1024² ou plus suit la même règle. Les textures de matériaux Poly Haven qui se répètent (pavés, toits, enduit) gardent 1024².
+
 `make_assets.py` affiche le nombre de triangles de chaque asset généré pour vérifier le budget.
 
 ## Barre de qualité (personnages et décor, 2026-12)
