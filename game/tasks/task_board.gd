@@ -9,10 +9,10 @@ const STATIONS := {
 	"hunter": ["Établi du Chasseur", Vector3(28.5, 0, -12), 1],
 	"little_girl": ["Ruelle du Roublard", Vector3(-12, 0, 21.5), 1],
 	"apothecary": ["Officine de l'Apothicaire", Vector3(22, 0, 14), 1],
-	"bellringer": ["Pied du beffroi", Vector3(3.9, 0, 0), 1],
+	"bellringer": ["Pied du beffroi", Vector3(8.0, 0, 0), 1],
 	"guard": ["Corps de garde", Vector3(14, 0, 30), 1],
 	"miner": ["Carreau de la mine", Vector3(-15.5, 0, -30.5), 1],
-	"villager": ["Place du marché", Vector3(-5, 0, 0), 1],
+	"villager": ["Place du marché", Vector3(-8.0, 0, 0), 1],
 	"cart": ["Charrette", Vector3(18, 0, 4.5), 2],
 	"well": ["Puits", Vector3(-17.8, 0, 11.6), 2],
 	"woodpile": ["Tas de bois", Vector3(4, 0, -19.8), 2],
@@ -311,6 +311,8 @@ func _helper_for(character: Character) -> Character:
 
 func _in_reach(character: Character, id: String) -> bool:
 	if not day or not character.alive:
+		return false
+	if not character.on_level_of(station_position(id)):
 		return false
 	var offset := station_position(id) - character.global_position
 	offset.y = 0

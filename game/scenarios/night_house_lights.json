@@ -1,0 +1,66 @@
+{
+ "name": "night_house_lights",
+ "description": "La nuit, la maison du joueur est déjà éclairée (bougie et braises) vue de devant sa porte, comme de l'intérieur : rien ne s'allume quand on entre. Les lumières dynamiques suivent les deux maisons les plus proches du joueur.",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 290,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "door_toggle"
+  },
+  {
+   "at": 300,
+   "do": "screenshot",
+   "name": "01_chez_soi"
+  },
+  {
+   "at": 300,
+   "do": "dump",
+   "name": "01_chez_soi"
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "InteriorCandles.nearest_lit",
+   "equals": true
+  },
+  {
+   "at": 302,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    20.564,
+    0.9,
+    3.175
+   ]
+  },
+  {
+   "at": 360,
+   "do": "screenshot",
+   "name": "02_devant_la_porte"
+  },
+  {
+   "at": 360,
+   "do": "dump",
+   "name": "02_devant_la_porte"
+  },
+  {
+   "at": 360,
+   "do": "assert",
+   "key": "InteriorCandles.nearest_lit",
+   "equals": true
+  },
+  {
+   "at": 362,
+   "do": "quit"
+  }
+ ]
+}

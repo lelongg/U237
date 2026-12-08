@@ -25,6 +25,7 @@ var _will_bite := false
 var _task_index := 0
 var _task_wait := 0.0
 var _skip_mission := false
+var _opened_door: HouseDoor
 
 @onready var character: Character = get_parent()
 @onready var agent: NavigationAgent3D = character.get_node("NavigationAgent3D")
@@ -155,12 +156,28 @@ func _think_about_mission(delta: float) -> bool:
 
 
 func _open_doors() -> void:
+	_close_behind()
 	if character.form != Character.Form.HUMAN or character.move_direction == Vector3.ZERO:
 		return
 	var door := HouseDoor.nearest(get_tree(), character)
 	if door and door.closed:
 		door.toggle()
-		ActionFeedback.send(get_tree(), &"door_close" if door.closed else &"door_open", character)
+		_opened_door = door
+		ActionFeedback.send(get_tree(), &"door_open", character)
+
+
+func _close_behind() -> void:
+	if _opened_door == null or _opened_door.in_reach(character):
+		return
+	var door := _opened_door
+	_opened_door = null
+	if not night or door.closed or door.broken or character.form != Character.Form.HUMAN:
+		return
+	for node in get_tree().get_nodes_in_group(Character.GROUP):
+		if node != character and door.in_reach(node as Character):
+			return
+	door.toggle()
+	ActionFeedback.send(get_tree(), &"door_close", character)
 
 
 func _leave_home() -> bool:

@@ -43,6 +43,7 @@ const TUNNELS_SCENE := preload("res://assets/env_tunnels.gltf")
 const MINE_SCENE := preload("res://assets/env_mine.gltf")
 const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
 const TERRAIN_SCENE := preload("res://assets/env_terrain.gltf")
+const SIGNPOSTS_SCENE := preload("res://assets/env_signposts.gltf")
 const MATERIAL_OVERRIDES := {
 	"cliff": preload("res://district/cliff_rock.tres"),
 	"canal": preload("res://district/canal_water.tres"),
@@ -65,6 +66,9 @@ const WELL_POSITION := Vector3(-19.5, 0, 12.5)
 const CRATE_SIZE := 0.9
 const CLUTTER_MIN_HEIGHT := 1.0
 const TASK_PROP_SHADOW := "_shadow"
+const SIGNPOST_RADIUS := 0.12
+const SIGNPOST_HEIGHT := 3.6
+const SIGN_VISIBLE := 40.0
 
 const STALLS := [Vector3(-5, 0, -5), Vector3(5, 0, -5), Vector3(-5.5, 0, 4.5)]
 const BRAZIERS := [
@@ -159,6 +163,8 @@ func _ready() -> void:
 		_clutter(item[0], Vector3(item[1], 0, item[2]), item[3])
 	for lantern: Array in layout.get("lanterns", []):
 		_lantern(Vector3(lantern[0], 0, lantern[1]), lantern[2])
+	_build_signposts(layout.get("signposts", []))
+	add_to_group("dumpable")
 	add_child(StreetMud.build(layout.get("mud", [])))
 	for p in STALLS:
 		_stall(p)
@@ -581,6 +587,37 @@ func _shaft_lantern(pos: Vector3) -> void:
 	light.light_energy = SHAFT_LANTERN_ENERGY
 	light.position = pos
 	add_child(light, true)
+
+
+func dump_state() -> Dictionary:
+	var signs := get_node_or_null("Signposts")
+	return {
+		"signposts": get_tree().get_node_count_in_group(&"signpost"),
+		"sign_meshes": signs.get_child_count() if signs else 0,
+	}
+
+
+func _build_signposts(posts: Array) -> void:
+	_visual(SIGNPOSTS_SCENE, Vector3.ZERO)
+	var signs: Node3D = get_child(-1)
+	signs.name = "Signposts"
+	for geometry: GeometryInstance3D in signs.find_children("*", "GeometryInstance3D", true, false):
+		geometry.visibility_range_end = SIGN_VISIBLE
+	_no_shadow(signs, "TunnelSign*")
+	for post: Array in posts:
+		var body := StaticBody3D.new()
+		body.name = "Signpost"
+		body.add_to_group(&"signpost")
+		body.collision_layer = PROP_LAYER
+		body.position = Vector3(post[0], 0, post[1])
+		add_child(body, true)
+		var shape := CylinderShape3D.new()
+		shape.radius = SIGNPOST_RADIUS
+		shape.height = SIGNPOST_HEIGHT
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		collision.position.y = SIGNPOST_HEIGHT / 2
+		body.add_child(collision)
 
 
 func _brazier(pos: Vector3) -> void:

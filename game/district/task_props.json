@@ -1,10 +1,10 @@
 {
  "seer": {
   "offset": [
-   0.599,
-   -1.644
+   -1.111,
+   0.932
   ],
-  "yaw": 300.0,
+  "yaw": 140.0,
   "model": "res://assets/prop_task_seer.gltf",
   "box": [
    -0.028,
@@ -113,10 +113,10 @@
  },
  "villager": {
   "offset": [
-   1.125,
-   1.341
+   -0.313,
+   -1.773
   ],
-  "yaw": 200.0,
+  "yaw": 20.0,
   "model": "res://assets/prop_task_villager.gltf",
   "box": [
    -0.077,

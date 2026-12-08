@@ -1,6 +1,6 @@
 {
   "name": "belfry_descend",
-  "description": "Le Sonneur redescend du haut du beffroi : il passe la trappe, tient « gauche » pour descendre les sept volées avec la caméra de cage d'escalier (à distance, corps visible à chaque palier), puis sort par la porte et retrouve la caméra derrière lui.",
+  "description": "Le Sonneur redescend du haut du beffroi : il passe la trappe et tient simplement « avancer » : le déplacement suit l'escalier et descend les sept volées, la caméra se place derrière lui (à distance, corps visible à chaque palier), puis il sort par la porte et retrouve la caméra derrière lui.",
   "steps": [
     {
       "at": 2,
@@ -62,7 +62,7 @@
       "at": 82,
       "do": "assert",
       "key": "Player.camera.distance_to_head",
-      "gt": 1.2
+      "gt": 0.6
     },
     {
       "at": 82,
@@ -71,16 +71,6 @@
       "equals": 1.0
     },
     {
-      "at": 90,
-      "do": "release",
-      "action": "move_forward"
-    },
-    {
-      "at": 95,
-      "do": "press",
-      "action": "move_left"
-    },
-    {
       "at": 122,
       "do": "assert",
       "key": "Player.camera.stairwell",
@@ -97,6 +87,11 @@
       "do": "assert",
       "key": "Player.camera.body_visible",
       "equals": 1.0
+    },
+    {
+      "at": 122,
+      "do": "screenshot",
+      "name": "01b_flight"
     },
     {
       "at": 162,
@@ -191,6 +186,11 @@
       "equals": 1.0
     },
     {
+      "at": 282,
+      "do": "screenshot",
+      "name": "03b_flight"
+    },
+    {
       "at": 322,
       "do": "assert",
       "key": "Player.camera.stairwell",
@@ -207,6 +207,11 @@
       "do": "assert",
       "key": "Player.camera.body_visible",
       "equals": 1.0
+    },
+    {
+      "at": 322,
+      "do": "screenshot",
+      "name": "03c_flight"
     },
     {
       "at": 362,
@@ -235,16 +240,6 @@
       "do": "assert",
       "key": "Player.camera.body_visible",
       "equals": 1.0
-    },
-    {
-      "at": 392,
-      "do": "release",
-      "action": "move_left"
-    },
-    {
-      "at": 397,
-      "do": "press",
-      "action": "move_forward"
     },
     {
       "at": 400,

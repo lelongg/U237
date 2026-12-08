@@ -151,6 +151,12 @@
    "equals": "monster"
   },
   {
+   "at": 480,
+   "do": "assert",
+   "key": "NightVision.active",
+   "equals": false
+  },
+  {
    "at": 482,
    "do": "press",
    "action": "move_forward"

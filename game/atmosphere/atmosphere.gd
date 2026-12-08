@@ -54,8 +54,10 @@ func apply(preset: LightingPreset) -> void:
 		var dust_material := dust.mesh.surface_get_material(0) as StandardMaterial3D
 		if dust_material:
 			dust_material.albedo_color = Color(preset.sun_color, preset.dust)
+	var lit := preset.window_glow >= PhaseLighting.HEARTH_ON
 	for smoke in _smoke:
 		smoke.visible = particles
+		(smoke as CPUParticles3D).emitting = lit
 
 
 func set_density(value: float, with_particles := true) -> void:
@@ -73,6 +75,8 @@ func dump_state() -> Dictionary:
 		"mist_visible": _mist.visible,
 		"dust": dust != null and dust.visible,
 		"chimneys": _smoke.size(),
+		"smoking":
+		_smoke.filter(func(n: Node3D) -> bool: return (n as CPUParticles3D).emitting).size(),
 		"density": density,
 		"particles": particles,
 	}

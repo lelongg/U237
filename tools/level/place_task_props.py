@@ -28,7 +28,9 @@ STAND_CLEAR = 0.45
 STAND_CLEARS = (0.9, 0.75, 0.6)
 GAP = 0.08
 BELFRY_HALF = 2.5
+SIGNPOST_CLEAR = 0.5
 SPAWN_RADIUS = 6.0
+BELFRY_WALK = 0.9
 SPAWN_CLEAR = 0.9
 PLAYER_Z = 6.0
 PLAYER_ROW = 5.0
@@ -78,8 +80,12 @@ def obstacles(layout, models):
     shapes.append(box(gx - PORTAL_HALF, gz - 1.0, gx + PORTAL_HALF, gz + PORTAL_APRON))
     shapes.append(box(-BELFRY_HALF, -BELFRY_HALF, BELFRY_HALF, BELFRY_HALF))
     doors.append(Point(0.0, -BELFRY_HALF - 0.5).buffer(DOOR_CLEAR))
+    walk = BELFRY_HALF + BELFRY_WALK
+    doors.append(box(-walk, -walk, walk, walk).difference(box(-BELFRY_HALF, -BELFRY_HALF, BELFRY_HALF, BELFRY_HALF)))
     doors.append(Point(0.0, 0.0).buffer(SPAWN_RADIUS + SPAWN_CLEAR).difference(Point(0.0, 0.0).buffer(SPAWN_RADIUS - SPAWN_CLEAR)))
     doors.append(box(-PLAYER_ROW, PLAYER_Z - SPAWN_CLEAR, PLAYER_ROW, PLAYER_Z + SPAWN_CLEAR))
+    for x, z, _ in layout.get("signposts", []):
+        shapes.append(Point(x, z).buffer(SIGNPOST_CLEAR))
     for lantern in layout.get("lanterns", []):
         shapes.append(Point(lantern[0], lantern[1]).buffer(0.3))
     return shapes, doors

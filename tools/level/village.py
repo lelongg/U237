@@ -515,6 +515,10 @@ def dress(layout):
     layout["lanterns"] = lanterns(layout)
     layout["mud"] = mud(layout, bodies)
     layout["chimneys"] = chimneys(layout)
+    import signposts
+
+    layout["signposts"] = signposts.city(layout)
+    layout["tunnels"]["signs"] = signposts.tunnels(layout)
 
 
 def chimneys(layout):

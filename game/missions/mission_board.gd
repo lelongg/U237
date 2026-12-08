@@ -9,7 +9,6 @@ const LANTERN := "lantern"
 const WELL := "well"
 const STALL := "stall"
 const DOOR := "door"
-const HOME_DOOR_REACH := 2.5
 const KINDS := {
 	"light":
 	{"text": "Allumez la lanterne marquée.", "verb": "Allumer", "spot": LANTERN, "dark": false},
@@ -118,21 +117,8 @@ func send_home(characters: Array[Character]) -> void:
 		if c.alive and homes.has(c):
 			var spot: Vector3 = homes[c]["inside"] + Vector3.UP
 			c.teleport(spot.x, spot.y, spot.z)
-			var door := _front_door(homes[c]["door"])
-			if door:
-				door.set_closed(true)
-
-
-func _front_door(outside: Vector3) -> HouseDoor:
-	var best: HouseDoor = null
-	var best_distance := HOME_DOOR_REACH
 	for node in get_tree().get_nodes_in_group(HouseDoor.GROUP):
-		var door := node as HouseDoor
-		var d := door.global_position.distance_to(outside)
-		if d < best_distance:
-			best = door
-			best_distance = d
-	return best
+		(node as HouseDoor).set_closed(true)
 
 
 func deal(characters: Array[Character], seed_value: int) -> void:
@@ -196,6 +182,8 @@ func in_reach(character: Character) -> bool:
 	if mission.is_empty() or mission["done"] or not night or not character.alive:
 		return false
 	if character.form != Character.Form.HUMAN:
+		return false
+	if not character.on_level_of(mission["at"]):
 		return false
 	var offset: Vector3 = mission["at"] - character.global_position
 	offset.y = 0
@@ -273,6 +261,11 @@ func show_local(state: Dictionary) -> void:
 
 func dump_state() -> Dictionary:
 	var state := {"night": night, "homes": homes.size(), "marker": _marker.visible}
+	var doors := get_tree().get_nodes_in_group(HouseDoor.GROUP)
+	state["doors"] = doors.size()
+	state["open_doors"] = (
+		doors.filter(func(d: Node) -> bool: return not (d as HouseDoor).closed).size()
+	)
 	var done := 0
 	var humans_done := 0
 	for c: Character in _missions:

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gallery/rongeur_actions_gallery.gd" id="1"]
+[ext_resource type="Environment" path="res://cycle/world_environment.tres" id="world_env"]
+
+[sub_resource type="PlaneMesh" id="floor"]
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="floor_mat"]
+albedo_color = Color(0.42, 0.4, 0.37, 1)
+
+[node name="RongeurActionsGallery" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("world_env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707, -0.5, 0.5, 0, 0.707, 0.707, -0.707, -0.5, 0.5, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor")
+surface_material_override/0 = SubResource("floor_mat")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 1.2, 4)
+current = true

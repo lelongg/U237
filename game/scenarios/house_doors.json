@@ -1,24 +1,127 @@
 {
-  "name": "house_doors",
-  "description": "Portes des maisons. Au couvre-feu, le joueur est chez lui, porte fermée : le bouton propose de l'ouvrir, il l'ouvre puis la referme. Le Rongeur (un bot muté) arrive devant cette porte fermée et la casse : fracas annoncé au joueur, la porte cassée reste ouverte jusqu'au jour.",
-  "bots": 3,
-  "steps": [
-    {"at": 2, "do": "call", "node": "Match", "method": "force_carrier", "args": ["Bot1"]},
-    {"at": 10, "do": "call", "node": "DayNightCycle", "method": "skip_to_next_phase"},
-    {"at": 40, "do": "assert", "key": "Hud.work_text", "equals": "Ouvrir la porte (T)"},
-    {"at": 40, "do": "screenshot", "name": "01_porte_fermee_au_couvre_feu"},
-    {"at": 42, "do": "call", "node": "Characters/Player/PlayerInput", "method": "door_toggle"},
-    {"at": 56, "do": "assert", "key": "Hud.work_text", "equals": "Fermer la porte (T)"},
-    {"at": 56, "do": "screenshot", "name": "02_porte_ouverte"},
-    {"at": 58, "do": "call", "node": "Characters/Player/PlayerInput", "method": "door_toggle"},
-    {"at": 74, "do": "assert", "key": "Hud.work_text", "equals": "Ouvrir la porte (T)"},
-    {"at": 74, "do": "screenshot", "name": "03_porte_refermee"},
-    {"at": 80, "do": "call", "node": "Characters/Bot1/Carrier", "method": "start_mutation"},
-    {"at": 300, "do": "assert", "key": "Bot1.form", "equals": "monster"},
-    {"at": 302, "do": "call", "node": "MissionBoard", "method": "move_to_door", "args": ["Bot1", "Player"]},
-    {"at": 310, "do": "assert", "key": "Hud.notice", "equals": "Fracas tout près : une porte vole en éclats !"},
-    {"at": 310, "do": "assert", "key": "Hud.work_text", "equals": ""},
-    {"at": 310, "do": "screenshot", "name": "04_porte_cassee"},
-    {"at": 345, "do": "quit"}
-  ]
+ "name": "house_doors",
+ "description": "Portes des maisons. Au couvre-feu, toutes les portes du village sont fermées et le joueur est chez lui : le bouton propose de l'ouvrir, il l'ouvre puis la referme. Le Rongeur (un bot muté) arrive devant cette porte fermée et la casse : fracas annoncé au joueur, la porte cassée reste ouverte jusqu'au jour.",
+ "bots": 3,
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 10,
+   "do": "dump",
+   "name": "couvre_feu"
+  },
+  {
+   "at": 10,
+   "do": "assert",
+   "key": "MissionBoard.open_doors",
+   "equals": 0
+  },
+  {
+   "at": 10,
+   "do": "assert",
+   "key": "MissionBoard.doors",
+   "gt": 30
+  },
+  {
+   "at": 40,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Ouvrir la porte (T)"
+  },
+  {
+   "at": 40,
+   "do": "screenshot",
+   "name": "01_porte_fermee_au_couvre_feu"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "door_toggle"
+  },
+  {
+   "at": 56,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Fermer la porte (T)"
+  },
+  {
+   "at": 56,
+   "do": "screenshot",
+   "name": "02_porte_ouverte"
+  },
+  {
+   "at": 58,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "door_toggle"
+  },
+  {
+   "at": 74,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": "Ouvrir la porte (T)"
+  },
+  {
+   "at": 74,
+   "do": "screenshot",
+   "name": "03_porte_refermee"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Bot1.form",
+   "equals": "monster"
+  },
+  {
+   "at": 302,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "move_to_door",
+   "args": [
+    "Bot1",
+    "Player"
+   ]
+  },
+  {
+   "at": 310,
+   "do": "assert",
+   "key": "Hud.notice",
+   "equals": "Fracas tout près : une porte vole en éclats !"
+  },
+  {
+   "at": 310,
+   "do": "assert",
+   "key": "Hud.work_text",
+   "equals": ""
+  },
+  {
+   "at": 310,
+   "do": "screenshot",
+   "name": "04_porte_cassee"
+  },
+  {
+   "at": 345,
+   "do": "quit"
+  }
+ ]
 }
