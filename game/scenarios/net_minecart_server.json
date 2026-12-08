@@ -1,6 +1,6 @@
 {
   "name": "net_minecart_server",
-  "description": "Serveur dédié du test de wagonnet en ligne : attend un client, en fait le Mineur, le place en haut du puits du quai, puis s'arrête quand le client part.",
+  "description": "Serveur dédié du test de wagonnet en ligne : attend un client, en fait le Mineur, le place en haut du puits du quai, puis s'arrête quand le client part. L'horloge du jour est arrêtée : la traversée est longue en temps réel et la tombée de la nuit renverrait le Mineur chez lui.",
   "steps": [
     {
       "at": 1,
@@ -17,6 +17,15 @@
       "args": [
         "@human",
         "miner"
+      ]
+    },
+    {
+      "at": 59,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "set_process",
+      "args": [
+        false
       ]
     },
     {
