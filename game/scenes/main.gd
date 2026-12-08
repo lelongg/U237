@@ -16,6 +16,7 @@ const OBJECTIVE_COUNCIL := "Débattez et votez : qui porte la Mue ?"
 const OBJECTIVE_DEAD := "Vous êtes mort : observez en silence."
 
 var night_vision := NightVision.new()
+var phase_transition := PhaseTransition.new()
 
 var _remote_hud := {}
 var _hud_push_left := 0.0
@@ -47,6 +48,7 @@ var _hud_push_left := 0.0
 func _ready() -> void:
 	add_to_group(LEVEL_GROUP)
 	add_child(night_vision)
+	add_child(phase_transition)
 	navigation.bake_navigation_mesh(false)
 	cycle.phase_changed.connect(_on_phase_changed)
 	game_match.notice.connect(hud.notify)
@@ -110,6 +112,8 @@ func _apply_party(party: PartySize) -> void:
 
 func _process(delta: float) -> void:
 	hud.show_time(council.time_left if council.is_running() else cycle.time_left)
+	var running := cycle.is_processing() and not rules.over
+	phase_transition.update(delta, cycle.phase, cycle.time_left, running)
 	if game_match.player:
 		council_panel.local_id = game_match.player.name
 		var input := game_match.player.get_node_or_null("PlayerInput") as PlayerInput
@@ -241,6 +245,7 @@ func _receive_hud(state: Dictionary) -> void:
 func _on_phase_changed(phase: DayNightCycle.Phase, day: int) -> void:
 	lighting.show_phase(phase)
 	soundscape.show_phase(phase)
+	phase_transition.show_phase(phase, day)
 	var night := phase == DayNightCycle.Phase.NIGHT
 	var crier := ""
 	if mission_board.night and not night and multiplayer.is_server():

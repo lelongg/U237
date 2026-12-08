@@ -25,41 +25,41 @@
       "method": "skip_to_next_phase"
     },
     {
-      "at": 40,
+      "at": 200,
       "do": "assert",
       "key": "MissionBoard.night",
       "equals": true
     },
     {
-      "at": 40,
+      "at": 200,
       "do": "assert",
       "key": "MissionBoard.missions",
       "equals": 4
     },
     {
-      "at": 40,
+      "at": 200,
       "do": "assert",
       "key": "MissionBoard.marker",
       "equals": true
     },
     {
-      "at": 40,
+      "at": 200,
       "do": "assert",
       "key": "Hud.mission_verb",
       "equals": ""
     },
     {
-      "at": 40,
+      "at": 200,
       "do": "dump",
       "name": "01_couvre_feu"
     },
     {
-      "at": 40,
+      "at": 200,
       "do": "screenshot",
       "name": "01_chez_soi"
     },
     {
-      "at": 60,
+      "at": 220,
       "do": "call",
       "node": "MissionBoard",
       "method": "move_to_mission",
@@ -68,71 +68,71 @@
       ]
     },
     {
-      "at": 100,
+      "at": 260,
       "do": "assert",
       "key": "Hud.mission_verb",
       "equals": "Crever"
     },
     {
-      "at": 100,
+      "at": 260,
       "do": "screenshot",
       "name": "02_lieu_de_mission"
     },
     {
-      "at": 110,
+      "at": 270,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "mission_step"
     },
     {
-      "at": 150,
+      "at": 310,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "mission_step"
     },
     {
-      "at": 190,
+      "at": 350,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "mission_step"
     },
     {
-      "at": 191,
+      "at": 351,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "mission_step"
     },
     {
-      "at": 200,
+      "at": 360,
       "do": "assert",
       "key": "MissionBoard.Player.steps",
       "equals": 3
     },
     {
-      "at": 230,
+      "at": 390,
       "do": "call",
       "node": "Characters/Player/PlayerInput",
       "method": "mission_step"
     },
     {
-      "at": 240,
+      "at": 400,
       "do": "assert",
       "key": "MissionBoard.Player.done",
       "equals": true
     },
     {
-      "at": 240,
+      "at": 400,
       "do": "assert",
       "key": "MissionBoard.marker",
       "equals": false
     },
     {
-      "at": 240,
+      "at": 400,
       "do": "screenshot",
       "name": "03_mission_remplie"
     },
     {
-      "at": 250,
+      "at": 410,
       "do": "call",
       "node": "MissionBoard",
       "method": "complete",
@@ -141,51 +141,51 @@
       ]
     },
     {
-      "at": 3000,
+      "at": 3160,
       "do": "dump",
       "name": "04_fin_de_nuit"
     },
     {
-      "at": 3000,
+      "at": 3160,
       "do": "assert",
       "key": "MissionBoard.done",
       "gt": 2
     },
     {
-      "at": 3000,
+      "at": 3160,
       "do": "screenshot",
       "name": "04_fin_de_nuit"
     },
     {
-      "at": 3010,
+      "at": 3170,
       "do": "call",
       "node": "DayNightCycle",
       "method": "skip_to_next_phase"
     },
     {
-      "at": 3020,
+      "at": 3180,
       "do": "assert",
       "key": "MissionBoard.missions",
       "equals": 0
     },
     {
-      "at": 3030,
+      "at": 3190,
       "do": "assert",
       "key": "CouncilChat.count",
       "gt": 0
     },
     {
-      "at": 3030,
+      "at": 3190,
       "do": "dump",
       "name": "05_aube"
     },
     {
-      "at": 3030,
+      "at": 3190,
       "do": "screenshot",
       "name": "05_crieur"
     },
     {
-      "at": 3040,
+      "at": 3200,
       "do": "quit"
     }
   ]
