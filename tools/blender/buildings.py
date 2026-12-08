@@ -396,7 +396,7 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
             hinge = -1 if s < w / 2 else 1
             pivot = Vector((door_x + hinge * DOOR_W / 2, length / 2 - WALL_T - 0.03, 0))
             Builder(rnd).box(pivot + Vector((-hinge * 0.04, -DOOR_W * 0.45, 1.1)), (0.06, DOOR_W * 0.9, 2.15), "wood_dark", jitter=0.004)
-            leaf = {"hinge": [round(pivot.x, 3), 0.0, round(-pivot.y, 3)], "closed_dir": [-hinge, 0, 0], "open_yaw": round(hinge * math.pi / 2, 4), "width": round(DOOR_W * 0.9, 3), "height": 2.15}
+            leaf = {"hinge": [round(pivot.x, 3), 0.0, round(-(length / 2 - WALL_T / 2), 3)], "closed_dir": [-hinge, 0, 0], "open_yaw": round(hinge * math.pi / 2, 4), "width": round(DOOR_W * 0.9, 3), "height": 2.15}
         elif has_door:
             planks(b, f, s, 0.03, 0.95, 2.1, 0.06, 5)
             b.box(f.at(s + 0.32, 1.05, 0.07), _sized(f, 0.06, 0.06, 0.04), "iron")
@@ -413,15 +413,15 @@ def ground_floor(b, w, length, h, rnd, door_s, door_front, shop, stone, solids, 
         else:
             ws = w - SHUTTER_INSET if s < w / 2 else SHUTTER_INSET
             pane(b, f, ws, 1.2, 0.55, 0.7, "window_lit" if rnd.random() < 0.3 else "glass", trim="stone", size=0.12)
-            leaf = 0.55 / 2 + 0.06
-            reach = 0.55 / 2 + 0.12 + 2 * leaf
+            shutter = 0.55 / 2 + 0.06
+            reach = 0.55 / 2 + 0.12 + 2 * shutter
             door_half = (DOOR_W / 2 + 0.25 if f is front else 0.75) if has_door else 0.0
             if not has_door or abs(ws - s) > reach + door_half + 0.05:
                 for k in (-1, 1):
-                    c = ws + k * (0.55 / 2 + 0.12 + leaf / 2)
-                    planks(b, f, c, 1.11, leaf, 0.88, 0.04, 3)
+                    c = ws + k * (0.55 / 2 + 0.12 + shutter / 2)
+                    planks(b, f, c, 1.11, shutter, 0.88, 0.04, 3)
                     for zz in (1.27, 1.83):
-                        b.box(f.at(c - k * 0.04, zz, 0.075), _sized(f, leaf * 0.85, 0.04, 0.01), "iron")
+                        b.box(f.at(c - k * 0.04, zz, 0.075), _sized(f, shutter * 0.85, 0.04, 0.01), "iron")
             else:
                 reach = 0.55 / 2 + 0.12
             openings[side].append((to_x(ws), reach))

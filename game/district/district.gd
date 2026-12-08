@@ -56,9 +56,6 @@ const BRAZIER_SCENE := preload("res://assets/prop_brazier.gltf")
 const WELL_SCENE := preload("res://assets/prop_well.gltf")
 const FIRE_SCENE := preload("res://district/fire.tscn")
 const HOME_STEP_IN := 1.3
-const DOOR_OPENING := 1.3
-const DOOR_LEAF := 1.25
-const WALL_HALF := 0.15
 const HOME_STEP_OUT := 1.0
 const WELL_POSITION := Vector3(-19.5, 0, 12.5)
 const CRATE_SIZE := 0.9
@@ -188,8 +185,17 @@ func _house(house: Dictionary, interior: Dictionary) -> void:
 	homes.append(home)
 	var door_node := HouseDoor.new()
 	door_node.name = "HouseDoor"
-	var hinge := Vector3(door[0] - DOOR_OPENING / 2, 0, door[2] + WALL_HALF) * scale_by
-	door_node.setup(walls.position + turn * hinge, walls.rotation.y, DOOR_LEAF * scale_by.x)
+	var leaf: Dictionary = model["door_leaf"]
+	var hinge := Vector3(leaf["hinge"][0], leaf["hinge"][1], leaf["hinge"][2]) * scale_by
+	var closed_dir: Array = leaf["closed_dir"]
+	var closed_yaw := atan2(-float(closed_dir[2]), float(closed_dir[0]))
+	door_node.setup(
+		walls.position + turn * hinge,
+		walls.rotation.y + closed_yaw,
+		leaf["open_yaw"],
+		leaf["width"] * scale_by.x,
+		leaf["height"]
+	)
 	add_child(door_node, true)
 
 

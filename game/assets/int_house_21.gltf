@@ -38,7 +38,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Plane.078",
+			"name":"Plane.080",
 			"primitives":[
 				{
 					"attributes":{
@@ -87,61 +87,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":11248,
+			"count":9920,
 			"max":[
-				1.6101453304290771,
-				1.8017723560333252,
+				1.690000057220459,
+				1.809586524963379,
 				1.9500000476837158
 			],
 			"min":[
-				-1.9198616743087769,
+				-1.690000057220459,
 				0,
-				-2.0398545265197754
+				-1.7799999713897705
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":11248,
+			"count":9920,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":11248,
+			"count":9920,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":19863,
+			"count":17997,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":134976,
+			"byteLength":119040,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":134976,
-			"byteOffset":134976,
+			"byteLength":119040,
+			"byteOffset":119040,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":89984,
-			"byteOffset":269952,
+			"byteLength":79360,
+			"byteOffset":238080,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":39726,
-			"byteOffset":359936,
+			"byteLength":35994,
+			"byteOffset":317440,
 			"target":34963
 		}
 	],
@@ -153,7 +153,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":399664,
+			"byteLength":353436,
 			"uri":"int_house_21.bin"
 		}
 	]
