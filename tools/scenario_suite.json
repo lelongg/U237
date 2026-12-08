@@ -101,6 +101,7 @@
   {"name": "lobby_online_portrait", "ci_seconds": 10, "run": ["run_scenario.sh", "lobby_online_phone.json", "--online-menu", "ws://127.0.0.1:8999", "--resolution", "720x1560"]},
   {"name": "lobby_home", "ci_seconds": 12, "run": ["run_scenario.sh", "lobby_home.json", "--online-menu", "ws://127.0.0.1:8999"]},
   {"name": "net_mover_watcher", "ci_seconds": 132, "run": ["run_net_scenario.sh", "net_mover.json", "net_watcher.json", "--fps", "10", "--renderer", "gl_compatibility"]},
+  {"name": "net_settings", "ci_seconds": 60, "run": ["run_net_scenario.sh", "net_settings_client.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_online_menu", "ci_seconds": 41, "run": ["run_net_scenario.sh", "net_online_menu.json"]},
   {"name": "net_room", "ci_seconds": 90, "run": ["run_net_scenario.sh", "net_room_creator.json", "net_invite_link.json", "net_join_wrong_code.json", "--server-scenario", "net_room_server.json", "--fps", "10", "--renderer", "gl_compatibility"]},
   {"name": "net_smooth_move", "ci_seconds": 11, "run": ["run_net_scenario.sh", "net_smooth_move.json", "--latency", "60:20"]},

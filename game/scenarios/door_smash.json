@@ -1,0 +1,127 @@
+{
+ "name": "door_smash",
+ "description": "Le Rongeur casse la porte du joueur, vu de l'intérieur : le battant disparaît et vole en planches (RigidBody3D) poussées vers l'intérieur, avec les ferrures des gonds, éclats et poussière ; les planches retombent au sol et y restent jusqu'au matin, où la porte est réparée et les débris effacés.",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Bot1"
+   ]
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 80,
+   "do": "call",
+   "node": "Characters/Bot1/Carrier",
+   "method": "start_mutation"
+  },
+  {
+   "at": 296,
+   "do": "screenshot",
+   "name": "00_porte_fermee"
+  },
+  {
+   "at": 296,
+   "do": "dump",
+   "name": "00_porte_fermee"
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "Bot1.form",
+   "equals": "monster"
+  },
+  {
+   "at": 302,
+   "do": "call",
+   "node": "MissionBoard",
+   "method": "move_to_door",
+   "args": [
+    "Bot1",
+    "Player"
+   ]
+  },
+  {
+   "at": 306,
+   "do": "screenshot",
+   "name": "01_porte_vole_en_eclats"
+  },
+  {
+   "at": 306,
+   "do": "dump",
+   "name": "01_porte_vole_en_eclats"
+  },
+  {
+   "at": 306,
+   "do": "assert",
+   "key": "MissionBoard.door_debris",
+   "gt": 6
+  },
+  {
+   "at": 316,
+   "do": "screenshot",
+   "name": "02_planches_en_l_air"
+  },
+  {
+   "at": 316,
+   "do": "dump",
+   "name": "02_planches_en_l_air"
+  },
+  {
+   "at": 420,
+   "do": "screenshot",
+   "name": "03_planches_au_sol"
+  },
+  {
+   "at": 420,
+   "do": "dump",
+   "name": "03_planches_au_sol"
+  },
+  {
+   "at": 420,
+   "do": "assert",
+   "key": "MissionBoard.door_debris_low",
+   "gt": -1.0
+  },
+  {
+   "at": 440,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 470,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 700,
+   "do": "screenshot",
+   "name": "04_reparee_au_matin"
+  },
+  {
+   "at": 700,
+   "do": "dump",
+   "name": "04_reparee_au_matin"
+  },
+  {
+   "at": 700,
+   "do": "assert",
+   "key": "MissionBoard.door_debris",
+   "equals": 0
+  },
+  {
+   "at": 702,
+   "do": "quit"
+  }
+ ]
+}

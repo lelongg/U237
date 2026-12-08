@@ -49,8 +49,8 @@ const KEY_BUTTONS := [
 	["work", "work_button"],
 	["alarm", "alarm_button"],
 ]
-const QUIT_SOLO_TEXT := "Vous retournez à la salle d'attente."
-const QUIT_ONLINE_TEXT := "Vous quittez le serveur et rejouez en solo."
+const QUIT_SOLO_TEXT := "Quitter : vous retournez à la salle d'attente."
+const QUIT_ONLINE_TEXT := "Quitter : vous quittez le serveur et rejouez en solo."
 
 @export var notice_seconds := 4.0
 
@@ -89,6 +89,7 @@ var _minigame_game := ""
 @onready var quit_panel: Control = %QuitPanel
 @onready var quit_text: Label = %QuitText
 @onready var resume_button: Button = %ResumeButton
+@onready var settings_button: Button = %SettingsButton
 @onready var quit_button: Button = %QuitButton
 
 
@@ -118,6 +119,7 @@ func _ready() -> void:
 	role_card.how_to_play_requested.connect(how_to_play.open)
 	menu_button.pressed.connect(toggle_quit_panel)
 	resume_button.pressed.connect(quit_panel.hide)
+	settings_button.pressed.connect(_on_settings_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	for button: BaseButton in _juiced_buttons():
 		ButtonJuice.attach(button)
@@ -319,6 +321,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		toggle_quit_panel()
 		get_viewport().set_input_as_handled()
+
+
+func _on_settings_pressed() -> void:
+	quit_panel.hide()
+	Settings.open_panel()
 
 
 func _on_quit_pressed() -> void:

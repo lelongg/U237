@@ -54,6 +54,8 @@ var _counting := false
 @onready var start_button: Button = %StartButton
 @onready var leave_button: Button = %LeaveButton
 @onready var online_button: Button = %OnlineButton
+@onready var settings_button: Button = %SettingsButton
+@onready var home_settings_button: Button = %HomeSettingsButton
 @onready var spectator_banner: Control = %SpectatorBanner
 @onready var role_grid: GridContainer = %RoleGrid
 @onready var role_intro: Label = %RoleIntro
@@ -89,6 +91,8 @@ func _ready() -> void:
 	TextPrompt.attach(name_edit, NAME_PROMPT)
 	TextPrompt.attach(home_name_edit, NAME_PROMPT)
 	TextPrompt.attach(code_edit, CODE_PROMPT, true, false)
+	settings_button.pressed.connect(Settings.open_panel)
+	home_settings_button.pressed.connect(Settings.open_panel)
 	var ids: Array = [Lobby.RANDOM_ROLE] + Match.ROLES.keys()
 	for role_id: String in ids:
 		var button := Button.new()

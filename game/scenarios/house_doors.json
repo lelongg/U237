@@ -1,6 +1,6 @@
 {
  "name": "house_doors",
- "description": "Portes des maisons. Au couvre-feu, toutes les portes du village sont fermées et le joueur est chez lui : le bouton propose de l'ouvrir, il l'ouvre puis la referme. Le Rongeur (un bot muté) arrive devant cette porte fermée et la casse : fracas annoncé au joueur, la porte cassée reste ouverte jusqu'au jour.",
+ "description": "Portes des maisons. Au couvre-feu, toutes les portes du village sont fermées et le joueur est chez lui : le bouton propose de l'ouvrir, il l'ouvre puis la referme. Le Rongeur (un bot muté) arrive devant cette porte fermée et la casse : fracas annoncé au joueur, la porte cassée reste ouverte jusqu'au jour. Porte fermée, il ne peut pas tuer au travers : il tue juste après l'avoir cassée.",
  "bots": 3,
  "steps": [
   {
@@ -103,7 +103,7 @@
    ]
   },
   {
-   "at": 310,
+   "at": 304,
    "do": "assert",
    "key": "Hud.notice",
    "equals": "Fracas tout près : une porte vole en éclats !"
@@ -118,6 +118,12 @@
    "at": 310,
    "do": "screenshot",
    "name": "04_porte_cassee"
+  },
+  {
+   "at": 310,
+   "do": "assert",
+   "key": "Player.alive",
+   "equals": false
   },
   {
    "at": 345,

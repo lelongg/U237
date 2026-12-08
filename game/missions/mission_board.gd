@@ -266,6 +266,15 @@ func dump_state() -> Dictionary:
 	state["open_doors"] = (
 		doors.filter(func(d: Node) -> bool: return not (d as HouseDoor).closed).size()
 	)
+	var debris := 0
+	var debris_low := 0.0
+	for d: HouseDoor in doors:
+		var door_state := d.dump_state()
+		if door_state["debris"] > 0:
+			debris += door_state["debris"]
+			debris_low = door_state["debris_low"]
+	state["door_debris"] = debris
+	state["door_debris_low"] = debris_low
 	var done := 0
 	var humans_done := 0
 	for c: Character in _missions:

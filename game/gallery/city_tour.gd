@@ -83,6 +83,35 @@ func show_interior(phase: String, index: int, corner: int) -> void:
 	_camera.look_at(origin + basis * target)
 
 
+func show_hearth(phase: String, index: int) -> void:
+	_view = "%s_hearth%d" % [phase, index]
+	_lighting.show_phase(PHASES[phase])
+	var fire: Array = District.HOUSE_INTERIORS.data[index]["fire"]
+	var spot := Vector3(fire[0], 0.0, fire[2])
+	_frame_house(index, spot + Vector3(0.25, 1.0, -1.5), spot + Vector3(0, 0.45, 0), 60.0)
+
+
+func show_door(phase: String, index: int, outside: bool) -> void:
+	_view = "%s_door%d_%s" % [phase, index, "out" if outside else "in"]
+	_lighting.show_phase(PHASES[phase])
+	var house: Dictionary = District.LAYOUT.data["houses"][index]
+	var model: Dictionary = _model(house)
+	var door: Array = model["door"]
+	var spot := Vector3(door[0] * house.get("sx", 1.0), 0, door[2] * house.get("sz", 1.0))
+	var side := -1.0 if outside else 1.0
+	_frame_house(index, spot + Vector3(0.5, 1.6, 2.4 * side), spot + Vector3(0, 1.15, 0), 62.0)
+	var basis := Basis(Vector3.UP, house["facing"])
+	var world := Vector3(house["x"], 0, house["z"]) + basis * spot
+	var best: HouseDoor = null
+	var best_distance := INF
+	for node in get_tree().get_nodes_in_group(HouseDoor.GROUP):
+		var distance := (node as HouseDoor).global_position.distance_to(world)
+		if distance < best_distance:
+			best = node
+			best_distance = distance
+	best.set_closed(true)
+
+
 func show_station(phase: String, id: String) -> void:
 	_view = "%s_station_%s" % [phase, id]
 	_lighting.show_phase(PHASES[phase])
@@ -99,6 +128,20 @@ func show_station(phase: String, id: String) -> void:
 		if space.intersect_ray(ray).is_empty():
 			break
 	_camera.look_at(target)
+
+
+func _model(house: Dictionary) -> Dictionary:
+	var models: Array = District.HOUSE_MODELS.data[house["type"]]
+	return models[int(house["variant"]) % models.size()]
+
+
+func _frame_house(index: int, eye: Vector3, target: Vector3, fov: float) -> void:
+	var house: Dictionary = District.LAYOUT.data["houses"][index]
+	var basis := Basis(Vector3.UP, house["facing"])
+	var origin := Vector3(house["x"], 0, house["z"])
+	_camera.fov = fov
+	_camera.position = origin + basis * eye
+	_camera.look_at(origin + basis * target)
 
 
 func dump_state() -> Dictionary:

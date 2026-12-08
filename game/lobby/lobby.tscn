@@ -75,6 +75,13 @@ layout_mode = 2
 size_flags_vertical = 4
 text = "Jouer en ligne"
 
+[node name="SettingsButton" type="Button" parent="LobbyPanel/Backdrop/Frame/Box/TitleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Réglages"
+
 [node name="InviteLink" type="LineEdit" parent="LobbyPanel/Backdrop/Frame/Box"]
 unique_name_in_owner = true
 visible = false
@@ -266,13 +273,24 @@ theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="SoloButton" type="Button" parent="LobbyPanel/Backdrop/Home/Box"]
+[node name="BottomRow" type="HBoxContainer" parent="LobbyPanel/Backdrop/Home/Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="SoloButton" type="Button" parent="LobbyPanel/Backdrop/Home/Box/BottomRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-size_flags_horizontal = 4
 theme_type_variation = &"SmallButton"
 text = "Jouer seul, avec des villageois simulés"
+
+[node name="HomeSettingsButton" type="Button" parent="LobbyPanel/Backdrop/Home/Box/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "Réglages"
 
 [node name="SpectatorBanner" type="PanelContainer" parent="LobbyPanel"]
 unique_name_in_owner = true

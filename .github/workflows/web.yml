@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: [game/export_presets.cfg, game/project.godot, game/assets/**, game/voice/**, game/net/**, .github/workflows/web.yml]
+    paths: [game/export_presets.cfg, game/web/**, tools/export_web.sh, tools/check_web_packs.py, game/project.godot, game/assets/**, game/voice/**, game/net/**, .github/workflows/web.yml]
   workflow_dispatch:
 
 concurrency:
@@ -13,7 +13,6 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.7.1-stable
-  ITCH_TARGET: sisyphe14/u237
 
 jobs:
   web:
@@ -46,33 +45,14 @@ jobs:
 
       - name: Export web build
         run: |
-          mkdir -p build/web
           ~/godot/godot --headless --path game --import
-          ~/godot/godot --headless --path game --export-release Web ../build/web/index.html 2>&1 | tee export.log
-          test -f build/web/index.wasm
-          ! grep -E "^ERROR" export.log
-          size=$(stat -c %s build/web/index.pck)
-          echo "index.pck : $((size / 1048576)) Mo" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$size" -gt $((150 * 1048576)) ]; then
-            echo "::error::index.pck dépasse 150 Mo (itch.io refuse tout fichier de plus de 200 Mo)"
-            exit 1
-          fi
+          GODOT=~/godot/godot tools/export_web.sh build/web
+          python3 tools/check_web_packs.py build/web 150 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
           name: web-build
           path: build/web
-
-      - name: Publish to itch.io
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.ITCH_TARGET != ''
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: |
-          [ -n "$BUTLER_API_KEY" ] || { echo "::warning::secret BUTLER_API_KEY manquant, publication ignorée"; exit 0; }
-          curl -fsSL -o /tmp/butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
-          unzip -q /tmp/butler.zip -d ~/butler
-          chmod +x ~/butler/butler
-          ~/butler/butler push build/web "$ITCH_TARGET:web" --userversion "${GITHUB_SHA::7}"
 
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
