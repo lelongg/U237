@@ -430,6 +430,7 @@ func _toggle_door() -> void:
 	var door := HouseDoor.nearest(get_tree(), character)
 	if door:
 		door.toggle()
+		ActionFeedback.send(get_tree(), &"door_close" if door.closed else &"door_open", character)
 
 
 func mission_step() -> void:

@@ -283,6 +283,7 @@ func _on_door_smashed(by: Character, silent: bool, door: HouseDoor) -> void:
 	if silent:
 		return
 	Sfx.broadcast_at(&"attack", door.global_position)
+	ActionFeedback.send(get_tree(), &"door_smash", by)
 	for c in game_match.humans():
 		if c != by and c.global_position.distance_to(door.global_position) <= DOOR_NOISE_RADIUS:
 			game_match.tell(c, DOOR_NOISE)

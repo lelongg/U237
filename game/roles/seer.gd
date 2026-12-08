@@ -51,6 +51,7 @@ func use_power() -> bool:
 	var found := _sense(target)
 	knowledge[String(target.name)] = found
 	probes_tonight += 1
+	ActionFeedback.send(character.get_tree(), &"probe", character, target)
 	probed_tonight = probes_tonight >= _probes_per_night()
 	revealed.emit(_verdict(target, found))
 	if character.has_upgrade(&"seer_hear_dead"):

@@ -140,6 +140,7 @@ func raise_alarm(character: Character) -> bool:
 	_next_summons = "%s sonné la cloche du beffroi !" % _subject(character)
 	_next_caller = character.name
 	alarm_left = settings.alarm_seconds
+	ActionFeedback.send(get_tree(), &"alarm", character)
 	alarm_started.emit(_next_summons)
 	return true
 
@@ -165,6 +166,9 @@ func cast_vote(voter: StringName, target: StringName, examine := false) -> bool:
 	ballots[voter] = target
 	verdicts[voter] = examine and target != NOBODY
 	if first:
+		ActionFeedback.send(
+			get_tree(), &"vote", characters.get_node_or_null(NodePath(voter)) as Character
+		)
 		ballot_cast.emit(voter)
 		if _online():
 			_mirror_ballot.rpc(voter)
@@ -236,6 +240,12 @@ func _resolve() -> void:
 		_raise_pyre(condemned)
 	_enter(Stage.VERDICT)
 	if examined != NOBODY:
+		ActionFeedback.send(
+			get_tree(),
+			&"examine",
+			null,
+			characters.get_node_or_null(NodePath(examined)) as Character
+		)
 		examined_target.emit(examined, examined_marked)
 	verdict_reached.emit(condemned, tally.duplicate())
 	if _online():
@@ -289,6 +299,7 @@ func _raise_pyre(id: StringName) -> void:
 	_pyre.position = spot
 	characters.get_parent().add_child(_pyre)
 	Sfx.play_at(&"ignite", spot)
+	ActionFeedback.send(get_tree(), &"burn", null, body)
 
 
 func _duration(s: Stage) -> float:

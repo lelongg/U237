@@ -39,6 +39,16 @@ const MIC_LABELS := {
 }
 const MUTED_LABEL := "Muet"
 const WORK_TEXT := "Travailler (T)"
+const KEY_BUTTONS := [
+	["mutate", "mutate_button"],
+	["attack", "attack_button"],
+	["bite", "bite_button"],
+	["erase", "erase_button"],
+	["scream", "scream_button"],
+	["power", "power_button"],
+	["work", "work_button"],
+	["alarm", "alarm_button"],
+]
 const QUIT_SOLO_TEXT := "Vous retournez à la salle d'attente."
 const QUIT_ONLINE_TEXT := "Vous quittez le serveur et rejouez en solo."
 
@@ -109,6 +119,8 @@ func _ready() -> void:
 	menu_button.pressed.connect(toggle_quit_panel)
 	resume_button.pressed.connect(quit_panel.hide)
 	quit_button.pressed.connect(_on_quit_pressed)
+	for button: BaseButton in _juiced_buttons():
+		ButtonJuice.attach(button)
 	show_work(false)
 	show_night_action("", [], "")
 	show_power("")
@@ -246,6 +258,9 @@ func dump_state() -> Dictionary:
 		"min_button_px": _smallest_visible_button_side(),
 		"mic_button": mic_button.text if mic_button.visible else "",
 		"quit_panel": quit_panel.visible,
+		"button_pops": ButtonJuice.pops,
+		"button_punches": ButtonJuice.punches,
+		"power_scale": snappedf(power_button.scale.x, 0.01),
 	}
 
 
@@ -277,6 +292,25 @@ func open_minigame() -> void:
 func toggle_quit_panel() -> void:
 	quit_text.text = QUIT_ONLINE_TEXT if Network.mode == Network.Mode.CLIENT else QUIT_SOLO_TEXT
 	quit_panel.visible = not quit_panel.visible
+
+
+func _juiced_buttons() -> Array[BaseButton]:
+	return [
+		mutate_button,
+		attack_button,
+		bite_button,
+		erase_button,
+		scream_button,
+		power_button,
+		work_button,
+		alarm_button,
+	]
+
+
+func _input(event: InputEvent) -> void:
+	for pair: Array in KEY_BUTTONS:
+		if event.is_action_pressed(pair[0]) and not event.is_echo():
+			ButtonJuice.punch(get(pair[1]))
 
 
 func _unhandled_input(event: InputEvent) -> void:
