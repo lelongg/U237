@@ -10,6 +10,7 @@ const STATE_NAMES := {
 }
 const SETTINGS: LobbySettings = preload("res://lobby/lobby_settings.tres")
 const LEVEL_SCENE := preload("res://scenes/main.tscn")
+const LOADING_SCENE := preload("res://ui/loading/loading_screen.tscn")
 const PROFILE_PATH := "user://profile.cfg"
 const DEFAULT_NAME := "Joueur %d"
 const HOST_PEER := 1
@@ -33,6 +34,11 @@ var _next_order := 0
 var _autostart := 0
 var _return_left := -1.0
 var _code_rng := RandomNumberGenerator.new()
+var _rehearsal: LevelRehearsal
+var _launch_pending := false
+var _pending_fill := true
+var _loading: LoadingScreen
+var _level_resources: Array = []
 
 @onready var panel: LobbyPanel = $LobbyPanel
 
@@ -49,6 +55,10 @@ func _ready() -> void:
 	panel.online_pressed.connect(Network.join_online)
 	changed.connect(panel.refresh.bind(self))
 	level_root.child_entered_tree.connect(_on_level_added)
+	_loading = LOADING_SCENE.instantiate() as LoadingScreen
+	_loading.visible = false
+	add_child(_loading)
+	_start_rehearsal.call_deferred()
 	if not multiplayer.is_server():
 		if (
 			multiplayer.multiplayer_peer.get_connection_status()
@@ -69,6 +79,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _launch_pending and _rehearsal:
+		_loading.show_progress(_rehearsal.progress(), _rehearsal.stage())
 	if state == State.COUNTDOWN:
 		countdown = maxf(countdown - delta, 0.0)
 		panel.refresh(self)
@@ -192,6 +204,8 @@ func dump_state() -> Dictionary:
 		"leave_text": panel.leave_button.text,
 		"online_in_frame": panel.online_in_frame(),
 		"invite_status": invite_status,
+		"rehearsing": _rehearsal != null,
+		"loading_visible": _loading.visible,
 	}
 
 
@@ -318,7 +332,12 @@ func _check_autostart() -> void:
 
 
 func _launch(fill_with_bots := true) -> void:
-	if state == State.PLAYING:
+	if state == State.PLAYING or _launch_pending:
+		return
+	if _rehearsal:
+		_launch_pending = true
+		_pending_fill = fill_with_bots
+		_loading.show_progress(_rehearsal.progress(), _rehearsal.stage())
 		return
 	var participants: Array[Dictionary] = []
 	for peer: int in players:
@@ -445,6 +464,34 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 	changed.emit()
 
 
+func _start_rehearsal() -> void:
+	if (
+		ShaderWarmup.warmed
+		or not Harness.shader_warmup
+		or _autostart > 0
+		or DisplayServer.get_name() == "headless"
+		or level_root.get_child_count() > 0
+	):
+		return
+	_rehearsal = LevelRehearsal.new()
+	_rehearsal.name = "LevelRehearsal"
+	_rehearsal.level_scene = LEVEL_SCENE
+	_rehearsal.ready.connect(func() -> void: _level_resources = _rehearsal.loaded)
+	_rehearsal.tree_exited.connect(_on_rehearsal_done, CONNECT_DEFERRED)
+	add_child(_rehearsal)
+
+
+func _on_rehearsal_done() -> void:
+	_rehearsal = null
+	if _launch_pending:
+		_launch_pending = false
+		_loading.hide()
+		_launch(_pending_fill)
+
+
 func _on_level_added(level: Node) -> void:
+	if _rehearsal:
+		_rehearsal.free()
+		_rehearsal = null
 	if level.has_signal(&"quit_requested"):
 		level.connect(&"quit_requested", leave_match)
