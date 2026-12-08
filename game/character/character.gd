@@ -340,14 +340,16 @@ func can_see(target: Character, max_range: float) -> bool:
 	return target.visibility_from(eye_position()) > 0.0
 
 
-func visibility_from(from: Vector3) -> float:
+func visibility_from(from: Vector3, ignore: Array[RID] = []) -> float:
 	if hiding:
 		return 0.0
 	var space := get_world_3d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	exclude.append_array(ignore)
 	var seen := 0
 	for h in BODY_SAMPLES:
 		var ray := PhysicsRayQueryParameters3D.create(
-			from, global_position + Vector3(0, h, 0), SIGHT_MASK, [get_rid()]
+			from, global_position + Vector3(0, h, 0), SIGHT_MASK, exclude
 		)
 		if space.intersect_ray(ray).is_empty():
 			seen += 1

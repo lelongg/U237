@@ -1,6 +1,6 @@
 {
   "name": "belfry_climb",
-  "description": "Le Sonneur entre dans le beffroi et monte l'escalier en tenant simplement « droite » : dans la cage, une caméra Phantom Camera sur un rail au centre du puits le regarde de loin à chaque palier (jamais collée à la tête). En haut, la vue de guet panoramique place la caméra juste devant l'arcade vers laquelle il regarde, hors de la tour : aucun pilier ne masque la ville quand il en fait le tour du regard.",
+  "description": "Le Sonneur entre dans le beffroi et monte l'escalier en tenant simplement « avancer » : dans la cage, le déplacement suit l'escalier (avancer monte, reculer descend) et la caméra reste derrière lui le long de la spirale, à distance à chaque palier. En haut, la vue de guet panoramique place la caméra juste devant l'arcade vers laquelle il regarde, hors de la tour : aucun pilier ne masque la ville quand il en fait le tour du regard.",
   "steps": [
     {
       "at": 2,
@@ -41,16 +41,6 @@
       "at": 21,
       "do": "press",
       "action": "move_forward"
-    },
-    {
-      "at": 75,
-      "do": "release",
-      "action": "move_forward"
-    },
-    {
-      "at": 90,
-      "do": "press",
-      "action": "move_right"
     },
     {
       "at": 112,
@@ -223,7 +213,7 @@
     {
       "at": 470,
       "do": "release",
-      "action": "move_right"
+      "action": "move_forward"
     },
     {
       "at": 500,
