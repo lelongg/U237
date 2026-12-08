@@ -19,6 +19,8 @@ const SHOTS := {
 	"harbour_bank": [Vector3(29.5, 2.2, -20), Vector3(32, -1.4, -6), 65.0],
 	"harbour_far": [Vector3(28.5, 5, 27), Vector3(70, 4, 0), 70.0],
 	"harbour_aerial": [Vector3(8, 32, 32), Vector3(32, 0, 0), 60.0],
+	"quay_edge": [Vector3(28.0, 4.5, 3.0), Vector3(31.5, 0, -6.0), 65.0],
+	"quay_edge_south": [Vector3(28.0, 4.5, 16.0), Vector3(31.5, 0, 24.0), 65.0],
 	"cliff_front": [Vector3(-12.5, 2.0, -21), Vector3(-13, 6, -34), 75.0],
 	"cliff_side": [Vector3(22, 2.2, -28.3), Vector3(-5, 6, -33), 70.0],
 	"overview_east": [Vector3(70, 50, 80), Vector3(10, 0, -10), 60.0],
