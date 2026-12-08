@@ -83,7 +83,26 @@
     {
       "at": 27,
       "do": "wait",
-      "seconds": 2
+      "seconds": 5
+    },
+    {
+      "at": 27,
+      "do": "wait_until",
+      "key": "Match.local.position.2",
+      "lt": -48.0,
+      "timeout_s": 30
+    },
+    {
+      "at": 27,
+      "do": "wait_until",
+      "key": "Match.local.riding",
+      "equals": false,
+      "timeout_s": 30
+    },
+    {
+      "at": 27,
+      "do": "wait",
+      "seconds": 1
     },
     {
       "at": 27,
