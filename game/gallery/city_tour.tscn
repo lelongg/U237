@@ -20,6 +20,7 @@ environment = ExtResource("world_env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
 shadow_enabled = true
+shadow_blur = 2.5
 directional_shadow_max_distance = 60.0
 
 [node name="Atmosphere" parent="." instance=ExtResource("atmo1")]
