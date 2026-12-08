@@ -13,6 +13,7 @@ var thresholds: Array = [1, 2, 3]
 
 var _reported := 0
 var _rng_state := 1
+var _seed_offset := 0 if Harness.fixed_seed() else randi()
 
 
 func setup(id: String, previous_best: int) -> void:
@@ -59,7 +60,7 @@ func draw_medals(at: Vector2, width: float) -> void:
 
 
 func seed_rolls(value: int) -> void:
-	_rng_state = value & 0x7fffffff
+	_rng_state = (value + _seed_offset) & 0x7fffffff
 
 
 func roll() -> float:

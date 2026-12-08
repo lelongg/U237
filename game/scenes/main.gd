@@ -108,6 +108,8 @@ func _ready() -> void:
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		await get_tree().process_frame
 	upgrade_board.rng.seed = hash([game_match.rng_seed, UpgradeBoard.GROUP])
+	($BotVoter as BotVoter).rng.seed = hash([game_match.rng_seed, "voter"])
+	($BotChatter as BotChatter).rng.seed = hash([game_match.rng_seed, "chatter"])
 	mission_clues.rng.seed = hash([game_match.rng_seed, MissionClues.GROUP])
 	game_match.begin()
 	mission_board.assign_homes(game_match.all_characters(), game_match.rng_seed)

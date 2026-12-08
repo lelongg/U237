@@ -8,6 +8,7 @@ const HUMAN_NODE := "@human"
 var onboarding := true
 var shader_warmup := true
 var bots := -1
+var random_seed := false
 
 var _steps: Array = []
 var _frame := 0
@@ -49,6 +50,7 @@ func _ready() -> void:
 	onboarding = data.get("onboarding", false)
 	shader_warmup = data.get("shader_warmup", false)
 	bots = data.get("bots", -1)
+	random_seed = data.get("random_seed", false)
 	_check_stuck = data.get("check_stuck_input", true)
 	_steps = data.get("steps", [])
 	for i in _steps.size():
@@ -69,6 +71,10 @@ func _ready() -> void:
 
 func is_running() -> bool:
 	return not _scenario_name.is_empty()
+
+
+func fixed_seed() -> bool:
+	return is_running() and not random_seed
 
 
 func _parse_user_args() -> Dictionary:
