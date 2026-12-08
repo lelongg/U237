@@ -7,6 +7,7 @@
 script = ExtResource("1")
 sky_texture = ExtResource("2")
 sun_color = Color(1, 0.82, 0.6, 1)
+daylight = 0.0
 sun_energy = 0.0
 sun_shadows = false
 sun_pitch_degrees = -60.0
