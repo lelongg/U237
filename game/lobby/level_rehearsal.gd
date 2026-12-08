@@ -12,9 +12,10 @@ const KEEP: Array[StringName] = [
 	&"PhaseLighting",
 	&"GraphicsQuality",
 	&"ShaderWarmup",
+	&"TaskBoard",
+	&"MissionBoard",
 ]
-const RONGEUR_SCENE := preload("res://assets/char_rongeur.gltf")
-const RONGEUR_OFFSET := -0.9
+const CHARACTER_SCENE := preload("res://character/character.tscn")
 const TROUPE_POSITION := Vector3(0, 1, 6)
 const TROUPE_COLUMNS := 5
 const TROUPE_SPACING := 0.7
@@ -73,15 +74,20 @@ func _add_stand_ins(level: Node3D) -> Array[Node3D]:
 
 
 func _stand_in_visual(title: String, monster: bool) -> Node3D:
-	if monster:
-		var beast := MonsterVisual.new()
-		var model := RONGEUR_SCENE.instantiate() as Node3D
-		model.position.y = RONGEUR_OFFSET
-		beast.add_child(model)
-		return beast
-	var human := HumanVisual.new()
-	human.ready.connect(human.show_role.bind(title))
-	return human
+	var character := CHARACTER_SCENE.instantiate()
+	var stand_in := Node3D.new()
+	for part in [character.get_node("Visual"), character.get_node("NameLabel")]:
+		character.remove_child(part)
+		stand_in.add_child(part)
+	_free_unborn(character)
+	var label := stand_in.get_node("NameLabel") as Label3D
+	label.text = "U237\n%s" % title
+	var human := stand_in.get_node("Visual/Human") as HumanVisual
+	human.visible = not monster
+	(stand_in.get_node("Visual/Monster") as Node3D).visible = monster
+	if not monster:
+		human.ready.connect(human.show_role.bind(title))
+	return stand_in
 
 
 func _free_unborn(node: Node) -> void:

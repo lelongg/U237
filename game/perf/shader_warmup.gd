@@ -32,6 +32,7 @@ var done := false
 var running := false
 var stage := ""
 var _holds_total := 1
+var _hidden_lights: Array[Light3D] = []
 
 
 func _ready() -> void:
@@ -111,13 +112,14 @@ func _cycle_presets(dark := false) -> void:
 	for preset in phase_lighting.all_presets():
 		phase_lighting.hold(preset, not dark)
 		presets += 1
-		var hidden: Array[Light3D] = []
 		if dark:
-			hidden = _hide_point_lights()
+			_hide_point_lights()
+			RenderingServer.frame_pre_draw.connect(_hide_point_lights)
 		for i in frames_per_preset:
 			await get_tree().process_frame
-		for light in hidden:
-			light.visible = true
+		if dark:
+			RenderingServer.frame_pre_draw.disconnect(_hide_point_lights)
+			_show_point_lights()
 		if overlay and overlay.visible:
 			_report(stage)
 
@@ -150,13 +152,18 @@ func _report(text: String) -> void:
 	overlay.show_progress(progress(), text)
 
 
-func _hide_point_lights() -> Array[Light3D]:
-	var hidden: Array[Light3D] = []
+func _hide_point_lights() -> void:
 	for light: Light3D in get_tree().root.find_children("*", "Light3D", true, false):
 		if light.visible and not light is DirectionalLight3D:
 			light.visible = false
-			hidden.append(light)
-	return hidden
+			_hidden_lights.append(light)
+
+
+func _show_point_lights() -> void:
+	for light in _hidden_lights:
+		if is_instance_valid(light):
+			light.visible = true
+	_hidden_lights.clear()
 
 
 func _finish() -> void:
