@@ -1,6 +1,6 @@
 {
- "name": "task_aim_crossbow",
- "description": "Jeu à score du Chasseur « Viser juste » (debug, entraînement, --touch-ui) : le viseur balaie l'établi, un tap tire ; chaque carreau en plein dans la cible la rétrécit et accélère le viseur. 6 tirs réussis (bronze à 5), puis un tir raté finit la manche.",
+ "name": "task_quick_shot",
+ "description": "Jeu à score du Chasseur « Tir réflexe » (réflexe, debug, entraînement, --touch-ui) : on guette la haie, un tap dès que le rat jaillit le tire (temps de réaction affiché), trop tôt ou sur le chat c'est raté. Le scénario tire 6 rats en laissant passer un chat (bronze à 5), puis tire sur le chat suivant : la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -24,7 +24,7 @@
    "node": "DebugPanel",
    "method": "request_minigame",
    "args": [
-    "aim_crossbow"
+    "quick_shot"
    ]
   },
   {
@@ -37,147 +37,168 @@
    "at": 50,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "aim_crossbow"
+   "equals": "quick_shot"
   },
   {
-   "at": 121,
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 156,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 122,
+   "at": 157,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 306,
-   "do": "touch",
-   "x": 480,
-   "y": 448,
-   "pressed": true
-  },
-  {
-   "at": 307,
-   "do": "touch",
-   "x": 480,
-   "y": 448,
-   "pressed": false
-  },
-  {
-   "at": 450,
-   "do": "touch",
-   "x": 480,
-   "y": 448,
-   "pressed": true
-  },
-  {
-   "at": 450,
+   "at": 310,
    "do": "screenshot",
-   "name": "01_aim"
+   "name": "01_rat"
   },
   {
-   "at": 451,
+   "at": 316,
    "do": "touch",
    "x": 480,
-   "y": 448,
-   "pressed": false
-  },
-  {
-   "at": 563,
-   "do": "touch",
-   "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 564,
+   "at": 317,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 692,
+   "at": 397,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 693,
+   "at": 398,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 696,
-   "do": "assert",
-   "key": "TaskMinigame.game.medal",
-   "equals": 1
-  },
-  {
-   "at": 827,
+   "at": 716,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 828,
+   "at": 717,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 831,
+   "at": 846,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 847,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 939,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": true
+  },
+  {
+   "at": 940,
+   "do": "touch",
+   "x": 480,
+   "y": 313,
+   "pressed": false
+  },
+  {
+   "at": 945,
+   "do": "screenshot",
+   "name": "03_reaction"
+  },
+  {
+   "at": 947,
    "do": "assert",
    "key": "TaskMinigame.game.score",
    "equals": 6
   },
   {
-   "at": 858,
+   "at": 947,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 947,
+   "do": "assert",
+   "key": "TaskMinigame.game.cats",
+   "equals": 1
+  },
+  {
+   "at": 1113,
+   "do": "screenshot",
+   "name": "02_cat"
+  },
+  {
+   "at": 1117,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": true
   },
   {
-   "at": 859,
+   "at": 1118,
    "do": "touch",
    "x": 480,
-   "y": 448,
+   "y": 313,
    "pressed": false
   },
   {
-   "at": 861,
-   "do": "screenshot",
-   "name": "02_miss"
-  },
-  {
-   "at": 864,
+   "at": 1127,
    "do": "assert",
    "key": "TaskMinigame.game.runs",
    "equals": 1
   },
   {
-   "at": 864,
+   "at": 1127,
    "do": "assert",
    "key": "TaskMinigame.game.best",
    "equals": 6
   },
   {
-   "at": 879,
+   "at": 1129,
+   "do": "screenshot",
+   "name": "04_cat_shot"
+  },
+  {
+   "at": 1147,
    "do": "dump",
    "name": "99_end"
   },
   {
-   "at": 884,
+   "at": 1152,
    "do": "quit"
   }
  ]

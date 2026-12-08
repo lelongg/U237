@@ -202,7 +202,7 @@
       "node": "/root/Game/Lobby/LobbyPanel/MatchRulesPanel",
       "method": "scroll_to",
       "args": [
-        "Game_stir_cauldron"
+        "Game_vial_pairs"
       ]
     },
     {

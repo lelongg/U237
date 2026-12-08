@@ -1,0 +1,326 @@
+{
+ "name": "task_lantern_round",
+ "description": "Jeu à score du Garde « La ronde des lanternes » (vitesse, debug, entraînement, --touch-ui) : des lanternes numérotées sont éparpillées dans la rue, on les allume de 1 à N avant la fin du sablier, une de plus à chaque ronde. Le scénario allume trois rondes (4, 5 et 6 lanternes, bronze à 12), puis touche la lanterne 2 avant la 1 : la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "lantern_round"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "lantern_round"
+  },
+  {
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 90,
+   "do": "touch",
+   "x": 498,
+   "y": 267,
+   "pressed": true
+  },
+  {
+   "at": 91,
+   "do": "touch",
+   "x": 498,
+   "y": 267,
+   "pressed": false
+  },
+  {
+   "at": 100,
+   "do": "touch",
+   "x": 577,
+   "y": 421,
+   "pressed": true
+  },
+  {
+   "at": 101,
+   "do": "touch",
+   "x": 577,
+   "y": 421,
+   "pressed": false
+  },
+  {
+   "at": 110,
+   "do": "touch",
+   "x": 262,
+   "y": 268,
+   "pressed": true
+  },
+  {
+   "at": 111,
+   "do": "touch",
+   "x": 262,
+   "y": 268,
+   "pressed": false
+  },
+  {
+   "at": 120,
+   "do": "touch",
+   "x": 371,
+   "y": 422,
+   "pressed": true
+  },
+  {
+   "at": 121,
+   "do": "touch",
+   "x": 371,
+   "y": 422,
+   "pressed": false
+  },
+  {
+   "at": 150,
+   "do": "touch",
+   "x": 579,
+   "y": 347,
+   "pressed": true
+  },
+  {
+   "at": 151,
+   "do": "touch",
+   "x": 579,
+   "y": 347,
+   "pressed": false
+  },
+  {
+   "at": 160,
+   "do": "touch",
+   "x": 814,
+   "y": 269,
+   "pressed": true
+  },
+  {
+   "at": 161,
+   "do": "touch",
+   "x": 814,
+   "y": 269,
+   "pressed": false
+  },
+  {
+   "at": 170,
+   "do": "touch",
+   "x": 694,
+   "y": 422,
+   "pressed": true
+  },
+  {
+   "at": 171,
+   "do": "touch",
+   "x": 694,
+   "y": 422,
+   "pressed": false
+  },
+  {
+   "at": 180,
+   "do": "touch",
+   "x": 487,
+   "y": 343,
+   "pressed": true
+  },
+  {
+   "at": 181,
+   "do": "touch",
+   "x": 487,
+   "y": 343,
+   "pressed": false
+  },
+  {
+   "at": 190,
+   "do": "touch",
+   "x": 149,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 191,
+   "do": "touch",
+   "x": 149,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 220,
+   "do": "touch",
+   "x": 276,
+   "y": 418,
+   "pressed": true
+  },
+  {
+   "at": 221,
+   "do": "touch",
+   "x": 276,
+   "y": 418,
+   "pressed": false
+  },
+  {
+   "at": 230,
+   "do": "touch",
+   "x": 696,
+   "y": 424,
+   "pressed": true
+  },
+  {
+   "at": 231,
+   "do": "touch",
+   "x": 696,
+   "y": 424,
+   "pressed": false
+  },
+  {
+   "at": 240,
+   "do": "touch",
+   "x": 492,
+   "y": 422,
+   "pressed": true
+  },
+  {
+   "at": 241,
+   "do": "touch",
+   "x": 492,
+   "y": 422,
+   "pressed": false
+  },
+  {
+   "at": 246,
+   "do": "screenshot",
+   "name": "01_ronde_3"
+  },
+  {
+   "at": 250,
+   "do": "touch",
+   "x": 497,
+   "y": 264,
+   "pressed": true
+  },
+  {
+   "at": 251,
+   "do": "touch",
+   "x": 497,
+   "y": 264,
+   "pressed": false
+  },
+  {
+   "at": 260,
+   "do": "touch",
+   "x": 388,
+   "y": 421,
+   "pressed": true
+  },
+  {
+   "at": 261,
+   "do": "touch",
+   "x": 388,
+   "y": 421,
+   "pressed": false
+  },
+  {
+   "at": 270,
+   "do": "touch",
+   "x": 161,
+   "y": 268,
+   "pressed": true
+  },
+  {
+   "at": 271,
+   "do": "touch",
+   "x": 161,
+   "y": 268,
+   "pressed": false
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 15
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 300,
+   "do": "assert",
+   "key": "TaskMinigame.game.round",
+   "equals": 3
+  },
+  {
+   "at": 302,
+   "do": "screenshot",
+   "name": "02_ronde_4"
+  },
+  {
+   "at": 310,
+   "do": "touch",
+   "x": 472,
+   "y": 263,
+   "pressed": true
+  },
+  {
+   "at": 311,
+   "do": "touch",
+   "x": 472,
+   "y": 263,
+   "pressed": false
+  },
+  {
+   "at": 320,
+   "do": "screenshot",
+   "name": "03_wrong"
+  },
+  {
+   "at": 330,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 330,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 15
+  },
+  {
+   "at": 340,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 345,
+   "do": "quit"
+  }
+ ]
+}

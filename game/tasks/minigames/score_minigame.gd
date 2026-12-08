@@ -12,6 +12,7 @@ var best := 0
 var thresholds: Array = [1, 2, 3]
 
 var _reported := 0
+var _rng_state := 1
 
 
 func setup(id: String, previous_best: int) -> void:
@@ -55,6 +56,19 @@ func draw_medals(at: Vector2, width: float) -> void:
 		draw_circle(Vector2(x, at.y + 5), 11, Color(0, 0, 0, 0.6))
 		draw_circle(Vector2(x, at.y + 5), 8, color)
 		MinigameArt.caption(self, Vector2(x - 30, at.y + 36), 60, str(thresholds[i]), 14)
+
+
+func seed_rolls(value: int) -> void:
+	_rng_state = value & 0x7fffffff
+
+
+func roll() -> float:
+	_rng_state = (_rng_state * 1103515245 + 12345) & 0x7fffffff
+	return _rng_state / 2147483648.0
+
+
+func roll_index(count: int) -> int:
+	return mini(floori(roll() * count), count - 1)
 
 
 func dump_medals() -> Dictionary:
