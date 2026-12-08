@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://hud/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://hud/role_card.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://hud/hint_panel.tscn" id="4"]
 [ext_resource type="Script" path="res://hud/watch_map.gd" id="5"]
 [ext_resource type="Script" path="res://hud/rotate_prompt.gd" id="6"]
+[ext_resource type="Script" path="res://ui/fullscreen_button.gd" id="7"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -211,7 +212,7 @@ anchor_bottom = 0.5
 offset_left = -220.0
 offset_top = -150.0
 offset_right = 220.0
-offset_bottom = 150.0
+offset_bottom = 216.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -259,6 +260,14 @@ custom_minimum_size = Vector2(150, 52)
 layout_mode = 2
 focus_mode = 0
 text = "Quitter"
+
+[node name="MenuFullscreenButton" type="Button" parent="QuitPanel/Box"]
+custom_minimum_size = Vector2(316, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+text = "Plein écran"
+script = ExtResource("7")
 
 [node name="RotatePrompt" type="ColorRect" parent="."]
 unique_name_in_owner = true
