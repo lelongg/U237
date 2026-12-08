@@ -104,7 +104,7 @@ func _play(kind: StringName, actor_name: StringName, target_name: StringName) ->
 			await get_tree().create_timer(cue.target_delay, false).timeout
 			if not is_instance_valid(target):
 				return
-		_animate(target, cue.target_clip, cue.target_clip_speed, true)
+		_animate(target, cue.target_clip, cue.target_clip_speed, true, &"", actor)
 		_burst(cue.target_burst, target, actor)
 		_feel(target, cue.shake_target, cue.flash_target, cue.vibrate_target_ms)
 	if cue.shake_near > 0.0:
@@ -137,7 +137,8 @@ func _animate(
 			monster.play_attack(monster_clip, toward.body_position() if toward else null)
 		return
 	if clip and c.alive:
-		c.human_visual.play_action(clip, speed)
+		var point: Variant = toward.body_position() if toward and toward != c else null
+		c.human_visual.play_action(clip, speed, point)
 
 
 func _burst(kind: StringName, at: Character, toward: Character) -> void:

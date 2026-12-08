@@ -390,6 +390,7 @@ func dump_state() -> Dictionary:
 		"action": String(human_visual.last_action),
 		"actions_played": human_visual.actions_played,
 		"upper_action": human_visual.upper_action(),
+		"turn": absf(human_visual.rotation.y),
 		"monster_action": String(monster_visual.get("last_action")),
 		"chained": chain_name(),
 		"thermal": thermal != null,
