@@ -46,9 +46,9 @@ func use_power() -> bool:
 	last_arrest = String(target.name)
 	target.chain(Character.Chain.ARRESTED, arrest_duration(target))
 	Sfx.broadcast_at(&"chain", target.global_position)
+	arrested.emit(target)
 	if character.has_upgrade(&"guard_search"):
 		character.get_tree().call_group(ItemBoard.GROUP, &"frisk", character, target)
-	arrested.emit(target)
 	return true
 
 

@@ -31,6 +31,8 @@ const FRISK := "Fouille de %s : %s."
 const FRISK_EMPTY := "rien"
 const POCKETS := "Objets : %s"
 const MARKER_COLOR := Color(0.55, 1.0, 0.45, 0.9)
+const SHEEN_COLOR := Color(1.0, 0.85, 0.5, 1.0)
+const SHEEN_SIZE := 1.3
 
 @export var district: District
 @export var cycle: DayNightCycle
@@ -47,6 +49,7 @@ var pockets := {}
 var found := 0
 var searches := 0
 var last_frisk := ""
+var local_items: Array = []
 
 var _searching := {}
 var _smoke := {}
@@ -54,6 +57,7 @@ var _chalk_pending: Array[HouseDoor] = []
 var _chalk_shown: Array[HouseDoor] = []
 var _markers: Array[MeshInstance3D] = []
 var _marker_material: StandardMaterial3D
+var _sheen: MeshInstance3D
 
 
 func _ready() -> void:
@@ -89,13 +93,31 @@ func stock(characters: Array[Character], seed_value: int) -> void:
 
 
 func place(kind: String, id: String, nth := 0) -> void:
-	spots[spot_index(kind, nth)]["item"] = StringName(id)
+	spots[_spot_index(kind, nth)]["item"] = StringName(id)
 
 
 func give(character_name: String, id: String) -> void:
-	var list: Array = pockets.get(character_name, [])
+	var key := String(_character(StringName(character_name)).name)
+	var list: Array = pockets.get(key, [])
 	list.append(StringName(id))
-	pockets[character_name] = list
+	pockets[key] = list
+
+
+func is_searching(character: Character) -> bool:
+	return _searching.has(character)
+
+
+func spot_position(index: int) -> Vector3:
+	return spots[index]["at"]
+
+
+func random_spot_near(character: Character, rng: RandomNumberGenerator, radius: float) -> int:
+	var near: Array[int] = []
+	for i in spots.size():
+		var at: Vector3 = spots[i]["at"]
+		if at.distance_to(character.global_position) <= radius:
+			near.append(i)
+	return near[rng.randi() % near.size()] if not near.is_empty() else -1
 
 
 func move_to_door(character_name: String) -> void:
@@ -111,7 +133,7 @@ func move_to_door(character_name: String) -> void:
 
 func move_to_spot(character_name: String, kind: String, nth := 0) -> void:
 	var c := _character(StringName(character_name))
-	var at: Vector3 = spots[spot_index(kind, nth)]["at"]
+	var at: Vector3 = spots[_spot_index(kind, nth)]["at"]
 	var map := get_world_3d().navigation_map
 	var stand := at
 	for step in 16:
@@ -134,7 +156,7 @@ func _look_at(c: Character, from: Vector3, point: Vector3) -> void:
 		input.set_yaw(yaw)
 
 
-func spot_index(kind: String, nth := 0) -> int:
+func _spot_index(kind: String, nth := 0) -> int:
 	for i in spots.size():
 		if spots[i]["kind"] == kind:
 			if nth == 0:
@@ -143,12 +165,12 @@ func spot_index(kind: String, nth := 0) -> int:
 	return -1
 
 
-func items_of(character: Character) -> Array:
+func _items_of(character: Character) -> Array:
 	return pockets.get(String(character.name), [])
 
 
 func has_item(character: Character, id: StringName) -> bool:
-	return items_of(character).has(id)
+	return _items_of(character).has(id)
 
 
 func nearest_spot(character: Character) -> int:
@@ -175,14 +197,15 @@ func spot_distance(character: Character) -> float:
 	return Vector2(at.x - feet.x, at.z - feet.z).length()
 
 
-func search_label(character: Character) -> String:
+func _search_label(character: Character) -> String:
 	return SEARCH_LABEL if _can_search(character) else ""
 
 
-func start_search(character: Character) -> void:
-	if not multiplayer.is_server() or not _can_search(character):
+func start_search(character: Character, spot := -1) -> void:
+	if not multiplayer.is_server() or not _can_search(character, spot >= 0):
 		return
-	var spot := nearest_spot(character)
+	if spot < 0:
+		spot = nearest_spot(character)
 	character.face(spots[spot]["at"])
 	_searching[character] = {"left": search_seconds, "spot": spot}
 	character.frozen = true
@@ -220,14 +243,14 @@ func protect(attacker: Character, victim: Character) -> bool:
 
 func frisk(guard: Character, target: Character) -> void:
 	var names: Array[String] = []
-	for id: StringName in items_of(target):
+	for id: StringName in _items_of(target):
 		names.append(ITEMS[id][0])
 	var listed := ", ".join(names) if not names.is_empty() else FRISK_EMPTY
 	last_frisk = listed
 	character_notice.emit(guard, FRISK % [target.display_name, listed])
 
 
-func vote_weights() -> Dictionary:
+func _vote_weights() -> Dictionary:
 	var weights := {}
 	for key: String in pockets:
 		if (pockets[key] as Array).has(MAYOR_SEAL):
@@ -237,7 +260,7 @@ func vote_weights() -> Dictionary:
 
 func summary(character: Character) -> String:
 	var names: Array[String] = []
-	for id: StringName in items_of(character):
+	for id: StringName in _items_of(character):
 		names.append(ITEMS[id][0])
 	return POCKETS % ", ".join(names) if not names.is_empty() else ""
 
@@ -247,7 +270,10 @@ func hud_state(character: Character) -> Dictionary:
 	for id: StringName in USE_LABELS:
 		if _can_use(character, id):
 			usable.append([String(id), USE_LABELS[id]])
-	var state := {"search": search_label(character), "usable": usable}
+	var names: Array = _items_of(character).map(func(id: StringName) -> String: return ITEMS[id][0])
+	var state := {"search": _search_label(character), "usable": usable, "pockets": names}
+	if _searching.has(character):
+		state["searching_at"] = spots[_searching[character]["spot"]]["at"]
 	if character.has_upgrade(&"apothecary_herbalist") and character.alive:
 		var seen: Array = []
 		for spot in spots:
@@ -259,6 +285,8 @@ func hud_state(character: Character) -> Dictionary:
 
 
 func show_local(state: Dictionary) -> void:
+	local_items = state.get("pockets", [])
+	_show_sheen(state.get("searching_at", null))
 	var seen: Array = state.get("item_spots", [])
 	while _markers.size() < seen.size():
 		_markers.append(_marker())
@@ -280,8 +308,8 @@ func dump_state() -> Dictionary:
 		markers += 1 if marker.visible else 0
 	return {
 		"spots": spots.size(),
-		"first_barrel": spot_index("street_barrel"),
-		"first_pallet": spot_index("pallet"),
+		"first_barrel": _spot_index("street_barrel"),
+		"first_pallet": _spot_index("pallet"),
 		"stocked": stocked,
 		"pockets": _pocket_names(),
 		"found": found,
@@ -292,6 +320,8 @@ func dump_state() -> Dictionary:
 		"chalk_pending": _chalk_pending.size(),
 		"chalk_shown": _chalk_shown.size(),
 		"markers": markers,
+		"sheen": _sheen != null and _sheen.visible,
+		"local_items": local_items,
 	}
 
 
@@ -337,7 +367,7 @@ func _finish_search(character: Character, spot: int) -> void:
 	if id == &"":
 		character_notice.emit(character, NOTHING)
 		return
-	if items_of(character).size() >= pocket_size:
+	if _items_of(character).size() >= pocket_size:
 		character_notice.emit(character, FULL % ITEMS[id][0])
 		return
 	spots[spot]["item"] = &""
@@ -348,7 +378,7 @@ func _finish_search(character: Character, spot: int) -> void:
 	item_found.emit(character, id)
 
 
-func _can_search(character: Character) -> bool:
+func _can_search(character: Character, chosen := false) -> bool:
 	if character == null or not character.alive or character.frozen or character.hiding:
 		return false
 	if _searching.has(character) or character.form != Character.Form.HUMAN:
@@ -357,7 +387,7 @@ func _can_search(character: Character) -> bool:
 		return false
 	if cycle and cycle.phase == DayNightCycle.Phase.COUNCIL:
 		return false
-	return nearest_spot(character) >= 0
+	return chosen or nearest_spot(character) >= 0
 
 
 func _can_use(character: Character, id: StringName) -> bool:
@@ -375,7 +405,7 @@ func _can_use(character: Character, id: StringName) -> bool:
 
 
 func _take(character: Character, id: StringName) -> void:
-	var list: Array = items_of(character)
+	var list: Array = _items_of(character)
 	list.erase(id)
 
 
@@ -397,7 +427,7 @@ func _on_phase_changed(phase: DayNightCycle.Phase, _day: int) -> void:
 		_chalk_shown.append(door)
 	_chalk_pending.clear()
 	if phase == DayNightCycle.Phase.COUNCIL and council:
-		council.weights = vote_weights()
+		council.weights = _vote_weights()
 
 
 func _on_verdict(_condemned: StringName, _tally: Dictionary) -> void:
@@ -419,6 +449,8 @@ func _take_by_name(character_name: String, id: StringName) -> void:
 
 func _character(id: StringName) -> Character:
 	for node in get_tree().get_nodes_in_group(Character.GROUP):
+		if id == Match.HUMAN_TARGET and node.has_node(^"PlayerInput"):
+			return node as Character
 		if node.name == id:
 			return node as Character
 	return null
@@ -448,6 +480,49 @@ func _show_crouch(character_name: StringName, on: bool) -> void:
 	var c := _character(character_name)
 	if c:
 		c.human_visual.crouching = on
+
+
+func _show_sheen(at: Variant) -> void:
+	if at == null:
+		if _sheen:
+			_sheen.visible = false
+		return
+	if _sheen == null:
+		_sheen = _make_sheen()
+	_sheen.visible = true
+	_sheen.global_position = (at as Vector3) + Vector3.UP * 0.1
+	var t := Time.get_ticks_msec() / 1000.0
+	_sheen.scale = Vector3.ONE * (0.85 + 0.15 * sin(t * 6.0))
+	var material := _sheen.material_override as StandardMaterial3D
+	material.albedo_color.a = 0.45 + 0.3 * sin(t * 9.0)
+
+
+func _make_sheen() -> MeshInstance3D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color.WHITE)
+	gradient.set_color(1, Color(1, 1, 1, 0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(0.5, 0.0)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.no_depth_test = true
+	material.albedo_texture = texture
+	material.albedo_color = SHEEN_COLOR
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * SHEEN_SIZE
+	var sheen := MeshInstance3D.new()
+	sheen.name = "SearchSheen"
+	sheen.mesh = quad
+	sheen.material_override = material
+	sheen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sheen)
+	return sheen
 
 
 func _marker() -> MeshInstance3D:

@@ -11,6 +11,9 @@ extends Node
 @export var leave_home_radius := 1.9
 @export var last_steps_radius := 4.0
 @export_range(0.0, 1.0) var bite_chance := 0.3
+@export_range(0.0, 1.0) var search_chance := 0.5
+@export var search_radius := 25.0
+@export var bot_search_reach := 3.5
 
 var waypoints: Array = []
 var night_waypoints: Array = []
@@ -26,6 +29,9 @@ var _task_index := 0
 var _task_wait := 0.0
 var _skip_mission := false
 var _opened_door: HouseDoor
+var _search_target := -1
+var _search_goal := Vector3.INF
+var _search_rng := RandomNumberGenerator.new()
 
 @onready var character: Character = get_parent()
 @onready var agent: NavigationAgent3D = character.get_node("NavigationAgent3D")
@@ -33,6 +39,7 @@ var _opened_door: HouseDoor
 
 func _ready() -> void:
 	agent.target_desired_distance = arrive_distance
+	_search_rng.seed = hash([rng.seed, character.name])
 	set_physics_process(multiplayer.is_server())
 	_pause = rng.randf_range(min_pause, max_pause)
 
@@ -52,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	if carrier and _think_as_carrier():
 		_follow_path(delta)
 		return
-	if _think_about_mission(delta) if night else _think_about_tasks(delta):
+	if _think_about_mission(delta) if night else _think_about_day(delta):
 		return
 	if agent.is_navigation_finished():
 		character.move_direction = Vector3.ZERO
@@ -87,6 +94,9 @@ func _think_as_carrier() -> bool:
 	match carrier.state:
 		Carrier.State.HUMAN:
 			if carrier.can_mutate() and not _fed and carrier.observers().is_empty():
+				var items := _items()
+				if items and items.has_item(character, ItemBoard.HERBS):
+					items.use_item(character, ItemBoard.HERBS)
 				carrier.start_mutation()
 		Carrier.State.MONSTER:
 			if _fed:
@@ -153,6 +163,46 @@ func _think_about_mission(delta: float) -> bool:
 		return true
 	_follow_path(delta)
 	return true
+
+
+func _think_about_day(delta: float) -> bool:
+	return _think_about_tasks(delta) or _think_about_search(delta)
+
+
+func _think_about_search(delta: float) -> bool:
+	var items := _items()
+	if items == null:
+		return false
+	if items.is_searching(character):
+		character.move_direction = Vector3.ZERO
+		return true
+	if _search_target < 0 or night:
+		_search_target = -1
+		return false
+	if _flat_distance(items.spot_position(_search_target)) <= items.search_reach:
+		character.move_direction = Vector3.ZERO
+		items.start_search(character, _search_target)
+		_search_target = -1
+		return true
+	if not _search_goal.is_finite():
+		_search_goal = NavigationServer3D.map_get_closest_point(
+			agent.get_navigation_map(), items.spot_position(_search_target)
+		)
+	if agent.target_position != _search_goal:
+		agent.target_position = _search_goal
+	agent.get_next_path_position()
+	if agent.is_navigation_finished():
+		if _flat_distance(items.spot_position(_search_target)) <= bot_search_reach:
+			character.move_direction = Vector3.ZERO
+			items.start_search(character, _search_target)
+		_search_target = -1
+		return false
+	_follow_path(delta)
+	return true
+
+
+func _items() -> ItemBoard:
+	return get_tree().get_first_node_in_group(ItemBoard.GROUP) as ItemBoard
 
 
 func _open_doors() -> void:
@@ -223,6 +273,12 @@ func _pick_destination() -> void:
 		agent.target_position = board.home_of(character)
 		_pause = rng.randf_range(min_pause, max_pause)
 		return
+	var items := _items()
+	if not night and items and _search_rng.randf() < search_chance:
+		_search_target = items.random_spot_near(character, _search_rng, search_radius)
+		if _search_target >= 0:
+			_search_goal = Vector3.INF
+			return
 	var pool := (
 		night_waypoints if is_villager_at_night and not night_waypoints.is_empty() else waypoints
 	)
