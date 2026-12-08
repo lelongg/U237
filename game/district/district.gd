@@ -59,9 +59,6 @@ const BRAZIER_SCENE := preload("res://assets/prop_brazier.gltf")
 const WELL_SCENE := preload("res://assets/prop_well.gltf")
 const FIRE_SCENE := preload("res://district/fire.tscn")
 const HOME_STEP_IN := 1.3
-const DOOR_OPENING := 1.3
-const DOOR_LEAF := 1.25
-const WALL_HALF := 0.15
 const HOME_STEP_OUT := 1.0
 const WELL_POSITION := Vector3(-19.5, 0, 12.5)
 const CRATE_SIZE := 0.9
@@ -87,6 +84,8 @@ const SHAFT_LANTERN_ENERGY := 1.2
 const LANTERN_FLICKER := 0.08
 const INTERIOR_VISIBLE := 11.0
 const INTERIOR_FADE := 1.5
+const CONTACT_SHADOW := &"contact_shadow"
+const CONTACT_SHADOW_OPACITY := 0.9
 const CANDLE_COLOR := Color(1, 0.66, 0.36)
 const CANDLE_RANGE := 7.0
 const CANDLE_ENERGY := 2.6
@@ -101,6 +100,7 @@ var homes: Array[Dictionary] = []
 var lanterns: Array[Vector3] = []
 
 var _candles := InteriorCandles.new()
+var _contact_shadow: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -191,9 +191,49 @@ func _house(house: Dictionary, interior: Dictionary) -> void:
 	homes.append(home)
 	var door_node := HouseDoor.new()
 	door_node.name = "HouseDoor"
-	var hinge := Vector3(door[0] - DOOR_OPENING / 2, 0, door[2] + WALL_HALF) * scale_by
-	door_node.setup(walls.position + turn * hinge, walls.rotation.y, DOOR_LEAF * scale_by.x)
+	var leaf: Dictionary = model["door_leaf"]
+	var hinge := Vector3(leaf["hinge"][0], leaf["hinge"][1], leaf["hinge"][2]) * scale_by
+	var closed_dir: Array = leaf["closed_dir"]
+	var closed_yaw := atan2(-float(closed_dir[2]), float(closed_dir[0]))
+	door_node.setup(
+		walls.position + turn * hinge,
+		walls.rotation.y + closed_yaw,
+		leaf["open_yaw"],
+		leaf["width"] * scale_by.x,
+		leaf["height"]
+	)
 	add_child(door_node, true)
+
+
+func _use_contact_shadow(geometry: GeometryInstance3D) -> void:
+	var mesh_instance := geometry as MeshInstance3D
+	if mesh_instance == null:
+		return
+	for i in mesh_instance.mesh.get_surface_count():
+		var material := mesh_instance.mesh.surface_get_material(i)
+		if material != null and material.resource_name == CONTACT_SHADOW:
+			mesh_instance.set_surface_override_material(i, _contact_shadow_material())
+
+
+func _contact_shadow_material() -> StandardMaterial3D:
+	if _contact_shadow == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1, 1, 1, CONTACT_SHADOW_OPACITY))
+		gradient.set_color(1, Color(1, 1, 1, 0))
+		var blob := GradientTexture2D.new()
+		blob.gradient = gradient
+		blob.fill = GradientTexture2D.FILL_RADIAL
+		blob.fill_from = Vector2(0.5, 0.5)
+		blob.fill_to = Vector2(1.0, 0.5)
+		blob.width = 64
+		blob.height = 64
+		_contact_shadow = StandardMaterial3D.new()
+		_contact_shadow.albedo_color = Color.BLACK
+		_contact_shadow.albedo_texture = blob
+		_contact_shadow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_contact_shadow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_contact_shadow.render_priority = -1
+	return _contact_shadow
 
 
 func _interior(body: StaticBody3D, interior: Dictionary, room_half: Vector2) -> void:
@@ -206,6 +246,7 @@ func _interior(body: StaticBody3D, interior: Dictionary, room_half: Vector2) -> 
 			geometry.visibility_range_end = INTERIOR_VISIBLE
 			geometry.visibility_range_end_margin = INTERIOR_FADE
 			geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_use_contact_shadow(geometry)
 		body.add_child(node)
 	var candle := Vector3(interior["light"][0], interior["light"][1], interior["light"][2])
 	var hearth := Vector3(interior["hearth"][0], interior["hearth"][1], interior["hearth"][2])
@@ -215,6 +256,10 @@ func _interior(body: StaticBody3D, interior: Dictionary, room_half: Vector2) -> 
 	_candles.add(
 		_room_light(body, "Hearth", hearth, HEARTH_COLOR, HEARTH_RANGE, HEARTH_ENERGY), room_half
 	)
+	var fire := HearthFire.new()
+	fire.position = Vector3(interior["fire"][0], interior["fire"][1], interior["fire"][2])
+	fire.visibility_range_end = INTERIOR_VISIBLE
+	body.add_child(fire)
 
 
 func _room_light(

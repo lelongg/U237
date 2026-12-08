@@ -8,7 +8,8 @@
 		{
 			"name":"Scene",
 			"nodes":[
-				0
+				0,
+				1
 			]
 		}
 	],
@@ -16,6 +17,10 @@
 		{
 			"mesh":0,
 			"name":"int_house_8"
+		},
+		{
+			"mesh":1,
+			"name":"int_house_8_shadows"
 		}
 	],
 	"materials":[
@@ -34,6 +39,20 @@
 					"index":2
 				}
 			}
+		},
+		{
+			"doubleSided":true,
+			"name":"contact_shadow",
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
 		}
 	],
 	"meshes":[
@@ -48,6 +67,20 @@
 					},
 					"indices":3,
 					"material":0
+				}
+			]
+		},
+		{
+			"name":"int_house_8_shadows",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":4,
+						"NORMAL":5,
+						"TEXCOORD_0":6
+					},
+					"indices":7,
+					"material":1
 				}
 			]
 		}
@@ -87,14 +120,14 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":6984,
+			"count":7291,
 			"max":[
-				2.059130907058716,
+				1.6700000762939453,
 				2.0614395141601562,
 				2.1700000762939453
 			],
 			"min":[
-				-1.8288607597351074,
+				-1.690000057220459,
 				0,
 				-2.190000057220459
 			],
@@ -103,45 +136,103 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":6984,
+			"count":7291,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":6984,
+			"count":7291,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":15771,
+			"count":16605,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":4,
+			"componentType":5126,
+			"count":32,
+			"max":[
+				1.7000000476837158,
+				0.04600000008940697,
+				2.200000047683716
+			],
+			"min":[
+				-1.7000000476837158,
+				0.04600000008940697,
+				-2.200000047683716
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":5,
+			"componentType":5126,
+			"count":32,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":6,
+			"componentType":5126,
+			"count":32,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":7,
+			"componentType":5123,
+			"count":48,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":83808,
+			"byteLength":87492,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":83808,
-			"byteOffset":83808,
+			"byteLength":87492,
+			"byteOffset":87492,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":55872,
-			"byteOffset":167616,
+			"byteLength":58328,
+			"byteOffset":174984,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":31542,
-			"byteOffset":223488,
+			"byteLength":33210,
+			"byteOffset":233312,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":384,
+			"byteOffset":266524,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":384,
+			"byteOffset":266908,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":256,
+			"byteOffset":267292,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":96,
+			"byteOffset":267548,
 			"target":34963
 		}
 	],
@@ -153,7 +244,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":255032,
+			"byteLength":267644,
 			"uri":"int_house_8.bin"
 		}
 	]
