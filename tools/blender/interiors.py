@@ -24,9 +24,10 @@ ATLAS_DIR = Path(__file__).resolve().parent / "textures" / "generated"
 LOCAL_TEXTURES = Path(__file__).resolve().parent / "textures" / "polyhaven"
 
 GRID = 8
-TILE = 384
-PAD = 6
+TILE = 256
+PAD = 4
 IRON_DARKEN = 0.6
+ROUGHNESS = 215
 WALL_T = 0.3
 CLEARANCE = 0.35
 DOOR_CLEAR = 1.7
@@ -365,7 +366,7 @@ def _padded(img):
 
 def build_atlas(stems):
     size = GRID * TILE
-    maps = {"diff": ("RGB", (128, 128, 128)), "nor": ("RGB", (128, 128, 255)), "rough": ("L", 230)}
+    maps = {"diff": ("RGB", (128, 128, 128)), "nor": ("RGB", (128, 128, 255))}
     for kind, (mode, fill) in maps.items():
         atlas = Image.new(mode, (size, size), fill)
         for index, stem in enumerate(stems):
@@ -380,6 +381,7 @@ def build_atlas(stems):
             atlas.paste(_padded(src), (col * TILE, row * TILE))
         suffix = "" if kind == "diff" else f"_{kind}"
         atlas.save(ATLAS_DIR / f"interior_atlas{suffix}.png", optimize=True)
+    Image.new("L", (64, 64), ROUGHNESS).save(ATLAS_DIR / "interior_atlas_rough.png")
 
 
 def _import(asset):
@@ -909,8 +911,7 @@ def _export(objs, name):
         export_texture_dir="textures",
         use_selection=True,
         export_apply=True,
-        export_vertex_color="ACTIVE",
-        export_all_vertex_colors=False,
+        export_vertex_color="NONE",
         export_image_format="AUTO",
     )
     print(f"{name}.gltf: {tris} triangles{'' if tris <= INTERIOR_BUDGET else '  OVER BUDGET'}")
