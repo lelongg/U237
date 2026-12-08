@@ -105,9 +105,11 @@ func choose_for(character_name: String, index: int) -> bool:
 	return choose(character, offer(character)[index])
 
 
-func settle_all() -> void:
+func settle_bots() -> void:
 	for node in get_tree().get_nodes_in_group(Character.GROUP):
 		var c := node as Character
+		if c.get_node_or_null("PlayerInput"):
+			continue
 		while not offer(c).is_empty():
 			_choose_randomly(c)
 
@@ -193,6 +195,5 @@ func _character(character_name: String) -> Character:
 	return null
 
 
-func _on_phase_changed(phase: DayNightCycle.Phase, _day: int) -> void:
-	if phase != DayNightCycle.Phase.NIGHT:
-		settle_all()
+func _on_phase_changed(_phase: DayNightCycle.Phase, _day: int) -> void:
+	settle_bots()

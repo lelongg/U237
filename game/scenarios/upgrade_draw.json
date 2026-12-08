@@ -1,6 +1,6 @@
 {
   "name": "upgrade_draw",
-  "description": "Arbres d'amélioration : un sceau propose 3 améliorations du rôle, le joueur en garde une ; « Plus tard » laisse un bouton Sceau ; 3 au plus par partie ; le hasard choisit à l'aube ; les bots choisissent tout de suite.",
+  "description": "Arbres d'amélioration : un sceau propose 3 améliorations du rôle, le joueur en garde une ; « Plus tard » laisse un bouton Sceau ; 3 au plus par partie ; le choix attend à travers les phases, jamais tiré au hasard pour un joueur ; les bots choisissent tout de suite.",
   "bots": 5,
   "steps": [
     {
@@ -169,22 +169,64 @@
       "at": 160,
       "do": "assert",
       "key": "UpgradeBoard.Player.taken_count",
-      "equals": 3
+      "equals": 1
     },
     {
       "at": 160,
       "do": "assert",
       "key": "UpgradeBoard.Player.seals",
-      "equals": 0
+      "equals": 2
+    },
+    {
+      "at": 160,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 3
     },
     {
       "at": 160,
       "do": "assert",
       "key": "UpgradePanel.seal_button",
+      "equals": true
+    },
+    {
+      "at": 162,
+      "do": "call",
+      "node": "Hud/UpgradePanel",
+      "method": "choose_index",
+      "args": [
+        0
+      ]
+    },
+    {
+      "at": 168,
+      "do": "call",
+      "node": "Hud/UpgradePanel",
+      "method": "choose_index",
+      "args": [
+        0
+      ]
+    },
+    {
+      "at": 175,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.taken_count",
+      "equals": 3
+    },
+    {
+      "at": 175,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.seals",
+      "equals": 0
+    },
+    {
+      "at": 175,
+      "do": "assert",
+      "key": "UpgradePanel.seal_button",
       "equals": false
     },
     {
-      "at": 170,
+      "at": 180,
       "do": "call",
       "node": "Match",
       "method": "force_carrier",
@@ -193,7 +235,7 @@
       ]
     },
     {
-      "at": 175,
+      "at": 185,
       "do": "call",
       "node": "UpgradeBoard",
       "method": "grant_seal_to",
@@ -202,18 +244,18 @@
       ]
     },
     {
-      "at": 180,
+      "at": 190,
       "do": "assert",
       "key": "UpgradeBoard.Bot1.taken_count",
       "equals": 1
     },
     {
-      "at": 180,
+      "at": 190,
       "do": "dump",
       "name": "04_fin"
     },
     {
-      "at": 190,
+      "at": 200,
       "do": "quit"
     }
   ]
