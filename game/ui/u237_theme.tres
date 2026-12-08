@@ -1,79 +1,67 @@
-[gd_resource type="Theme" load_steps=9 format=3]
+[gd_resource type="Theme" load_steps=14 format=3]
 
-[ext_resource type="FontVariation" path="res://ui/fonts/ui_font.tres" id="ui_font"]
+[ext_resource type="FontVariation" path="res://ui/fonts/ui_font_serif.tres" id="ui_font"]
+[ext_resource type="FontVariation" path="res://ui/fonts/ui_font_title.tres" id="title_font"]
+[ext_resource type="Texture2D" path="res://ui/frames/panel.png" id="panel_tex"]
+[ext_resource type="Texture2D" path="res://ui/frames/button_normal.png" id="button_normal_tex"]
+[ext_resource type="Texture2D" path="res://ui/frames/button_hover.png" id="button_hover_tex"]
+[ext_resource type="Texture2D" path="res://ui/frames/button_pressed.png" id="button_pressed_tex"]
+[ext_resource type="Texture2D" path="res://ui/frames/button_disabled.png" id="button_disabled_tex"]
 
-[sub_resource type="StyleBoxFlat" id="button_normal"]
+[sub_resource type="StyleBoxTexture" id="button_normal"]
 content_margin_left = 18.0
 content_margin_top = 12.0
 content_margin_right = 18.0
 content_margin_bottom = 12.0
-bg_color = Color(0.09, 0.07, 0.06, 0.86)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.55, 0.36, 0.16, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+texture = ExtResource("button_normal_tex")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
 
-[sub_resource type="StyleBoxFlat" id="button_hover"]
+[sub_resource type="StyleBoxTexture" id="button_hover"]
 content_margin_left = 18.0
 content_margin_top = 12.0
 content_margin_right = 18.0
 content_margin_bottom = 12.0
-bg_color = Color(0.16, 0.11, 0.07, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.93, 0.6, 0.24, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+texture = ExtResource("button_hover_tex")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
 
-[sub_resource type="StyleBoxFlat" id="button_pressed"]
+[sub_resource type="StyleBoxTexture" id="button_pressed"]
 content_margin_left = 18.0
 content_margin_top = 12.0
 content_margin_right = 18.0
 content_margin_bottom = 12.0
-bg_color = Color(0.45, 0.25, 0.08, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.98, 0.7, 0.32, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+texture = ExtResource("button_pressed_tex")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
 
-[sub_resource type="StyleBoxFlat" id="button_disabled"]
+[sub_resource type="StyleBoxTexture" id="button_disabled"]
 content_margin_left = 18.0
 content_margin_top = 12.0
 content_margin_right = 18.0
 content_margin_bottom = 12.0
-bg_color = Color(0.07, 0.06, 0.06, 0.6)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.25, 0.22, 0.2, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+texture = ExtResource("button_disabled_tex")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
 
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 14.0
-bg_color = Color(0.05, 0.04, 0.04, 0.82)
-border_width_top = 2
-border_color = Color(0.55, 0.36, 0.16, 1)
+[sub_resource type="StyleBoxTexture" id="panel"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+texture = ExtResource("panel_tex")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxEmpty" id="focus"]
 
@@ -82,7 +70,7 @@ content_margin_top = 8.0
 
 [resource]
 default_font = ExtResource("ui_font")
-default_font_size = 20
+default_font_size = 21
 Button/colors/font_color = Color(0.93, 0.89, 0.82, 1)
 Button/colors/font_hover_color = Color(1, 0.86, 0.62, 1)
 Button/colors/font_pressed_color = Color(1, 0.93, 0.8, 1)
@@ -90,7 +78,7 @@ Button/colors/font_disabled_color = Color(0.5, 0.47, 0.44, 1)
 Button/colors/font_focus_color = Color(0.93, 0.89, 0.82, 1)
 Button/colors/font_outline_color = Color(0, 0, 0, 1)
 Button/constants/outline_size = 4
-Button/font_sizes/font_size = 22
+Button/font_sizes/font_size = 23
 Button/styles/disabled = SubResource("button_disabled")
 Button/styles/focus = SubResource("focus")
 Button/styles/hover = SubResource("button_hover")
@@ -99,24 +87,28 @@ Button/styles/pressed = SubResource("button_pressed")
 HeaderLabel/base_type = &"Label"
 HeaderLabel/colors/font_color = Color(0.96, 0.72, 0.38, 1)
 HeaderLabel/constants/outline_size = 6
-HeaderLabel/font_sizes/font_size = 26
+HeaderLabel/font_sizes/font_size = 30
+HeaderLabel/fonts/font = ExtResource("title_font")
 Label/colors/font_color = Color(0.93, 0.89, 0.82, 1)
 Label/colors/font_outline_color = Color(0, 0, 0, 1)
 Label/constants/outline_size = 5
-Label/font_sizes/font_size = 20
+Label/font_sizes/font_size = 21
 PanelContainer/styles/panel = SubResource("panel")
 SmallLabel/base_type = &"Label"
 SmallLabel/font_sizes/font_size = 17
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.96, 0.72, 0.38, 1)
 TitleLabel/constants/outline_size = 8
-TitleLabel/font_sizes/font_size = 40
-RichTextLabel/font_sizes/normal_font_size = 17
-TabContainer/colors/font_hovered_color = Color(1, 0.86, 0.62, 1)
+TitleLabel/font_sizes/font_size = 50
+TitleLabel/fonts/font = ExtResource("title_font")
+RichTextLabel/font_sizes/normal_font_size = 18
 TabContainer/colors/font_selected_color = Color(1, 0.86, 0.62, 1)
 TabContainer/colors/font_unselected_color = Color(0.75, 0.7, 0.62, 1)
-TabContainer/font_sizes/font_size = 19
+TabContainer/colors/font_hovered_color = Color(1, 0.86, 0.62, 1)
+TabContainer/font_sizes/font_size = 20
 TabContainer/styles/panel = SubResource("tab_panel")
 TabContainer/styles/tab_hovered = SubResource("button_hover")
 TabContainer/styles/tab_selected = SubResource("button_pressed")
 TabContainer/styles/tab_unselected = SubResource("button_normal")
+SmallButton/base_type = &"Button"
+SmallButton/font_sizes/font_size = 19

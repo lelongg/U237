@@ -22,7 +22,6 @@ const RANDOM_TITLE := "Au hasard"
 const RANDOM_INTRO := "Un rôle encore libre vous est tiré au sort au lancement."
 const ROLE_TAG := "  · %s"
 const ROLE_BUTTON_SIZE := Vector2(0, 40)
-const ROLE_FONT_SIZE := 17
 const ROOM_TEXT := "Salon %s"
 const INVITE_TEXT := "Inviter"
 const INVITE_DONE_TEXT := {"shared": "Invitation envoyée ✔", "copied": "Lien copié ✔"}
@@ -61,7 +60,7 @@ func _ready() -> void:
 		button.toggle_mode = true
 		button.custom_minimum_size = ROLE_BUTTON_SIZE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", ROLE_FONT_SIZE)
+		button.theme_type_variation = &"SmallButton"
 		button.pressed.connect(func() -> void: role_chosen.emit(role_id))
 		role_grid.add_child(button)
 		_role_buttons[role_id] = button
@@ -152,9 +151,6 @@ func _fill_list(lobby: Lobby) -> void:
 	)
 	while player_list.get_child_count() < peers.size():
 		var row := Label.new()
-		row.add_theme_font_size_override("font_size", 20)
-		row.add_theme_constant_override("outline_size", 6)
-		row.add_theme_color_override("font_outline_color", Color.BLACK)
 		player_list.add_child(row)
 	for i in player_list.get_child_count():
 		var row := player_list.get_child(i) as Label
