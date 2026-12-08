@@ -1,0 +1,313 @@
+{
+ "name": "task_light_candles",
+ "description": "Mini-jeu « Allumer les cierges » (Prêcheur, --touch-ui) : les cierges s'embrasent dans un ordre, il faut les toucher dans le même ordre ; une erreur relance la manche. Trois manches (3, 4 puis 5 cierges) terminent la tâche.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "seer"
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_tasks",
+   "args": [
+    "Player",
+    [
+     "seer"
+    ]
+   ]
+  },
+  {
+   "at": 11,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "seer",
+    "light_candles"
+   ]
+  },
+  {
+   "at": 12,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud",
+   "method": "open_minigame"
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "light_candles"
+  },
+  {
+   "at": 120,
+   "do": "screenshot",
+   "name": "01_show"
+  },
+  {
+   "at": 176,
+   "do": "assert",
+   "key": "TaskMinigame.game.phase",
+   "equals": "SHOW"
+  },
+  {
+   "at": 182,
+   "do": "assert",
+   "key": "TaskMinigame.game.phase",
+   "equals": "INPUT"
+  },
+  {
+   "at": 184,
+   "do": "touch",
+   "x": 480,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 186,
+   "do": "touch",
+   "x": 480,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 192,
+   "do": "touch",
+   "x": 196,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 194,
+   "do": "touch",
+   "x": 196,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 200,
+   "do": "touch",
+   "x": 764,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 202,
+   "do": "touch",
+   "x": 764,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 206,
+   "do": "assert",
+   "key": "TaskMinigame.game.round",
+   "equals": 1
+  },
+  {
+   "at": 386,
+   "do": "touch",
+   "x": 764,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 388,
+   "do": "touch",
+   "x": 764,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 390,
+   "do": "assert",
+   "key": "TaskMinigame.game.misses",
+   "equals": 1
+  },
+  {
+   "at": 390,
+   "do": "screenshot",
+   "name": "02_wrong"
+  },
+  {
+   "at": 572,
+   "do": "touch",
+   "x": 338,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 574,
+   "do": "touch",
+   "x": 338,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 580,
+   "do": "touch",
+   "x": 622,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 582,
+   "do": "touch",
+   "x": 622,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 588,
+   "do": "touch",
+   "x": 196,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 590,
+   "do": "touch",
+   "x": 196,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 596,
+   "do": "touch",
+   "x": 480,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 598,
+   "do": "touch",
+   "x": 480,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 602,
+   "do": "assert",
+   "key": "TaskMinigame.game.round",
+   "equals": 2
+  },
+  {
+   "at": 818,
+   "do": "touch",
+   "x": 480,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 820,
+   "do": "touch",
+   "x": 480,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 826,
+   "do": "touch",
+   "x": 764,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 828,
+   "do": "touch",
+   "x": 764,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 834,
+   "do": "touch",
+   "x": 338,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 836,
+   "do": "touch",
+   "x": 338,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 842,
+   "do": "touch",
+   "x": 622,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 844,
+   "do": "touch",
+   "x": 622,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 850,
+   "do": "touch",
+   "x": 480,
+   "y": 337,
+   "pressed": true
+  },
+  {
+   "at": 852,
+   "do": "touch",
+   "x": 480,
+   "y": 337,
+   "pressed": false
+  },
+  {
+   "at": 920,
+   "do": "screenshot",
+   "name": "09_done"
+  },
+  {
+   "at": 920,
+   "do": "dump",
+   "name": "09_done"
+  },
+  {
+   "at": 920,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": false
+  },
+  {
+   "at": 920,
+   "do": "assert",
+   "key": "TaskBoard.Player.done",
+   "equals": 1
+  },
+  {
+   "at": 925,
+   "do": "quit"
+  }
+ ]
+}

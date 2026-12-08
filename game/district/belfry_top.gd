@@ -16,5 +16,11 @@ static func contains(pos: Vector3) -> bool:
 	)
 
 
+static func footprint(pos: Vector3) -> bool:
+	var data: Dictionary = LAYOUT.data["belfry"]
+	var half: float = data["size"] / 2.0
+	return absf(pos.x) < half and absf(pos.z) < half and pos.y < data["stage_top"]
+
+
 static func floor_height() -> float:
 	return LAYOUT.data["belfry"]["shaft_top"]

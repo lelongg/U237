@@ -47,6 +47,7 @@ var _minigame_game := ""
 @onready var notice_label: Label = %NoticeLabel
 @onready var mutate_button: Button = %MutateButton
 @onready var attack_button: Button = %AttackButton
+@onready var scream_button: Button = %ScreamButton
 @onready var power_button: Button = %PowerButton
 @onready var work_button: Button = %WorkButton
 @onready var alarm_button: Button = %AlarmButton
@@ -71,6 +72,7 @@ func _ready() -> void:
 	notice_label.modulate.a = 0.0
 	mutate_button.pressed.connect(_press_action.bind(&"mutate"))
 	attack_button.pressed.connect(_press_action.bind(&"attack"))
+	scream_button.pressed.connect(_press_action.bind(&"scream"))
 	power_button.pressed.connect(_press_action.bind(&"power"))
 	alarm_button.pressed.connect(_press_action.bind(&"alarm"))
 	minigame = TaskMinigamePanel.new()
@@ -94,6 +96,7 @@ func _ready() -> void:
 	show_power("")
 	show_alarm("")
 	show_actions("", false)
+	show_scream(false)
 
 
 func show_phase(phase: DayNightCycle.Phase, day: int) -> void:
@@ -124,6 +127,10 @@ func show_actions(mutate_text: String, can_attack: bool) -> void:
 	mutate_button.visible = not mutate_text.is_empty()
 	mutate_button.text = mutate_text
 	attack_button.visible = can_attack
+
+
+func show_scream(can_scream: bool) -> void:
+	scream_button.visible = can_scream
 
 
 func show_power(text: String) -> void:
@@ -184,6 +191,7 @@ func dump_state() -> Dictionary:
 		"notice": notice_label.text if notice_label.modulate.a > 0.0 else "",
 		"mutate_button": mutate_button.visible,
 		"attack_button": attack_button.visible,
+		"scream_button": scream_button.visible,
 		"power_button": power_button.text if power_button.visible else "",
 		"work_button": work_button.visible,
 		"minigame": minigame.visible,
@@ -203,6 +211,7 @@ func _smallest_visible_button_side() -> float:
 	for button: Button in [
 		mutate_button,
 		attack_button,
+		scream_button,
 		power_button,
 		work_button,
 		role_button,

@@ -37,7 +37,7 @@ func _physics_process(_delta: float) -> void:
 			_last_mud[carrier] = Vector3.INF
 			carrier.killed.connect(_on_killed)
 			carrier.form_changed.connect(_on_form_changed.bind(carrier))
-		if carrier.state == Carrier.State.MONSTER:
+		if carrier.state == Carrier.State.MONSTER or carrier.muddy_left > 0.0:
 			_drop_mud(carrier)
 	for node in get_tree().get_nodes_in_group(Apothecary.GROUP):
 		var apothecary := node as Apothecary
@@ -131,6 +131,8 @@ func _on_form_changed(form: Character.Form, carrier: Carrier) -> void:
 
 
 func _drop_mud(carrier: Carrier) -> void:
+	if not carrier.leaves_mud():
+		return
 	var pos := carrier.character.global_position
 	var last: Vector3 = _last_mud[carrier]
 	if last.distance_to(pos) < mud_spacing:

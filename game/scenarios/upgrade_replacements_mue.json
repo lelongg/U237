@@ -1,0 +1,232 @@
+{
+ "name": "upgrade_replacements_mue",
+ "bots": 4,
+ "description": "Remplaçants des améliorations obsolètes, côté Sonneur et Mue : Corde basse (le Sonneur sonne l'alarme du pied du beffroi) et Terrier (une fois par nuit, le Rongeur entre dans le puits de la rue basse et ressort par celui de la rue de la mine).",
+ "steps": [
+  {
+   "at": 2,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 3,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "bellringer"
+   ]
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "complete_all",
+   "args": [
+    "Player"
+   ]
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot1/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot2/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot3/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 5,
+   "do": "call",
+   "node": "Characters/Bot4/BotBrain",
+   "method": "hold"
+  },
+  {
+   "at": 10,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 200,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -1.6,
+    0.5,
+    -1.6
+   ]
+  },
+  {
+   "at": 210,
+   "do": "assert",
+   "key": "Hud.alarm_button",
+   "equals": ""
+  },
+  {
+   "at": 212,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "bell_low_rope"
+   ]
+  },
+  {
+   "at": 220,
+   "do": "assert",
+   "key": "Hud.alarm_button",
+   "equals": "Sonner la cloche (B)"
+  },
+  {
+   "at": 220,
+   "do": "screenshot",
+   "name": "01_corde_basse"
+  },
+  {
+   "at": 220,
+   "do": "dump",
+   "name": "01_corde_basse"
+  },
+  {
+   "at": 222,
+   "do": "call",
+   "node": "UpgradeBoard",
+   "method": "force_upgrade",
+   "args": [
+    "Player",
+    "mue_burrow"
+   ]
+  },
+  {
+   "at": 224,
+   "do": "call",
+   "node": "Characters/Player",
+   "method": "teleport",
+   "args": [
+    -11.54,
+    1.0,
+    3.11
+   ]
+  },
+  {
+   "at": 226,
+   "do": "call",
+   "node": "Characters/Player/PlayerInput",
+   "method": "set_yaw",
+   "args": [
+    1.983
+   ]
+  },
+  {
+   "at": 230,
+   "do": "press",
+   "action": "mutate"
+  },
+  {
+   "at": 232,
+   "do": "release",
+   "action": "mutate"
+  },
+  {
+   "at": 480,
+   "do": "assert",
+   "key": "Player.carrier.state",
+   "equals": "monster"
+  },
+  {
+   "at": 482,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 600,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 620,
+   "do": "assert",
+   "key": "Player.carrier.burrows",
+   "equals": 1
+  },
+  {
+   "at": 620,
+   "do": "assert",
+   "key": "Player.position.2",
+   "lt": -15
+  },
+  {
+   "at": 620,
+   "do": "assert",
+   "key": "Player.position.1",
+   "gt": -0.5
+  },
+  {
+   "at": 620,
+   "do": "screenshot",
+   "name": "02_terrier"
+  },
+  {
+   "at": 620,
+   "do": "dump",
+   "name": "02_terrier"
+  },
+  {
+   "at": 670,
+   "do": "screenshot",
+   "name": "03_terrier_sortie"
+  },
+  {
+   "at": 670,
+   "do": "dump",
+   "name": "03_terrier_sortie"
+  },
+  {
+   "at": 680,
+   "do": "press",
+   "action": "move_back"
+  },
+  {
+   "at": 700,
+   "do": "release",
+   "action": "move_back"
+  },
+  {
+   "at": 700,
+   "do": "press",
+   "action": "move_forward"
+  },
+  {
+   "at": 800,
+   "do": "release",
+   "action": "move_forward"
+  },
+  {
+   "at": 820,
+   "do": "assert",
+   "key": "Player.carrier.burrows",
+   "equals": 1
+  },
+  {
+   "at": 825,
+   "do": "quit"
+  }
+ ]
+}

@@ -35,8 +35,6 @@ func _process(delta: float) -> void:
 	if character.form != _last_form:
 		_last_form = character.form
 		Sfx.play_on(voice, &"mue")
-		if character.form == Character.Form.MONSTER:
-			Sfx.play(&"scream")
 		_growl_left = _next_growl()
 	if character.alive and character.form == Character.Form.MONSTER:
 		_growl_left -= delta

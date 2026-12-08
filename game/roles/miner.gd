@@ -6,9 +6,12 @@ signal trap_sprung(trap: MinerTrap, prey: Character)
 
 @export var trap_seconds := 8.0
 @export var trap_radius := 0.9
+@export var strong_trap_seconds := 12.0
 
 var trap: MinerTrap
 var trapped_tonight := false
+var traps_tonight := 0
+var _older_traps: Array[MinerTrap] = []
 
 
 func power_label() -> String:
@@ -18,6 +21,7 @@ func power_label() -> String:
 func set_night(value: bool) -> void:
 	super(value)
 	trapped_tonight = false
+	traps_tonight = 0
 	if not value:
 		_clear_trap()
 
@@ -36,16 +40,23 @@ func can_use_power() -> bool:
 func use_power() -> bool:
 	if not can_use_power():
 		return false
-	trapped_tonight = true
-	_clear_trap()
+	traps_tonight += 1
+	trapped_tonight = traps_tonight >= (2 if character.has_upgrade(&"miner_two_traps") else 1)
+	if traps_tonight > 1 and is_instance_valid(trap):
+		_older_traps.append(trap)
+		trap = null
+	else:
+		_clear_trap()
 	trap = MinerTrap.new()
 	trap.name = "MinerTrap"
 	trap.radius = trap_radius
-	trap.hold_seconds = trap_seconds
+	trap.hold_seconds = (
+		strong_trap_seconds if character.has_upgrade(&"miner_strong_trap") else trap_seconds
+	)
 	trap.visible = character.has_node("PlayerInput") and character.input.is_multiplayer_authority()
 	character.get_parent().add_child(trap, true)
 	trap.global_position = character.feet_position()
-	trap.sprung.connect(_on_sprung)
+	trap.sprung.connect(_on_sprung.bind(trap))
 	trap_set.emit(trap)
 	return true
 
@@ -56,7 +67,7 @@ func think_as_bot() -> void:
 
 
 func dump_extra() -> Dictionary:
-	var state := {"trapped_tonight": trapped_tonight, "trap": false}
+	var state := {"trapped_tonight": trapped_tonight, "trap": false, "traps_tonight": traps_tonight}
 	if is_instance_valid(trap):
 		state["trap"] = true
 		state["trap_at"] = Character.vec_to_array(trap.global_position)
@@ -64,11 +75,15 @@ func dump_extra() -> Dictionary:
 	return {"miner": state}
 
 
-func _on_sprung(prey: Character) -> void:
-	trap_sprung.emit(trap, prey)
+func _on_sprung(prey: Character, which: MinerTrap) -> void:
+	trap_sprung.emit(which, prey)
 
 
 func _clear_trap() -> void:
+	for old in _older_traps:
+		if is_instance_valid(old):
+			old.queue_free()
+	_older_traps.clear()
 	if is_instance_valid(trap):
 		trap.queue_free()
 	trap = null
