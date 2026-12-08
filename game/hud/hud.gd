@@ -378,6 +378,7 @@ func set_layout(covered: bool, pixels: float) -> void:
 	if is_equal_approx(pixels, _right_inset):
 		return
 	_right_inset = pixels
+	upgrade_panel.set_right_inset(pixels)
 	var width := top_width
 	var center := 0.0
 	if pixels > 0.0:

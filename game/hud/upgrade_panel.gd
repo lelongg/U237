@@ -102,6 +102,11 @@ func sync(state: Dictionary) -> void:
 		open()
 
 
+func set_right_inset(pixels: float) -> void:
+	_seal_button.offset_left = SEAL_BUTTON_OFFSET.x - pixels
+	_seal_button.offset_right = SEAL_BUTTON_OFFSET.x + SEAL_BUTTON_SIZE.x - pixels
+
+
 func is_open() -> bool:
 	return _overlay.visible
 
@@ -128,6 +133,7 @@ func dump_state() -> Dictionary:
 		"open": _overlay.visible,
 		"cards": cards.size(),
 		"seal_button": _seal_button.visible,
+		"seal_right": snappedf(_seal_button.get_global_rect().end.x, 1.0),
 		"titles": cards.map(func(c: Dictionary) -> String: return c["title"]),
 	}
 
