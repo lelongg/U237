@@ -59,6 +59,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var near := (
 		camera != null
+		and PhaseLighting.hearth_lit >= PhaseLighting.HEARTH_ON
 		and camera.global_position.distance_to(global_position) < visibility_range_end
 	)
 	if near != emitting:

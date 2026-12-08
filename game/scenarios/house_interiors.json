@@ -1,6 +1,6 @@
 {
  "name": "house_interiors",
- "description": "Int\u00e9rieur des maisons t\u00e9moins, vus d'un coin puis du coin oppos\u00e9, de jour et de nuit : meubles r\u00e9els, rien qui traverse un mur, passage libre derri\u00e8re la porte.",
+ "description": "Intérieur des maisons témoins, vus d'un coin puis du coin opposé, de jour et de nuit : meubles réels, rien qui traverse un mur, passage libre derrière la porte ; bougies, braises et feu éteints le jour, allumés la nuit.",
  "scene": "res://gallery/city_tour.tscn",
  "steps": [
   {
@@ -23,6 +23,18 @@
    "at": 22,
    "do": "dump",
    "name": "house38_0"
+  },
+  {
+   "at": 22,
+   "do": "assert",
+   "key": "InteriorCandles.lit_count",
+   "equals": 0
+  },
+  {
+   "at": 22,
+   "do": "assert",
+   "key": "InteriorCandles.hearth_lit",
+   "lt": 0.05
   },
   {
    "at": 26,
@@ -275,6 +287,18 @@
    "at": 214,
    "do": "dump",
    "name": "night_house38_0"
+  },
+  {
+   "at": 214,
+   "do": "assert",
+   "key": "InteriorCandles.lit_count",
+   "gt": 0
+  },
+  {
+   "at": 214,
+   "do": "assert",
+   "key": "InteriorCandles.hearth_lit",
+   "gt": 0.5
   },
   {
    "at": 218,

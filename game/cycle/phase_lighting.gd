@@ -4,6 +4,9 @@ extends Node
 const TORCH_GROUP := &"torch"
 const GLOW_MATERIALS := ["window_lit", "glass_warm", "ember"]
 const UNLIT_GLASS := Color(0.3, 0.28, 0.27)
+const HEARTH_ON := 0.05
+
+static var hearth_lit := 1.0
 
 @export var sun: DirectionalLight3D
 @export var world_environment: WorldEnvironment
@@ -209,6 +212,8 @@ func _apply(preset: LightingPreset) -> void:
 	env.volumetric_fog_density = preset.volumetric_fog_density
 	env.volumetric_fog_albedo = preset.fog_color
 	_apply_glow(preset.window_glow)
+	hearth_lit = preset.window_glow
+	RenderingServer.global_shader_parameter_set(&"hearth_lit", preset.window_glow)
 	if atmosphere:
 		atmosphere.apply(preset)
 	for torch in get_tree().get_nodes_in_group(TORCH_GROUP):

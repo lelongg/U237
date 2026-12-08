@@ -31,6 +31,10 @@ func _process(delta: float) -> void:
 	if camera == null:
 		return
 	var eye := camera.global_position
+	if PhaseLighting.hearth_lit < PhaseLighting.HEARTH_ON:
+		for candle in _candles:
+			candle.visible = false
+		return
 	var ranked: Array = []
 	for i in _candles.size():
 		var candle := _candles[i]
@@ -54,6 +58,8 @@ func dump_state() -> Dictionary:
 	var lit := _candles.filter(func(c: FireLight) -> bool: return c.visible)
 	return {
 		"count": _candles.size(),
+		"hearth_lit": snappedf(PhaseLighting.hearth_lit, 0.01),
+		"lit_count": lit.size(),
 		"lit":
 		lit.map(func(c: FireLight) -> Array: return [c.global_position.x, c.global_position.z]),
 	}
