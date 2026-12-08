@@ -53,8 +53,8 @@ jobs:
           ! grep -E "^ERROR" export.log
           size=$(stat -c %s build/web/index.pck)
           echo "index.pck : $((size / 1048576)) Mo" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$size" -gt $((180 * 1048576)) ]; then
-            echo "::error::index.pck dépasse 180 Mo (itch.io refuse tout fichier de plus de 200 Mo)"
+          if [ "$size" -gt $((150 * 1048576)) ]; then
+            echo "::error::index.pck dépasse 150 Mo (itch.io refuse tout fichier de plus de 200 Mo)"
             exit 1
           fi
 

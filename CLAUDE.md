@@ -156,7 +156,7 @@ passer `--touch-ui` à `run_scenario.sh` pour les forcer (voir `touch_joystick.j
 - Export local : `godot --headless --path game --export-release Web ../build/web/index.html` (templates web dans
   `~/.local/share/godot/export_templates/4.7.1.stable/`). Build sans threads : pas besoin de SharedArrayBuffer.
 - Taille : itch.io refuse tout fichier de plus de 200 Mo. Le preset `Web` n'exporte que les textures mobiles (ETC2/ASTC, `vram_texture_compression/for_desktop=false`) ;
-  un navigateur de bureau sans ETC2 affiche alors les textures en noir (à régler, #137). `web.yml` échoue si `index.pck` dépasse 180 Mo (152 Mo le 2026-12-08, à réduire : #209).
+  un navigateur de bureau sans ETC2 affiche alors les textures en noir (à régler, #137). `web.yml` échoue si `index.pck` dépasse 150 Mo (~121 Mo le 2026-12-08 : normales et rugosités des atlas et des tenues importées à demi-résolution par `process/size_limit`, #209).
 
 ## Limites connues
 - Pas de GPU : rendu Vulkan logiciel (lavapipe) ou OpenGL (llvmpipe). ~10-30 fps réels, `--write-movie` ~6 % du temps réel.
