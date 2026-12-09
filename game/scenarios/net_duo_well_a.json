@@ -1,0 +1,149 @@
+{
+ "name": "net_duo_well_a",
+ "description": "Client A du seau à l'aveugle en ligne (avec net_duo_well_b.json et net_duo_well_server.json, --touch-ui) : ouvre le poste du puits, attend son partenaire humain, touche « Descends » (n'agit que s'il guide) puis tient « Dérouler » (n'agit que s'il tient la corde) ; chacun voit son écran à lui (le puits en coupe ou la margelle) et le score commun monte.",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.connected",
+   "equals": true,
+   "timeout_s": 90
+  },
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.local.has_role",
+   "equals": true,
+   "timeout_s": 120
+  },
+  {
+   "at": 1,
+   "do": "signal",
+   "name": "a_ready"
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Harness.signals.placed",
+   "equals": true,
+   "timeout_s": 240
+  },
+  {
+   "at": 3,
+   "do": "wait_until",
+   "key": "Hud.work_button",
+   "equals": true,
+   "timeout_s": 240
+  },
+  {
+   "at": 4,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 5,
+   "do": "touch",
+   "x": 845,
+   "y": 470,
+   "pressed": true
+  },
+  {
+   "at": 6,
+   "do": "touch",
+   "x": 845,
+   "y": 470,
+   "pressed": false
+  },
+  {
+   "at": 9,
+   "do": "assert",
+   "key": "TaskMinigame.open",
+   "equals": true
+  },
+  {
+   "at": 10,
+   "do": "wait_until",
+   "key": "Harness.signals.seated",
+   "equals": true,
+   "timeout_s": 240
+  },
+  {
+   "at": 11,
+   "do": "wait_until",
+   "key": "TaskMinigame.game.waiting",
+   "equals": false,
+   "timeout_s": 60
+  },
+  {
+   "at": 14,
+   "do": "touch",
+   "x": 270,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 15,
+   "do": "touch",
+   "x": 270,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 19,
+   "do": "screenshot",
+   "name": "01_seated"
+  },
+  {
+   "at": 19,
+   "do": "dump",
+   "name": "01_seated"
+  },
+  {
+   "at": 20,
+   "do": "touch",
+   "x": 745,
+   "y": 374,
+   "pressed": true
+  },
+  {
+   "at": 30,
+   "do": "screenshot",
+   "name": "02_playing"
+  },
+  {
+   "at": 38,
+   "do": "touch",
+   "x": 745,
+   "y": 374,
+   "pressed": false
+  },
+  {
+   "at": 40,
+   "do": "wait_until",
+   "key": "Harness.signals.scored",
+   "equals": true,
+   "timeout_s": 240
+  },
+  {
+   "at": 45,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "gt": 0.5
+  },
+  {
+   "at": 45,
+   "do": "screenshot",
+   "name": "03_scored"
+  },
+  {
+   "at": 45,
+   "do": "dump",
+   "name": "03_scored"
+  },
+  {
+   "at": 52,
+   "do": "quit"
+  }
+ ]
+}

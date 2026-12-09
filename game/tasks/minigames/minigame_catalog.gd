@@ -3,12 +3,13 @@ extends RefCounted
 
 const GAMES := {
 	"stack_crates": ["Empiler les caisses", preload("res://tasks/minigames/stack_crates.gd"), 1],
-	"catch_parcels": ["Rattraper les colis", preload("res://tasks/minigames/catch_parcels.gd"), 1],
-	"skip_stones": ["Faire des ricochets", preload("res://tasks/minigames/skip_stones.gd"), 1],
+	"dictated_delivery":
+	["La livraison dictée", preload("res://tasks/duo/dictated_delivery.gd"), 1],
+	"blind_bucket": ["Le seau à l'aveugle", preload("res://tasks/duo/blind_bucket.gd"), 1],
 	"whack_rats": ["Chasser les rats", preload("res://tasks/minigames/whack_rats.gd"), 1],
 	"scrub_laundry": ["Tordre le linge", preload("res://tasks/minigames/scrub_laundry.gd"), 1],
 	"chop_wood": ["Fendre au vol", preload("res://tasks/minigames/chop_wood.gd"), 1],
-	"saw_log": ["Scier la bûche", preload("res://tasks/minigames/saw_log.gd"), 1],
+	"crosscut_saw": ["Le passe-partout", preload("res://tasks/duo/crosscut_saw.gd"), 1],
 	"stack_logs": ["Équilibrer le chevalet", preload("res://tasks/minigames/stack_logs.gd"), 1],
 	"pick_pocket": ["Faire les poches", preload("res://tasks/minigames/pick_pocket.gd"), 1],
 	"sneak_shadows": ["Filer sur les toits", preload("res://tasks/minigames/sneak_shadows.gd"), 1],
@@ -38,12 +39,12 @@ const GAMES := {
 }
 const MEDALS := {
 	"stack_crates": [6, 14, 24, 2.0],
-	"catch_parcels": [8, 20, 35, 2.0],
-	"skip_stones": [8, 20, 40, 8.0],
+	"dictated_delivery": [5, 10, 16, 1.0],
+	"blind_bucket": [3, 6, 10, 1.0],
 	"whack_rats": [10, 25, 40, 3.0],
 	"scrub_laundry": [12, 30, 50, 3.0],
 	"chop_wood": [10, 25, 45, 4.0],
-	"saw_log": [15, 35, 60, 4.0],
+	"crosscut_saw": [3, 6, 10, 1.0],
 	"stack_logs": [8, 16, 26, 2.0],
 	"pick_pocket": [4, 9, 15, 1.0],
 	"sneak_shadows": [8, 20, 35, 2.5],
@@ -78,9 +79,9 @@ const POOLS := {
 	"hunter": ["shoot_crows", "quick_shot", "track_beast"],
 	"guard": ["juggle_lantern", "who_moved", "lantern_round"],
 	"bellringer": ["repeat_peal", "beat_carillon", "count_pigeons"],
-	"well": ["skip_stones", "whack_rats", "scrub_laundry"],
-	"woodpile": ["chop_wood", "saw_log", "stack_logs"],
-	"cart": ["stack_crates", "catch_parcels", "shell_cups"],
+	"well": ["blind_bucket", "whack_rats", "scrub_laundry"],
+	"woodpile": ["chop_wood", "crosscut_saw", "stack_logs"],
+	"cart": ["stack_crates", "dictated_delivery", "shell_cups"],
 }
 
 static var disabled: Array = []

@@ -45,6 +45,8 @@ var _crews := {}
 var _arrived := {}
 var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
+var _seed := 0
+var _tables := {}
 
 
 func _ready() -> void:
@@ -58,6 +60,12 @@ func _ready() -> void:
 		station.setup(id, data[0], data[2])
 		station.position = data[1]
 		_stations[id] = station
+	for id: String in SHARED_STATIONS:
+		var table := DuoTable.new()
+		table.setup(id, _in_reach)
+		table.scored.connect(_duo_scored)
+		add_child(table)
+		_tables[id] = table
 
 
 func _physics_process(delta: float) -> void:
@@ -73,6 +81,9 @@ func _physics_process(delta: float) -> void:
 			and character.has_node("PlayerInput")
 		):
 			_working[character] = waiting
+	for id: String in _tables:
+		for character: Character in _tables[id].joined_characters():
+			_working[character] = id
 	var by_station := {}
 	for character: Character in _working:
 		var id: String = _working[character]
@@ -87,11 +98,15 @@ func _physics_process(delta: float) -> void:
 		for character: Character in workers:
 			if id in pending(character) and not _plays_minigame(character, id):
 				_advance(character, id, delta)
+	if multiplayer.is_server():
+		for id: String in _tables:
+			(_tables[id] as DuoTable).serve(delta, _game_of(id), _seed, _crews.get(id, []))
 	_refresh_highlights()
 
 
 func deal(characters: Array[Character], seed_value: int) -> void:
 	_rng.seed = seed_value
+	_seed = seed_value
 	_game_rng.seed = seed_value + 1
 	_tasks.clear()
 	_games.clear()
@@ -160,6 +175,19 @@ func score(character: Character, id: String, value: int) -> bool:
 	var since: float = _clock - _arrived.get(character, {}).get(id, INF)
 	if value > MinigameCatalog.max_rate(game) * since + 1.0 or value <= _best_score(character, id):
 		return false
+	_credit(character, id, game, value)
+	return true
+
+
+func _duo_scored(character: Character, id: String, value: int) -> void:
+	var game := _game_of(id)
+	if not _tasks.get(character, {}).has(id) or not character.has_node("PlayerInput"):
+		return
+	if value > _best_score(character, id):
+		_credit(character, id, game, value)
+
+
+func _credit(character: Character, id: String, game: String, value: int) -> void:
 	var before := _medal(character, id)
 	medals.record(character, id, game, value)
 	var after := _medal(character, id)
@@ -174,7 +202,6 @@ func score(character: Character, id: String, value: int) -> bool:
 	_check_charge(character)
 	if after >= 3 and before < 3:
 		gold_won.emit(character)
-	return true
 
 
 func _best_score(character: Character, id: String) -> int:
@@ -230,7 +257,7 @@ func help_wanted(helper: Character) -> String:
 		var others: Array = _crews[id].filter(func(c: Character) -> bool: return c != helper)
 		if others.is_empty() or others.size() >= _stations[id].workers_needed:
 			continue
-		if others.any(func(c: Character) -> bool: return id in pending(c)):
+		if others.any(func(c: Character) -> bool: return id in pending(c) or _joined(c, id)):
 			return id
 	return ""
 
@@ -292,12 +319,12 @@ func complete_all(character_name: String) -> void:
 			_charge(character)
 
 
-func move_to_task(character_name: String, index: int, with_partner := false) -> void:
+func move_to_task(character_name: String, index: int, with_partner := false, shift := 0.0) -> void:
 	for character: Character in _tasks:
 		if String(character.name) != character_name:
 			continue
 		var id: String = _tasks[character].keys()[index]
-		var spot := station_position(id) + Vector3(1, 1, 0)
+		var spot := station_position(id) + Vector3(1, 1, shift)
 		character.teleport(spot.x, spot.y, spot.z)
 		var partner := _helper_for(character)
 		if with_partner and partner:
@@ -316,14 +343,14 @@ func assign_human_tasks(ids: Array) -> void:
 	for character: Character in _tasks:
 		if character.has_node("PlayerInput"):
 			assign_tasks(String(character.name), ids)
-			return
 
 
 func move_human_to_task(index: int) -> void:
+	var placed := 0
 	for character: Character in _tasks:
 		if character.has_node("PlayerInput"):
-			move_to_task(String(character.name), index)
-			return
+			move_to_task(String(character.name), index, false, placed * 1.1)
+			placed += 1
 
 
 func dump_state() -> Dictionary:
@@ -383,6 +410,10 @@ func _steps_done(character: Character, id: String) -> int:
 
 func _plays_minigame(character: Character, id: String) -> bool:
 	return _has_minigame(id) and character.has_node("PlayerInput")
+
+
+func _joined(character: Character, id: String) -> bool:
+	return _tables.has(id) and (_tables[id] as DuoTable).joined(character)
 
 
 func _has_partner(character: Character, id: String) -> bool:
