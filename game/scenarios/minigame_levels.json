@@ -339,64 +339,6 @@
    "equals": 7
   },
   {
-   "at": 1058,
-   "do": "call",
-   "node": "Hud/TaskMinigame",
-   "method": "try_game",
-   "args": [
-    "shell_cups"
-   ]
-  },
-  {
-   "at": 1078,
-   "do": "call",
-   "node": "Hud/TaskMinigame",
-   "method": "jump_game",
-   "args": [
-    6
-   ]
-  },
-  {
-   "at": 1163,
-   "do": "screenshot",
-   "name": "12_shell_cups_6"
-  },
-  {
-   "at": 1163,
-   "do": "assert",
-   "key": "TaskMinigame.game.round",
-   "equals": 6
-  },
-  {
-   "at": 1173,
-   "do": "call",
-   "node": "Hud/TaskMinigame",
-   "method": "try_game",
-   "args": [
-    "shell_cups"
-   ]
-  },
-  {
-   "at": 1193,
-   "do": "call",
-   "node": "Hud/TaskMinigame",
-   "method": "jump_game",
-   "args": [
-    8
-   ]
-  },
-  {
-   "at": 1233,
-   "do": "screenshot",
-   "name": "13_shell_cups_8"
-  },
-  {
-   "at": 1233,
-   "do": "assert",
-   "key": "TaskMinigame.game.cups",
-   "equals": 5
-  },
-  {
    "at": 1243,
    "do": "call",
    "node": "Hud/TaskMinigame",

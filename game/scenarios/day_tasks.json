@@ -47,7 +47,7 @@
    "method": "force_game",
    "args": [
     "woodpile",
-    "chop_wood"
+    "stack_logs"
    ]
   },
   {
@@ -170,38 +170,38 @@
    "equals": false
   },
   {
-   "at": 440,
+   "at": 600,
    "do": "call",
    "node": "Hud/TaskMinigame",
    "method": "_on_scored",
    "args": [
-    10
+    9
    ]
   },
   {
-   "at": 510,
+   "at": 640,
    "do": "screenshot",
    "name": "03_charged"
   },
   {
-   "at": 510,
+   "at": 640,
    "do": "dump",
    "name": "04_done"
   },
   {
-   "at": 510,
+   "at": 640,
    "do": "assert",
    "key": "TaskBoard.Player.done",
    "equals": 2
   },
   {
-   "at": 510,
+   "at": 640,
    "do": "assert",
    "key": "TaskBoard.Player.charged",
    "equals": true
   },
   {
-   "at": 515,
+   "at": 645,
    "do": "quit"
   }
  ]

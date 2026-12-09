@@ -3,12 +3,13 @@ extends RefCounted
 
 const GAMES := {
 	"stack_crates": ["Empiler les caisses", preload("res://tasks/minigames/stack_crates.gd"), 1],
+	"stuck_wheel": ["La roue embourbée", preload("res://tasks/duo/stuck_wheel.gd"), 1],
 	"dictated_delivery":
 	["La livraison dictée", preload("res://tasks/duo/dictated_delivery.gd"), 1],
 	"blind_bucket": ["Le seau à l'aveugle", preload("res://tasks/duo/blind_bucket.gd"), 1],
-	"whack_rats": ["Chasser les rats", preload("res://tasks/minigames/whack_rats.gd"), 1],
+	"tangled_ropes": ["Les cordes emmêlées", preload("res://tasks/duo/tangled_ropes.gd"), 1],
 	"scrub_laundry": ["Tordre le linge", preload("res://tasks/minigames/scrub_laundry.gd"), 1],
-	"chop_wood": ["Fendre au vol", preload("res://tasks/minigames/chop_wood.gd"), 1],
+	"wedge_maul": ["Le coin et la masse", preload("res://tasks/duo/wedge_maul.gd"), 1],
 	"crosscut_saw": ["Le passe-partout", preload("res://tasks/duo/crosscut_saw.gd"), 1],
 	"stack_logs": ["Équilibrer le chevalet", preload("res://tasks/minigames/stack_logs.gd"), 1],
 	"pick_pocket": ["Faire les poches", preload("res://tasks/minigames/pick_pocket.gd"), 1],
@@ -30,7 +31,6 @@ const GAMES := {
 	"repeat_peal": ["Répéter la volée", preload("res://tasks/minigames/repeat_peal.gd"), 1],
 	"count_pigeons": ["Compter les pigeons", preload("res://tasks/minigames/count_pigeons.gd"), 1],
 	"pick_lock": ["Crocheter la serrure", preload("res://tasks/minigames/pick_lock.gd"), 1],
-	"shell_cups": ["Le bonneteau", preload("res://tasks/minigames/shell_cups.gd"), 1],
 	"who_moved": ["Qui a bougé ?", preload("res://tasks/minigames/who_moved.gd"), 1],
 	"sweep_square": ["Balayer la place", preload("res://tasks/minigames/sweep_square.gd"), 5],
 	"juggle_lantern":
@@ -41,9 +41,10 @@ const MEDALS := {
 	"stack_crates": [6, 14, 24, 2.0],
 	"dictated_delivery": [5, 10, 16, 1.0],
 	"blind_bucket": [3, 6, 10, 1.0],
-	"whack_rats": [10, 25, 40, 3.0],
+	"tangled_ropes": [4, 9, 14, 1.0],
+	"stuck_wheel": [3, 6, 10, 1.0],
 	"scrub_laundry": [12, 30, 50, 3.0],
-	"chop_wood": [10, 25, 45, 4.0],
+	"wedge_maul": [4, 8, 13, 1.0],
 	"crosscut_saw": [3, 6, 10, 1.0],
 	"stack_logs": [8, 16, 26, 2.0],
 	"pick_pocket": [4, 9, 15, 1.0],
@@ -60,7 +61,6 @@ const MEDALS := {
 	"juggle_lantern": [8, 20, 35, 4.0],
 	"repeat_peal": [3, 6, 9, 1.0],
 	"count_pigeons": [5, 10, 15, 1.0],
-	"shell_cups": [4, 8, 12, 1.0],
 	"pick_lock": [4, 9, 15, 1.5],
 	"who_moved": [4, 8, 12, 1.0],
 	"vial_pairs": [8, 18, 30, 2.0],
@@ -79,9 +79,9 @@ const POOLS := {
 	"hunter": ["shoot_crows", "quick_shot", "track_beast"],
 	"guard": ["juggle_lantern", "who_moved", "lantern_round"],
 	"bellringer": ["repeat_peal", "beat_carillon", "count_pigeons"],
-	"well": ["blind_bucket", "whack_rats", "scrub_laundry"],
-	"woodpile": ["chop_wood", "crosscut_saw", "stack_logs"],
-	"cart": ["stack_crates", "dictated_delivery", "shell_cups"],
+	"well": ["blind_bucket", "tangled_ropes", "scrub_laundry"],
+	"woodpile": ["wedge_maul", "crosscut_saw", "stack_logs"],
+	"cart": ["stack_crates", "dictated_delivery", "stuck_wheel"],
 }
 
 static var disabled: Array = []
