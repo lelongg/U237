@@ -59,9 +59,9 @@ var cooldown_left := 0.0
 
 var attack_timer: Array:
 	get:
-		if state != State.MONSTER or _cooldown <= 0.0:
+		if state != State.MONSTER or cooldown_left <= 0.0:
 			return []
-		return [_cooldown, attack_cooldown]
+		return [cooldown_left, attack_cooldown]
 var transition_timer: Array:
 	get:
 		if state != State.MUTATING and state != State.REVERTING:
