@@ -145,6 +145,7 @@ func apply_to_boards(
 	mission_clues.enabled = clues
 	mission_clues.disabled = disabled_clues.duplicate()
 	upgrade_board.enabled = upgrades
+	upgrade_board.clues_enabled = clues
 	upgrade_board.disabled = disabled_upgrades.duplicate()
 
 
