@@ -40,15 +40,16 @@ func _init() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed) or _over > 0.0:
+	var at := tap_at(event)
+	if at == Vector2.INF or _over > 0.0:
 		return
-	_aim = event.position
+	_aim = at
 	_aim_flash = 0.2
 	Sfx.play(&"shot")
 	var target := -1
 	var nearest := HIT_RADIUS
 	for i in _crows.size():
-		var d: float = _crows[i].at.distance_to(event.position)
+		var d: float = _crows[i].at.distance_to(at)
 		if d <= nearest:
 			nearest = d
 			target = i

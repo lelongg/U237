@@ -4,6 +4,7 @@ const LANES := 3
 const PATTERN := [1, 0, 2, 2, 1, 0, 1, 2, 0, 0, 2, 1]
 const DOUBLE_EVERY := 5
 const CART_Y := 0.82
+const HIT_GAP := 58.0
 
 @export var base_speed := 240.0
 @export var speed_per_rock := 9.0
@@ -34,9 +35,10 @@ func lane_x(lane: int) -> float:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed) or _over > 0.0 or medal() >= 3:
+	var at := tap_at(event)
+	if at == Vector2.INF or _over > 0.0 or medal() >= 3:
 		return
-	_lane = clampi(_lane + (-1 if event.position.x < size.x / 2 else 1), 0, LANES - 1)
+	_lane = clampi(_lane + (-1 if at.x < size.x / 2 else 1), 0, LANES - 1)
 	Sfx.play(&"task_hit")
 
 
@@ -66,7 +68,8 @@ func _process(delta: float) -> void:
 	var cart_y := size.y * CART_Y
 	for rock in _rocks:
 		rock.y += speed * delta
-		if absf(rock.y - cart_y) < 34.0 and rock.lane == _lane:
+		var beside := absf(lane_x(rock.lane) - _cart_x) >= HIT_GAP
+		if absf(rock.y - cart_y) < 34.0 and not beside:
 			_runs += 1
 			_over = restart_seconds
 			Sfx.play(&"task_miss")

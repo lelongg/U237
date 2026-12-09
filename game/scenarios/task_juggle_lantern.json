@@ -1,6 +1,6 @@
 {
  "name": "task_juggle_lantern",
- "description": "Jeu à score façon Playus « Jongler avec la lanterne » (debug, entraînement, --touch-ui) : la lanterne tombe, un tap sur elle la relance, la pesanteur augmente à chaque relance ; si elle touche le sol elle se brise et la manche recommence à 0. Laissée tomber une fois, puis 35 relances d'affilée : bronze à 8, argent à 20, or à 35, et l'or ferme le jeu.",
+ "description": "Jeu à score façon Playus « Jongler avec la lanterne » (debug, entraînement, --touch-ui) : la lanterne tombe, un tap sur elle la relance, la pesanteur augmente, et chaque palier ajoute une difficulté : vent dès 10, seconde lanterne dès 20, lanternes plus petites dès 30 ; si l'une touche le sol elle se brise et la manche recommence. Laissée tomber une fois, 10 relances (bronze), puis `jump_game` saute à 17, 28 et 34 pour jouer chaque palier quelques relances (le vent rend une longue suite de taps précalculés chaotique) ; l'or à 35 ferme le jeu.",
  "steps": [
   {
    "at": 10,
@@ -65,17 +65,17 @@
    "pressed": false
   },
   {
-   "at": 244,
-   "do": "touch",
-   "x": 480,
-   "y": 353,
-   "pressed": true
-  },
-  {
    "at": 245,
    "do": "touch",
    "x": 480,
-   "y": 353,
+   "y": 362,
+   "pressed": true
+  },
+  {
+   "at": 246,
+   "do": "touch",
+   "x": 480,
+   "y": 362,
    "pressed": false
   },
   {
@@ -107,45 +107,45 @@
    "pressed": false
   },
   {
-   "at": 436,
-   "do": "touch",
-   "x": 480,
-   "y": 353,
-   "pressed": true
-  },
-  {
    "at": 437,
    "do": "touch",
    "x": 480,
-   "y": 353,
+   "y": 362,
+   "pressed": true
+  },
+  {
+   "at": 438,
+   "do": "touch",
+   "x": 480,
+   "y": 362,
    "pressed": false
   },
   {
    "at": 495,
    "do": "touch",
    "x": 480,
-   "y": 355,
+   "y": 356,
    "pressed": true
   },
   {
    "at": 496,
    "do": "touch",
    "x": 480,
-   "y": 355,
+   "y": 356,
    "pressed": false
-  },
-  {
-   "at": 551,
-   "do": "touch",
-   "x": 480,
-   "y": 351,
-   "pressed": true
   },
   {
    "at": 552,
    "do": "touch",
    "x": 480,
-   "y": 351,
+   "y": 361,
+   "pressed": true
+  },
+  {
+   "at": 553,
+   "do": "touch",
+   "x": 480,
+   "y": 361,
    "pressed": false
   },
   {
@@ -177,23 +177,18 @@
    "pressed": false
   },
   {
-   "at": 708,
-   "do": "touch",
-   "x": 480,
-   "y": 350,
-   "pressed": true
-  },
-  {
    "at": 709,
    "do": "touch",
    "x": 480,
-   "y": 350,
-   "pressed": false
+   "y": 360,
+   "pressed": true
   },
   {
    "at": 710,
-   "do": "screenshot",
-   "name": "03_juggling"
+   "do": "touch",
+   "x": 480,
+   "y": 360,
+   "pressed": false
   },
   {
    "at": 712,
@@ -208,384 +203,214 @@
    "equals": 1
   },
   {
-   "at": 757,
+   "at": 760,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "jump_game",
+   "args": [
+    17
+   ]
+  },
+  {
+   "at": 781,
    "do": "touch",
-   "x": 480,
+   "x": 482,
    "y": 352,
    "pressed": true
   },
   {
-   "at": 758,
+   "at": 782,
    "do": "touch",
-   "x": 480,
+   "x": 482,
    "y": 352,
    "pressed": false
   },
   {
-   "at": 804,
+   "at": 800,
+   "do": "assert",
+   "key": "TaskMinigame.game.wind",
+   "gt": -1000
+  },
+  {
+   "at": 819,
    "do": "touch",
-   "x": 480,
-   "y": 351,
+   "x": 514,
+   "y": 350,
    "pressed": true
   },
   {
-   "at": 805,
+   "at": 820,
    "do": "touch",
-   "x": 480,
-   "y": 351,
+   "x": 514,
+   "y": 350,
    "pressed": false
   },
   {
-   "at": 850,
+   "at": 856,
    "do": "touch",
-   "x": 480,
-   "y": 354,
+   "x": 555,
+   "y": 347,
    "pressed": true
   },
   {
-   "at": 851,
+   "at": 857,
    "do": "touch",
-   "x": 480,
-   "y": 354,
+   "x": 555,
+   "y": 347,
    "pressed": false
   },
   {
-   "at": 894,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": true
-  },
-  {
-   "at": 895,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": false
-  },
-  {
-   "at": 937,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": true
-  },
-  {
-   "at": 938,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": false
-  },
-  {
-   "at": 979,
-   "do": "touch",
-   "x": 480,
-   "y": 355,
-   "pressed": true
-  },
-  {
-   "at": 980,
-   "do": "touch",
-   "x": 480,
-   "y": 355,
-   "pressed": false
-  },
-  {
-   "at": 1019,
-   "do": "touch",
-   "x": 480,
-   "y": 351,
-   "pressed": true
-  },
-  {
-   "at": 1020,
-   "do": "touch",
-   "x": 480,
-   "y": 351,
-   "pressed": false
-  },
-  {
-   "at": 1059,
-   "do": "touch",
-   "x": 480,
-   "y": 357,
-   "pressed": true
-  },
-  {
-   "at": 1060,
-   "do": "touch",
-   "x": 480,
-   "y": 357,
-   "pressed": false
-  },
-  {
-   "at": 1097,
-   "do": "touch",
-   "x": 480,
-   "y": 354,
-   "pressed": true
-  },
-  {
-   "at": 1098,
-   "do": "touch",
-   "x": 480,
-   "y": 354,
-   "pressed": false
-  },
-  {
-   "at": 1134,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": true
-  },
-  {
-   "at": 1135,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": false
-  },
-  {
-   "at": 1171,
-   "do": "touch",
-   "x": 480,
-   "y": 358,
-   "pressed": true
-  },
-  {
-   "at": 1172,
-   "do": "touch",
-   "x": 480,
-   "y": 358,
-   "pressed": false
-  },
-  {
-   "at": 1173,
+   "at": 870,
    "do": "screenshot",
-   "name": "04_silver"
+   "name": "03_two_lanterns"
   },
   {
-   "at": 1175,
+   "at": 870,
+   "do": "assert",
+   "key": "TaskMinigame.game.lanterns",
+   "equals": 2
+  },
+  {
+   "at": 870,
    "do": "assert",
    "key": "TaskMinigame.game.medal",
    "equals": 2
   },
   {
-   "at": 1206,
+   "at": 877,
    "do": "touch",
-   "x": 480,
-   "y": 354,
+   "x": 257,
+   "y": 344,
    "pressed": true
   },
   {
-   "at": 1207,
+   "at": 878,
    "do": "touch",
-   "x": 480,
-   "y": 354,
+   "x": 257,
+   "y": 344,
    "pressed": false
   },
   {
-   "at": 1241,
+   "at": 892,
    "do": "touch",
-   "x": 480,
-   "y": 358,
+   "x": 583,
+   "y": 345,
    "pressed": true
   },
   {
-   "at": 1242,
+   "at": 893,
    "do": "touch",
-   "x": 480,
-   "y": 358,
+   "x": 583,
+   "y": 345,
    "pressed": false
   },
   {
-   "at": 1274,
+   "at": 1000,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "jump_game",
+   "args": [
+    28
+   ]
+  },
+  {
+   "at": 1018,
    "do": "touch",
-   "x": 480,
-   "y": 352,
+   "x": 481,
+   "y": 348,
    "pressed": true
   },
   {
-   "at": 1275,
+   "at": 1019,
    "do": "touch",
-   "x": 480,
-   "y": 352,
+   "x": 481,
+   "y": 348,
    "pressed": false
   },
   {
-   "at": 1307,
+   "at": 1022,
    "do": "touch",
-   "x": 480,
-   "y": 352,
+   "x": 249,
+   "y": 380,
    "pressed": true
   },
   {
-   "at": 1308,
+   "at": 1023,
    "do": "touch",
-   "x": 480,
-   "y": 352,
+   "x": 249,
+   "y": 380,
    "pressed": false
   },
   {
-   "at": 1339,
-   "do": "touch",
-   "x": 480,
-   "y": 350,
-   "pressed": true
-  },
-  {
-   "at": 1340,
-   "do": "touch",
-   "x": 480,
-   "y": 350,
-   "pressed": false
-  },
-  {
-   "at": 1371,
-   "do": "touch",
-   "x": 480,
-   "y": 355,
-   "pressed": true
-  },
-  {
-   "at": 1372,
-   "do": "touch",
-   "x": 480,
-   "y": 355,
-   "pressed": false
-  },
-  {
-   "at": 1402,
-   "do": "touch",
-   "x": 480,
-   "y": 357,
-   "pressed": true
-  },
-  {
-   "at": 1403,
-   "do": "touch",
-   "x": 480,
-   "y": 357,
-   "pressed": false
-  },
-  {
-   "at": 1432,
-   "do": "touch",
-   "x": 480,
-   "y": 356,
-   "pressed": true
-  },
-  {
-   "at": 1433,
-   "do": "touch",
-   "x": 480,
-   "y": 356,
-   "pressed": false
-  },
-  {
-   "at": 1461,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": true
-  },
-  {
-   "at": 1462,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": false
-  },
-  {
-   "at": 1490,
-   "do": "touch",
-   "x": 480,
-   "y": 353,
-   "pressed": true
-  },
-  {
-   "at": 1491,
-   "do": "touch",
-   "x": 480,
-   "y": 353,
-   "pressed": false
-  },
-  {
-   "at": 1518,
-   "do": "touch",
-   "x": 480,
-   "y": 351,
-   "pressed": true
-  },
-  {
-   "at": 1519,
-   "do": "touch",
-   "x": 480,
-   "y": 351,
-   "pressed": false
-  },
-  {
-   "at": 1546,
-   "do": "touch",
-   "x": 480,
-   "y": 353,
-   "pressed": true
-  },
-  {
-   "at": 1547,
-   "do": "touch",
-   "x": 480,
-   "y": 353,
-   "pressed": false
-  },
-  {
-   "at": 1573,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": true
-  },
-  {
-   "at": 1574,
-   "do": "touch",
-   "x": 480,
-   "y": 352,
-   "pressed": false
-  },
-  {
-   "at": 1600,
-   "do": "touch",
-   "x": 480,
-   "y": 355,
-   "pressed": true
-  },
-  {
-   "at": 1601,
-   "do": "touch",
-   "x": 480,
-   "y": 355,
-   "pressed": false
-  },
-  {
-   "at": 1691,
+   "at": 1040,
    "do": "screenshot",
-   "name": "09_done"
+   "name": "04_small"
   },
   {
-   "at": 1691,
-   "do": "dump",
-   "name": "09_done"
+   "at": 1047,
+   "do": "touch",
+   "x": 260,
+   "y": 350,
+   "pressed": true
   },
   {
-   "at": 1691,
+   "at": 1048,
+   "do": "touch",
+   "x": 260,
+   "y": 350,
+   "pressed": false
+  },
+  {
+   "at": 1051,
+   "do": "touch",
+   "x": 504,
+   "y": 389,
+   "pressed": true
+  },
+  {
+   "at": 1052,
+   "do": "touch",
+   "x": 504,
+   "y": 389,
+   "pressed": false
+  },
+  {
+   "at": 1056,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 32
+  },
+  {
+   "at": 1200,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "jump_game",
+   "args": [
+    34
+   ]
+  },
+  {
+   "at": 1217,
+   "do": "touch",
+   "x": 481,
+   "y": 349,
+   "pressed": true
+  },
+  {
+   "at": 1218,
+   "do": "touch",
+   "x": 481,
+   "y": 349,
+   "pressed": false
+  },
+  {
+   "at": 1290,
    "do": "assert",
    "key": "TaskMinigame.open",
    "equals": false
   },
   {
-   "at": 1696,
+   "at": 1295,
    "do": "quit"
   }
  ]

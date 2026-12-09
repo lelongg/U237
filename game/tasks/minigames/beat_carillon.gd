@@ -3,7 +3,7 @@ extends ScoreMinigame
 const LANES := 3
 const PATTERN := [0, 1, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1]
 const LIVES := 3
-const HIT_WINDOW := 34.0
+const HIT_WINDOW := 42.0
 const TONES := [Color(0.9, 0.6, 0.3), Color(0.85, 0.8, 0.4), Color(0.6, 0.75, 0.9)]
 
 @export var base_fall := 200.0
@@ -38,17 +38,22 @@ func lane_x(lane: int) -> float:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed) or _over > 0.0 or medal() >= 3:
+	var at := tap_at(event)
+	if at == Vector2.INF or _over > 0.0 or medal() >= 3:
 		return
-	var lane := clampi(floori(event.position.x / size.x * LANES), 0, LANES - 1)
+	var lane := clampi(floori(at.x / size.x * LANES), 0, LANES - 1)
+	var target := {}
 	for note in _notes:
 		if note.lane == lane and absf(note.y - hit_y()) <= HIT_WINDOW:
-			_notes.erase(note)
-			_score += 1
-			_hits.append({"lane": lane, "life": 0.3, "good": true})
-			Sfx.play(&"bell")
-			record(_score)
-			return
+			if target.is_empty() or note.y > target.y:
+				target = note
+	if not target.is_empty():
+		_notes.erase(target)
+		_score += 1
+		_hits.append({"lane": lane, "life": 0.3, "good": true})
+		Sfx.play(&"bell")
+		record(_score)
+		return
 	_hits.append({"lane": lane, "life": 0.3, "good": false})
 	_lose()
 
@@ -84,6 +89,8 @@ func _process(delta: float) -> void:
 
 
 func _lose() -> void:
+	if _over > 0.0:
+		return
 	_lives -= 1
 	Sfx.play(&"task_miss")
 	if _lives <= 0:
