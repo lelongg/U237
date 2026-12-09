@@ -50,6 +50,8 @@ STREET_PROPS = Path(__file__).resolve().parents[2] / "game" / "district" / "stre
 AO_DISTANCE = 1.4
 AO_STRENGTH = 0.6
 CHUNKS = Path(__file__).resolve().parents[2] / "game" / "district" / "village_chunks.json"
+LAYERS = json.loads((Path(__file__).resolve().parents[2] / "game" / "district" / "village_layers.json").read_text())
+LAYERS_MATERIAL = "village_layers"
 
 
 def g2b(x, z, y=0.0):
@@ -1128,6 +1130,27 @@ def _bake_ao(obj, tree):
             layer.data[li].color = (c[0] * k, c[1] * k, c[2] * k, c[3])
 
 
+def _use_layers(obj):
+    mesh = obj.data
+    layers = {name: i for i, name in enumerate(LAYERS["layers"])}
+    material = bpy.data.materials.get(LAYERS_MATERIAL) or bpy.data.materials.new(LAYERS_MATERIAL)
+    mesh.materials.append(material)
+    target = len(mesh.materials) - 1
+    names = [m.name if m else "" for m in mesh.materials]
+    uv = mesh.uv_layers.new(name="Layer")
+    colors = mesh.color_attributes.active_color
+    for poly_ in mesh.polygons:
+        name = names[poly_.material_index]
+        layer = layers.get(name)
+        for li in poly_.loop_indices:
+            uv.data[li].uv = (float(layer or 0), 0.0)
+            if name in LAYERS["vertex_white"]:
+                alpha = colors.data[li].color[3]
+                colors.data[li].color = (1.0, 1.0, 1.0, alpha)
+        if layer is not None:
+            poly_.material_index = target
+
+
 def _export_chunk(objs, name, centre, tree=None):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
@@ -1142,6 +1165,7 @@ def _export_chunk(objs, name, centre, tree=None):
     chunk.name = name
     if tree is not None:
         _bake_ao(chunk, tree)
+    _use_layers(chunk)
     shift = Vector(g2b(*centre))
     for v in chunk.data.vertices:
         v.co -= shift

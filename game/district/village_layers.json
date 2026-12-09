@@ -1,0 +1,17 @@
+{
+ "layers": [
+  "plaster",
+  "slate",
+  "tiles",
+  "iron",
+  "wood",
+  "wood_dark",
+  "timber",
+  "stone",
+  "soot"
+ ],
+ "vertex_white": [
+  "iron",
+  "plaster"
+ ]
+}

@@ -209,7 +209,7 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 
 | Mesure | Budget qualité basse |
 |---|---|
-| Draw calls | ≤ 450 (430 au pire, au point d'apparition, le 2026-12-09) |
+| Draw calls | ≤ 450 (360 au pire, au point d'apparition, le 2026-12-09) |
 | Triangles (primitives) | ≤ 620 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
 
@@ -218,9 +218,22 @@ tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les m
 
 Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
 - les ombres du soleil (chaque cascade redessine tout ce qu'elle couvre) ;
-- les matériaux : un quartier fusionné `env_village_<n>` compte 15 matériaux, un personnage 10 à 12.
+- les matériaux : un quartier fusionné `env_village_<n>` compte 6 matériaux (4 pour sa version allégée), un personnage 10 à 12.
   Un matériau de plus dans `kit.py` ou `survivors.py` coûte un draw call par quartier ou par personnage dans l'image :
   préférer la couleur de sommet.
+
+Calques du village : les neuf matériaux opaques des quartiers (enduit, ardoise, tuiles, fer, bois, bois sombre, colombages,
+pierre, suie) n'en font plus qu'un, `village_layers`, au rendu par `district/village_layers.gdshader`. Ses textures sont des
+`Texture2DArray` (importeur `2d_array_texture`, une tranche par matériau) faites par `tools/textures/village_layers.py` :
+albédo 1024², détail fin (enduit, ardoise, tuiles, 1024²) et détail grossier (les autres, 512², plus le bruit de l'usure en
+dernière tranche), détail rangé R = rugosité, G = normale y, B = métal, A = normale x. `village_env.py` (`_use_layers`) met
+le numéro de calque dans un second jeu d'UV (`UV2.x`) et passe ces faces sur `village_layers` ; `District._chunk_visual` pose le
+`ShaderMaterial`, `Weathering` lui donne l'usure de chaque calque (`weather`, `wet_roughness`). Le fer et l'enduit ignorent la
+couleur de sommet (`vertex_white`) : avant, l'import Godot l'ignorait déjà pour le fer et pour l'enduit de six quartiers sur
+quinze (premier matériau du fichier), d'où l'enduit crème que le producteur connaît. 430 → 360 draw calls au point
+d'apparition. Ajouter un matériau de quartier : l'ajouter à `FINE` ou `COARSE` du générateur, relancer
+`python3 tools/textures/village_layers.py` puis le village. Piège : quand seul le `.bin` d'un glTF change, Godot ne réimporte
+pas ; effacer `game/.godot/imported/env_village_*` avant `godot --import`.
 
 Passe d'ombre : `ShadowProxy` (`game/perf/shadow_proxy.gd`) donne à chaque maillage qui projette une ombre (décor de `District`,
 personnages de `HumanVisual`) un double `ShadowProxy` en `SHADOWS_ONLY`, toutes ses surfaces opaques fusionnées en une par mode de
