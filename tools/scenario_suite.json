@@ -73,7 +73,7 @@
   {"name": "task_medals", "ci_seconds": 94, "run": ["run_scenario.sh", "task_medals.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_beat_carillon", "ci_seconds": 65, "run": ["run_scenario.sh", "task_beat_carillon.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_minecart_dodge", "ci_seconds": 64, "run": ["run_scenario.sh", "task_minecart_dodge.json", "--touch-ui", "--renderer", "gl_compatibility"]},
-  {"name": "task_pop_firedamp", "ci_seconds": 65, "run": ["run_scenario.sh", "task_pop_firedamp.json", "--touch-ui", "--renderer", "gl_compatibility"]},
+  {"name": "task_rail_puzzle", "ci_seconds": 65, "run": ["run_scenario.sh", "task_rail_puzzle.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_throw_charge", "ci_seconds": 65, "run": ["run_scenario.sh", "task_throw_charge.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_pour_dose", "ci_seconds": 68, "run": ["run_scenario.sh", "task_pour_dose.json", "--touch-ui", "--renderer", "gl_compatibility"]},
   {"name": "task_sort_herbs", "ci_seconds": 61, "run": ["run_scenario.sh", "task_sort_herbs.json", "--touch-ui", "--renderer", "gl_compatibility"]},

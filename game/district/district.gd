@@ -188,6 +188,7 @@ func _ready() -> void:
 		_task_prop(id, TASK_PROPS.data[id])
 	for p: Array in layout["waypoints"]:
 		waypoints.append(Vector3(p[0], 0, p[1]))
+	ShadowProxy.apply(self)
 
 
 func loaded_resources() -> Array:

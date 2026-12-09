@@ -60,7 +60,13 @@ func set_level(value: Level) -> void:
 		for geometry: GeometryInstance3D in node.find_children(
 			"*", "GeometryInstance3D", true, false
 		):
-			if not geometry.has_meta(BACKDROP_META):
+			if ShadowProxy.is_proxy(geometry):
+				geometry.cast_shadow = (
+					GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+					if preset.scenery_shadows
+					else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				)
+			elif not geometry.has_meta(BACKDROP_META) and not ShadowProxy.casts_by_proxy(geometry):
 				geometry.cast_shadow = scenery_shadow
 	for light: Light3D in get_tree().get_nodes_in_group(FADING_LIGHT_GROUP):
 		light.distance_fade_enabled = preset.light_fade_begin > 0.0

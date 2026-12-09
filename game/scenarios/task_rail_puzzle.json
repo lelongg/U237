@@ -1,0 +1,898 @@
+{
+ "name": "task_rail_puzzle",
+ "description": "Jeu à score du Mineur « Raccorder les rails » (casse-tête de rails, debug, entraînement, --touch-ui) : chaque case de rail tourne d'un quart de tour au toucher ; il faut relier l'entrée à la sortie avant que le wagonnet n'arrive. La galerie passe à 6x4 à la manche 3. Le scénario raccorde quatre galeries (bronze à 4), puis laisse le temps filer : le wagonnet déraille et la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "miner"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "rail_puzzle"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "rail_puzzle"
+  },
+  {
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 76,
+   "do": "touch",
+   "x": 331,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 77,
+   "do": "touch",
+   "x": 331,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 82,
+   "do": "touch",
+   "x": 331,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 83,
+   "do": "touch",
+   "x": 331,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 88,
+   "do": "touch",
+   "x": 405,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 89,
+   "do": "touch",
+   "x": 405,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 94,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 95,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 100,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 101,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 106,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 107,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 112,
+   "do": "touch",
+   "x": 480,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 113,
+   "do": "touch",
+   "x": 480,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 118,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 119,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 124,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 125,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 130,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 131,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 136,
+   "do": "touch",
+   "x": 480,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 137,
+   "do": "touch",
+   "x": 480,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 142,
+   "do": "touch",
+   "x": 480,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 143,
+   "do": "touch",
+   "x": 480,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 148,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 149,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 154,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 155,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 160,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 161,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 166,
+   "do": "touch",
+   "x": 555,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 167,
+   "do": "touch",
+   "x": 555,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 172,
+   "do": "touch",
+   "x": 629,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 173,
+   "do": "touch",
+   "x": 629,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 182,
+   "do": "screenshot",
+   "name": "01_raccorde"
+  },
+  {
+   "at": 182,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 1
+  },
+  {
+   "at": 244,
+   "do": "touch",
+   "x": 331,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 245,
+   "do": "touch",
+   "x": 331,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 250,
+   "do": "touch",
+   "x": 331,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 251,
+   "do": "touch",
+   "x": 331,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 256,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 257,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 262,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 263,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 268,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 269,
+   "do": "touch",
+   "x": 405,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 274,
+   "do": "touch",
+   "x": 480,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 275,
+   "do": "touch",
+   "x": 480,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 280,
+   "do": "touch",
+   "x": 480,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 281,
+   "do": "touch",
+   "x": 480,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 286,
+   "do": "touch",
+   "x": 480,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 287,
+   "do": "touch",
+   "x": 480,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 292,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 293,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 298,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 299,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 304,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 305,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 310,
+   "do": "touch",
+   "x": 555,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 311,
+   "do": "touch",
+   "x": 555,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 316,
+   "do": "touch",
+   "x": 555,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 317,
+   "do": "touch",
+   "x": 555,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 322,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 323,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 328,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 329,
+   "do": "touch",
+   "x": 555,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 338,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 2
+  },
+  {
+   "at": 400,
+   "do": "touch",
+   "x": 480,
+   "y": 265,
+   "pressed": true
+  },
+  {
+   "at": 401,
+   "do": "touch",
+   "x": 480,
+   "y": 265,
+   "pressed": false
+  },
+  {
+   "at": 406,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 407,
+   "do": "touch",
+   "x": 480,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 412,
+   "do": "touch",
+   "x": 555,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 413,
+   "do": "touch",
+   "x": 555,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 418,
+   "do": "touch",
+   "x": 555,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 419,
+   "do": "touch",
+   "x": 555,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 424,
+   "do": "touch",
+   "x": 629,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 425,
+   "do": "touch",
+   "x": 629,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 430,
+   "do": "touch",
+   "x": 629,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 431,
+   "do": "touch",
+   "x": 629,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 436,
+   "do": "touch",
+   "x": 629,
+   "y": 415,
+   "pressed": true
+  },
+  {
+   "at": 437,
+   "do": "touch",
+   "x": 629,
+   "y": 415,
+   "pressed": false
+  },
+  {
+   "at": 442,
+   "do": "touch",
+   "x": 629,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 443,
+   "do": "touch",
+   "x": 629,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 448,
+   "do": "touch",
+   "x": 629,
+   "y": 340,
+   "pressed": true
+  },
+  {
+   "at": 449,
+   "do": "touch",
+   "x": 629,
+   "y": 340,
+   "pressed": false
+  },
+  {
+   "at": 458,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 3
+  },
+  {
+   "at": 575,
+   "do": "screenshot",
+   "name": "02_grande_galerie"
+  },
+  {
+   "at": 580,
+   "do": "touch",
+   "x": 340,
+   "y": 368,
+   "pressed": true
+  },
+  {
+   "at": 581,
+   "do": "touch",
+   "x": 340,
+   "y": 368,
+   "pressed": false
+  },
+  {
+   "at": 586,
+   "do": "touch",
+   "x": 396,
+   "y": 424,
+   "pressed": true
+  },
+  {
+   "at": 587,
+   "do": "touch",
+   "x": 396,
+   "y": 424,
+   "pressed": false
+  },
+  {
+   "at": 592,
+   "do": "touch",
+   "x": 396,
+   "y": 424,
+   "pressed": true
+  },
+  {
+   "at": 593,
+   "do": "touch",
+   "x": 396,
+   "y": 424,
+   "pressed": false
+  },
+  {
+   "at": 598,
+   "do": "touch",
+   "x": 396,
+   "y": 368,
+   "pressed": true
+  },
+  {
+   "at": 599,
+   "do": "touch",
+   "x": 396,
+   "y": 368,
+   "pressed": false
+  },
+  {
+   "at": 604,
+   "do": "touch",
+   "x": 396,
+   "y": 368,
+   "pressed": true
+  },
+  {
+   "at": 605,
+   "do": "touch",
+   "x": 396,
+   "y": 368,
+   "pressed": false
+  },
+  {
+   "at": 610,
+   "do": "touch",
+   "x": 396,
+   "y": 368,
+   "pressed": true
+  },
+  {
+   "at": 611,
+   "do": "touch",
+   "x": 396,
+   "y": 368,
+   "pressed": false
+  },
+  {
+   "at": 616,
+   "do": "touch",
+   "x": 396,
+   "y": 312,
+   "pressed": true
+  },
+  {
+   "at": 617,
+   "do": "touch",
+   "x": 396,
+   "y": 312,
+   "pressed": false
+  },
+  {
+   "at": 622,
+   "do": "touch",
+   "x": 396,
+   "y": 312,
+   "pressed": true
+  },
+  {
+   "at": 623,
+   "do": "touch",
+   "x": 396,
+   "y": 312,
+   "pressed": false
+  },
+  {
+   "at": 628,
+   "do": "touch",
+   "x": 396,
+   "y": 312,
+   "pressed": true
+  },
+  {
+   "at": 629,
+   "do": "touch",
+   "x": 396,
+   "y": 312,
+   "pressed": false
+  },
+  {
+   "at": 634,
+   "do": "touch",
+   "x": 452,
+   "y": 256,
+   "pressed": true
+  },
+  {
+   "at": 635,
+   "do": "touch",
+   "x": 452,
+   "y": 256,
+   "pressed": false
+  },
+  {
+   "at": 640,
+   "do": "touch",
+   "x": 452,
+   "y": 256,
+   "pressed": true
+  },
+  {
+   "at": 641,
+   "do": "touch",
+   "x": 452,
+   "y": 256,
+   "pressed": false
+  },
+  {
+   "at": 646,
+   "do": "touch",
+   "x": 452,
+   "y": 312,
+   "pressed": true
+  },
+  {
+   "at": 647,
+   "do": "touch",
+   "x": 452,
+   "y": 312,
+   "pressed": false
+  },
+  {
+   "at": 652,
+   "do": "touch",
+   "x": 452,
+   "y": 312,
+   "pressed": true
+  },
+  {
+   "at": 653,
+   "do": "touch",
+   "x": 452,
+   "y": 312,
+   "pressed": false
+  },
+  {
+   "at": 658,
+   "do": "touch",
+   "x": 452,
+   "y": 312,
+   "pressed": true
+  },
+  {
+   "at": 659,
+   "do": "touch",
+   "x": 452,
+   "y": 312,
+   "pressed": false
+  },
+  {
+   "at": 664,
+   "do": "touch",
+   "x": 564,
+   "y": 312,
+   "pressed": true
+  },
+  {
+   "at": 665,
+   "do": "touch",
+   "x": 564,
+   "y": 312,
+   "pressed": false
+  },
+  {
+   "at": 674,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 4
+  },
+  {
+   "at": 1432,
+   "do": "screenshot",
+   "name": "03_deraille"
+  },
+  {
+   "at": 1434,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1434,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 4
+  },
+  {
+   "at": 1434,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 1454,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1459,
+   "do": "quit"
+  }
+ ]
+}

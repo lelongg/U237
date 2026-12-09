@@ -47,6 +47,7 @@ var switches := 0
 var crouching := false
 var last_action := &""
 var actions_played := 0
+var casts_proxy_shadow := true
 
 var _animation: AnimationPlayer
 var _color_material := StandardMaterial3D.new()
@@ -91,6 +92,8 @@ func show_role(title: String) -> void:
 			var mat := mesh.mesh.surface_get_material(i)
 			if mat and mat.resource_name == COLOR_SLOT:
 				mesh.set_surface_override_material(i, _color_material)
+	if casts_proxy_shadow:
+		ShadowProxy.apply(model)
 	if _dead:
 		_play_death(true)
 	else:

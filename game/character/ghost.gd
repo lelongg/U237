@@ -13,6 +13,10 @@ var title_at_start := ""
 var _time := 0.0
 
 
+func _init() -> void:
+	casts_proxy_shadow = false
+
+
 func _ready() -> void:
 	show_role(title_at_start)
 	super()

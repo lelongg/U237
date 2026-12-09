@@ -1,6 +1,6 @@
 {
  "name": "task_pick_pocket",
- "description": "Jeu à score du Roublard « Faire les poches » (debug, entraînement, --touch-ui) : le doigt posé tire la bourse, qu'il faut lâcher quand le bourgeois se retourne (« Hm ? » puis « ! »), de plus en plus vite. 5 bourses volées (bronze à 4), puis le doigt resté posé quand il regarde : pris, la manche recommence.",
+ "description": "Jeu à score du Roublard « Faire les poches » (debug, entraînement, --touch-ui) : le doigt posé tire la bourse, qu'il faut lâcher quand le bourgeois se retourne (« Hm ? » puis « ! »), de plus en plus vite ; dès 5 il se retourne plus vite, dès 10 une ronde du guet traverse la rue et il faut aussi lâcher quand elle regarde. 5 bourses volées (bronze à 4), puis le doigt resté posé quand il regarde : pris, la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -138,12 +138,43 @@
    "equals": 5
   },
   {
-   "at": 832,
+   "at": 840,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "jump_game",
+   "args": [
+    10
+   ]
+  },
+  {
+   "at": 940,
+   "do": "screenshot",
+   "name": "03_hm"
+  },
+  {
+   "at": 940,
+   "do": "assert",
+   "key": "TaskMinigame.game.state",
+   "equals": 1
+  },
+  {
+   "at": 1130,
+   "do": "screenshot",
+   "name": "04_guard"
+  },
+  {
+   "at": 1130,
+   "do": "assert",
+   "key": "TaskMinigame.game.guard",
+   "equals": true
+  },
+  {
+   "at": 1135,
    "do": "dump",
    "name": "99_end"
   },
   {
-   "at": 837,
+   "at": 1140,
    "do": "quit"
   }
  ]

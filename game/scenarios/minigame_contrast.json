@@ -385,19 +385,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "pop_firedamp"
+    "rail_puzzle"
    ]
   },
   {
    "at": 1170,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "pop_firedamp"
+   "equals": "rail_puzzle"
   },
   {
    "at": 1170,
    "do": "screenshot",
-   "name": "19_pop_firedamp"
+   "name": "19_rail_puzzle"
   },
   {
    "at": 1180,
