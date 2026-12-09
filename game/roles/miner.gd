@@ -12,6 +12,8 @@ var trap: MinerTrap
 var trapped_tonight := false
 var traps_tonight := 0
 var _older_traps: Array[MinerTrap] = []
+var _prey: Character
+var _prey_seconds := 0.0
 
 
 func power_label() -> String:
@@ -81,7 +83,15 @@ func dump_extra() -> Dictionary:
 	return {"miner": state}
 
 
+func power_timer() -> Dictionary:
+	if not is_instance_valid(_prey) or _prey.chained != Character.Chain.TRAPPED:
+		return {}
+	return {"label": "Trappe", "left": _prey.chain_left, "total": _prey_seconds, "active": true}
+
+
 func _on_sprung(prey: Character, which: MinerTrap) -> void:
+	_prey = prey
+	_prey_seconds = which.hold_seconds
 	trap_sprung.emit(which, prey)
 
 

@@ -27,6 +27,10 @@ func use_power() -> bool:
 	return false
 
 
+func power_timer() -> Dictionary:
+	return {}
+
+
 func set_night(value: bool) -> void:
 	night = value
 

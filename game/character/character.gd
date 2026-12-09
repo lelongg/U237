@@ -115,12 +115,18 @@ var corpse_position := Vector3.ZERO:
 		corpse_position = value
 		if is_node_ready() and visual.top_level:
 			visual.global_position = value
+var chain_left: float:
+	get:
+		if chained == Chain.NONE or _chain_timer == null:
+			return 0.0
+		return _chain_timer.time_left
 
 var _living_color := Color.WHITE
 var _living_layer := 0
 var _living_mask := 0
 var _chains: Node3D
 var _chain_token := 0
+var _chain_timer: SceneTreeTimer
 var _pose_tick := -1
 var _pose_applied_tick := -1
 var _pose_position := Vector3.ZERO
@@ -290,7 +296,8 @@ func chain(kind: Chain, seconds: float) -> void:
 	chained = kind
 	_chain_token += 1
 	var token := _chain_token
-	get_tree().create_timer(seconds, false, true).timeout.connect(_unchain.bind(token))
+	_chain_timer = get_tree().create_timer(seconds, false, true)
+	_chain_timer.timeout.connect(_unchain.bind(token))
 
 
 func _unchain(token: int) -> void:

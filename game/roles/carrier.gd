@@ -57,6 +57,17 @@ var burrows := 0
 var burrowed := false
 var cooldown_left := 0.0
 
+var attack_timer: Array:
+	get:
+		if state != State.MONSTER or cooldown_left <= 0.0:
+			return []
+		return [cooldown_left, attack_cooldown]
+var transition_timer: Array:
+	get:
+		if state != State.MUTATING and state != State.REVERTING:
+			return []
+		return [maxf(0.0, mutation_duration() - _progress), mutation_duration(), true]
+
 var _progress := 0.0
 var _monster_time := 0.0
 var _last_trace := Vector3.INF
@@ -385,6 +396,7 @@ static func make_trace(
 	var mat := ShaderMaterial.new()
 	mat.shader = TRACE_SHADER
 	mat.set_shader_parameter(&"atlas", TRACE_ATLAS)
+	mat.set_shader_parameter(&"fade", 1.0)
 	var index := ClueDecals.CELLS.find(TRACE_CELLS[int(at.x * 7.0 + at.z * 3.0) & 1])
 	var cell := 1.0 / ClueDecals.GRID
 	mat.set_shader_parameter(
