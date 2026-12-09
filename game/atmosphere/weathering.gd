@@ -3,6 +3,7 @@ extends Node
 
 const SHADER := preload("res://atmosphere/weathered.gdshader")
 const NOISE := preload("res://atmosphere/weathering_noise.tres")
+const LAYERS_META := &"layers"
 
 @export var root: Node
 @export var profiles: Array[WeatheringProfile] = []
@@ -26,6 +27,9 @@ func weather(node: Node) -> void:
 		if not mesh.mesh:
 			continue
 		for i in mesh.mesh.get_surface_count():
+			var layered := mesh.get_surface_override_material(i) as ShaderMaterial
+			if layered and layered.has_meta(LAYERS_META) and not _replaced.has(layered):
+				_replaced[layered] = _weather_layers(layered, by_name)
 			if mesh.get_surface_override_material(i) or mesh.material_override:
 				continue
 			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
@@ -42,6 +46,24 @@ func dump_state() -> Dictionary:
 		"materials": _replaced.size(),
 		"surfaces": _surfaces,
 	}
+
+
+func _weather_layers(material: ShaderMaterial, by_name: Dictionary) -> ShaderMaterial:
+	var weather := PackedVector4Array()
+	var wet_roughness := PackedFloat32Array()
+	for layer: String in material.get_meta(LAYERS_META):
+		var profile: WeatheringProfile = by_name.get(layer)
+		if profile:
+			weather.append(
+				Vector4(profile.grime, profile.grime_height, profile.streaks, profile.porosity)
+			)
+			wet_roughness.append(profile.wet_roughness)
+		else:
+			weather.append(Vector4.ZERO)
+			wet_roughness.append(0.0)
+	material.set_shader_parameter("weather", weather)
+	material.set_shader_parameter("wet_roughness", wet_roughness)
+	return material
 
 
 func _convert(source: StandardMaterial3D, profile: WeatheringProfile) -> ShaderMaterial:

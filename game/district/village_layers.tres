@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://district/village_layers.gdshader" id="1"]
+[ext_resource type="CompressedTexture2DArray" path="res://district/village_layers_albedo.jpg" id="2"]
+[ext_resource type="CompressedTexture2DArray" path="res://district/village_layers_detail_fine.png" id="3"]
+[ext_resource type="CompressedTexture2DArray" path="res://district/village_layers_detail_coarse.png" id="4"]
+
+[resource]
+resource_name = "village_layers"
+shader = ExtResource("1")
+shader_parameter/albedo_layers = ExtResource("2")
+shader_parameter/detail_fine = ExtResource("3")
+shader_parameter/detail_coarse = ExtResource("4")
+metadata/layers = PackedStringArray("plaster", "slate", "tiles", "iron", "wood", "wood_dark", "timber", "stone", "soot")

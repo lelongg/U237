@@ -45,6 +45,7 @@ const MINE_SCENE := preload("res://assets/env_mine.gltf")
 const SKYLINE_SCENE := preload("res://assets/env_skyline.gltf")
 const TERRAIN_SCENE := preload("res://assets/env_terrain.gltf")
 const SIGNPOSTS_SCENE := preload("res://assets/env_signposts.gltf")
+const VILLAGE_LAYERS: ShaderMaterial = preload("res://district/village_layers.tres")
 const MATERIAL_OVERRIDES := {
 	"cliff": preload("res://district/cliff_rock.tres"),
 	"canal": preload("res://district/canal_water.tres"),
@@ -779,9 +780,13 @@ func _oriented_solid(node_name: String, pos: Vector3, size: Vector3, facing: flo
 func _chunk_visual(scene: PackedScene, origin: Vector3, begin: float, end: float) -> void:
 	var node: Node3D = scene.instantiate()
 	node.position = origin
-	for geometry: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
+	for geometry: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		geometry.visibility_range_begin = begin
 		geometry.visibility_range_end = end
+		for i in geometry.mesh.get_surface_count():
+			var material := geometry.mesh.surface_get_material(i)
+			if material != null and material.resource_name == VILLAGE_LAYERS.resource_name:
+				geometry.set_surface_override_material(i, VILLAGE_LAYERS)
 	node.add_to_group(SCENERY_GROUP)
 	add_child(node, true)
 
