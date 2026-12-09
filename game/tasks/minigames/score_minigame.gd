@@ -82,6 +82,15 @@ func draw_news() -> void:
 	MinigameArt.caption(self, Vector2(0, 27), size.x, _news, 24)
 
 
+func tap_at(event: InputEvent) -> Vector2:
+	if event is InputEventScreenTouch and event.pressed:
+		return event.position
+	if event is InputEventMouseButton and event.pressed:
+		if event.device != InputEvent.DEVICE_ID_EMULATION:
+			return event.position
+	return Vector2.INF
+
+
 func seed_rolls(value: int) -> void:
 	_rng_state = (value + _seed_offset) & 0x7fffffff
 
