@@ -113,14 +113,14 @@
   {
    "at": 828,
    "do": "touch",
-   "x": 520,
+   "x": 637,
    "y": 354,
    "pressed": true
   },
   {
    "at": 829,
    "do": "touch",
-   "x": 520,
+   "x": 637,
    "y": 354,
    "pressed": false
   },
@@ -139,14 +139,14 @@
   {
    "at": 964,
    "do": "touch",
-   "x": 637,
+   "x": 520,
    "y": 354,
    "pressed": true
   },
   {
    "at": 965,
    "do": "touch",
-   "x": 637,
+   "x": 520,
    "y": 354,
    "pressed": false
   },

@@ -13,6 +13,8 @@ var thresholds: Array = [1, 2, 3]
 
 var _reported := 0
 var _rng_state := 1
+var _news := ""
+var _news_time := 0.0
 var _seed_offset := 0 if Harness.fixed_seed() else randi()
 
 
@@ -57,6 +59,27 @@ func draw_medals(at: Vector2, width: float) -> void:
 		draw_circle(Vector2(x, at.y + 5), 11, Color(0, 0, 0, 0.6))
 		draw_circle(Vector2(x, at.y + 5), 8, color)
 		MinigameArt.caption(self, Vector2(x - 30, at.y + 36), 60, str(thresholds[i]), 14)
+
+
+func jump(_level: int) -> void:
+	pass
+
+
+func announce(text: String) -> void:
+	_news = text
+	_news_time = 2.2
+	Sfx.play(&"ui_notice")
+
+
+func draw_news() -> void:
+	_news_time = maxf(0.0, _news_time - get_process_delta_time())
+	if _news_time <= 0.0:
+		return
+	var alpha := clampf(_news_time / 0.4, 0.0, 1.0)
+	var band := Rect2(0, 0, size.x, 38)
+	draw_rect(band, Color(0.05, 0.03, 0.02, 0.85 * alpha))
+	draw_rect(Rect2(0, 36, size.x, 2), Color(0.8, 0.62, 0.3, alpha))
+	MinigameArt.caption(self, Vector2(0, 27), size.x, _news, 24)
 
 
 func seed_rolls(value: int) -> void:

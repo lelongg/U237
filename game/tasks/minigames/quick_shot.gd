@@ -11,6 +11,8 @@ const CAT_ROUNDS := [3, 6, 8, 11, 13, 15, 17, 19]
 @export var min_window := 0.33
 @export var cat_seconds := 1.0
 @export var restart_seconds := 1.3
+@export var double_round := 8
+@export var second_delay := 0.3
 
 var _phase := Phase.WAIT
 var _wait := 0.0
@@ -26,6 +28,8 @@ var _flash := 0.0
 var _reaction := -1
 var _verdict := ""
 var _shot_at := Vector2(-100, -100)
+var _second := false
+var _extra := 0
 
 
 func _init() -> void:
@@ -47,7 +51,13 @@ func _gui_input(event: InputEvent) -> void:
 			_flash = 0.35
 			Sfx.play(&"task_hit")
 			record(_score)
-			_next_round()
+			if _second:
+				_second = false
+				_phase = Phase.WAIT
+				_wait = second_delay
+				_extra += 1
+			else:
+				_next_round()
 		Phase.CAT:
 			_fail("Pas le chat !")
 		_:
@@ -85,7 +95,7 @@ func _process(delta: float) -> void:
 
 func _pop() -> void:
 	_shown = 0.0
-	_bush = (_round * 2 + _cats) % BUSHES.size()
+	_bush = (_round * 2 + _cats + _extra) % BUSHES.size()
 	var cat := _round in CAT_ROUNDS and _cats < CAT_ROUNDS.find(_round) + 1
 	_phase = Phase.CAT if cat else Phase.RAT
 
@@ -95,6 +105,9 @@ func _next_round() -> void:
 	_phase = Phase.WAIT
 	_wait = WAITS[_round % WAITS.size()]
 	_window = maxf(min_window, base_window * pow(window_shrink, _round))
+	_second = _round >= double_round and _round % 2 == 0
+	if _round == double_round:
+		announce("Attention, ils sortent parfois à deux !")
 
 
 func _fail(text: String) -> void:
@@ -105,9 +118,16 @@ func _fail(text: String) -> void:
 	report()
 
 
+func jump(level: int) -> void:
+	_round = level - 1
+	_cats = CAT_ROUNDS.filter(func(r: int) -> bool: return r < level).size()
+	_next_round()
+
+
 func _reset() -> void:
 	_round = -1
 	_cats = 0
+	_extra = 0
 	_score = 0
 	_next_round()
 
@@ -146,6 +166,7 @@ func _draw() -> void:
 	if _flash > 0.0:
 		draw_circle(_shot_at, 30 * (1.0 + (0.35 - _flash) * 4.0), Color(1, 0.9, 0.5, _flash * 2.0))
 	MinigameArt.vignette(self, size)
+	draw_news()
 	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
 	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
 	draw_medals(Vector2(size.x - 236, 14), 220)
