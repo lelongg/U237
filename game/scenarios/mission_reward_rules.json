@@ -1,0 +1,167 @@
+{
+  "name": "mission_reward_rules",
+  "bots": 3,
+  "description": "Récompense d'une mission réussie selon les règles de partie : sans indices, toujours un sceau (le joueur reçoit trois cartes) ; sans améliorations, toujours un indice ; sans les deux, rien.",
+  "steps": [
+    {
+      "at": 2,
+      "do": "call",
+      "node": "Match",
+      "method": "force_carrier",
+      "args": [
+        "Bot1"
+      ]
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot1/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot2/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 5,
+      "do": "call",
+      "node": "Characters/Bot3/BotBrain",
+      "method": "hold",
+      "args": []
+    },
+    {
+      "at": 10,
+      "do": "call",
+      "node": "DayNightCycle",
+      "method": "skip_to_next_phase",
+      "args": []
+    },
+    {
+      "at": 190,
+      "do": "assert",
+      "key": "DayNightCycle.phase",
+      "equals": "night"
+    },
+    {
+      "at": 200,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "set",
+      "args": [
+        "clues_enabled",
+        false
+      ]
+    },
+    {
+      "at": 202,
+      "do": "call",
+      "node": "MissionBoard",
+      "method": "complete",
+      "args": [
+        "Player"
+      ]
+    },
+    {
+      "at": 212,
+      "do": "assert",
+      "key": "UpgradeBoard.Player.offer_size",
+      "equals": 3
+    },
+    {
+      "at": 212,
+      "do": "assert",
+      "key": "MissionClues.counts.Player",
+      "equals": null
+    },
+    {
+      "at": 214,
+      "do": "screenshot",
+      "name": "01_sans_indices_sceau"
+    },
+    {
+      "at": 220,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "set",
+      "args": [
+        "enabled",
+        false
+      ]
+    },
+    {
+      "at": 221,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "set",
+      "args": [
+        "clues_enabled",
+        true
+      ]
+    },
+    {
+      "at": 222,
+      "do": "call",
+      "node": "MissionBoard",
+      "method": "complete",
+      "args": [
+        "Bot2"
+      ]
+    },
+    {
+      "at": 232,
+      "do": "assert",
+      "key": "MissionClues.counts.Bot2",
+      "equals": 1
+    },
+    {
+      "at": 232,
+      "do": "assert",
+      "key": "UpgradeBoard.Bot2",
+      "equals": null
+    },
+    {
+      "at": 240,
+      "do": "call",
+      "node": "UpgradeBoard",
+      "method": "set",
+      "args": [
+        "clues_enabled",
+        false
+      ]
+    },
+    {
+      "at": 242,
+      "do": "call",
+      "node": "MissionBoard",
+      "method": "complete",
+      "args": [
+        "Bot3"
+      ]
+    },
+    {
+      "at": 252,
+      "do": "assert",
+      "key": "MissionClues.counts.Bot3",
+      "equals": null
+    },
+    {
+      "at": 252,
+      "do": "assert",
+      "key": "UpgradeBoard.Bot3",
+      "equals": null
+    },
+    {
+      "at": 254,
+      "do": "dump",
+      "name": "02_fin"
+    },
+    {
+      "at": 256,
+      "do": "quit"
+    }
+  ]
+}

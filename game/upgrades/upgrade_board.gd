@@ -17,6 +17,7 @@ const TAKEN_NOTICE := "Amélioration acquise : %s."
 
 var enabled := true
 var disabled: Array = []
+var clues_enabled := true
 var rng := RandomNumberGenerator.new()
 var _offers := {}
 var _seals := {}
@@ -33,13 +34,14 @@ func _ready() -> void:
 func reward_mission(character: Character) -> void:
 	if not multiplayer.is_server() or character == null or not character.alive:
 		return
-	if _is_carrier(character) or rng.randf() < catalog.seal_chance:
+	if _is_carrier(character) or rng.randf() < catalog.seal_chance or not clues_enabled:
 		if grant_seal(character):
 			return
-		if _is_carrier(character):
+		if enabled and (_is_carrier(character) or not clues_enabled):
 			character_notice.emit(character, FULL_NOTICE)
 			return
-	clue_earned.emit(character)
+	if clues_enabled:
+		clue_earned.emit(character)
 
 
 func grant_seal(character: Character, notice := SEAL_NOTICE) -> bool:
