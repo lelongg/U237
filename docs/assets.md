@@ -209,7 +209,7 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 
 | Mesure | Budget qualité basse |
 |---|---|
-| Draw calls | ≤ 450 (405 au pire, au point d'apparition, le 2026-12-09) |
+| Draw calls | ≤ 450 (430 au pire, au point d'apparition, le 2026-12-09) |
 | Triangles (primitives) | ≤ 620 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
 
