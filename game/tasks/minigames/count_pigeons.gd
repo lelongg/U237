@@ -13,6 +13,8 @@ const ROOST := Vector2(118, 150)
 @export var min_flight := 1.3
 @export var answer_seconds := 4.0
 @export var restart_seconds := 1.4
+@export var crow_round := 4
+@export var both_ways_round := 7
 
 var _phase := Phase.FLIGHT
 var _timer := 0.0
@@ -97,7 +99,10 @@ func bird_at(bird: Dictionary) -> Vector2:
 	if _phase != Phase.FLIGHT or t < 0.0:
 		return Vector2(-100, -100)
 	var path: Vector2 = Vector2.from_angle(bird.angle) * bird.speed * t
-	return ROOST + path + Vector2(0, sin(t * 7.0 + bird.wobble) * 10.0)
+	var start := ROOST
+	if bird.back:
+		start = Vector2(size.x + 30, ROOST.y - 60)
+	return start + path + Vector2(0, sin(t * 7.0 + bird.wobble) * 10.0)
 
 
 func _launch() -> void:
@@ -105,12 +110,32 @@ func _launch() -> void:
 	_count = mini(first_count + _round, max_count)
 	_flight = maxf(min_flight, base_flight * pow(flight_shrink, _round))
 	_birds.clear()
-	for i in _count:
+	var crows := 0
+	if _round >= crow_round:
+		crows = mini(1 + (_round - crow_round) / 2, 4)
+	for i in _count + crows:
 		var delay := roll() * _flight * 0.45
 		var speed := (size.x if size.x > 0.0 else 780.0) / (_flight * 0.55) * (0.85 + 0.3 * roll())
 		var angle := -0.2 + roll() * 0.28
-		_birds.append({"delay": delay, "speed": speed, "angle": angle, "wobble": roll() * TAU})
+		var back := _round >= both_ways_round and i % 3 == 1
+		(
+			_birds
+			. append(
+				{
+					"delay": delay,
+					"speed": speed,
+					"angle": PI - angle if back else angle,
+					"wobble": roll() * TAU,
+					"crow": i >= _count,
+					"back": back,
+				}
+			)
+		)
 	_offset = roll_index(3)
+	if _round == crow_round:
+		announce("Les corbeaux ne comptent pas !")
+	elif _round == both_ways_round:
+		announce("Des pigeons rentrent au beffroi !")
 	_phase = Phase.FLIGHT
 	_timer = 0.0
 	_picked = -1
@@ -121,6 +146,11 @@ func _fail() -> void:
 	_over = restart_seconds
 	Sfx.play(&"task_miss")
 	report()
+
+
+func jump(level: int) -> void:
+	_round = level
+	_launch()
 
 
 func _reset() -> void:
@@ -139,6 +169,7 @@ func _draw() -> void:
 		for i in 3:
 			_draw_button(i)
 	MinigameArt.vignette(self, size)
+	draw_news()
 	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
 	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
 	draw_medals(Vector2(size.x - 236, 14), 220)
@@ -175,6 +206,9 @@ func _draw_bird(at: Vector2, bird: Dictionary) -> void:
 	var flap := sin(_timer * 18.0 + bird.wobble) * 10.0
 	var body := Color(0.92, 0.92, 0.95)
 	var ink := Color(0.1, 0.1, 0.12)
+	if bird.crow:
+		body = Color(0.05, 0.05, 0.07)
+		ink = Color(0.6, 0.6, 0.65)
 	draw_line(at, at + Vector2(-24, -8 - flap), ink, 9.0)
 	draw_line(at, at + Vector2(24, -8 - flap), ink, 9.0)
 	draw_line(at, at + Vector2(-23, -8 - flap), body, 5.0)

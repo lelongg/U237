@@ -3,7 +3,12 @@ extends ScoreMinigame
 enum Phase { SHOW, INPUT, PAUSE }
 
 const BELLS := [
-	Color(0.85, 0.42, 0.25), Color(0.35, 0.7, 0.55), Color(0.6, 0.7, 0.9), Color(0.95, 0.78, 0.3)
+	Color(0.85, 0.42, 0.25),
+	Color(0.35, 0.7, 0.55),
+	Color(0.6, 0.7, 0.9),
+	Color(0.95, 0.78, 0.3),
+	Color(0.7, 0.45, 0.8),
+	Color(0.9, 0.9, 0.88),
 ]
 const SEED := 6007
 const LENGTH := 40
@@ -17,8 +22,10 @@ const RADIUS := 56.0
 @export var pause_seconds := 0.6
 @export var idle_seconds := 4.0
 @export var restart_seconds := 1.3
+@export var fifth_round := 5
+@export var sixth_round := 8
 
-var _sequence: Array[int] = []
+var _sequence: Array[float] = []
 var _phase := Phase.SHOW
 var _timer := 0.0
 var _round := 0
@@ -37,7 +44,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	seed_rolls(SEED)
 	for i in LENGTH:
-		_sequence.append(roll_index(BELLS.size()))
+		_sequence.append(roll())
 	_reset()
 
 
@@ -51,7 +58,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	_ring(bell, 0.25)
 	_timer = 0.0
-	if bell != _sequence[_typed]:
+	if bell != note(_typed):
 		_wrong = bell
 		_fail()
 		return
@@ -78,13 +85,13 @@ func _process(delta: float) -> void:
 	_timer += delta
 	match _phase:
 		Phase.SHOW:
-			var note := floori((_timer - lead_seconds) / period())
-			if note >= length():
+			var index := floori((_timer - lead_seconds) / period())
+			if index >= length():
 				_phase = Phase.INPUT
 				_timer = 0.0
 				_typed = 0
-			elif note >= 0 and _timer - lead_seconds - note * period() < delta:
-				_ring(_sequence[note], period() * 0.7)
+			elif index >= 0 and _timer - lead_seconds - index * period() < delta:
+				_ring(note(index), period() * 0.7)
 		Phase.INPUT:
 			if _timer >= idle_seconds:
 				_wrong = -1
@@ -93,7 +100,19 @@ func _process(delta: float) -> void:
 			if _timer >= pause_seconds:
 				_phase = Phase.SHOW
 				_timer = 0.0
+				if _round == fifth_round or _round == sixth_round:
+					announce("Une cloche de plus !")
 	queue_redraw()
+
+
+func bells() -> int:
+	if _round >= sixth_round:
+		return 6
+	return 5 if _round >= fifth_round else 4
+
+
+func note(index: int) -> int:
+	return mini(floori(_sequence[index] * bells()), bells() - 1)
 
 
 func length() -> int:
@@ -105,11 +124,11 @@ func period() -> float:
 
 
 func bell_center(index: int) -> Vector2:
-	return Vector2(size.x * (0.2 + 0.2 * index), size.y * 0.6)
+	return Vector2(size.x * (index + 1.0) / (bells() + 1.0), size.y * 0.6)
 
 
 func bell_at(at: Vector2) -> int:
-	for i in BELLS.size():
+	for i in bells():
 		if bell_center(i).distance_to(at) <= RADIUS + 14.0:
 			return i
 	return -1
@@ -128,6 +147,15 @@ func _fail() -> void:
 	report()
 
 
+func jump(level: int) -> void:
+	_round = level
+	_typed = 0
+	_phase = Phase.SHOW
+	_timer = 0.0
+	if level == fifth_round or level == sixth_round:
+		announce("Une cloche de plus !")
+
+
 func _reset() -> void:
 	_round = 0
 	_score = 0
@@ -142,10 +170,11 @@ func _draw() -> void:
 		self, Rect2(Vector2.ZERO, size), MinigameArt.DARK_PLANKS, Color(0.4, 0.33, 0.28)
 	)
 	draw_rect(Rect2(0, size.y * 0.6 - RADIUS - 46, size.x, 14), Color(0.3, 0.2, 0.12))
-	for i in BELLS.size():
+	for i in bells():
 		var lit := _lit == i and _lit_time > 0.0
 		_draw_bell(bell_center(i), BELLS[i], lit, i == _wrong and _over > 0.0)
 	MinigameArt.vignette(self, size)
+	draw_news()
 	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
 	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
 	draw_medals(Vector2(size.x - 236, 14), 220)
@@ -195,7 +224,7 @@ func dump_state() -> Dictionary:
 		"phase": Phase.keys()[_phase],
 		"typed": _typed,
 		"length": length(),
-		"sequence": _sequence.slice(0, length()),
+		"sequence": range(length()).map(note),
 		"size": size,
 		"origin": get_global_rect().position,
 	}

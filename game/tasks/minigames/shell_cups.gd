@@ -14,6 +14,7 @@ const CUP := Vector2(96, 104)
 @export var choose_seconds := 5.0
 @export var reveal_seconds := 0.6
 @export var restart_seconds := 1.4
+@export var feint_round := 6
 
 var _phase := Phase.SHOW
 var _timer := 0.0
@@ -22,6 +23,7 @@ var _cups := 3
 var _slot_cup: Array[int] = []
 var _coin_cup := 0
 var _swaps: Array[Vector2i] = []
+var _feints: Array[bool] = []
 var _swap := 0
 var _picked := -1
 var _score := 0
@@ -74,9 +76,10 @@ func _process(delta: float) -> void:
 		Phase.SHUFFLE:
 			if _timer >= swap_seconds():
 				var pair := _swaps[_swap]
-				var cup := _slot_cup[pair.x]
-				_slot_cup[pair.x] = _slot_cup[pair.y]
-				_slot_cup[pair.y] = cup
+				if not _feints[_swap]:
+					var cup := _slot_cup[pair.x]
+					_slot_cup[pair.x] = _slot_cup[pair.y]
+					_slot_cup[pair.y] = cup
 				_swap += 1
 				_timer = 0.0
 				Sfx.play(&"task_hit")
@@ -124,6 +127,8 @@ func cup_position(cup: int) -> Vector2:
 	var other := pair.y if slot == pair.x else pair.x
 	var t := smoothstep(0.0, 1.0, clampf(_timer / swap_seconds(), 0.0, 1.0))
 	var x := lerpf(slot_x(slot), slot_x(other), t)
+	if _feints[_swap]:
+		x = lerpf(slot_x(slot), slot_x(other), sin(t * PI) * 0.45)
 	var lift := sin(t * PI) * 46.0 * (1.0 if slot == pair.x else -0.35)
 	return Vector2(x, base_y() - lift)
 
@@ -136,10 +141,18 @@ func _deal() -> void:
 		_slot_cup.append(i)
 	_coin_cup = roll_index(_cups)
 	_swaps.clear()
+	_feints.clear()
 	for k in first_swaps + swaps_per_round * _round:
 		var a := roll_index(_cups)
 		var b := (a + 1 + roll_index(_cups - 1)) % _cups
 		_swaps.append(Vector2i(a, b))
+		_feints.append(_round >= feint_round and roll() < 0.3)
+	if _round == 4:
+		announce("Un gobelet de plus !")
+	elif _round == feint_round:
+		announce("Méfiez-vous des fausses passes !")
+	elif _round == 8:
+		announce("Cinq gobelets !")
 	_swap = 0
 	_phase = Phase.SHOW
 	_timer = 0.0
@@ -151,6 +164,11 @@ func _fail() -> void:
 	_over = restart_seconds
 	Sfx.play(&"task_miss")
 	report()
+
+
+func jump(level: int) -> void:
+	_round = level
+	_deal()
 
 
 func _reset() -> void:
@@ -180,6 +198,7 @@ func _draw() -> void:
 			lift = 70.0
 		_draw_cup(at - Vector2(0, lift), _picked >= 0 and _slot_cup[_picked] == cup)
 	MinigameArt.vignette(self, size)
+	draw_news()
 	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
 	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
 	draw_medals(Vector2(size.x - 236, 14), 220)

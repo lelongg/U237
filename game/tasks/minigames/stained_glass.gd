@@ -12,6 +12,8 @@ const SEED := 4111
 @export var seconds_shrink := 0.95
 @export var min_seconds := 3.0
 @export var restart_seconds := 1.2
+@export var shading_round := 5
+@export var saturation_round := 9
 
 var _round := 0
 var _odd := 0
@@ -95,8 +97,15 @@ func pane_at(at: Vector2) -> int:
 
 
 func pane_color(index: int) -> Color:
-	var hue := _hue + (_gap if index == _odd else 0.0)
-	return Color.from_hsv(fposmod(hue, 1.0), 0.75, 0.85)
+	var odd := index == _odd
+	var hue := _hue + (_gap if odd and _round < saturation_round else 0.0)
+	var saturation := 0.75
+	if odd and _round >= saturation_round:
+		saturation -= absf(_gap) * 2.5
+	var value := 0.85
+	if _round >= shading_round:
+		value -= 0.12 * fposmod(index * 0.618 + _round * 0.31, 1.0)
+	return Color.from_hsv(fposmod(hue, 1.0), saturation, value)
 
 
 func _deal() -> void:
@@ -108,6 +117,10 @@ func _deal() -> void:
 		_gap = -_gap
 	_clock = 0.0
 	_limit = maxf(min_seconds, base_seconds * pow(seconds_shrink, _round))
+	if _round == shading_round:
+		announce("Les carreaux s'assombrissent : fiez-vous à la teinte !")
+	elif _round == saturation_round:
+		announce("Cette fois, l'intrus est plus pâle !")
 
 
 func _fail() -> void:
@@ -115,6 +128,11 @@ func _fail() -> void:
 	_over = restart_seconds
 	Sfx.play(&"task_miss")
 	report()
+
+
+func jump(level: int) -> void:
+	_round = level
+	_deal()
 
 
 func _reset() -> void:
@@ -153,6 +171,7 @@ func _draw() -> void:
 				5.0
 			)
 	MinigameArt.vignette(self, size)
+	draw_news()
 	var left := 1.0 - _clock / _limit
 	var bar := Rect2(Vector2(40, size.y - 16), Vector2(size.x - 80, 10))
 	draw_rect(bar, Color(0, 0, 0, 0.55))

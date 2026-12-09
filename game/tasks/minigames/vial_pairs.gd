@@ -23,6 +23,8 @@ const SEED := 97
 @export var min_seconds_per_pair := 1.8
 @export var mismatch_seconds := 0.55
 @export var restart_seconds := 1.2
+@export var twins_board := 2
+@export var no_peek_board := 3
 
 var _board := 0
 var _cards: Array[int] = []
@@ -105,6 +107,12 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func potion_color(kind: int) -> Color:
+	if _board >= twins_board and kind % 2 == 1:
+		return POTIONS[(kind - 1) % POTIONS.size()].darkened(0.1)
+	return POTIONS[kind % POTIONS.size()]
+
+
 func grid() -> Vector2i:
 	return BOARDS[mini(_board, BOARDS.size() - 1)]
 
@@ -148,6 +156,14 @@ func _deal() -> void:
 	_picked.clear()
 	_hide = 0.0
 	_peek = peek_seconds * pow(peek_shrink, mini(_board, BOARDS.size() - 1))
+	if _board >= no_peek_board:
+		_peek = 0.0
+		for i in _open.size():
+			_open[i] = false
+	if _board == twins_board:
+		announce("Des fioles de même couleur : regardez le signe !")
+	elif _board == no_peek_board:
+		announce("Plus d'aperçu : à vous de chercher !")
 	_clock = 0.0
 	var per_pair := seconds_per_pair * pow(pair_shrink, _board)
 	_limit = pairs * maxf(min_seconds_per_pair, per_pair)
@@ -160,6 +176,11 @@ func _fail() -> void:
 		_open[i] = true
 	Sfx.play(&"task_miss")
 	report()
+
+
+func jump(level: int) -> void:
+	_board = level
+	_deal()
 
 
 func _reset() -> void:
@@ -177,6 +198,7 @@ func _draw() -> void:
 	for i in _cards.size():
 		_draw_vial(card_center(i), c.x, i)
 	MinigameArt.vignette(self, size)
+	draw_news()
 	var left := 1.0 - _clock / _limit if _peek <= 0.0 else 1.0
 	var bar := Rect2(Vector2(40, size.y - 18), Vector2(size.x - 80, 10))
 	draw_rect(bar, Color(0, 0, 0, 0.55))
@@ -198,7 +220,7 @@ func _draw_vial(at: Vector2, side: float, index: int) -> void:
 	var neck := Rect2(at + Vector2(-10, -36) * s, Vector2(20, 24) * s)
 	var shown := _open[index] or _found[index]
 	if shown:
-		var potion: Color = POTIONS[_cards[index] % POTIONS.size()]
+		var potion := potion_color(_cards[index])
 		if _found[index]:
 			MinigameArt.glow(self, at + Vector2(0, 10) * s, 50 * s, Color(potion, 0.6))
 		draw_rect(body, potion)

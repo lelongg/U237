@@ -128,6 +128,11 @@ func _start(game: String, done: int, total: int, best := 0) -> void:
 	show()
 
 
+func jump_game(level: int) -> void:
+	if _game is ScoreMinigame:
+		(_game as ScoreMinigame).jump(level)
+
+
 func sync(id: String, steps: Array) -> void:
 	if not visible:
 		return

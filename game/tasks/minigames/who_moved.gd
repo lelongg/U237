@@ -27,6 +27,8 @@ const BODY := Vector2(50, 72)
 @export var dark_seconds := 0.7
 @export var find_seconds := 5.0
 @export var restart_seconds := 1.5
+@export var swap_round := 5
+@export var newcomer_round := 8
 
 var _phase := Phase.LOOK
 var _timer := 0.0
@@ -35,6 +37,7 @@ var _people: Array[Dictionary] = []
 var _free := 0
 var _changed := 0
 var _kind := 0
+var _partner := -1
 var _picked := -1
 var _score := 0
 var _runs := 0
@@ -58,7 +61,7 @@ func _gui_input(event: InputEvent) -> void:
 	if index < 0:
 		return
 	_picked = index
-	if index != _changed:
+	if index != _changed and index != _partner:
 		_fail()
 		return
 	_score += 1
@@ -145,8 +148,16 @@ func _deal() -> void:
 		)
 	_free = cells[count]
 	_changed = roll_index(count)
-	_kind = roll_index(3)
+	var kinds := 3 + (1 if _round >= swap_round else 0) + (1 if _round >= newcomer_round else 0)
+	_kind = roll_index(kinds)
 	_people[_changed]["shift"] = roll_index(COATS.size() - 1)
+	_partner = -1
+	if _kind == 3:
+		_partner = (_changed + 1 + _people[_changed].shift % (count - 1)) % count
+	if _round == swap_round:
+		announce("Deux villageois peuvent échanger leur place !")
+	elif _round == newcomer_round:
+		announce("Un inconnu peut se glisser sur la place !")
 	_phase = Phase.LOOK
 	_timer = 0.0
 	_picked = -1
@@ -160,8 +171,22 @@ func _apply_change() -> void:
 			person.cell = _free
 		1:
 			person.hat = (person.hat + 1 + person.shift % (HATS.size() - 1)) % HATS.size()
-		_:
+		2:
 			person.coat = (person.coat + 1 + person.shift) % COATS.size()
+		3:
+			var cell: int = person.cell
+			person.cell = _people[_partner].cell
+			_people[_partner].cell = cell
+		_:
+			_people.append(
+				{
+					"cell": _free,
+					"coat": person.shift,
+					"hat": person.shift % HATS.size(),
+					"done": true
+				}
+			)
+			_changed = _people.size() - 1
 
 
 func _fail() -> void:
@@ -169,6 +194,11 @@ func _fail() -> void:
 	_over = restart_seconds
 	Sfx.play(&"task_miss")
 	report()
+
+
+func jump(level: int) -> void:
+	_round = level
+	_deal()
 
 
 func _reset() -> void:
@@ -190,6 +220,7 @@ func _draw() -> void:
 		var dark := sin(clampf(_timer / dark_seconds, 0.0, 1.0) * PI)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.01, 0.03, dark))
 	MinigameArt.vignette(self, size)
+	draw_news()
 	MinigameArt.caption(self, Vector2(0, 46), size.x, str(_score), 40)
 	MinigameArt.caption(self, Vector2(16, 24), 160, "Record %d" % best, 18)
 	draw_medals(Vector2(size.x - 236, 14), 220)
@@ -216,7 +247,7 @@ func _draw_person(index: int) -> void:
 			foot + Vector2(-BODY.x * 0.3, -BODY.y * 0.72),
 		]
 	)
-	if _over > 0.0 and index == _changed:
+	if _over > 0.0 and (index == _changed or index == _partner):
 		MinigameArt.glow(self, foot - Vector2(0, BODY.y * 0.5), 90, Color(1, 0.9, 0.5, 0.8))
 	draw_colored_polygon(body, coat)
 	body.append(body[0])
@@ -228,7 +259,7 @@ func _draw_person(index: int) -> void:
 	draw_rect(Rect2(head + Vector2(-26, -14), Vector2(52, 8)), hat)
 	draw_rect(Rect2(head + Vector2(-16, -36), Vector2(32, 24)), hat)
 	draw_rect(Rect2(head + Vector2(-16, -36), Vector2(32, 24)), ink, false, 2.0)
-	if _over > 0.0 and index == _picked and index != _changed:
+	if _over > 0.0 and index == _picked and index != _changed and index != _partner:
 		draw_arc(foot - Vector2(0, BODY.y * 0.5), 64, 0, TAU, 32, Color(0.95, 0.2, 0.15), 4.0)
 
 
