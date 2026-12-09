@@ -209,8 +209,8 @@ Les chiffres comptent toutes les passes (image + ombres) et les personnages.
 
 | Mesure | Budget qualité basse |
 |---|---|
-| Draw calls | ≤ 720 (cible 450 après l'atlas de matériaux) |
-| Triangles (primitives) | ≤ 560 k (cible 250 k) |
+| Draw calls | ≤ 450 (405 au pire, au point d'apparition, le 2026-12-09) |
+| Triangles (primitives) | ≤ 620 k (cible 250 k) |
 | Lumières omni visibles | ≤ 16, sans ombre |
 
 Le plafond de triangles est passé de 420 k à 550 k avec les maisons à encorbellements, soubassements et murets détaillés, puis à 560 k avec les âtres noircis et les battants de porte ajustés (#226, 551 k au point d'apparition, HUD compris) : un téléphone milieu de gamme
@@ -219,8 +219,17 @@ tient largement ce débit de sommets, ce sont les draw calls qui limitent. Les m
 Un draw call = une surface (un matériau) d'un maillage, par passe. Ce qui coûte le plus :
 - les ombres du soleil (chaque cascade redessine tout ce qu'elle couvre) ;
 - les matériaux : un quartier fusionné `env_village_<n>` compte 15 matériaux, un personnage 10 à 12.
-  Un matériau de plus dans `kit.py` ou `survivors.py` coûte un draw call par quartier ou par personnage et par passe :
+  Un matériau de plus dans `kit.py` ou `survivors.py` coûte un draw call par quartier ou par personnage dans l'image :
   préférer la couleur de sommet.
+
+Passe d'ombre : `ShadowProxy` (`game/perf/shadow_proxy.gd`) donne à chaque maillage qui projette une ombre (décor de `District`,
+personnages de `HumanVisual`) un double `ShadowProxy` en `SHADOWS_ONLY`, toutes ses surfaces opaques fusionnées en une par mode de
+culling (les surfaces en alpha scissor gardent la leur, les squelettes sont partagés) ; l'original ne projette plus. Une ombre coûte
+ainsi 1 à 3 draw calls par objet au lieu d'un par matériau (641 → 405 au point d'apparition, images identiques). Fusion faite au
+chargement (~0,2 s sur le cloud, une fois par maillage, gardée d'une partie à l'autre).
+Le double n'a pas de LOD (les recalculer au chargement coûterait trop) : la passe d'ombre dessine les maillages en pleine
+définition, +50 k triangles au point d'apparition (602 k), d'où le plafond porté de 560 k à 620 k. Échange voulu : sur WebGL,
+le coût d'un draw call côté processeur pèse bien plus que 50 k triangles côté GPU.
 
 ## Qualité graphique
 `GraphicsQuality` (`game/perf/`, nœud de `main.tscn`) applique un `QualityPreset` : `quality_low.tres` ou
