@@ -13,7 +13,7 @@ var _lantern := Vector2(-1, -1)
 
 
 func _init() -> void:
-	instruction = "Le guide suit les cordes dans le nœud, l'autre ne voit que les bouts : laquelle tirer ?"
+	instruction = "Le guide suit les cordes dans le nœud, l'autre ne voit que les bouts."
 
 
 func lane_x(lane: int) -> float:

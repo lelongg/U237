@@ -166,9 +166,9 @@ func step(character: Character, id: String) -> bool:
 
 func score(character: Character, id: String, value: int) -> bool:
 	var game := _game_of(id)
-	if not MinigameCatalog.is_score(game) or not _tasks.get(character, {}).has(id):
+	if not MinigameCatalog.is_score(game) or DuoCatalog.is_duo(game):
 		return false
-	if not _in_reach(character, id):
+	if not _tasks.get(character, {}).has(id) or not _in_reach(character, id):
 		return false
 	if _stations[id].workers_needed > 1 and not _has_partner(character, id):
 		return false

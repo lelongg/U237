@@ -8,6 +8,9 @@ const GAMES := {
 	"tangled_ropes": preload("res://tasks/duo/tangled_ropes_game.gd"),
 	"stuck_wheel": preload("res://tasks/duo/stuck_wheel_game.gd"),
 	"wedge_maul": preload("res://tasks/duo/wedge_maul_game.gd"),
+	"beam_pump": preload("res://tasks/duo/beam_pump_game.gd"),
+	"fog_cart": preload("res://tasks/duo/fog_cart_game.gd"),
+	"log_notebook": preload("res://tasks/duo/log_notebook_game.gd"),
 }
 
 

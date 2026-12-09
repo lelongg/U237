@@ -1,0 +1,155 @@
+{
+ "name": "duo_beam_pump",
+ "description": "La pompe à balancier en entraînement avec un bot : le joueur appuie sur son côté du balancier quand c'est son tour et l'eau monte, puis le bot pompe ; puis le pilote automatique joue les deux côtés (fuites, corde qui s'use, poignée grippée, fuites doubles) et le score commun passe 3.",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "beam_pump"
+   ]
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "beam_pump"
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game.practice",
+   "equals": true
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game.role",
+   "equals": "pumper"
+  },
+  {
+   "at": 92,
+   "do": "screenshot",
+   "name": "01_start"
+  },
+  {
+   "at": 100,
+   "do": "touch",
+   "x": 200,
+   "y": 298,
+   "pressed": true
+  },
+  {
+   "at": 102,
+   "do": "touch",
+   "x": 200,
+   "y": 298,
+   "pressed": false
+  },
+  {
+   "at": 106,
+   "do": "assert",
+   "key": "TaskMinigame.game.water",
+   "gt": 0.1
+  },
+  {
+   "at": 106,
+   "do": "assert",
+   "key": "TaskMinigame.game.turn",
+   "equals": false
+  },
+  {
+   "at": 120,
+   "do": "screenshot",
+   "name": "02_pumped"
+  },
+  {
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "set_autoplay",
+   "args": [
+    true
+   ],
+   "at": 200
+  },
+  {
+   "at": 300,
+   "do": "screenshot",
+   "name": "03_auto"
+  },
+  {
+   "at": 400,
+   "do": "screenshot",
+   "name": "04_auto"
+  },
+  {
+   "at": 640,
+   "do": "screenshot",
+   "name": "05_auto"
+  },
+  {
+   "at": 880,
+   "do": "screenshot",
+   "name": "06_auto"
+  },
+  {
+   "at": 1120,
+   "do": "screenshot",
+   "name": "07_auto"
+  },
+  {
+   "at": 1360,
+   "do": "screenshot",
+   "name": "08_auto"
+  },
+  {
+   "at": 1600,
+   "do": "screenshot",
+   "name": "09_auto"
+  },
+  {
+   "at": 1840,
+   "do": "screenshot",
+   "name": "10_auto"
+  },
+  {
+   "at": 2080,
+   "do": "screenshot",
+   "name": "11_auto"
+  },
+  {
+   "at": 2400,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "gt": 3
+  },
+  {
+   "at": 2410,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 2412,
+   "do": "quit"
+  }
+ ]
+}

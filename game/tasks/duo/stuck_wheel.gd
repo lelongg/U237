@@ -12,7 +12,7 @@ var _lever := 0.0
 
 
 func _init() -> void:
-	instruction = "L'un tient le levier sans voir la roue, l'autre la voit et glisse la cale au bon moment."
+	instruction = "L'un tient le levier sans voir la roue, l'autre glisse la cale au bon moment."
 
 
 func action_rect() -> Rect2:

@@ -137,7 +137,7 @@ func jump_game(level: int) -> void:
 
 func set_autoplay(value: bool) -> void:
 	if _game is DuoMinigame:
-		(_game as DuoMinigame).autoplay = value
+		(_game as DuoMinigame).play_both(value)
 
 
 func sync(id: String, steps: Array) -> void:
