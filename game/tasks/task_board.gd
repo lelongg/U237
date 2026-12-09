@@ -267,14 +267,14 @@ func summary(character: Character) -> String:
 		if not done and tasks[id] > 0.0:
 			line += " %d %%" % roundi(progress(character, id) * 100)
 		lines.append(line)
-	if power_points(character) >= POWER_POINTS:
+	if _power_points(character) >= POWER_POINTS:
 		lines.append("Pouvoir chargé pour la nuit")
 	else:
-		lines.append("Pouvoir de nuit : %d / %d points" % [power_points(character), POWER_POINTS])
+		lines.append("Pouvoir de nuit : %d / %d points" % [_power_points(character), POWER_POINTS])
 	return "\n".join(lines)
 
 
-func power_points(character: Character) -> int:
+func _power_points(character: Character) -> int:
 	var points := 0
 	var tasks: Dictionary = _tasks.get(character, {})
 	for id: String in tasks:
@@ -337,7 +337,7 @@ func dump_state() -> Dictionary:
 			"pending": pending(character),
 			"done": _tasks[character].size() - pending(character).size(),
 			"charged": role != null and role.charged,
-			"points": power_points(character),
+			"points": _power_points(character),
 			"best": medals.of(character),
 		}
 	return state
@@ -411,7 +411,7 @@ func _in_reach(character: Character, id: String) -> bool:
 
 func _check_charge(character: Character) -> void:
 	var role := character.get_node_or_null("Role") as Role
-	if role and not role.charged and power_points(character) >= POWER_POINTS:
+	if role and not role.charged and _power_points(character) >= POWER_POINTS:
 		_charge(character)
 
 

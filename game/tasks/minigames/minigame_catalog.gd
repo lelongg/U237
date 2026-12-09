@@ -60,7 +60,7 @@ const MEDALS := {
 	"repeat_peal": [3, 6, 9, 1.0],
 	"count_pigeons": [5, 10, 15, 1.0],
 	"shell_cups": [4, 8, 12, 1.0],
-	"pick_lock": [6, 14, 24, 3.0],
+	"pick_lock": [4, 9, 15, 1.5],
 	"who_moved": [4, 8, 12, 1.0],
 	"vial_pairs": [8, 18, 30, 2.0],
 	"stained_glass": [6, 12, 20, 2.0],
