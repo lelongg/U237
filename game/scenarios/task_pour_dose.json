@@ -1,6 +1,6 @@
 {
  "name": "task_pour_dose",
- "description": "Jeu à score de l'Apothicaire « Verser la dose » (debug, entraînement, --touch-ui) : le doigt posé verse le remède, qui coule encore un peu une fois lâché ; il doit s'arrêter dans la bande dorée, qui rétrécit pendant que le débit augmente. 6 doses justes (bronze à 5), puis trois fioles mal remplies et la manche recommence.",
+ "description": "Jeu à score de l'Apothicaire « Verser la dose » (debug, entraînement, --touch-ui) : le doigt posé verse, le liquide coule encore un peu une fois lâché ; il doit s'arrêter dans la bande dorée, qui rétrécit. Chaque palier ajoute un liquide : sirop lent qui coule longtemps (dès 3), eau-de-vie rapide qui s'arrête net (dès 6), élixir par à-coups (dès 9). 7 doses justes (bronze à 5), puis trois fioles qui débordent et la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -28,13 +28,6 @@
    ]
   },
   {
-   "at": 45,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
    "at": 50,
    "do": "assert",
    "key": "TaskMinigame.practice",
@@ -47,215 +40,192 @@
    "equals": "pour_dose"
   },
   {
-   "at": 114,
+   "at": 65,
    "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 134,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
    "pressed": false
   },
   {
-   "at": 146,
+   "at": 209,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 299,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 375,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 419,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 495,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 633,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 688,
    "do": "screenshot",
-   "name": "01_pour"
+   "name": "01_syrup"
   },
   {
-   "at": 179,
+   "at": 723,
+   "do": "assert",
+   "key": "TaskMinigame.game.liquid",
+   "equals": "Sirop"
+  },
+  {
+   "at": 774,
    "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
+   "x": 480,
+   "y": 300,
    "pressed": true
   },
   {
-   "at": 268,
+   "at": 840,
    "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
+   "x": 480,
+   "y": 300,
    "pressed": false
   },
   {
-   "at": 270,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 272,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 336,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 379,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 386,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 388,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 449,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 540,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 606,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 671,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 677,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 679,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 741,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 788,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 801,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 803,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 861,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 863,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 913,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": true
-  },
-  {
-   "at": 915,
-   "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
-   "pressed": false
-  },
-  {
-   "at": 957,
+   "at": 876,
    "do": "assert",
    "key": "TaskMinigame.game.medal",
    "equals": 1
   },
   {
-   "at": 965,
+   "at": 917,
    "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
+   "x": 480,
+   "y": 300,
    "pressed": true
   },
   {
-   "at": 967,
+   "at": 982,
    "do": "touch",
-   "x": 480.0,
-   "y": 313.0,
+   "x": 480,
+   "y": 300,
    "pressed": false
   },
   {
-   "at": 987,
-   "do": "screenshot",
-   "name": "02_judged"
+   "at": 1126,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
   },
   {
-   "at": 1022,
+   "at": 1146,
+   "do": "screenshot",
+   "name": "02_eau_de_vie"
+  },
+  {
+   "at": 1146,
+   "do": "assert",
+   "key": "TaskMinigame.game.liquid",
+   "equals": "Eau-de-vie"
+  },
+  {
+   "at": 1165,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 1223,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 1274,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 1320,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 1488,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 1534,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": true
+  },
+  {
+   "at": 1585,
+   "do": "touch",
+   "x": 480,
+   "y": 300,
+   "pressed": false
+  },
+  {
+   "at": 1701,
    "do": "assert",
    "key": "TaskMinigame.game.runs",
    "equals": 1
   },
   {
-   "at": 1022,
+   "at": 1701,
    "do": "assert",
    "key": "TaskMinigame.game.best",
-   "equals": 6
+   "equals": 7
   },
   {
-   "at": 1047,
+   "at": 1706,
    "do": "dump",
    "name": "99_end"
   },
   {
-   "at": 1052,
+   "at": 1711,
    "do": "quit"
   }
  ]
