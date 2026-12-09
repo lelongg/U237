@@ -1,0 +1,169 @@
+{
+ "name": "duo_dictated_delivery",
+ "description": "La livraison dictée en entraînement avec un bot : le joueur guide d'abord et son signe de couleur part ; puis le pilote automatique joue les deux rôles (couleurs, formes, ficelles, colis fragiles, client qui se ravise) et le score commun passe 5.",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "dictated_delivery"
+   ]
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "dictated_delivery"
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game.practice",
+   "equals": true
+  },
+  {
+   "at": 92,
+   "do": "assert",
+   "key": "TaskMinigame.game.role",
+   "equals": "guide"
+  },
+  {
+   "at": 92,
+   "do": "screenshot",
+   "name": "01_guide"
+  },
+  {
+   "at": 100,
+   "do": "touch",
+   "x": 270,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 103,
+   "do": "touch",
+   "x": 270,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 110,
+   "do": "assert",
+   "key": "TaskMinigame.game.said",
+   "equals": 1
+  },
+  {
+   "at": 175,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "set_autoplay",
+   "args": [
+    true
+   ]
+  },
+  {
+   "at": 400,
+   "do": "screenshot",
+   "name": "03_auto"
+  },
+  {
+   "at": 640,
+   "do": "screenshot",
+   "name": "04_auto"
+  },
+  {
+   "at": 880,
+   "do": "screenshot",
+   "name": "05_auto"
+  },
+  {
+   "at": 1120,
+   "do": "screenshot",
+   "name": "06_auto"
+  },
+  {
+   "at": 1360,
+   "do": "screenshot",
+   "name": "07_auto"
+  },
+  {
+   "at": 1600,
+   "do": "screenshot",
+   "name": "08_auto"
+  },
+  {
+   "at": 1840,
+   "do": "screenshot",
+   "name": "09_auto"
+  },
+  {
+   "at": 2080,
+   "do": "screenshot",
+   "name": "10_auto"
+  },
+  {
+   "at": 2320,
+   "do": "screenshot",
+   "name": "11_auto"
+  },
+  {
+   "at": 2560,
+   "do": "screenshot",
+   "name": "12_auto"
+  },
+  {
+   "at": 2800,
+   "do": "screenshot",
+   "name": "13_auto"
+  },
+  {
+   "at": 3040,
+   "do": "screenshot",
+   "name": "14_auto"
+  },
+  {
+   "at": 3280,
+   "do": "screenshot",
+   "name": "15_auto"
+  },
+  {
+   "at": 3520,
+   "do": "screenshot",
+   "name": "16_auto"
+  },
+  {
+   "at": 3600,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "gt": 5
+  },
+  {
+   "at": 3610,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 3612,
+   "do": "quit"
+  }
+ ]
+}

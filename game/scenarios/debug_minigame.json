@@ -41,7 +41,7 @@
    "node": "DebugPanel",
    "method": "request_minigame",
    "args": [
-    "chop_wood"
+    "log_notebook"
    ]
   },
   {
@@ -66,7 +66,7 @@
    "at": 50,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "chop_wood"
+   "equals": "log_notebook"
   },
   {
    "at": 50,

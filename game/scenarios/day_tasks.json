@@ -1,6 +1,6 @@
 {
  "name": "day_tasks",
- "description": "Le jour, le joueur fait la tâche de son rôle (jeu à score « Répéter la volée » du Sonneur : un score de 3, la médaille de bronze, part au serveur et termine la tâche), puis sa tâche à deux (« Fendre au vol ») : seul au poste, son score est refusé ; dès qu'un autre personnage le rejoint (aucun binôme désigné), son score de bronze compte. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
+ "description": "Le jour, le joueur fait la tâche de son rôle (jeu à score « Répéter la volée » du Sonneur : un score de 3, la médaille de bronze, part au serveur et termine la tâche), puis sa tâche à deux (« Le coin et la masse ») : un score envoyé à la main pour un jeu à deux est refusé (seule la table du poste compte) ; un autre personnage le rejoint (aucun binôme désigné), le pilote automatique joue la partie commune et le bronze compte. Ses deux tâches finies, son pouvoir est chargé pour la nuit.",
  "steps": [
   {
    "at": 10,
@@ -47,7 +47,7 @@
    "method": "force_game",
    "args": [
     "woodpile",
-    "chop_wood"
+    "wedge_maul"
    ]
   },
   {
@@ -170,38 +170,43 @@
    "equals": false
   },
   {
-   "at": 440,
+   "at": 370,
    "do": "call",
    "node": "Hud/TaskMinigame",
-   "method": "_on_scored",
+   "method": "set_autoplay",
    "args": [
-    10
+    true
    ]
   },
   {
-   "at": 510,
+   "at": 900,
    "do": "screenshot",
-   "name": "03_charged"
+   "name": "03_duo_auto"
   },
   {
-   "at": 510,
+   "at": 2000,
+   "do": "screenshot",
+   "name": "04_charged"
+  },
+  {
+   "at": 2000,
    "do": "dump",
    "name": "04_done"
   },
   {
-   "at": 510,
+   "at": 2000,
    "do": "assert",
    "key": "TaskBoard.Player.done",
    "equals": 2
   },
   {
-   "at": 510,
+   "at": 2000,
    "do": "assert",
    "key": "TaskBoard.Player.charged",
    "equals": true
   },
   {
-   "at": 515,
+   "at": 2005,
    "do": "quit"
   }
  ]

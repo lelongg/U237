@@ -1,0 +1,199 @@
+{
+ "name": "duo_crosscut_saw",
+ "description": "Le passe-partout en entraînement avec un bot : le joueur tire la grande scie vers lui, puis c'est au bot ; puis le pilote automatique joue les deux poignées (trait qui dévie, nœud, clou vu d'un seul côté, bûche qui roule) et le score commun passe 3.",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "crosscut_saw"
+   ]
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "crosscut_saw"
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game.practice",
+   "equals": true
+  },
+  {
+   "at": 92,
+   "do": "assert",
+   "key": "TaskMinigame.game.turn",
+   "equals": true
+  },
+  {
+   "at": 92,
+   "do": "screenshot",
+   "name": "01_my_turn"
+  },
+  {
+   "at": 100,
+   "do": "touch",
+   "x": 330,
+   "y": 248,
+   "pressed": true
+  },
+  {
+   "at": 104,
+   "do": "drag",
+   "x": 300,
+   "y": 248,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 110,
+   "do": "drag",
+   "x": 250,
+   "y": 248,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 116,
+   "do": "drag",
+   "x": 200,
+   "y": 248,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 122,
+   "do": "drag",
+   "x": 150,
+   "y": 248,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 128,
+   "do": "drag",
+   "x": 110,
+   "y": 248,
+   "dx": 0,
+   "dy": 0
+  },
+  {
+   "at": 140,
+   "do": "screenshot",
+   "name": "02_pulled"
+  },
+  {
+   "at": 150,
+   "do": "assert",
+   "key": "TaskMinigame.game.turn",
+   "equals": false
+  },
+  {
+   "at": 150,
+   "do": "touch",
+   "x": 110,
+   "y": 248,
+   "pressed": false
+  },
+  {
+   "at": 175,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "set_autoplay",
+   "args": [
+    true
+   ]
+  },
+  {
+   "at": 400,
+   "do": "screenshot",
+   "name": "03_auto"
+  },
+  {
+   "at": 640,
+   "do": "screenshot",
+   "name": "04_auto"
+  },
+  {
+   "at": 880,
+   "do": "screenshot",
+   "name": "05_auto"
+  },
+  {
+   "at": 1120,
+   "do": "screenshot",
+   "name": "06_auto"
+  },
+  {
+   "at": 1360,
+   "do": "screenshot",
+   "name": "07_auto"
+  },
+  {
+   "at": 1600,
+   "do": "screenshot",
+   "name": "08_auto"
+  },
+  {
+   "at": 1840,
+   "do": "screenshot",
+   "name": "09_auto"
+  },
+  {
+   "at": 2080,
+   "do": "screenshot",
+   "name": "10_auto"
+  },
+  {
+   "at": 2320,
+   "do": "screenshot",
+   "name": "11_auto"
+  },
+  {
+   "at": 2560,
+   "do": "screenshot",
+   "name": "12_auto"
+  },
+  {
+   "at": 2800,
+   "do": "screenshot",
+   "name": "13_auto"
+  },
+  {
+   "at": 3000,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "gt": 2
+  },
+  {
+   "at": 3010,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 3012,
+   "do": "quit"
+  }
+ ]
+}

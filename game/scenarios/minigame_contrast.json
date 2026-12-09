@@ -25,19 +25,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "stack_crates"
+    "fog_cart"
    ]
   },
   {
    "at": 90,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "stack_crates"
+   "equals": "fog_cart"
   },
   {
    "at": 90,
    "do": "screenshot",
-   "name": "01_stack_crates"
+   "name": "01_fog_cart"
   },
   {
    "at": 100,
@@ -45,19 +45,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "catch_parcels"
+    "dictated_delivery"
    ]
   },
   {
    "at": 150,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "catch_parcels"
+   "equals": "dictated_delivery"
   },
   {
    "at": 150,
    "do": "screenshot",
-   "name": "02_catch_parcels"
+   "name": "02_dictated_delivery"
   },
   {
    "at": 160,
@@ -65,19 +65,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "shell_cups"
+    "stuck_wheel"
    ]
   },
   {
    "at": 210,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "shell_cups"
+   "equals": "stuck_wheel"
   },
   {
    "at": 210,
    "do": "screenshot",
-   "name": "03_shell_cups"
+   "name": "03_stuck_wheel"
   },
   {
    "at": 220,
@@ -85,19 +85,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "skip_stones"
+    "blind_bucket"
    ]
   },
   {
    "at": 270,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "skip_stones"
+   "equals": "blind_bucket"
   },
   {
    "at": 270,
    "do": "screenshot",
-   "name": "04_skip_stones"
+   "name": "04_blind_bucket"
   },
   {
    "at": 280,
@@ -105,19 +105,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "whack_rats"
+    "tangled_ropes"
    ]
   },
   {
    "at": 330,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "whack_rats"
+   "equals": "tangled_ropes"
   },
   {
    "at": 330,
    "do": "screenshot",
-   "name": "05_whack_rats"
+   "name": "05_tangled_ropes"
   },
   {
    "at": 340,
@@ -125,19 +125,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "scrub_laundry"
+    "beam_pump"
    ]
   },
   {
    "at": 390,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "scrub_laundry"
+   "equals": "beam_pump"
   },
   {
    "at": 390,
    "do": "screenshot",
-   "name": "06_scrub_laundry"
+   "name": "06_beam_pump"
   },
   {
    "at": 400,
@@ -145,19 +145,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "chop_wood"
+    "wedge_maul"
    ]
   },
   {
    "at": 450,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "chop_wood"
+   "equals": "wedge_maul"
   },
   {
    "at": 450,
    "do": "screenshot",
-   "name": "07_chop_wood"
+   "name": "07_wedge_maul"
   },
   {
    "at": 460,
@@ -165,19 +165,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "saw_log"
+    "crosscut_saw"
    ]
   },
   {
    "at": 510,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "saw_log"
+   "equals": "crosscut_saw"
   },
   {
    "at": 510,
    "do": "screenshot",
-   "name": "08_saw_log"
+   "name": "08_crosscut_saw"
   },
   {
    "at": 520,
@@ -185,19 +185,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "stack_logs"
+    "log_notebook"
    ]
   },
   {
    "at": 570,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "stack_logs"
+   "equals": "log_notebook"
   },
   {
    "at": 570,
    "do": "screenshot",
-   "name": "09_stack_logs"
+   "name": "09_log_notebook"
   },
   {
    "at": 580,
@@ -385,19 +385,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "pop_firedamp"
+    "rail_puzzle"
    ]
   },
   {
    "at": 1170,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "pop_firedamp"
+   "equals": "rail_puzzle"
   },
   {
    "at": 1170,
    "do": "screenshot",
-   "name": "19_pop_firedamp"
+   "name": "19_rail_puzzle"
   },
   {
    "at": 1180,
