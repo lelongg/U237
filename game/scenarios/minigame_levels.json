@@ -1,6 +1,6 @@
 {
  "name": "minigame_levels",
- "description": "Paliers des mini-jeux : chaque palier ajoute un élément (fioles de même couleur puis sans aperçu, vitrail ombré puis intrus pâle, rats par deux, lanternes qui se balancent puis lanternes brisées, cinquième et sixième cloche, corbeaux à ne pas compter puis pigeons qui rentrent, fausses passes et cinq gobelets, échange de place puis inconnu sur la place). Le scénario saute à chaque palier (rats par deux : manche 10) (TaskMinigamePanel.jump_game) et capture l'écran avec l'annonce du nouvel élément.",
+ "description": "Paliers des mini-jeux : chaque palier ajoute un élément (fioles de même couleur puis sans aperçu, vitrail ombré puis intrus pâle, rats par deux, lanternes qui se balancent puis lanternes brisées, cinquième et sixième cloche, corbeaux à ne pas compter puis pigeons qui rentrent, fausses passes et cinq gobelets, échange de place puis inconnu sur la place, galerie 6x4 puis rails boulonnés puis éboulis). Le scénario saute à chaque palier (rats par deux : manche 10) (TaskMinigamePanel.jump_game) et capture l'écran avec l'annonce du nouvel élément.",
  "bots": 0,
  "steps": [
   {
@@ -456,6 +456,93 @@
   },
   {
    "at": 1383,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "rail_puzzle"
+   ]
+  },
+  {
+   "at": 1403,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "jump_game",
+   "args": [
+    3
+   ]
+  },
+  {
+   "at": 1443,
+   "do": "screenshot",
+   "name": "16_rail_puzzle_3"
+  },
+  {
+   "at": 1443,
+   "do": "assert",
+   "key": "TaskMinigame.game.cols",
+   "equals": 6
+  },
+  {
+   "at": 1453,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "rail_puzzle"
+   ]
+  },
+  {
+   "at": 1473,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "jump_game",
+   "args": [
+    5
+   ]
+  },
+  {
+   "at": 1513,
+   "do": "screenshot",
+   "name": "17_rail_puzzle_5"
+  },
+  {
+   "at": 1513,
+   "do": "assert",
+   "key": "TaskMinigame.game.bolted",
+   "gt": 0
+  },
+  {
+   "at": 1523,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "rail_puzzle"
+   ]
+  },
+  {
+   "at": 1543,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "jump_game",
+   "args": [
+    8
+   ]
+  },
+  {
+   "at": 1583,
+   "do": "screenshot",
+   "name": "18_rail_puzzle_8"
+  },
+  {
+   "at": 1583,
+   "do": "assert",
+   "key": "TaskMinigame.game.rocks",
+   "gt": 0
+  },
+  {
+   "at": 1593,
    "do": "quit"
   }
  ]

@@ -14,7 +14,7 @@ const GAMES := {
 	"sneak_shadows": ["Filer sur les toits", preload("res://tasks/minigames/sneak_shadows.gd"), 1],
 	"beat_carillon": ["Battre le carillon", preload("res://tasks/minigames/beat_carillon.gd"), 1],
 	"minecart_dodge": ["Wagonnet fou", preload("res://tasks/minigames/minecart_dodge.gd"), 1],
-	"pop_firedamp": ["Chasser le grisou", preload("res://tasks/minigames/pop_firedamp.gd"), 1],
+	"rail_puzzle": ["Raccorder les rails", preload("res://tasks/minigames/rail_puzzle.gd"), 1],
 	"throw_charge": ["Lancer la mèche", preload("res://tasks/minigames/throw_charge.gd"), 1],
 	"pour_dose": ["Verser la dose", preload("res://tasks/minigames/pour_dose.gd"), 1],
 	"sort_herbs": ["Trier les herbes", preload("res://tasks/minigames/sort_herbs.gd"), 1],
@@ -49,7 +49,7 @@ const MEDALS := {
 	"sneak_shadows": [8, 20, 35, 2.5],
 	"beat_carillon": [15, 35, 60, 4.0],
 	"minecart_dodge": [10, 25, 45, 3.0],
-	"pop_firedamp": [10, 25, 40, 3.0],
+	"rail_puzzle": [4, 8, 12, 1.0],
 	"throw_charge": [5, 12, 20, 1.5],
 	"pour_dose": [5, 12, 20, 1.5],
 	"sort_herbs": [12, 30, 50, 3.0],
@@ -70,7 +70,7 @@ const MEDALS := {
 }
 const MEDAL_NAMES := ["", "bronze", "argent", "or"]
 const POOLS := {
-	"miner": ["minecart_dodge", "pop_firedamp", "throw_charge"],
+	"miner": ["minecart_dodge", "rail_puzzle", "throw_charge"],
 	"apothecary": ["pour_dose", "sort_herbs", "vial_pairs"],
 	"villager": ["sweep_square"],
 	"seer": ["stained_glass", "keep_candles", "balance_torch"],
