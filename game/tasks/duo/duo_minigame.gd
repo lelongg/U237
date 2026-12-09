@@ -51,6 +51,12 @@ func connect_station(id: String) -> void:
 		_table.request("join")
 
 
+func play_both(value: bool) -> void:
+	autoplay = value
+	if _table:
+		_table.autoplay(value)
+
+
 func report() -> void:
 	pass
 

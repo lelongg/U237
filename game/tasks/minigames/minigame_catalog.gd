@@ -2,16 +2,16 @@ class_name MinigameCatalog
 extends RefCounted
 
 const GAMES := {
-	"stack_crates": ["Empiler les caisses", preload("res://tasks/minigames/stack_crates.gd"), 1],
+	"fog_cart": ["L'attelage dans le brouillard", preload("res://tasks/duo/fog_cart.gd"), 1],
+	"beam_pump": ["La pompe à balancier", preload("res://tasks/duo/beam_pump.gd"), 1],
+	"log_notebook": ["Le carnet du bûcheron", preload("res://tasks/duo/log_notebook.gd"), 1],
 	"stuck_wheel": ["La roue embourbée", preload("res://tasks/duo/stuck_wheel.gd"), 1],
 	"dictated_delivery":
 	["La livraison dictée", preload("res://tasks/duo/dictated_delivery.gd"), 1],
 	"blind_bucket": ["Le seau à l'aveugle", preload("res://tasks/duo/blind_bucket.gd"), 1],
 	"tangled_ropes": ["Les cordes emmêlées", preload("res://tasks/duo/tangled_ropes.gd"), 1],
-	"scrub_laundry": ["Tordre le linge", preload("res://tasks/minigames/scrub_laundry.gd"), 1],
 	"wedge_maul": ["Le coin et la masse", preload("res://tasks/duo/wedge_maul.gd"), 1],
 	"crosscut_saw": ["Le passe-partout", preload("res://tasks/duo/crosscut_saw.gd"), 1],
-	"stack_logs": ["Équilibrer le chevalet", preload("res://tasks/minigames/stack_logs.gd"), 1],
 	"pick_pocket": ["Faire les poches", preload("res://tasks/minigames/pick_pocket.gd"), 1],
 	"sneak_shadows": ["Filer sur les toits", preload("res://tasks/minigames/sneak_shadows.gd"), 1],
 	"beat_carillon": ["Battre le carillon", preload("res://tasks/minigames/beat_carillon.gd"), 1],
@@ -38,15 +38,15 @@ const GAMES := {
 	"balance_torch": ["Torche en équilibre", preload("res://tasks/minigames/balance_torch.gd"), 1],
 }
 const MEDALS := {
-	"stack_crates": [6, 14, 24, 2.0],
 	"dictated_delivery": [5, 10, 16, 1.0],
 	"blind_bucket": [3, 6, 10, 1.0],
 	"tangled_ropes": [4, 9, 14, 1.0],
 	"stuck_wheel": [3, 6, 10, 1.0],
-	"scrub_laundry": [12, 30, 50, 3.0],
+	"fog_cart": [3, 6, 10, 1.0],
+	"beam_pump": [4, 8, 13, 1.0],
+	"log_notebook": [3, 6, 10, 1.0],
 	"wedge_maul": [4, 8, 13, 1.0],
 	"crosscut_saw": [3, 6, 10, 1.0],
-	"stack_logs": [8, 16, 26, 2.0],
 	"pick_pocket": [4, 9, 15, 1.0],
 	"sneak_shadows": [8, 20, 35, 2.5],
 	"beat_carillon": [15, 35, 60, 4.0],
@@ -79,9 +79,9 @@ const POOLS := {
 	"hunter": ["shoot_crows", "quick_shot", "track_beast"],
 	"guard": ["juggle_lantern", "who_moved", "lantern_round"],
 	"bellringer": ["repeat_peal", "beat_carillon", "count_pigeons"],
-	"well": ["blind_bucket", "tangled_ropes", "scrub_laundry"],
-	"woodpile": ["wedge_maul", "crosscut_saw", "stack_logs"],
-	"cart": ["stack_crates", "dictated_delivery", "stuck_wheel"],
+	"well": ["blind_bucket", "tangled_ropes", "beam_pump"],
+	"woodpile": ["wedge_maul", "crosscut_saw", "log_notebook"],
+	"cart": ["fog_cart", "dictated_delivery", "stuck_wheel"],
 }
 
 static var disabled: Array = []

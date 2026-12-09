@@ -171,8 +171,11 @@ func _bot(seat: int, delta: float, memory: Dictionary) -> void:
 	var heard := _heard_force(1 - seat)
 	if heard < 0 or wedge == Vector2.INF or cooldown > 0.0:
 		return
-	var range_ := BANDS[heard]
-	var target: float = (range_.x + range_.y) * 0.5 + (range_.y - range_.x) * 0.5 * memory["aim"]
+	var wanted_band := BANDS[heard]
+	var target: float = (
+		(wanted_band.x + wanted_band.y) * 0.5
+		+ (wanted_band.y - wanted_band.x) * 0.5 * memory["aim"]
+	)
 	var now := needle_at(elapsed)
 	var after := needle_at(elapsed + delta)
 	if (now - target) * (after - target) <= 0.0:
