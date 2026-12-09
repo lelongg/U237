@@ -140,7 +140,7 @@
           "difficulty": "hard",
           "disabled_games": [
             "minecart_dodge",
-            "pop_firedamp",
+            "rail_puzzle",
             "throw_charge",
             "sort_herbs",
             "pour_dose"
