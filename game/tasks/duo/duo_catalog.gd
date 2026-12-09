@@ -5,6 +5,9 @@ const GAMES := {
 	"blind_bucket": preload("res://tasks/duo/blind_bucket_game.gd"),
 	"dictated_delivery": preload("res://tasks/duo/dictated_delivery_game.gd"),
 	"crosscut_saw": preload("res://tasks/duo/crosscut_saw_game.gd"),
+	"tangled_ropes": preload("res://tasks/duo/tangled_ropes_game.gd"),
+	"stuck_wheel": preload("res://tasks/duo/stuck_wheel_game.gd"),
+	"wedge_maul": preload("res://tasks/duo/wedge_maul_game.gd"),
 }
 
 

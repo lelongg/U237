@@ -93,7 +93,11 @@ func _draw_shaft() -> void:
 			PackedVector2Array([Vector2(x, y - 16), Vector2(x + dir * 56, y), Vector2(x, y + 16)]),
 			STONE
 		)
+	var carried := false
 	for item: Array in view.get("objects", []):
+		if item.size() > 2 and item[2]:
+			carried = item[1]
+			continue
 		var at := Vector2(cx + 30, _shaft_y(item[0]))
 		if item[1]:
 			MinigameArt.glow(self, at, 40, Color(1.0, 0.8, 0.4, 0.6))
@@ -104,7 +108,7 @@ func _draw_shaft() -> void:
 	draw_line(Vector2(cx, top - 10), hook, Color(0.75, 0.62, 0.42), 3)
 	draw_arc(hook + Vector2(0, 8), 8, 0.0, PI, 10, Color(0.8, 0.8, 0.82), 3)
 	if view.get("hooked", false):
-		_draw_bucket(hook + Vector2(0, 22), GOOD)
+		_draw_bucket(hook + Vector2(0, 22), GOOD if carried else DULL)
 	draw_rect(
 		Rect2(cx - SHAFT_WIDTH * 0.5 - 30, top - 14, SHAFT_WIDTH + 60, 14), Color(0.5, 0.45, 0.4)
 	)

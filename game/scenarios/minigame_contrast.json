@@ -65,19 +65,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "shell_cups"
+    "stuck_wheel"
    ]
   },
   {
    "at": 210,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "shell_cups"
+   "equals": "stuck_wheel"
   },
   {
    "at": 210,
    "do": "screenshot",
-   "name": "03_shell_cups"
+   "name": "03_stuck_wheel"
   },
   {
    "at": 220,
@@ -105,19 +105,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "whack_rats"
+    "tangled_ropes"
    ]
   },
   {
    "at": 330,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "whack_rats"
+   "equals": "tangled_ropes"
   },
   {
    "at": 330,
    "do": "screenshot",
-   "name": "05_whack_rats"
+   "name": "05_tangled_ropes"
   },
   {
    "at": 340,
@@ -145,19 +145,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "chop_wood"
+    "wedge_maul"
    ]
   },
   {
    "at": 450,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "chop_wood"
+   "equals": "wedge_maul"
   },
   {
    "at": 450,
    "do": "screenshot",
-   "name": "07_chop_wood"
+   "name": "07_wedge_maul"
   },
   {
    "at": 460,

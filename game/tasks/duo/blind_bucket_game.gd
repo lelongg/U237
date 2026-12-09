@@ -176,7 +176,8 @@ func _view(seat: int) -> Dictionary:
 		state["swing"] = snappedf(swing_x(), 0.01)
 		state["surface"] = snappedf(surface(), 0.01)
 		state["objects"] = range(objects.size()).map(
-			func(i: int) -> Array: return [snappedf(object_depth(i), 0.01), objects[i][1]]
+			func(i: int) -> Array:
+				return [snappedf(object_depth(i), 0.01), objects[i][1], i == hooked]
 		)
 		state["stones"] = stones.duplicate(true)
 		state["bats"] = bats if bats_active() else -1.0
