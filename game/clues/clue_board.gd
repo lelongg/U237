@@ -7,6 +7,9 @@ const GROUP := &"clue_board"
 const BODY := "body"
 const MUD := "mud"
 const POISON := "poison"
+const KIND_TITLES := {
+	BODY: "Corps des victimes", MUD: "Empreintes boueuses", POISON: "Morts empoisonnés"
+}
 const MOMENTS := ["en début de nuit", "au milieu de la nuit", "en fin de nuit"]
 const FLOOR_OFFSET := 0.88
 const ERASE_LABEL := "Effacer (G)"
@@ -19,6 +22,8 @@ const SUMMARY_LINES := 4
 @export var erase_radius := 2.5
 @export var erase_seconds := 3.0
 
+var enabled := true
+var disabled_kinds: Array = []
 var night := 0
 var dark := false
 var erased := 0
@@ -175,6 +180,8 @@ func _drop_mud(carrier: Carrier) -> void:
 
 
 func _add(kind: String, pos: Vector3, text: String, heading := 0.0) -> void:
+	if not enabled or kind in disabled_kinds:
+		return
 	var spot := Vector3(pos.x, pos.y - FLOOR_OFFSET, pos.z)
 	_place(kind, spot, night, text, heading)
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:

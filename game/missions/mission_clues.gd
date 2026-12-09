@@ -38,6 +38,13 @@ const BUILDS := {
 	"villager": "de taille moyenne",
 }
 const KINDS := {&"pair": 30, &"place": 25, &"silhouette": 20, &"bite": 15, &"not_killer": 10}
+const TITLES := {
+	"pair": "Deux dont un innocent",
+	"place": "Lieu de la mue",
+	"silhouette": "Dernier passant",
+	"bite": "Morsure de la nuit",
+	"not_killer": "Innocent du meurtre",
+}
 
 @export var cycle: DayNightCycle
 @export var sample_seconds := 0.5
@@ -46,6 +53,8 @@ const KINDS := {&"pair": 30, &"place": 25, &"silhouette": 20, &"bite": 15, &"not
 var rng := RandomNumberGenerator.new()
 var given := {}
 var force_kind := &""
+var enabled := true
+var disabled: Array = []
 
 var _night := false
 var _sample_left := 0.0
@@ -92,10 +101,13 @@ func _physics_process(delta: float) -> void:
 
 
 func give(character: Character) -> String:
-	if not multiplayer.is_server() or character == null:
+	if not multiplayer.is_server() or character == null or not enabled:
 		return ""
 	var options := {}
-	for kind: StringName in [force_kind] if force_kind else KINDS.keys():
+	var kinds: Array = KINDS.keys().filter(
+		func(k: StringName) -> bool: return String(k) not in disabled
+	)
+	for kind: StringName in [force_kind] if force_kind else kinds:
 		var text := _make(kind, character)
 		if not text.is_empty():
 			options[kind] = text

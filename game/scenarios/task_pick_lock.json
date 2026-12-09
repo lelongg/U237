@@ -1,6 +1,6 @@
 {
  "name": "task_pick_lock",
- "description": "Jeu à score du Roublard « Crocheter la serrure » (debug, entraînement, --touch-ui) : le crochet tourne autour de la serrure, un tap sur l'encoche dorée la valide et il repart en sens inverse, plus vite. 7 encoches (bronze à 6), puis le crochet dépasse l'encoche sans tap et la manche recommence.",
+ "description": "Jeu à score du Roublard « Crocheter la serrure » façon Skyrim (debug, entraînement, --touch-ui) : on glisse pour placer le crochet, on lâche pour tourner ; la serrure tourne d'autant plus que le crochet est près du point caché, sinon elle force et le crochet s'use. Un essai à côté use le crochet sans ouvrir, puis 4 serrures ouvertes (bronze, palier Apprenti) ; enfin six essais très loin cassent les trois crochets et la manche recommence.",
  "steps": [
   {
    "at": 10,
@@ -40,138 +40,229 @@
    "equals": "pick_lock"
   },
   {
-   "at": 99,
-   "do": "touch",
-   "x": 480,
-   "y": 313,
-   "pressed": true
-  },
-  {
    "at": 100,
    "do": "touch",
-   "x": 480,
-   "y": 313,
-   "pressed": false
-  },
-  {
-   "at": 130,
-   "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 541,
+   "y": 217,
    "pressed": true
   },
   {
-   "at": 131,
+   "at": 102,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 541,
+   "y": 217,
    "pressed": false
   },
   {
-   "at": 190,
-   "do": "touch",
-   "x": 480,
-   "y": 313,
-   "pressed": true
-  },
-  {
-   "at": 191,
-   "do": "touch",
-   "x": 480,
-   "y": 313,
-   "pressed": false
-  },
-  {
-   "at": 211,
+   "at": 145,
    "do": "screenshot",
-   "name": "01_lock"
+   "name": "01_strain"
   },
   {
-   "at": 226,
+   "at": 170,
+   "do": "assert",
+   "key": "TaskMinigame.game.health",
+   "lt": 1.0
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 0
+  },
+  {
+   "at": 175,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 439,
+   "y": 209,
    "pressed": true
   },
   {
-   "at": 227,
+   "at": 177,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 439,
+   "y": 209,
    "pressed": false
   },
   {
-   "at": 286,
+   "at": 245,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 1
+  },
+  {
+   "at": 250,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 462,
+   "y": 205,
    "pressed": true
   },
   {
-   "at": 287,
+   "at": 252,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 462,
+   "y": 205,
    "pressed": false
   },
   {
-   "at": 306,
+   "at": 325,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 482,
+   "y": 204,
    "pressed": true
   },
   {
-   "at": 307,
+   "at": 327,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 482,
+   "y": 204,
    "pressed": false
   },
   {
-   "at": 310,
+   "at": 400,
+   "do": "touch",
+   "x": 545,
+   "y": 218,
+   "pressed": true
+  },
+  {
+   "at": 402,
+   "do": "touch",
+   "x": 545,
+   "y": 218,
+   "pressed": false
+  },
+  {
+   "at": 470,
    "do": "assert",
    "key": "TaskMinigame.game.medal",
    "equals": 1
   },
   {
-   "at": 348,
+   "at": 470,
+   "do": "assert",
+   "key": "TaskMinigame.game.tier",
+   "equals": "Apprenti"
+  },
+  {
+   "at": 471,
+   "do": "screenshot",
+   "name": "02_bronze"
+  },
+  {
+   "at": 475,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 330,
+   "y": 354,
    "pressed": true
   },
   {
-   "at": 349,
+   "at": 477,
    "do": "touch",
-   "x": 480,
-   "y": 313,
+   "x": 330,
+   "y": 354,
    "pressed": false
   },
   {
-   "at": 383,
-   "do": "screenshot",
-   "name": "02_snap"
+   "at": 550,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": true
   },
   {
-   "at": 385,
+   "at": 552,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 595,
+   "do": "screenshot",
+   "name": "03_broken"
+  },
+  {
+   "at": 620,
+   "do": "assert",
+   "key": "TaskMinigame.game.picks",
+   "equals": 2
+  },
+  {
+   "at": 625,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 627,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 700,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 702,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 775,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 777,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 850,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": true
+  },
+  {
+   "at": 852,
+   "do": "touch",
+   "x": 330,
+   "y": 354,
+   "pressed": false
+  },
+  {
+   "at": 945,
    "do": "assert",
    "key": "TaskMinigame.game.runs",
    "equals": 1
   },
   {
-   "at": 385,
+   "at": 945,
    "do": "assert",
    "key": "TaskMinigame.game.best",
-   "equals": 7
+   "equals": 4
   },
   {
-   "at": 410,
+   "at": 945,
    "do": "dump",
    "name": "99_end"
   },
   {
-   "at": 415,
+   "at": 950,
    "do": "quit"
   }
  ]

@@ -1,0 +1,166 @@
+{
+ "name": "task_who_moved",
+ "description": "Jeu à score du Garde « Qui a bougé ? » (repérer un changement, debug, entraînement, --touch-ui) : on regarde la place, la nuit tombe un instant et un villageois change de place, de chapeau ou de manteau ; on le touche. Un villageois de plus et moins de temps pour regarder à chaque manche. Le scénario trouve quatre changements (bronze à 4), puis touche le mauvais villageois : la manche recommence.",
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "guard"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 45,
+   "do": "call",
+   "node": "DebugPanel",
+   "method": "request_minigame",
+   "args": [
+    "who_moved"
+   ]
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.practice",
+   "equals": true
+  },
+  {
+   "at": 50,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "who_moved"
+  },
+  {
+   "at": 52,
+   "do": "dump",
+   "name": "00_open"
+  },
+  {
+   "at": 299,
+   "do": "touch",
+   "x": 563,
+   "y": 414,
+   "pressed": true
+  },
+  {
+   "at": 300,
+   "do": "touch",
+   "x": 563,
+   "y": 414,
+   "pressed": false
+  },
+  {
+   "at": 468,
+   "do": "screenshot",
+   "name": "01_regardez"
+  },
+  {
+   "at": 530,
+   "do": "screenshot",
+   "name": "02_qui_a_change"
+  },
+  {
+   "at": 540,
+   "do": "touch",
+   "x": 508,
+   "y": 303,
+   "pressed": true
+  },
+  {
+   "at": 541,
+   "do": "touch",
+   "x": 508,
+   "y": 303,
+   "pressed": false
+  },
+  {
+   "at": 769,
+   "do": "touch",
+   "x": 674,
+   "y": 414,
+   "pressed": true
+  },
+  {
+   "at": 770,
+   "do": "touch",
+   "x": 674,
+   "y": 414,
+   "pressed": false
+  },
+  {
+   "at": 986,
+   "do": "touch",
+   "x": 563,
+   "y": 414,
+   "pressed": true
+  },
+  {
+   "at": 987,
+   "do": "touch",
+   "x": 563,
+   "y": 414,
+   "pressed": false
+  },
+  {
+   "at": 1190,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "equals": 4
+  },
+  {
+   "at": 1190,
+   "do": "assert",
+   "key": "TaskMinigame.game.medal",
+   "equals": 1
+  },
+  {
+   "at": 1192,
+   "do": "touch",
+   "x": 397,
+   "y": 303,
+   "pressed": true
+  },
+  {
+   "at": 1193,
+   "do": "touch",
+   "x": 397,
+   "y": 303,
+   "pressed": false
+  },
+  {
+   "at": 1200,
+   "do": "screenshot",
+   "name": "03_rate"
+  },
+  {
+   "at": 1212,
+   "do": "assert",
+   "key": "TaskMinigame.game.runs",
+   "equals": 1
+  },
+  {
+   "at": 1212,
+   "do": "assert",
+   "key": "TaskMinigame.game.best",
+   "equals": 4
+  },
+  {
+   "at": 1232,
+   "do": "dump",
+   "name": "99_end"
+  },
+  {
+   "at": 1237,
+   "do": "quit"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "net_rules_server",
-  "description": "Serveur de net_rules_host/guest : vérifie que la partie lancée applique les règles de l'hôte (jour 2 min, 2 morsures), puis libère les clients.",
+  "description": "Serveur de net_rules_host/guest : vérifie que la partie lancée applique les règles de l'hôte (jour 2 min, 2 morsures, aucun objet caché, sans indices ni améliorations), puis libère les clients.",
   "steps": [
     {
       "at": 1,
@@ -37,6 +37,18 @@
       "do": "assert",
       "key": "Match.humans",
       "equals": 2
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "Match.rules.upgrades",
+      "equals": false
+    },
+    {
+      "at": 3,
+      "do": "assert",
+      "key": "ItemBoard.stocked_count",
+      "equals": 0
     },
     {
       "at": 4,

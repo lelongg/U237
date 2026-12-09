@@ -65,19 +65,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "cart_balance"
+    "shell_cups"
    ]
   },
   {
    "at": 210,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "cart_balance"
+   "equals": "shell_cups"
   },
   {
    "at": 210,
    "do": "screenshot",
-   "name": "03_cart_balance"
+   "name": "03_shell_cups"
   },
   {
    "at": 220,
@@ -205,19 +205,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "build_barricade"
+    "who_moved"
    ]
   },
   {
    "at": 630,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "build_barricade"
+   "equals": "who_moved"
   },
   {
    "at": 630,
    "do": "screenshot",
-   "name": "10_build_barricade"
+   "name": "10_who_moved"
   },
   {
    "at": 640,
@@ -305,19 +305,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "swing_bell"
+    "repeat_peal"
    ]
   },
   {
    "at": 930,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "swing_bell"
+   "equals": "repeat_peal"
   },
   {
    "at": 930,
    "do": "screenshot",
-   "name": "15_swing_bell"
+   "name": "15_repeat_peal"
   },
   {
    "at": 940,
@@ -345,19 +345,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "haul_rope"
+    "count_pigeons"
    ]
   },
   {
    "at": 1050,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "haul_rope"
+   "equals": "count_pigeons"
   },
   {
    "at": 1050,
    "do": "screenshot",
-   "name": "17_haul_rope"
+   "name": "17_count_pigeons"
   },
   {
    "at": 1060,
