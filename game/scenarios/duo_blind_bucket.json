@@ -1,0 +1,175 @@
+{
+ "name": "duo_blind_bucket",
+ "description": "Le seau à l'aveugle en entraînement avec un bot : le joueur guide d'abord, son signe « Descends » fait descendre la corde du bot ; puis le pilote automatique joue les deux rôles, les rôles s'échangent à chaque manche et le score commun passe 2 (pierres, chauves-souris, deux objets).",
+ "bots": 0,
+ "steps": [
+  {
+   "at": 10,
+   "do": "call",
+   "node": "Match",
+   "method": "force_role",
+   "args": [
+    "Player",
+    "hunter"
+   ]
+  },
+  {
+   "at": 30,
+   "do": "call",
+   "node": "Hud/HintPanel",
+   "method": "hide"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "try_game",
+   "args": [
+    "blind_bucket"
+   ]
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game_id",
+   "equals": "blind_bucket"
+  },
+  {
+   "at": 90,
+   "do": "assert",
+   "key": "TaskMinigame.game.practice",
+   "equals": true
+  },
+  {
+   "at": 92,
+   "do": "assert",
+   "key": "TaskMinigame.game.role",
+   "equals": "guide"
+  },
+  {
+   "at": 92,
+   "do": "screenshot",
+   "name": "01_guide"
+  },
+  {
+   "at": 100,
+   "do": "touch",
+   "x": 270,
+   "y": 452,
+   "pressed": true
+  },
+  {
+   "at": 103,
+   "do": "touch",
+   "x": 270,
+   "y": 452,
+   "pressed": false
+  },
+  {
+   "at": 104,
+   "do": "assert",
+   "key": "TaskMinigame.game.sign",
+   "equals": -1
+  },
+  {
+   "at": 170,
+   "do": "assert",
+   "key": "TaskMinigame.game.depth",
+   "gt": 0.5
+  },
+  {
+   "at": 170,
+   "do": "screenshot",
+   "name": "02_guide_descend"
+  },
+  {
+   "at": 175,
+   "do": "call",
+   "node": "Hud/TaskMinigame",
+   "method": "set_autoplay",
+   "args": [
+    true
+   ]
+  },
+  {
+   "at": 400,
+   "do": "screenshot",
+   "name": "03_auto"
+  },
+  {
+   "at": 700,
+   "do": "screenshot",
+   "name": "04_auto"
+  },
+  {
+   "at": 1000,
+   "do": "screenshot",
+   "name": "05_auto"
+  },
+  {
+   "at": 1300,
+   "do": "screenshot",
+   "name": "06_auto"
+  },
+  {
+   "at": 1600,
+   "do": "screenshot",
+   "name": "07_auto"
+  },
+  {
+   "at": 1900,
+   "do": "screenshot",
+   "name": "08_auto"
+  },
+  {
+   "at": 2200,
+   "do": "screenshot",
+   "name": "09_auto"
+  },
+  {
+   "at": 2500,
+   "do": "screenshot",
+   "name": "10_auto"
+  },
+  {
+   "at": 2800,
+   "do": "screenshot",
+   "name": "11_auto"
+  },
+  {
+   "at": 3100,
+   "do": "screenshot",
+   "name": "12_auto"
+  },
+  {
+   "at": 3400,
+   "do": "screenshot",
+   "name": "13_auto"
+  },
+  {
+   "at": 3700,
+   "do": "screenshot",
+   "name": "14_auto"
+  },
+  {
+   "at": 4000,
+   "do": "screenshot",
+   "name": "15_auto"
+  },
+  {
+   "at": 4200,
+   "do": "assert",
+   "key": "TaskMinigame.game.score",
+   "gt": 2
+  },
+  {
+   "at": 4210,
+   "do": "dump",
+   "name": "end"
+  },
+  {
+   "at": 4212,
+   "do": "quit"
+  }
+ ]
+}

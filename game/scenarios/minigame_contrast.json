@@ -45,19 +45,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "catch_parcels"
+    "dictated_delivery"
    ]
   },
   {
    "at": 150,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "catch_parcels"
+   "equals": "dictated_delivery"
   },
   {
    "at": 150,
    "do": "screenshot",
-   "name": "02_catch_parcels"
+   "name": "02_dictated_delivery"
   },
   {
    "at": 160,
@@ -85,19 +85,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "skip_stones"
+    "blind_bucket"
    ]
   },
   {
    "at": 270,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "skip_stones"
+   "equals": "blind_bucket"
   },
   {
    "at": 270,
    "do": "screenshot",
-   "name": "04_skip_stones"
+   "name": "04_blind_bucket"
   },
   {
    "at": 280,
@@ -165,19 +165,19 @@
    "node": "Hud/TaskMinigame",
    "method": "try_game",
    "args": [
-    "saw_log"
+    "crosscut_saw"
    ]
   },
   {
    "at": 510,
    "do": "assert",
    "key": "TaskMinigame.game_id",
-   "equals": "saw_log"
+   "equals": "crosscut_saw"
   },
   {
    "at": 510,
    "do": "screenshot",
-   "name": "08_saw_log"
+   "name": "08_crosscut_saw"
   },
   {
    "at": 520,

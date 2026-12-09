@@ -1,0 +1,170 @@
+{
+ "name": "net_duo_well_server",
+ "description": "Serveur dédié du seau à l'aveugle à deux joueurs : attend les deux clients, passe au jour 2, leur donne la tâche du puits avec ce jeu et les place au poste ; vérifie que les deux humains sont assis à la même table, que le signe « Descends » du guide et la corde tenue par l'acteur arrivent au serveur, puis laisse le pilote automatique jouer une manche réussie (score commun crédité aux deux).",
+ "steps": [
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "gt": 1.5,
+   "timeout_s": 120
+  },
+  {
+   "at": 1,
+   "do": "wait_until",
+   "key": "Match.humans",
+   "gt": 1.5,
+   "timeout_s": 120
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Harness.signals.a_ready",
+   "equals": true,
+   "timeout_s": 240
+  },
+  {
+   "at": 2,
+   "do": "wait_until",
+   "key": "Harness.signals.b_ready",
+   "equals": true,
+   "timeout_s": 240
+  },
+  {
+   "at": 39,
+   "do": "call",
+   "node": "Match",
+   "method": "force_carrier_on_human"
+  },
+  {
+   "at": 40,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 41,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 42,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "skip_to_next_phase"
+  },
+  {
+   "at": 43,
+   "do": "call",
+   "node": "DayNightCycle",
+   "method": "set_process",
+   "args": [
+    false
+   ]
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "assign_human_tasks",
+   "args": [
+    [
+     "well"
+    ]
+   ]
+  },
+  {
+   "at": 60,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "force_game",
+   "args": [
+    "well",
+    "blind_bucket"
+   ]
+  },
+  {
+   "at": 61,
+   "do": "call",
+   "node": "TaskBoard",
+   "method": "move_human_to_task",
+   "args": [
+    0
+   ]
+  },
+  {
+   "at": 62,
+   "do": "signal",
+   "name": "placed"
+  },
+  {
+   "at": 63,
+   "do": "wait_until",
+   "key": "Duo_well.humans",
+   "equals": 2,
+   "timeout_s": 180
+  },
+  {
+   "at": 64,
+   "do": "signal",
+   "name": "seated"
+  },
+  {
+   "at": 65,
+   "do": "wait_until",
+   "key": "Duo_well.game.signs.0",
+   "equals": 0,
+   "timeout_s": 120
+  },
+  {
+   "at": 66,
+   "do": "wait_until",
+   "key": "Duo_well.game.depth",
+   "gt": 0.3,
+   "timeout_s": 120
+  },
+  {
+   "at": 67,
+   "do": "dump",
+   "name": "played"
+  },
+  {
+   "at": 68,
+   "do": "call",
+   "node": "TaskBoard/Duo_well",
+   "method": "autoplay",
+   "args": [
+    true
+   ]
+  },
+  {
+   "at": 69,
+   "do": "wait_until",
+   "key": "Duo_well.game.score",
+   "gt": 0.5,
+   "timeout_s": 180
+  },
+  {
+   "at": 70,
+   "do": "dump",
+   "name": "scored"
+  },
+  {
+   "at": 71,
+   "do": "signal",
+   "name": "scored"
+  },
+  {
+   "at": 72,
+   "do": "wait_until",
+   "key": "Network.peers",
+   "lt": 0.5,
+   "timeout_s": 240
+  },
+  {
+   "at": 73,
+   "do": "quit"
+  }
+ ]
+}

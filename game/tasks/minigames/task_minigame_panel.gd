@@ -121,6 +121,8 @@ func _start(game: String, done: int, total: int, best := 0) -> void:
 	if _game is ScoreMinigame:
 		(_game as ScoreMinigame).setup(game, best)
 		(_game as ScoreMinigame).scored.connect(_on_scored)
+	if _game is DuoMinigame:
+		(_game as DuoMinigame).connect_station("" if practice else station_id)
 	_bar.visible = not _game is ScoreMinigame
 	_game.begin(_total - _done, _total)
 	_instruction.text = _game.instruction
@@ -131,6 +133,11 @@ func _start(game: String, done: int, total: int, best := 0) -> void:
 func jump_game(level: int) -> void:
 	if _game is ScoreMinigame:
 		(_game as ScoreMinigame).jump(level)
+
+
+func set_autoplay(value: bool) -> void:
+	if _game is DuoMinigame:
+		(_game as DuoMinigame).autoplay = value
 
 
 func sync(id: String, steps: Array) -> void:

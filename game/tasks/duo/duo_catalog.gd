@@ -1,0 +1,18 @@
+class_name DuoCatalog
+extends RefCounted
+
+const GAMES := {
+	"blind_bucket": preload("res://tasks/duo/blind_bucket_game.gd"),
+	"dictated_delivery": preload("res://tasks/duo/dictated_delivery_game.gd"),
+	"crosscut_saw": preload("res://tasks/duo/crosscut_saw_game.gd"),
+}
+
+
+static func create_game(game_id: String) -> DuoGame:
+	if not GAMES.has(game_id):
+		return null
+	return (GAMES[game_id] as GDScript).new() as DuoGame
+
+
+static func is_duo(game_id: String) -> bool:
+	return GAMES.has(game_id)
